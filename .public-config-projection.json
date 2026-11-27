@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "c618c62b37c8a3588afa612bbfc7a5b918ec85a2",
+  "sourceCommit": "263ebe43c8525f060f2bcfd58f314150178c79bf",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -236,7 +236,7 @@
     {
       "path": ".codex/GITHUB.md",
       "kind": "file",
-      "sha256": "d6c0dcc2ec7c52b881cbf096b1dc79fb207ccfe968718a180e4f380749a3219e",
+      "sha256": "befbeddcc0ba9bc9a44aebfe917e1390cc0b856c69130777811d77e5a80a1ff3",
       "executable": false
     },
     {

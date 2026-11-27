@@ -6,10 +6,19 @@ pull requests.
 ## Pull request clearance
 
 When I ask for a new PR or to clear an existing PR, ask whether I want FULL or
-HALF unless I already specified it for that PR. Both mean babysit the PR, fix
-findings worth addressing, resolve the rest with a concrete reason, and fix CI
-failures until the checks are green. FULL then means merge. HALF stops before
-merge so I can review.
+HALF unless I already specified it for that PR. Both mean babysit the PR until
+every review finding is handled and the checks are green, fixing CI failures
+along the way. FULL then means merge. HALF stops before merge so I can review.
+
+Handle every finding from human and automated reviewers, including findings that
+arrive while babysitting. A finding left without a reply leaves the PR
+uncleared, because the thread is the only record of how it was handled.
+
+- Worth fixing: fix it in a commit on the PR branch, push, then reply on the
+  finding with how it was fixed, citing the commit.
+- Otherwise: reply with the concrete reason it needs no change, then mark the
+  thread resolved. Where GitHub offers no resolvable thread, the reply alone
+  suffices.
 
 ## Pull request publication
 
