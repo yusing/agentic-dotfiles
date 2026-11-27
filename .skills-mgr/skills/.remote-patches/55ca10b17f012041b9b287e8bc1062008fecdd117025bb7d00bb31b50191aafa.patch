@@ -1,4 +1,4 @@
-# skills-mgr-base-sha256 341d1ba28898f32eae0c9c3f17e0fc2c6c9710c34b3bd7aaf093f1447fe1c65f
+# skills-mgr-base-sha256 39a82568d06b2555ad248afa7dfd035ed991c5d8bd23ae53460bf955da3af967
 # skills-mgr-result-sha256 b7fd5d2eb7da70ee14a7853d2368751c5185657be53f9b555ae0015e3bb29e9d
 --- a/SKILL.md
 +++ b/SKILL.md
@@ -30,11 +30,11 @@
 
  ## Running the search tool
 
--The search script lives inside this skill's own directory, not the project directory. Always invoke it by its full path — do not assume a particular working directory:
+-Run these examples from the directory containing this SKILL.md. To keep your shell in the project, replace `scripts/search.py` with its quoted absolute path inside the installed skill. When saving results with `--persist` or `--output-dir`, pass the absolute project output directory.
 +Run the search script through skills-mgr from the project directory:
 
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<query>" --domain <domain>
+-python scripts/search.py "<query>" --domain <domain>
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<query>" --domain <domain>
  ```
 
@@ -47,7 +47,7 @@
  Use `--design-system` when the task needs a coherent product-wide visual direction:
 
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<product_type> <industry> <keywords>" --design-system [-p "Project Name"]
+-python scripts/search.py "<product_type> <industry> <keywords>" --design-system [-p "Project Name"]
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<product_type> <industry> <keywords>" --design-system [-p "Project Name"]
  ```
 
@@ -56,7 +56,7 @@
 
  **Example:**
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "beauty spa wellness service" --design-system -p "Serenity Spa"
+-python scripts/search.py "beauty spa wellness service" --design-system -p "Serenity Spa"
 +skills-mgr run ui-ux-pro-max/scripts/search.py "beauty spa wellness service" --design-system -p "Serenity Spa"
  ```
 
@@ -65,7 +65,7 @@
  To save the design system for retrieval across sessions, add `--persist` **and always pass `--output-dir` pointed at the project root** — without it, files are written relative to whatever directory the tool happens to run from:
 
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<query>" --design-system --persist -p "Project Name" --output-dir "<project-root>"
+-python scripts/search.py "<query>" --design-system --persist -p "Project Name" --output-dir "<project-root>"
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<query>" --design-system --persist -p "Project Name" --output-dir "<project-root>"
  ```
 
@@ -74,7 +74,7 @@
  To render the generated system as a static page, add `--preview` (only valid with `--design-system`):
 
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<query>" --design-system --persist --preview -p "Project Name" --output-dir "<project-root>"
+-python scripts/search.py "<query>" --design-system --persist --preview -p "Project Name" --output-dir "<project-root>"
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<query>" --design-system --persist --preview -p "Project Name" --output-dir "<project-root>"
  ```
 
@@ -83,8 +83,8 @@
  `--tokens` is valid only with `--design-system`. It prints a machine-readable token document so hex values and font names do not have to be copied by hand:
 
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<query>" --design-system --tokens dtcg
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<query>" --design-system --tokens css
+-python scripts/search.py "<query>" --design-system --tokens dtcg
+-python scripts/search.py "<query>" --design-system --tokens css
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<query>" --design-system --tokens dtcg
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<query>" --design-system --tokens css
  ```
@@ -94,7 +94,7 @@
  - With `--persist`, also write `tokens.json` next to `MASTER.md` (and `tokens.css` when `--tokens css`). Existing files follow the same `--force` / skip-if-exists rules. Token files are master-level only; `--page` overrides do not emit page-specific tokens.
 
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<query>" --design-system --persist --tokens dtcg -p "Project Name" --output-dir "<project-root>"
+-python scripts/search.py "<query>" --design-system --persist --tokens dtcg -p "Project Name" --output-dir "<project-root>"
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<query>" --design-system --persist --tokens dtcg -p "Project Name" --output-dir "<project-root>"
  ```
 
@@ -103,7 +103,7 @@
  Three optional 1-10 sliders that tune `--design-system` output without changing your query. Add any combination of them to the same command:
 
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<query>" --design-system --variance <1-10> --motion <1-10> --density <1-10>
+-python scripts/search.py "<query>" --design-system --variance <1-10> --motion <1-10> --density <1-10>
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<query>" --design-system --variance <1-10> --motion <1-10> --density <1-10>
  ```
 
@@ -112,14 +112,14 @@
 
  **Example:**
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "internal analytics dashboard" --design-system --variance 8 --motion 7 --density 8 -p "Ops Console"
+-python scripts/search.py "internal analytics dashboard" --design-system --variance 8 --motion 7 --density 8 -p "Ops Console"
 +skills-mgr run ui-ux-pro-max/scripts/search.py "internal analytics dashboard" --design-system --variance 8 --motion 7 --density 8 -p "Ops Console"
  ```
 
  ### Step 3: Supplement with Detailed Searches (as needed)
 
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<keyword>" --domain <domain> [-n <max_results>]
+-python scripts/search.py "<keyword>" --domain <domain> [-n <max_results>]
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<keyword>" --domain <domain> [-n <max_results>]
  ```
 
@@ -128,7 +128,7 @@
  ### Step 4: Stack Guidelines
 
  ```bash
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "<keyword>" --stack <stack>
+-python scripts/search.py "<keyword>" --stack <stack>
 +skills-mgr run ui-ux-pro-max/scripts/search.py "<keyword>" --stack <stack>
  ```
 
@@ -137,15 +137,15 @@
 
  ```bash
  # Step 2: design system
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "AI search tool modern minimal" --design-system -p "AI Search"
+-python scripts/search.py "AI search tool modern minimal" --design-system -p "AI Search"
 +skills-mgr run ui-ux-pro-max/scripts/search.py "AI search tool modern minimal" --design-system -p "AI Search"
 
  # Step 3: supplement
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "keyboard focus modal" --domain ux
+-python scripts/search.py "keyboard focus modal" --domain ux
 +skills-mgr run ui-ux-pro-max/scripts/search.py "keyboard focus modal" --domain ux
 
  # Step 4: stack guidelines
--python "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py" "suspense streaming bundle" --stack nextjs
+-python scripts/search.py "suspense streaming bundle" --stack nextjs
 +skills-mgr run ui-ux-pro-max/scripts/search.py "suspense streaming bundle" --stack nextjs
  ```
 
