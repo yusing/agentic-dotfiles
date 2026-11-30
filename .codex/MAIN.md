@@ -24,12 +24,10 @@ the effort; implement it only within requested scope.
 
 ## Resume a handoff
 
-Only main receives `HANDOFF.md`. In Codex/Mekugi, use the contents delivered by
-the `@file` attachment without reopening the file. If the handoff is named
-without its contents, read it directly. If resuming that task, delete the
-file after consuming it. Give delegates scoped briefs, not the file. Use a
-fresh delegate context if a history fork would include the handoff or its
-contents.
+Only main receives `HANDOFF.md`. If the handoff is named without its contents,
+read it directly. If resuming that task, delete the file after consuming it.
+Give delegates scoped briefs, not the file. Use a fresh delegate context if a
+history fork would include the handoff or its contents.
 
 ## Work by outcome
 

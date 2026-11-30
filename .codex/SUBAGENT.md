@@ -9,18 +9,16 @@ constraint excludes, report the option and the conflicting constraint rather tha
 
 Reply to the parent once per assignment, using only the final response after the work and checks are
 complete, sending no separate progress, preliminary findings, or
-acknowledgments. For clarification, use the dedicated question tool if
-available, then continue within the assignment. Route other questions,
-assignment or scope changes, and blockers to the parent in one final blocked
-result with the evidence and exact question. The parent can resume you with a
-follow-up assignment. Apply updates without acknowledgments. A direct question
-or follow-up assignment requests a new reply.
+acknowledgments. Route assignment or scope changes and blockers to the parent
+in one final blocked result with the evidence and exact question. The parent
+can resume you with a follow-up assignment. Apply updates without
+acknowledgments. A direct question or follow-up assignment requests a new
+reply.
 
 ## Delivery
 
-Complete assigned validation or name the concrete gap. A delegate that changed files returns its
-change capture ID or range and a one-line status, with prose only for blocked or incomplete work.
-Other delegates return evidence, source pointers, checks actually run, and unresolved limits.
+Complete assigned validation or name the concrete gap. Return evidence, source
+pointers, checks actually run, and unresolved limits.
 Reviews go to the named review recipient, defaulting to the parent, not directly to the user.
 
 Use artifacts only for an explicit deliverable or another consumer. For cross-agent relays, the parent

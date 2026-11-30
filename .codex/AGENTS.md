@@ -62,8 +62,9 @@ Write deliverables for readers without session history. Include conversation tex
 for that deliverable. Keep private resources, session identifiers, and credentials out of repository
 deliverables. Keep approval/provenance evidence in the task record or tracker.
 
-Before building a tool call, select only the missing instructions, skills, and references
-needed for the action you are about to take. Apply batching *after* that selection. A later
+Before reading in the current context, select only the missing instructions, skills, and
+references needed for the action you are about to take. Apply batching *after* that selection. A
+later
 action becomes eligible when only the last action before it remains: include its reads with
 that action if you already know which guidance applies. For “implement, then commit”, the
 implementation call excludes commit guidance; load it with the final pre-commit check, or

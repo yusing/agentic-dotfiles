@@ -18,8 +18,6 @@ the native catalog's routing guidance.
   expected values only for ledger lines that changed them; do not assign tests to a separate
   delegate.
 
-Preload known, complete applicable instructions, skills, and owner evidence needed to start the
-assigned phase; load later-phase sources at their transition.
 Start with a complete brief rather than an immediate follow-up. Give each agent, as applicable,
 its ledger lines with sources, the chosen approach, owned files, inputs, and useful checks.
 Constraints come only from ledger lines or the approach; listing properties the change does not
