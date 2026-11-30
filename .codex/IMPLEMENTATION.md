@@ -20,7 +20,10 @@ responsible owner, and the next unresolved decision. Read the relevant contracts
 and implementation code directly (use outlines only to locate bodies, not as proof of behavior).
 Carry read ranges forward; on return to an owner, read only missing or changed ranges. Follow
 references for affected shared interfaces; expand only for a real dependency, compatibility
-promise, or concrete failure, not a broad subsystem tour. Before building supporting machinery for
+promise, or concrete failure, not a broad subsystem tour. In repositories with languages supported
+by `kagami`, load `KAGAMI.md` and check `blast-radius` before modifying shared symbols or
+cross-language boundaries and `similar` before adding non-trivial helpers so changes do not break
+distant consumers or reimplement existing logic. Before building supporting machinery for
 a new or disputed design, make its smallest real consumer path pass.
 
 When a multi-part change must keep public entry points aligned or mutates stored data, main obtains

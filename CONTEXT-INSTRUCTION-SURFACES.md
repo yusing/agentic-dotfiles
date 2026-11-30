@@ -50,6 +50,7 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `.codex/FINISHING.md` (client-neutral; `.claude/instructions/FINISHING.md` symlinks to it)
 - `.codex/TESTING.md` (client-neutral; `.claude/instructions/TESTING.md` symlinks to it)
 - `.codex/XERJ.md` (codebase navigation; Claude's `XERJ.md` symlinks to it)
+- `.codex/KAGAMI.md` (static impact, dead-code, and similarity analysis; Claude's `KAGAMI.md` symlinks to it)
 - `.codex/DOCS.md` (client-neutral; `.claude/instructions/DOCS.md` symlinks to it)
 - `.codex/INSTRUCTION-AUTHORING.md`
 - `.codex/SKILL-AUTHORING.md`

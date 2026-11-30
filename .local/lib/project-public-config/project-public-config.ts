@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.50";
+export const VERSION = "1.3.51";
 
 type TreeEntry = {
 	mode: string;
@@ -142,6 +142,7 @@ const EXACT_PATHS = new Set([
 	".claude/instructions/SUBAGENT.md",
 	".claude/instructions/TASK-FILE.md",
 	".claude/instructions/TESTING.md",
+	".claude/instructions/KAGAMI.md",
 	".claude/instructions/XERJ.md",
 	".claude/settings.json",
 	".codex/AGENTS.md",
@@ -159,6 +160,7 @@ const EXACT_PATHS = new Set([
 	".codex/SUBAGENT.md",
 	".codex/TASK-FILE.md",
 	".codex/TESTING.md",
+	".codex/KAGAMI.md",
 	".codex/XERJ.md",
 	".codex/config.toml",
 	".codex/hooks.json",

@@ -16,3 +16,6 @@ RECOVERY.json
 # Playwright CLI local snapshots and workspace state.
 .playwright/
 .playwright-cli/
+
+# Kagami incremental analysis cache.
+.kagami/

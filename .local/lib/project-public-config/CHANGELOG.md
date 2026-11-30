@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.51
+
+Publish the shared Kagami static-analysis instructions (`.codex/KAGAMI.md` and
+its Claude symlink).
+
 ## 1.3.50
 
 Publish the Codex registration for the local read-only XERJ MCP endpoint and

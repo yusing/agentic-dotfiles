@@ -22,6 +22,7 @@ __pycache__
 !/.claude/instructions/GITHUB.md
 !/.claude/instructions/IMPLEMENTATION.md
 !/.claude/instructions/INSTRUCTION-AUTHORING.md
+!/.claude/instructions/KAGAMI.md
 !/.claude/instructions/MAIN.md
 !/.claude/instructions/MODEL-ROUTING.md
 !/.claude/instructions/REFACTOR.md
@@ -78,6 +79,7 @@ __pycache__
 !/.codex/hooks/xerj_index.ts
 !/.codex/IMPLEMENTATION.md
 !/.codex/INSTRUCTION-AUTHORING.md
+!/.codex/KAGAMI.md
 !/.codex/MAIN.md
 !/.codex/MODEL-ROUTING.md
 !/.codex/REFACTOR.md

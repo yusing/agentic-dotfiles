@@ -6,7 +6,10 @@ Apply this to code you write, restructure, or remove. `TESTING.md` owns coverage
 
 Remove superseded paths and artifacts, along with the helpers, options, branches, configuration,
 fixtures, and documents that served only them. Keep only compatibility a ledger line requires, and
-collapse switching left with a single case.
+collapse switching left with a single case. In repositories with languages supported by `kagami`,
+load `KAGAMI.md` and run `kagami dead` (and `kagami similar` when consolidating logic) scoped to
+affected paths to catch orphaned callables, types, unreachable cycles, and duplicated logic left
+behind.
 
 After removing a feature or behavior, delete the tests whose subject was the removed behavior rather
 than renaming or rewriting them to assert what remains. A rewritten test keeps the removed concept's

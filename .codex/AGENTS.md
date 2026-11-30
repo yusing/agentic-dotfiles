@@ -91,6 +91,7 @@ Instruction-file triggers:
 - `GITHUB.md`: preparing GitHub text, or opening, clearing, publishing, or merging pull requests.
 - `FRONTEND.md`: building, restyling, or reviewing a web UI.
 - `XERJ.md`: codebase navigation in a Git checkout.
+- `KAGAMI.md`: impact analysis, dead-code checks, and duplicate-logic checks.
 
 ## Skills and tools
 

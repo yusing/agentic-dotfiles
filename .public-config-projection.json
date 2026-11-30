@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "6c8e81460c6f38de60b8027018eeac1192b22701",
+  "sourceCommit": "081a1fcdf1d6ef080698704e776a5c067e65b2fe",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -53,7 +53,7 @@
     {
       "path": ".claude/CLAUDE.md",
       "kind": "file",
-      "sha256": "da1b817d9493bb92cf9cb2dfbe957b8a8fd1049e7f5c9de5674360451ccd321c",
+      "sha256": "f6fb0d3315c42f7a57f7b09496235397b548ff10367090f5fd1caafa09c711a4",
       "executable": false
     },
     {
@@ -93,6 +93,11 @@
       "kind": "file",
       "sha256": "e26cf13b8819b961825d29641ffdc657127d9ccebdf01dfe7661a3a0c4e1b401",
       "executable": false
+    },
+    {
+      "path": ".claude/instructions/KAGAMI.md",
+      "kind": "symlink",
+      "target": "../../.codex/KAGAMI.md"
     },
     {
       "path": ".claude/instructions/MAIN.md",
@@ -146,7 +151,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "037f273862f4372a043bf160e750a40b6597ffc410c272abbec541ab2c2029a1",
+      "sha256": "07805f70c7d6a75f60287caa55c3d38f3b3891fe98cbc42ef686888ab30e1a32",
       "executable": false
     },
     {
@@ -392,13 +397,19 @@
     {
       "path": ".codex/IMPLEMENTATION.md",
       "kind": "file",
-      "sha256": "fa7faa60fea786ea22f70ee36c9885b1c12fd78c7d95399619bf5c4e0b303e38",
+      "sha256": "276a55e7e376d5cc3586cbfd71ff102d69ddce48b862b27e65635255540c2541",
       "executable": false
     },
     {
       "path": ".codex/INSTRUCTION-AUTHORING.md",
       "kind": "file",
       "sha256": "4676a7f05227a0c697012acc673bbc3c1df56b8abe1e28660e4b4fe36c66418f",
+      "executable": false
+    },
+    {
+      "path": ".codex/KAGAMI.md",
+      "kind": "file",
+      "sha256": "83895f0578c16573318fc246ce8746276639cb88326d775ac6c537012ed2ae7c",
       "executable": false
     },
     {
@@ -416,7 +427,7 @@
     {
       "path": ".codex/REFACTOR.md",
       "kind": "file",
-      "sha256": "03340c8765c2f88320e17d2e1b1c34c90d086fb4940dc33f7f8e65f2964f27fd",
+      "sha256": "bcfa3eaee96e36998456eadd452b1c8d4879d00cb8697df9783a06ad66e664a4",
       "executable": false
     },
     {
@@ -500,7 +511,7 @@
     {
       "path": ".config/devin/AGENTS.md",
       "kind": "file",
-      "sha256": "be574d15bc74ef9571dccbeea45e51acd302ee1f359abf0c4c72d7af9fae5aeb",
+      "sha256": "f2c57de872f09a7d6f916a2e627d90ba70cfa797052472fc827fb7e8148d8d22",
       "executable": false
     },
     {
@@ -829,7 +840,7 @@
     {
       "path": ".gemini/AGENTS.md",
       "kind": "file",
-      "sha256": "749cd4fe3cc715859ef62bf050e0462ddfe4cc2ecd4a78f83f35c2f1dadc496a",
+      "sha256": "88d59321a58627f47e5e67ead211288cc56fc0a2395747e21fc25b9831e7047e",
       "executable": false
     },
     {
@@ -912,13 +923,13 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "3b37cff85441134c9e7ab65b981efe689c57a6e1ac7c9f293519cc9497792325",
+      "sha256": "e5293dffde3d75084a68f41625ebb771024afb44fdad1fa464aa50704aa9718b",
       "executable": false
     },
     {
       "path": ".gitignore_global",
       "kind": "file",
-      "sha256": "23e4d753ca7492618694d87e1cc792d3a742fdc2a0f488b23f2d962035cd4181",
+      "sha256": "88bacc93572b9fad58977c63f20b18d5e3ef2821c8fbb664933d7826b3fbdd84",
       "executable": false
     },
     {
@@ -1115,13 +1126,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "75c07a3c876d1ef5eb9084166c3cd3081c3b96c0090fd83536cce2f4f3086f51",
+      "sha256": "5f52960e4053c8c38e7e85b21f521bbda700e2540535259345aa1991be6682b4",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "acfd933519521215df57b6fbf6eca615f2b5f6be95b4f8e0b8a1aae191047fa0",
+      "sha256": "daa2be08c53840484c5cfbcf6b1daca19ad95c36cbf3aead3f0aa2769cb91619",
       "executable": true
     },
     {
@@ -1816,7 +1827,7 @@
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "d2aaffef0a4a01c4254bc3f9791550cd26baf3c25a0cd4a648631dcb8bee8bd5",
+      "sha256": "23394a052b1607798b9961f2456acdfadd8e491a54b8f25510cbabb419f68444",
       "executable": false
     },
     {
