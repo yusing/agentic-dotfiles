@@ -86,7 +86,8 @@ maintenance records.
 ### Antigravity and Devin
 
 Antigravity loads its own standing guidance from `.gemini/AGENTS.md`. It routes
-only the main agent to `.gemini/MAIN.md`, a symlink to the shared main guidance.
+only the main agent to `.gemini/MAIN.md`, a symlink to the shared main guidance,
+and to `.codex/TASK-FILE.md` for project work.
 Unlike the native custom-agent ports, Antigravity uses built-in subagents
 with dedicated role instructions because custom agents use 4× the plan usage
 in this setup. `.gemini/DELEGATION.md` tells the parent to pass the role file

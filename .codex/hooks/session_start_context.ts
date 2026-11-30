@@ -11,7 +11,7 @@ import {
   writeJson,
 } from "./lib/hook_runtime.ts";
 
-export const VERSION = "1.3.0";
+export const VERSION = "1.4.0";
 const MAX_TRANSCRIPT_BYTES = 256 * 1024;
 
 function inheritedStartup(event: unknown): boolean {
@@ -127,6 +127,10 @@ function antigravityContext(event: unknown): number {
   const paths = isRecord(event) ? event.workspacePaths : undefined;
   const cwd = Array.isArray(paths) ? asString(paths[0]) : undefined;
   const messages: string[] = [];
+  const conversationId = isRecord(event) ? asString(event.conversationId) : undefined;
+  if (conversationId && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(conversationId)) {
+    messages.push(`Antigravity conversationId: ${conversationId}`);
+  }
   if (home && cwd && isAbsolute(cwd)) {
     const bin = join(home, ".codex/hooks/bin");
     for (const name of ["check_project", "skills_mgr_inventory"]) {

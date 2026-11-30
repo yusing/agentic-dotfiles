@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "166222f56c05763aa0e18c2a73f18e12e796832f",
+  "sourceCommit": "8ac246ea683da2bb3dc90ee472c3b8567d9755bb",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -349,13 +349,13 @@
     {
       "path": ".codex/hooks/session_start_context.changelog.md",
       "kind": "file",
-      "sha256": "999c5121f0c64a2cf10ce9ef41dc2fb1180407e7eacfd742361804f48dfabb3c",
+      "sha256": "74529a339ad22d4794c56c59d60b1899d163a751724921a8dce807d702f39fad",
       "executable": false
     },
     {
       "path": ".codex/hooks/session_start_context.ts",
       "kind": "file",
-      "sha256": "fe6a010588ad23dd61670a661d8158e7905567cd58e553c846e45075020dc325",
+      "sha256": "e3f81118f9697e6d678259748419d2508cd0d1333e2c13025785cae5a5f60982",
       "executable": false
     },
     {
@@ -481,7 +481,7 @@
     {
       "path": ".codex/TASK-FILE.md",
       "kind": "file",
-      "sha256": "abe3cd179a2e03b511209e4b31ee56792d31c7ad412e2baff6750278900027f0",
+      "sha256": "4f63a898dbb1ae9d26c4154c2a5b6ca0de15b952e9185651dfa0caabe86ef86c",
       "executable": false
     },
     {
@@ -840,7 +840,7 @@
     {
       "path": ".gemini/AGENTS.md",
       "kind": "file",
-      "sha256": "88d59321a58627f47e5e67ead211288cc56fc0a2395747e21fc25b9831e7047e",
+      "sha256": "fef88aa497d1f6dfc2d0d38e224575123a1dab59bec3268a70197190a94fb71c",
       "executable": false
     },
     {
@@ -1827,7 +1827,7 @@
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "0fb98b70f701ac15616c416d53500a84a6d0c5765e1f70e1f8d669eb45735091",
+      "sha256": "e44e3a687e4efc84eb848d236f9cbea897f5da1da540bf7afd698d358aa30f42",
       "executable": false
     },
     {

@@ -100,6 +100,8 @@ Instruction-file triggers:
   settled support tests, and mechanical wording edits do not need it.
   - `REFACTOR.md`: additionally, when writing, restructuring, or removing
     code, including a feature and its tests.
+- `TASK-FILE.md`: main only, for project work including documentation and
+  reviews; not answer-only exchanges.
 - `FINISHING.md`: coordinating question-specific independent review.
 - `TESTING.md`: tests, fixtures, and validation selection; projects own runner
   details.

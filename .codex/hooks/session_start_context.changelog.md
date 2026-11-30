@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+Include Antigravity's conversation ID in SessionStart context so main can
+name its task file. Keep task-file instructions out of the role-neutral hook.
+
 ## 1.3.0
 
 Deliver project facts, the skills inventory, and main-agent guidance through

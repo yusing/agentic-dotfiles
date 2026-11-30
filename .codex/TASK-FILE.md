@@ -2,9 +2,15 @@
 
 Main keeps a task file for project work, including documentation and reviews; answer-only
 exchanges need none. Write it at
-`${XDG_STATE_HOME:-$HOME/.local/state}/agent-work/<client>-<session>.json`, named
-`codex-$CODEX_SESSION_ID` in Codex and `claude-$CLAUDE_CODE_SESSION_ID` in Claude. A later
-unrelated task in the same session adds `-2`, `-3`, and so on before `.json`.
+`${XDG_STATE_HOME:-$HOME/.local/state}/agent-work/<client>-<session>.json`:
+
+- Codex: `codex-$CODEX_SESSION_ID.json`.
+- Claude: `claude-$CLAUDE_CODE_SESSION_ID.json`.
+- Antigravity CLI: `agy-<conversationId>.json`, using the Antigravity
+  `conversationId` supplied by the SessionStart hook.
+
+A later unrelated task in the same session adds `-2`, `-3`, and so on before
+`.json`.
 
 It is a JSON object
 `{"title": "...", "cwd": "...", "status": "...", "note": "...", "resume": [], "lines": []}` with no
