@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0
+
+- Generate Antigravity role instructions for built-in subagents, not custom
+  agent profiles.
+
 ## 2.3.0
 
 - Retire `review-correctness`, `review-simplify`, and `ui-reviewer` role metadata (replaced by `kantei` in `FINISHING.md`).

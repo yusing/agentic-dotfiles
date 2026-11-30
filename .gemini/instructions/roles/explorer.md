@@ -1,21 +1,9 @@
----
-name: explorer
-description: "Use explorer for specific, well-scoped codebase questions: factual lookups, caller traces, and\nexplanations of observed behavior.\n\nTrust explorer results and avoid repeating exploration they have already covered. You may still\ninspect code yourself to gain needed context or resolve a concrete gap or conflict.\nRun multiple explorers in parallel for distinct codebase questions that can be answered\nindependently. While waiting, continue local work that does not depend on their results.\nKeep next-step-dependent discovery local.\nReuse existing explorers for related questions.\n\nThis role is read-only. Diagnosis, audits, impact assessment, design reviews, and recommendations\nbelong to other roles."
-mainAgent: false
-subagent: true
-tools:
-  - view_file
-  - write_to_file
-  - grep_search
-  - find_by_name
-  - list_dir
-  - run_command
----
 # Subagent
 
 Execute the assigned role and scope. Main owns task-wide integration and
-completion. Read the declared inputs first. Send blockers and out-of-role work
-back to the parent instead of expanding the assignment.
+completion. Read the declared inputs first. Do not invoke delegation tools.
+Send blockers and out-of-role work back to the parent instead of expanding the
+assignment.
 
 Return one final result per assignment. Do not send progress or
 acknowledgments. If clarification is necessary, use `ask_question` when

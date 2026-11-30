@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.52
+
+Publish Antigravity's dedicated role instructions in place of custom agent
+profiles.
+
 ## 1.3.51
 
 Publish the shared Kagami static-analysis instructions (`.codex/KAGAMI.md` and

@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.51";
+export const VERSION = "1.3.52";
 
 type TreeEntry = {
 	mode: string;
@@ -330,7 +330,7 @@ const TREE_PREFIXES = [
 	".codex/skills/dump-last-response",
 	".codex/skills/session-usage",
 	".config/micro/colorschemes",
-	".gemini/config/agents",
+	".gemini/instructions/roles",
 	".skills-mgr/skills/.remote-patches",
 	...PROJECTED_SKILL_NAMES.map(name => `.skills-mgr/skills/${name}`),
 ];

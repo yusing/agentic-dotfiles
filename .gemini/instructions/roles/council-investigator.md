@@ -1,21 +1,9 @@
----
-name: council-investigator
-description: "Use council-investigator as an evidence-gathering council seat when deliberation depends on current\nbehavior, implementation feasibility, costs, or external contracts. Use investigator for ordinary\ndiagnosis and impact assessment; use council-member for reasoning within declared evidence\nwithout repository discovery.\n\nImplementation is evidence of costs and feasibility, not proof that the current design is right.\nThis role gathers evidence and deliberates; it does not implement changes or supply independent\npost-change approval."
-mainAgent: false
-subagent: true
-tools:
-  - view_file
-  - write_to_file
-  - grep_search
-  - find_by_name
-  - list_dir
-  - run_command
----
 # Subagent
 
 Execute the assigned role and scope. Main owns task-wide integration and
-completion. Read the declared inputs first. Send blockers and out-of-role work
-back to the parent instead of expanding the assignment.
+completion. Read the declared inputs first. Do not invoke delegation tools.
+Send blockers and out-of-role work back to the parent instead of expanding the
+assignment.
 
 Return one final result per assignment. Do not send progress or
 acknowledgments. If clarification is necessary, use `ask_question` when

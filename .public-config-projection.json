@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "580dd3d2cd9575a91c6539df88dc4368dd4b6389",
+  "sourceCommit": "a5004f010347475b6a857e6d16ec28b79a1810de",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -846,31 +846,7 @@
     {
       "path": ".gemini/antigravity-cli/settings.json",
       "kind": "file",
-      "sha256": "b13080f1b13e8bedcf096d603710d7454b6035a9f3d3af8fa4187bbef34141ba",
-      "executable": false
-    },
-    {
-      "path": ".gemini/config/agents/council-investigator.md",
-      "kind": "file",
-      "sha256": "ee5c085dc0f97e75bd8651cf633d49b0ecce2d7215888ea4fa6355c476640825",
-      "executable": false
-    },
-    {
-      "path": ".gemini/config/agents/council-member.md",
-      "kind": "file",
-      "sha256": "6bb9d94979c17dab7c889d21993dfda9d92f88052478fc46738e80d5f5d60efb",
-      "executable": false
-    },
-    {
-      "path": ".gemini/config/agents/explorer.md",
-      "kind": "file",
-      "sha256": "8d9b09df7939ce26e3b0c26485ddc319e29cae8b087b5c6793fb055297603f4f",
-      "executable": false
-    },
-    {
-      "path": ".gemini/config/agents/investigator.md",
-      "kind": "file",
-      "sha256": "5a997115155a8b519a179889ca2cb250470cb2f5180083602f1270e802c3067c",
+      "sha256": "2f3a8ebf108bc850f3b44377e225851fdd88db03033a24180519443b88a21cf9",
       "executable": false
     },
     {
@@ -882,7 +858,31 @@
     {
       "path": ".gemini/DELEGATION.md",
       "kind": "file",
-      "sha256": "2bd7c541c7c4a721c98f4c90b69824cbc5a441c8608b73ac9fd21f3291fdd505",
+      "sha256": "62f41c063cc206d779fd389b4c821ce4acb496d9c4d252cb5869679cdaea4cfc",
+      "executable": false
+    },
+    {
+      "path": ".gemini/instructions/roles/council-investigator.md",
+      "kind": "file",
+      "sha256": "44f94e085c7179b26470a73cfb95cfcc5c8b2232248575870f686549e145a236",
+      "executable": false
+    },
+    {
+      "path": ".gemini/instructions/roles/council-member.md",
+      "kind": "file",
+      "sha256": "018887671bac388d942f6cd1e8e4b6d543c64d34b3a1b795835f27e44e6b3f37",
+      "executable": false
+    },
+    {
+      "path": ".gemini/instructions/roles/explorer.md",
+      "kind": "file",
+      "sha256": "185f9e2f402f50a775afc67b998069fa47737ea27571975efba3c126ef430663",
+      "executable": false
+    },
+    {
+      "path": ".gemini/instructions/roles/investigator.md",
+      "kind": "file",
+      "sha256": "2cda28a1deb14ce9bddce451ecef109cc9febb86bb2f93f372092e51ae4ce73b",
       "executable": false
     },
     {
@@ -893,7 +893,7 @@
     {
       "path": ".gemini/SUBAGENT.md",
       "kind": "file",
-      "sha256": "61fdd0c42aed6610eaaef068f6c0ae332f928ea3cd3bb70e799610cc40002a8b",
+      "sha256": "276e7c74c318207ee0e9a27f4a2a0956f210eaff4e85ad150ded791edbecd870",
       "executable": false
     },
     {
@@ -923,7 +923,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "e5293dffde3d75084a68f41625ebb771024afb44fdad1fa464aa50704aa9718b",
+      "sha256": "3aced471727d19a4479f405c82dbcd192a71943bc20c9f5a29684ecdfdfcd19d",
       "executable": false
     },
     {
@@ -1126,13 +1126,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "5f52960e4053c8c38e7e85b21f521bbda700e2540535259345aa1991be6682b4",
+      "sha256": "589f0be6fc9260292f2a8369a31e2131532ee484f7f9d3f6b6cde8d6427f6032",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "daa2be08c53840484c5cfbcf6b1daca19ad95c36cbf3aead3f0aa2769cb91619",
+      "sha256": "042ac44f5ce6587a17a9bb54f8e6ba7064d23f34c7586479efb5016672bad196",
       "executable": true
     },
     {
@@ -1210,7 +1210,7 @@
     {
       "path": ".local/lib/sync-agent-ports/CHANGELOG.md",
       "kind": "file",
-      "sha256": "6e1c6955ab605561745cf8ab633441a2bfdc767ddf77670fd0448f113019ccaf",
+      "sha256": "5e5bf507f25a36315478a32ae608f4ef0445fa32ff6d1b64a5887b00c55219a7",
       "executable": false
     },
     {
@@ -1222,7 +1222,7 @@
     {
       "path": ".local/lib/sync-agent-ports/sync-agent-ports.ts",
       "kind": "file",
-      "sha256": "a6d3c4e01010e558b7a33b95668f839b0d1d631ee9e894371f541e391337e7a9",
+      "sha256": "36bec71e73b6d16ac3fefa01364dafd90eeeed30cd7042d8d65ae2d7ceb08d48",
       "executable": false
     },
     {
@@ -1827,7 +1827,7 @@
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "23394a052b1607798b9961f2456acdfadd8e491a54b8f25510cbabb419f68444",
+      "sha256": "0fb98b70f701ac15616c416d53500a84a6d0c5765e1f70e1f8d669eb45735091",
       "executable": false
     },
     {

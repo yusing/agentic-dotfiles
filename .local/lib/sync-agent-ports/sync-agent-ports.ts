@@ -2,7 +2,7 @@ import { parse } from "smol-toml";
 import { chmodSync, closeSync, existsSync, fsyncSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-export const VERSION = "2.3.0";
+export const VERSION = "2.4.0";
 const READ_TOOLS = "Read, Grep, Glob, Bash, Write, TodoWrite";
 const CLAUDE_METADATA: Record<string, { color: string; tools: string }> = {
   "council-investigator": { color: "yellow", tools: READ_TOOLS },
@@ -54,7 +54,7 @@ export type Client = "claude" | "kilo" | "agy" | "devin";
 const PORTS = {
   claude: { label: "Claude", directory: ".claude/agents" },
   kilo: { label: "Kilo", directory: ".config/kilo/agent" },
-  agy: { label: "Antigravity", directory: ".gemini/config/agents" },
+  agy: { label: "Antigravity", directory: ".gemini/instructions/roles" },
   devin: { label: "Devin", directory: ".config/devin/agents" },
 };
 
@@ -86,8 +86,15 @@ export function renderRole(
     throw new Error(`${role}: Codex role must leave model and effort to the spawning agent`);
   }
 
-  const fields = ["---", `description: ${JSON.stringify(config.description.trim())}`];
   let body = adaptText(config.developer_instructions);
+  if (client === "agy") {
+    if (!options.subagent?.trim()) {
+      throw new Error("Antigravity requires nonempty subagent guidance");
+    }
+    return `${options.subagent.trim()}\n\n${body}\n`;
+  }
+
+  const fields = ["---", `description: ${JSON.stringify(config.description.trim())}`];
   if (client === "kilo") {
     const kilo = KILO_METADATA[role];
     fields.push("mode: subagent");
@@ -107,18 +114,7 @@ export function renderRole(
   } else {
     fields.splice(1, 0, `name: ${role}`);
     const hasShell = metadata.tools.split(", ").includes("Bash");
-    if (client === "agy") {
-      if (!options.subagent?.trim()) {
-        throw new Error("Antigravity requires nonempty subagent guidance");
-      }
-      const tools = ["view_file", "write_to_file"];
-      if (hasShell) {
-        tools.push("grep_search", "find_by_name", "list_dir", "run_command");
-      }
-      fields.push("mainAgent: false", "subagent: true", "tools:",
-        ...tools.map(tool => `  - ${tool}`));
-      body = `${options.subagent.trim()}\n\n${body}`;
-    } else if (client === "devin") {
+    if (client === "devin") {
       if (!options.subagent?.trim()) {
         throw new Error("Devin requires nonempty subagent guidance");
       }
@@ -203,6 +199,7 @@ function atomicWrite(path: string, text: string): void {
 
 export function syncPorts(home: string, client: Client, check: boolean): number {
   const { directory, label } = PORTS[client];
+  const subject = client === "agy" ? "role instructions" : "agent ports";
   const expected = expectedPorts(home, client);
   const output = join(home, directory);
   const extra = roleNames(output, ".md").filter(role =>
@@ -216,12 +213,12 @@ export function syncPorts(home: string, client: Client, check: boolean): number 
     !existsSync(path) || readFileSync(path, "utf8") !== content);
   if (check) {
     if (stale.length || obsoleteCodeStub) {
-      console.log(`${label} agent ports are stale; run sync-agent-ports ${client}:`);
+      console.log(`${label} ${subject} are stale; run sync-agent-ports ${client}:`);
       for (const [path] of stale) console.log(path);
       if (obsoleteCodeStub) console.log(codePath);
       return 1;
     }
-    console.log(`${label} agent ports are current`);
+    console.log(`${label} ${subject} are current`);
     return 0;
   }
   if (stale.length) mkdirSync(output, { recursive: true });
@@ -233,7 +230,7 @@ export function syncPorts(home: string, client: Client, check: boolean): number 
     unlinkSync(codePath);
     console.log(`removed ${codePath}`);
   }
-  if (!stale.length && !obsoleteCodeStub) console.log(`${label} agent ports are already current`);
+  if (!stale.length && !obsoleteCodeStub) console.log(`${label} ${subject} are already current`);
   return 0;
 }
 
