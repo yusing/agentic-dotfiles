@@ -24,8 +24,6 @@ logic, and find dead code.
 
 - Scope queries to affected paths with repeatable `--path <glob>` and use
   `--format json` when filtering output programmatically.
-- Pass `--no-cache` in read-only roles or read-only checkouts so `kagami`
-  does not write `.kagami/cache.json`.
 - Pass `--scip <index>` when a SCIP index is available for compiler-exact
   edges.
 - Verify source before deleting or editing on `Heuristic` edges; dynamic

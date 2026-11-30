@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "ea23d1d9ede6cacaca73cc979179451c01f8f3ee",
+  "sourceCommit": "580dd3d2cd9575a91c6539df88dc4368dd4b6389",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -409,7 +409,7 @@
     {
       "path": ".codex/KAGAMI.md",
       "kind": "file",
-      "sha256": "83895f0578c16573318fc246ce8746276639cb88326d775ac6c537012ed2ae7c",
+      "sha256": "ab29aeb91dfef0d38f8d50a858b6f223ed24d2d1c4c57baa6b59a14c93723ef3",
       "executable": false
     },
     {
