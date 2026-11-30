@@ -35,6 +35,15 @@
   for Claude, and its `--subagent-start` option emits the `SubagentStart` additional-context
   envelope; it is not the command currently registered by Codex.
   `CONTEXT-GROK-HOOK-PORT.md` records Grok's missing subagent-start delivery.
+- Git checkout indexing: `.codex/hooks/bin/xerj_index` starts local XERJ
+  indexing in the background and supplies the checkout's prefix without
+  waiting for results. Prefixes and journals are isolated by checkout path,
+  including linked worktrees. XERJ owns live refresh and watcher locking.
+  If the journal is inside the checkout, as in the home repository, the hook
+  reconciles once per invocation because XERJ refuses to watch that layout.
+  Codex and Claude register it on SessionStart and SubagentStart. Antigravity
+  uses the first workspace on SessionStart; Devin runs it on SessionStart and
+  PostCompaction. Grok and KiloCode do not register it.
 - Tool guards: `.codex/hooks/bin/subagent_exec_guard` implements the container and
   orchestration command boundary for spawned agents, keyed on the event's `agent_type`.
   It has no Codex registration. Claude registers it through Bash-capable role frontmatter,

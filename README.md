@@ -166,10 +166,15 @@ shells (`shell`), host clipboards (`clipboard`), `mosh`, and vendor agent CLIs
 and downloads Playwright's Chromium browser during setup; add `chromium` for
 Linux Chromium system libraries (included in `dev` and `full`) or `webkit` for
 WebKitGTK. When `agent-core` is selected, setup also syncs `skills-mgr` and
-installs the local `xerj` user service (`~/.local/share/xerj/data`). Unselected native packages, Mise tools,
-vendors, and Fish login shell setup are skipped. Helper compilation requires
-both `bun` and `scriptc`. The tracked `.config/mise/config.toml` and
-`mise.lock` keep their full inventory. Package managers still install
+installs the local `xerj` user service (`~/.local/share/xerj/data`). Codex,
+Claude, Antigravity, and Devin hooks index Git checkouts in the background.
+XERJ watches for edits even after the session exits. The home checkout is
+refreshed on session entry because its index journal is inside the checkout.
+XERJ skips hidden paths; use source search for dotfiles.
+Unselected native packages, Mise tools, vendors, and Fish login shell setup
+are skipped. Helper compilation requires both `bun` and `scriptc`.
+The tracked `.config/mise/config.toml` and `mise.lock` keep their full
+inventory. Package managers still install
 dependencies of selected tools. Full upgrades refresh declared Brew,
 Mise, and vendor tools (or only the selected subset when combined with
 `--tools`). Named upgrades accept a Mise identifier or command

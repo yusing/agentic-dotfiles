@@ -4,6 +4,10 @@
       {
         "type": "command",
         "command": "\"$HOME/.codex/hooks/bin/session_start_context\" --antigravity"
+      },
+      {
+        "type": "command",
+        "command": "\"$HOME/.codex/hooks/bin/xerj_index\" --antigravity"
       }
     ]
   }

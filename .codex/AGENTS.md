@@ -93,12 +93,12 @@ Instruction-file triggers:
 
 ## Codebase navigation
 
-Use XERJ for codebase navigation when a project is indexed: `xerj search "<query>" --prefix <name>`
-for ranked code passages, `xerj def "<symbol>" --prefix <name>` for definitions, `xerj status --prefix <name>`
-to check index freshness, and `xerj autoindex map --prefix <name>` for a data map (omit `--prefix` for
-the default `ax` prefix). Verify relevant source before editing; search hits are navigation hints, not
-complete caller coverage. If a repo is not indexed or the index is stale, fall back to targeted source
-search or refresh it with `xerj autoindex <folder> --prefix <name>`.
+Use XERJ when a current index is available for the checkout. Use the prefix
+reported by the session hook, or find the checkout in `xerj autoindex map`
+without a folder. With that prefix, use `xerj search` for code passages,
+`xerj def` for definitions, and `xerj status` for freshness. Verify relevant
+source before editing. If the index is missing, stale, or unavailable, use
+targeted source search. Hooks build and refresh indexes; agents only query them.
 
 ## Skills and tools
 

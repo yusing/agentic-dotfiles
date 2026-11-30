@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.48";
+export const VERSION = "1.3.49";
 
 type TreeEntry = {
 	mode: string;
@@ -176,6 +176,8 @@ const EXACT_PATHS = new Set([
 	".codex/hooks/skills_mgr_inventory.changelog.md",
 	".codex/hooks/subagent_exec_guard.ts",
 	".codex/hooks/subagent_exec_guard.changelog.md",
+	".codex/hooks/xerj_index.ts",
+	".codex/hooks/xerj_index.changelog.md",
 	".codex/hooks/lib/hook_response.ts",
 	".codex/hooks/lib/hook_response.changelog.md",
 	".codex/hooks/lib/hook_runtime.ts",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.49
+
+Publish the XERJ session hook and its build inputs.
+
 ## 1.3.48
 
 Stop publishing the retired `graphify_update` hook and `graphify-report` helper.

@@ -79,6 +79,8 @@ __pycache__
 !/.codex/hooks/skills_mgr_inventory.ts
 !/.codex/hooks/subagent_exec_guard.changelog.md
 !/.codex/hooks/subagent_exec_guard.ts
+!/.codex/hooks/xerj_index.changelog.md
+!/.codex/hooks/xerj_index.ts
 !/.codex/IMPLEMENTATION.md
 !/.codex/INSTRUCTION-AUTHORING.md
 !/.codex/MAIN.md

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+Build the `xerj_index` session hook.
+
 ## 1.1.2
 
 Stop building the retired `graphify_update` hook and `graphify-report` helper.

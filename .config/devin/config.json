@@ -59,6 +59,11 @@
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/session_start_context --devin",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/xerj_index --devin",
+            "timeout": 5
           }
         ]
       }
@@ -71,6 +76,11 @@
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/session_start_context --devin",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/xerj_index --devin",
+            "timeout": 5
           }
         ]
       }
