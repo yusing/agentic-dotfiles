@@ -195,6 +195,32 @@ checksum_source = "mise-versions"
 url = "https://github.com/tonistiigi/binfmt/releases/download/deploy/v10.2.3-68/binfmt_linux-amd64.tar.gz"
 url_api = "https://api.github.com/repos/tonistiigi/binfmt/releases/assets/441599094"
 
+[[tools."github:xerj-org/xerj"]]
+version = "1.0.0-rc.105"
+backend = "github:xerj-org/xerj"
+specifiers = ["latest"]
+
+[tools."github:xerj-org/xerj".options]
+matching_regex = '^xerj-.*-(aarch64|x86_64)-(unknown-linux-musl|apple-darwin)\.tar\.gz$'
+
+[tools."github:xerj-org/xerj"."platforms.linux-arm64"]
+checksum = "sha256:691f1bab98cf35ecca1ccc658cec81ffc195e6bb7c363c92c38c11d0bea6c027"
+url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.105/xerj-1.0.0-rc.105-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/785001799"
+provenance = "github-attestations"
+
+[tools."github:xerj-org/xerj"."platforms.linux-x64"]
+checksum = "sha256:52917124e506d9d25eaa0d8386c094f18a599fdd29a17b8c7c0bb2dd9ba21144"
+url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.105/xerj-1.0.0-rc.105-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/785003872"
+provenance = "github-attestations"
+
+[tools."github:xerj-org/xerj"."platforms.macos-arm64"]
+checksum = "sha256:2eb5834b859bdbeef39122f53a260007ec60f444927deddfd0dd7f6451d4ce15"
+url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.105/xerj-1.0.0-rc.105-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/785001672"
+provenance = "github-attestations"
+
 [[tools."github:yusing/skills-mgr"]]
 version = "0.4.2"
 backend = "github:yusing/skills-mgr"
@@ -248,6 +274,11 @@ version = "7.8.40"
 backend = "npm:@kilocode/cli"
 specifiers = ["latest"]
 
+[[tools."npm:@playwright/cli"]]
+version = "0.1.25"
+backend = "npm:@playwright/cli"
+specifiers = ["latest"]
+
 [[tools."npm:@tailwindcss/cli"]]
 version = "4.3.5"
 backend = "npm:@tailwindcss/cli"
@@ -256,11 +287,6 @@ specifiers = ["latest"]
 [[tools."npm:@trunkio/launcher"]]
 version = "1.3.4"
 backend = "npm:@trunkio/launcher"
-specifiers = ["latest"]
-
-[[tools."npm:agent-browser"]]
-version = "0.45.0"
-backend = "npm:agent-browser"
 specifiers = ["latest"]
 
 [[tools."npm:ccstatusline"]]
@@ -297,16 +323,6 @@ specifiers = ["0.4.17"]
 version = "8.4.0"
 backend = "npm:vite"
 specifiers = ["latest"]
-
-[[tools."pipx:graphifyy"]]
-version = "0.9.121"
-backend = "pipx:graphifyy"
-specifiers = ["latest"]
-uv = { path = "locks/pipx-graphifyy/0.9.121~d9f7bf8b", digest = "sha256:de77c6d54bd9ccbaba36520658a5241874b9602396b3eda190573916ce724a87" }
-
-[tools."pipx:graphifyy".options]
-extras = "sql,mcp"
-python = "3.14"
 
 [[tools.python]]
 version = "3.14.10"

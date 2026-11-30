@@ -17,7 +17,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml"]);
 
 class BuildFailure {
@@ -267,7 +267,6 @@ function main(): void {
     "go_quality",
     "ledger_stop_gate",
     "capture_result_gate",
-    "graphify_update",
     "devin_work_sync",
   ]) {
     compileHook(join(codexHooks, `${name}.ts`), codexBin);
@@ -296,7 +295,6 @@ function main(): void {
   }
   for (const [directory, name] of [
     ["plane", "plane"],
-    ["graphify-report", "graphify-report"],
     ["claude-config-helper", "claude-config-helper"],
     ["patch-bitwarden-cli-fast-exit", "patch-bitwarden-cli-fast-exit"],
     ["svn-merge", "svn-merge"],

@@ -1,15 +1,6 @@
 {
   "schema_revision": 3,
   "skills": {
-    "agent-browser": {
-      "enabled": true,
-      "remote": {
-        "provider": "skills.sh",
-        "id": "vercel-labs/agent-browser/agent-browser",
-        "name": "agent-browser",
-        "locator": "vercel-labs/agent-browser/agent-browser"
-      }
-    },
     "archify": {
       "enabled": true,
       "remote": {
@@ -141,6 +132,15 @@
     },
     "orchestrate": {
       "enabled": true
+    },
+    "playwright-cli": {
+      "enabled": true,
+      "remote": {
+        "provider": "repository",
+        "id": "https://github.com/microsoft/playwright-cli#playwright-cli",
+        "name": "playwright-cli",
+        "locator": "https://github.com/microsoft/playwright-cli"
+      }
     },
     "postgres-17-18-features": {
       "enabled": "lang postgres"

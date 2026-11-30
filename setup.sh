@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.12.0
+# version: 2.13.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -2310,7 +2310,7 @@ append_tools_spec() {
 # ---------------------------------------------------------------------------
 
 main() {
-  local check_config=0 explicit_config="${SETUP_CONFIG_EXPLICIT:-0}" sbx_path
+  local check_config=0 explicit_config="${SETUP_CONFIG_EXPLICIT:-0}" sbx_path skills_mgr_path pw_path xerj_path
   while [ "$#" -gt 0 ]; do
     case "$1" in
       -h|--help)
@@ -2503,6 +2503,34 @@ main() {
     if ! sbx_path="$(mise_tool_path github:docker/sbx-releases sbx)" ||
        ! "$sbx_path" --cloud setup ssh </dev/null; then
       warn "Docker Sandboxes cloud SSH setup failed; retry with sbx --cloud setup ssh"
+    fi
+  fi
+
+  STEP="sync managed skills"
+  if mise_tool_applies github:yusing/skills-mgr; then
+    info "$STEP"
+    if ! skills_mgr_path="$(mise_tool_path github:yusing/skills-mgr skills-mgr)" ||
+       ! "$skills_mgr_path" sync </dev/null; then
+      warn "managed skill sync failed; retry with skills-mgr sync"
+    fi
+  fi
+
+  STEP="install Playwright Chromium browser"
+  if mise_tool_applies npm:@playwright/cli; then
+    info "$STEP"
+    if ! pw_path="$(mise_tool_path npm:@playwright/cli playwright-cli)" ||
+       ! "$pw_path" install-browser chromium </dev/null; then
+      warn "Playwright Chromium install failed; retry with playwright-cli install-browser chromium"
+    fi
+  fi
+
+  STEP="configure XERJ service"
+  if mise_tool_applies github:xerj-org/xerj; then
+    info "$STEP"
+    if ! xerj_path="$(mise_tool_path github:xerj-org/xerj xerj)" ||
+       { ! "$xerj_path" service status >/dev/null 2>&1 &&
+         ! "$xerj_path" service install --insecure --data-dir "${HOME}/.local/share/xerj/data" </dev/null; }; then
+      warn "XERJ service setup failed; start manually with xerj --detach --insecure --data-dir ~/.local/share/xerj/data"
     fi
   fi
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.13.0
+
+Switch `agent-core` from `pipx:graphifyy` to `github:xerj-org/xerj` and
+`browser` from `npm:agent-browser` to `npm:@playwright/cli`. Run
+`skills-mgr sync`, `playwright-cli install-browser chromium`, and idempotent
+`xerj service install --insecure --data-dir ~/.local/share/xerj/data` during
+setup when their respective tools are selected.
+
 ## 2.12.0
 
 Add the `lean` tool group, which installs Brew's `elan-init` for `elan`,

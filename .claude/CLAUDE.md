@@ -99,12 +99,11 @@ Instruction-file triggers:
 
 ## Codebase navigation
 
-Use Graphify's existing graph: `graphify query "<question>" --budget 1500`,
-`graphify path "<from>" "<to>"`, or `graphify explain "<symbol>"`, run from the root of the
-worktree or submodule being investigated. Verify relevant source before editing; fall back to
-targeted source search if the graph is missing or stale, and do not rebuild during navigation.
-When explicitly refreshing a graph, run `graphify-report --update [PROJECT_ROOT]` (source ignore
-files stay unchanged).
+Use XERJ when a project is indexed: `xerj search "<query>" --prefix <name>` for ranked code
+passages, `xerj def "<symbol>" --prefix <name>` for definitions, `xerj status --prefix <name>`
+to check freshness, and `xerj autoindex map --prefix <name>` for a data map (omit `--prefix` for
+the default `ax` prefix). Verify relevant source before editing; fall back to targeted source
+search if the index is missing or stale, or refresh with `xerj autoindex <folder> --prefix <name>`.
 
 ## Skills and tools
 

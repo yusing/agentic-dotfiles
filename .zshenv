@@ -8,7 +8,7 @@ for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linu
 done
 unset brew_bin
 
-export AGENT_BROWSER_ENGINE=chrome
+export PLAYWRIGHT_MCP_BROWSER=chromium
 
 [[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
 export PATH="$HOME/.local/share/mise/shims:$HOME/go/bin:$HOME/.bun/bin:$HOME/.cargo/bin:$PATH"

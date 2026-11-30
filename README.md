@@ -108,11 +108,11 @@ On Debian and Ubuntu, setup uses Homebrew LLVM, Binutils, and Make for
 selected build groups instead of APT's `build-essential`. APT still supplies
 the host C/C++ headers and runtime libraries needed to link native binaries.
 
-npm packages retain their npm source through Mise, including agent-browser and
+npm packages retain their npm source through Mise, including `@playwright/cli` and
 markdownlint-cli. Bun performs npm installation. Mise also supplies tools
 without a compatible current Brew source, including gh-dash and go-swagger,
-plus pinned scriptc 0.4.10 and Lightpanda 1.0.0. The shells select Chrome as
-agent-browser's default engine.
+plus pinned scriptc 0.4.17, Lightpanda 1.0.0, and XERJ. The shells select Chromium as
+Playwright CLI's default browser (`PLAYWRIGHT_MCP_BROWSER=chromium`).
 
 Brew supplies rustup across platforms. Manage Rust toolchains and targets
 separately with rustup.
@@ -160,12 +160,13 @@ comma-separated tool groups declared in [setup.json](setup.json). Specific
 groups always include `core` (minimal non-interactive Git, search, and CLI
 base). Use `agent` plus language groups (such as `--tools=agent,rust` or
 `--tools=agent,rust,browser`) in headless agent sandboxes to install hooks,
-`skills-mgr`, `graphify`, `scriptc`, and linters while skipping interactive
+`skills-mgr`, `xerj`, `scriptc`, and linters while skipping interactive
 shells (`shell`), host clipboards (`clipboard`), `mosh`, and vendor agent CLIs
-(`agent-clis`). The `browser` group installs agent-browser and Lightpanda,
-not the Linux Chromium libraries. Add `chromium` for those libraries or
-`webkit` for WebKitGTK. To provision local Chrome on x86-64 Ubuntu, run
-`agent-browser install --with-deps`. Unselected native packages, Mise tools,
+(`agent-clis`). The `browser` group installs `playwright-cli` and Lightpanda,
+and downloads Playwright's Chromium browser during setup; add `chromium` for
+Linux Chromium system libraries (included in `dev` and `full`) or `webkit` for
+WebKitGTK. When `agent-core` is selected, setup also syncs `skills-mgr` and
+installs the local `xerj` user service (`~/.local/share/xerj/data`). Unselected native packages, Mise tools,
 vendors, and Fish login shell setup are skipped. Helper compilation requires
 both `bun` and `scriptc`. The tracked `.config/mise/config.toml` and
 `mise.lock` keep their full inventory. Package managers still install
@@ -283,9 +284,8 @@ would overwrite them; unrelated staged changes and staged placeholder edits stay
 automatic placeholder commits. Concurrent maintenance invocations skip
 while a cycle is running; errors go to the scheduler's normal output rather than new log files.
 
-The [agent-browser skill](https://github.com/vercel-labs/agent-browser) covers
-browser automation. Load `agent-browser skills get core` for the installed CLI's
-workflow; `agent-browser skills list` lists its specialized guides.
+The [playwright-cli skill](https://github.com/microsoft/playwright-cli) covers
+browser automation via `playwright-cli`.
 
 ## Adapting the Shell Setup
 

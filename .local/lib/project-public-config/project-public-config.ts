@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.47";
+export const VERSION = "1.3.48";
 
 type TreeEntry = {
 	mode: string;
@@ -168,8 +168,6 @@ const EXACT_PATHS = new Set([
 	".codex/hooks/devin_work_sync.changelog.md",
 	".codex/hooks/go_quality.ts",
 	".codex/hooks/go_quality.changelog.md",
-	".codex/hooks/graphify_update.ts",
-	".codex/hooks/graphify_update.CHANGELOG.md",
 	".codex/hooks/ledger_stop_gate.ts",
 	".codex/hooks/ledger_stop_gate.changelog.md",
 	".codex/hooks/session_start_context.ts",
@@ -272,9 +270,6 @@ const EXACT_PATHS = new Set([
 	".local/lib/scc-prod/scc-prod.ts",
 	".local/lib/scc-prod/git-diffstat.ts",
 	".local/lib/scc-prod/CHANGELOG.md",
-	".local/lib/graphify-report/graphify-report.ts",
-	".local/lib/graphify-report/workspace.ts",
-	".local/lib/graphify-report/CHANGELOG.md",
 	".local/lib/update-oh-my-posh-theme/update-oh-my-posh-theme.ts",
 	".local/lib/update-oh-my-posh-theme/CHANGELOG.md",
 	".local/bin/compile-agent-tools",

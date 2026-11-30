@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+Stop building the retired `graphify_update` hook and `graphify-report` helper.
+
 ## 1.1.1
 
 Resolve Mise compiler shims before fingerprinting and building, avoiding

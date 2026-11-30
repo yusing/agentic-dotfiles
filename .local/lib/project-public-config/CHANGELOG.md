@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.48
+
+Stop publishing the retired `graphify_update` hook and `graphify-report` helper.
+
 ## 1.3.47
 
 Publish the agent port generator's locked TOML parser build inputs.

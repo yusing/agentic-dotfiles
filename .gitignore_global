@@ -13,5 +13,6 @@ RECOVERY.json
 
 **/.claude/settings.local.json
 
-# Generated Graphify graphs, reports, caches, and visualizations.
-graphify-out/
+# Playwright CLI local snapshots and workspace state.
+.playwright/
+.playwright-cli/

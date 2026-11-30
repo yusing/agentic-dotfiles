@@ -93,14 +93,12 @@ Instruction-file triggers:
 
 ## Codebase navigation
 
-Use Graphify's existing graph for codebase navigation: `graphify query "<question>" --budget 1500`,
-`graphify path "<from>" "<to>"`, or `graphify explain "<symbol>"`. Run each command from the root
-of the worktree or submodule being investigated so it uses that checkout's graph, not the
-superproject's or another checkout's graph. Verify relevant source before
-editing; graph edges are navigation hints, not complete caller coverage. If the graph is missing
-or stale, use targeted source search. Do not rebuild as part of navigation. When explicitly refreshing a graph, run
-`graphify-report --update [PROJECT_ROOT]` to apply checkout/workspace scope before extraction
-and regenerate the compact Production/Tests report; source ignore files stay unchanged.
+Use XERJ for codebase navigation when a project is indexed: `xerj search "<query>" --prefix <name>`
+for ranked code passages, `xerj def "<symbol>" --prefix <name>` for definitions, `xerj status --prefix <name>`
+to check index freshness, and `xerj autoindex map --prefix <name>` for a data map (omit `--prefix` for
+the default `ax` prefix). Verify relevant source before editing; search hits are navigation hints, not
+complete caller coverage. If a repo is not indexed or the index is stale, fall back to targeted source
+search or refresh it with `xerj autoindex <folder> --prefix <name>`.
 
 ## Skills and tools
 

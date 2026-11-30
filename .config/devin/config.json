@@ -30,9 +30,10 @@
       "Exec(skills-mgr get)",
       "Exec(skills-mgr run)",
       "Exec(rtk)",
-      "Exec(graphify query)",
-      "Exec(graphify path)",
-      "Exec(graphify explain)"
+      "Exec(xerj search)",
+      "Exec(xerj def)",
+      "Exec(xerj status)",
+      "Exec(xerj autoindex map)"
     ],
     "ask": [
       "Exec(skills-mgr delete)"
@@ -99,16 +100,6 @@
       }
     ],
     "PostToolUse": [
-      {
-        "matcher": "^(exec|edit|write|apply_patch|notebook_edit)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.codex/hooks/bin/graphify_update --devin",
-            "timeout": 600
-          }
-        ]
-      },
       {
         "matcher": "",
         "hooks": [
