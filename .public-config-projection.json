@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "cce842770f1be26ea2a1df2f2d34b25aba586376",
+  "sourceCommit": "6c8e81460c6f38de60b8027018eeac1192b22701",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -266,13 +266,13 @@
     {
       "path": ".codex/hooks/ledger_stop_gate.changelog.md",
       "kind": "file",
-      "sha256": "7007e8392e1ac1174db4b00696251a98259fad15904bd6cc1ef3eca12d79c15b",
+      "sha256": "8836ae78cef61f2cda74d07200714626798712baf0ef89eff3146346aa54daa1",
       "executable": false
     },
     {
       "path": ".codex/hooks/ledger_stop_gate.ts",
       "kind": "file",
-      "sha256": "9288d67275f02fe4fac5069c6fda3df4c44e400a26f8acb8d007ab2052b2248f",
+      "sha256": "0f530ab3f1e07a8bcd4475a349c1a69fc987b5062eca410a19665ee316170f71",
       "executable": false
     },
     {
@@ -470,7 +470,7 @@
     {
       "path": ".codex/TASK-FILE.md",
       "kind": "file",
-      "sha256": "8035eb1e3628dd6c395722a1f1a4a157406dfe01a4558bc8f8b915e4e584fa7f",
+      "sha256": "abe3cd179a2e03b511209e4b31ee56792d31c7ad412e2baff6750278900027f0",
       "executable": false
     },
     {

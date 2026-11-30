@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.0
+
+Reject task files with more than one `active` line so queued or unstarted
+lines stay `pending` and `active` identifies the single outcome currently in
+progress.
+
 ## 3.2.0
 
 Recheck task files on every stop, including stops during hook-driven

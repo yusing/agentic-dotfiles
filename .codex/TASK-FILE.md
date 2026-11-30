@@ -15,7 +15,10 @@ worktree and artifact paths, unpublished commits, and running delegates; omit it
 Each `lines` entry
 `{"id": "L1", "outcome": "...", "source": "...", "status": "pending", "evidence": "..."}` is one
 observable outcome, listed in delivery order and citing the user's words, a project document, or a
-tracker item. A line has no other fields. Statuses are `pending`, `active`, `blocked`, and `done`.
+tracker item. A line has no other fields. Statuses are `pending`, `active`, `blocked`, and `done`:
+new and queued lines start `pending`; at most one line may be `active` at a time (the outcome in
+progress right now); finish, block, or return the active line to `pending` before activating the
+next.
 `evidence` is required once a line is `done` or `blocked`: the check or observation that proved
 the outcome, or the reason it stopped.
 

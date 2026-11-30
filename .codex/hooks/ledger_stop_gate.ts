@@ -4,7 +4,7 @@ import * as path from "path";
 import { handleVersion, isRecord, readEvent, runMain, writeJson } from "./lib/hook_runtime.ts";
 import { eventSessionId } from "./lib/session_scope.ts";
 
-export const VERSION = "3.2.0";
+export const VERSION = "3.3.0";
 // Task files live outside repositories, where the Herdr Work pane's watcher
 // reads them. Agents address theirs with $CODEX_SESSION_ID, the root session id
 // that hooks receive as session_id; extra tasks in one session add -2, -3, ...
@@ -71,6 +71,7 @@ function problems(task: Record<string, unknown>): string[] {
   const extraLineFields: string[] = [];
   const unsourced: string[] = [];
   const unevidenced: string[] = [];
+  const active: string[] = [];
   lines.forEach((line: unknown, index: number) => {
     const label = entryLabel(line, index);
     if (!isRecord(line) || !nonEmpty(line.id) || !nonEmpty(line.outcome) || !STATUSES.includes(line.status as string)) {
@@ -86,6 +87,9 @@ function problems(task: Record<string, unknown>): string[] {
     }
     if ((line.status === "done" || line.status === "blocked") && !nonEmpty(line.evidence)) {
       unevidenced.push(label);
+    }
+    if (line.status === "active") {
+      active.push(label);
     }
   });
   if (malformed.length > 0) {
@@ -109,6 +113,12 @@ function problems(task: Record<string, unknown>): string[] {
     found.push(
       `lines ${unevidenced.join(", ")} are done or blocked without "evidence". Record the check or ` +
         "observation that proved the outcome, or the reason it stopped, or set the status the evidence supports",
+    );
+  }
+  if (active.length > 1) {
+    found.push(
+      `lines ${active.join(", ")} are all "active". Keep at most one line "active" for the ` +
+        'outcome currently in progress and set queued or unstarted lines to "pending"',
     );
   }
   return found;
