@@ -59,8 +59,6 @@ __pycache__
 !/.codex/hooks/devin_work_sync.ts
 !/.codex/hooks/go_quality.changelog.md
 !/.codex/hooks/go_quality.ts
-!/.codex/hooks/graphify_update.CHANGELOG.md
-!/.codex/hooks/graphify_update.ts
 !/.codex/hooks/ledger_stop_gate.changelog.md
 !/.codex/hooks/ledger_stop_gate.ts
 !/.codex/hooks/lib/
@@ -259,10 +257,6 @@ __pycache__
 !/.local/lib/disk-clean/go-cache.ts
 !/.local/lib/disk-clean/README.md
 !/.local/lib/disk-clean/rust-cache.ts
-!/.local/lib/graphify-report/
-!/.local/lib/graphify-report/CHANGELOG.md
-!/.local/lib/graphify-report/graphify-report.ts
-!/.local/lib/graphify-report/workspace.ts
 !/.local/lib/project-public-config/
 !/.local/lib/project-public-config/CHANGELOG.md
 !/.local/lib/project-public-config/project-public-config.ts

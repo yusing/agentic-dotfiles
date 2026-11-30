@@ -56,8 +56,7 @@ Keep Markdown lines in user-facing responses and files under 80 rendered charact
 labels, not destinations. Agent-to-agent messages are exempt. Use conventional punctuation, not em
 dashes.
 
-Reuse current reads. After compaction, reload only guidance unfinished work needs whose complete
-text is absent; a path or summary does not supply it.
+Reuse current reads. Do not treat a path or summary as a substitute for missing complete guidance.
 
 Write deliverables for readers without session history. Include conversation text only when supplied
 for that deliverable. Keep private resources, session identifiers, and credentials out of repository

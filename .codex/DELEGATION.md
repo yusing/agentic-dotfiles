@@ -27,8 +27,7 @@ touch invites the recipient to build machinery for them.
 Include what has changed so far and distinguish the changes for this spawn or follow-up.
 Omit earlier change context only when the recipient already retains it.
 Brief review, audit, or diagnosis with scope, questions, and the ledger, without the approach,
-suspected findings, or expected conclusions. Use a `fork_turns="none"` brief with complete task
-context.
+suspected findings, or expected conclusions. Use a fresh-context brief with complete task context.
 
 Native roles own workflows; `MODEL-ROUTING.md` owns model and effort selection.
 The harness supplies shared instructions and discovers project guidance for the recipient.

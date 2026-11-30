@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "263ebe43c8525f060f2bcfd58f314150178c79bf",
+  "sourceCommit": "3036e138d4a3256f13c12fcdd43608b7a4d5d567",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -158,7 +158,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "129dd8f371468602dc5517ec6f7e19c25f0c140f80b219fc41e98f793c588322",
+      "sha256": "08064705436d8725b90ae711c4c91fdac23bc70bbd425d9ba5cfe31244396f6b",
       "executable": false
     },
     {
@@ -212,7 +212,7 @@
     {
       "path": ".codex/DELEGATION.md",
       "kind": "file",
-      "sha256": "d4bcb959e768d619fa0cf3e65f23dd0ce3a149d1c31cacef9ff92e7896515fb1",
+      "sha256": "103569b8353c06fa67b50ad3b729d0409e927bbe73151244489d23595518cd31",
       "executable": false
     },
     {
@@ -291,18 +291,6 @@
       "path": ".codex/hooks/go_quality.ts",
       "kind": "file",
       "sha256": "007d31455e03d5e200b1d60da8856d3012f4c2ba1d5910b03cf7c98045453b28",
-      "executable": false
-    },
-    {
-      "path": ".codex/hooks/graphify_update.CHANGELOG.md",
-      "kind": "file",
-      "sha256": "d7a76d27b111115284295f1ebf1bdeed6f4e5d7cb8f5caa70d4440ee2faa612d",
-      "executable": false
-    },
-    {
-      "path": ".codex/hooks/graphify_update.ts",
-      "kind": "file",
-      "sha256": "717788ecb6f1363e0ed0cf27f74b0c7de01c847b2594023a47f7f96263bd526b",
       "executable": false
     },
     {
@@ -1002,7 +990,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "f4fd4bbf9e4531fadb15bd7798ac95537f1fb81f4f2572cba45fc92b26666951",
+      "sha256": "6c396642785e546501f9da32c5eed74ba19cd21b4a23e478c543edf4dcfeb4a2",
       "executable": false
     },
     {
@@ -1200,24 +1188,6 @@
       "path": ".local/lib/disk-clean/rust-cache.ts",
       "kind": "file",
       "sha256": "3133a85dab5cb55b9122a8b27cf640318f895aea1b95796209b37dbb466f7002",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/graphify-report/CHANGELOG.md",
-      "kind": "file",
-      "sha256": "d5bc581587e8f009d237f1c597db08f173a6a024a47daef5689cd74f03a4768b",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/graphify-report/graphify-report.ts",
-      "kind": "file",
-      "sha256": "29a307067fae21d3e74df883f39f2a198e72f5082953e45d6f2cee476152a54d",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/graphify-report/workspace.ts",
-      "kind": "file",
-      "sha256": "7e57626f8668c2a37b400c20b0a2b544ed84fb442e9fbc47edf9202b835cb331",
       "executable": false
     },
     {
