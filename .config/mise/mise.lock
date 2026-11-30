@@ -164,6 +164,7 @@ url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/80
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
 checksum = "sha256:bffa411a9e62f35b86308cbe71dd800c63c9f66cab551df5c77ef80261e58e06"
+checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kagami/releases/download/v0.4.0/kagami-v0.4.0-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/804612291"
 
@@ -186,6 +187,7 @@ url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/80
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-x64"]
 checksum = "sha256:f9382f31850a089a91d7ea1ea14316d6f80b163ae76169cad459de8502b529ac"
+checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kantei/releases/download/v0.5.1/kantei-v0.5.1-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/805083637"
 
