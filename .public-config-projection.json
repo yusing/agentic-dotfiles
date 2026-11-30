@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "0a120d85ef5581c017db436b62445e3a05012ad6",
+  "sourceCommit": "9dea9a58813a5b641dc93a1ac02d7e905864a0f2",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -827,15 +827,15 @@
       "executable": false
     },
     {
-      "path": ".config/mise/locks/pipx-graphifyy/0.9.120~d9f7bf8b/pyproject.toml",
+      "path": ".config/mise/locks/pipx-graphifyy/0.9.121~d9f7bf8b/pyproject.toml",
       "kind": "file",
-      "sha256": "8d6545930c00dff54cb485730385a9e7277ab38efd778f05e106f99a8bbfd3e6",
+      "sha256": "859a22c04f714a5bed6e234abf071828e32e46c25e9fc85a35a438a96659c4f1",
       "executable": false
     },
     {
-      "path": ".config/mise/locks/pipx-graphifyy/0.9.120~d9f7bf8b/uv.lock",
+      "path": ".config/mise/locks/pipx-graphifyy/0.9.121~d9f7bf8b/uv.lock",
       "kind": "file",
-      "sha256": "201ecf1a932debc5fd0bdc255a80a6fd331e68de9052b4c2e42dfbe94f9aecc9",
+      "sha256": "de77c6d54bd9ccbaba36520658a5241874b9602396b3eda190573916ce724a87",
       "executable": false
     },
     {
@@ -990,7 +990,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "6c396642785e546501f9da32c5eed74ba19cd21b4a23e478c543edf4dcfeb4a2",
+      "sha256": "aa2429bc915e501c38d921c22381f8da5c6962e607fd8b8d93d7b50cbc72ba98",
       "executable": false
     },
     {
