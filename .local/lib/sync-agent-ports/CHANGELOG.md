@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0
+
+- Retire `review-correctness`, `review-simplify`, and `ui-reviewer` role metadata (replaced by `kantei` in `FINISHING.md`).
+
 ## 2.2.1
 
 Build with scriptc and parse role TOML using the locked smol-toml dependency.

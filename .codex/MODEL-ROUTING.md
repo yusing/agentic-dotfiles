@@ -27,8 +27,6 @@ Role starting points, adjusted by the table above for the assignment's difficult
 |---|---|---|
 | explorer | gpt-6.1-terra | xhigh |
 | investigator | gpt-6.2-sol | high |
-| review-correctness, review-simplify | gpt-6.2-sol | high |
-| ui-reviewer | gpt-6.2-astra | high |
 
 Adjustment rules:
 - Retrieve missing evidence and resolve tool/environment failures before escalating.

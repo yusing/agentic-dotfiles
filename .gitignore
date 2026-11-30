@@ -13,9 +13,6 @@ __pycache__
 !/.claude/agents/council-member.md
 !/.claude/agents/explorer.md
 !/.claude/agents/investigator.md
-!/.claude/agents/review-correctness.md
-!/.claude/agents/review-simplify.md
-!/.claude/agents/ui-reviewer.md
 !/.claude/CLAUDE.md
 !/.claude/instructions/
 !/.claude/instructions/DELEGATION.md
@@ -40,9 +37,6 @@ __pycache__
 !/.codex/agents/council-member.toml
 !/.codex/agents/explorer.toml
 !/.codex/agents/investigator.toml
-!/.codex/agents/review-correctness.toml
-!/.codex/agents/review-simplify.toml
-!/.codex/agents/ui-reviewer.toml
 !/.codex/config.toml
 !/.codex/DELEGATION.md
 !/.codex/DOCS.md
@@ -114,9 +108,6 @@ __pycache__
 !/.config/devin/agents/council-member.md
 !/.config/devin/agents/explorer.md
 !/.config/devin/agents/investigator.md
-!/.config/devin/agents/review-correctness.md
-!/.config/devin/agents/review-simplify.md
-!/.config/devin/agents/ui-reviewer.md
 !/.config/devin/config.json
 !/.config/devin/DELEGATION.md
 !/.config/devin/MAIN.md
@@ -161,9 +152,6 @@ __pycache__
 !/.config/kilo/agent/investigator.md
 !/.config/kilo/agent/orchestrator.md
 !/.config/kilo/agent/plan.md
-!/.config/kilo/agent/review-correctness.md
-!/.config/kilo/agent/review-simplify.md
-!/.config/kilo/agent/ui-reviewer.md
 !/.config/lazygit/
 !/.config/lazygit/config.yml
 !/.config/micro/
@@ -200,9 +188,6 @@ __pycache__
 !/.gemini/config/agents/council-member.md
 !/.gemini/config/agents/explorer.md
 !/.gemini/config/agents/investigator.md
-!/.gemini/config/agents/review-correctness.md
-!/.gemini/config/agents/review-simplify.md
-!/.gemini/config/agents/ui-reviewer.md
 !/.gemini/config/hooks.json
 !/.gemini/DELEGATION.md
 !/.gemini/MAIN.md

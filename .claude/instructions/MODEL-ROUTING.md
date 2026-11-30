@@ -21,7 +21,6 @@ Role starting points, adjusted for the assignment's difficulty:
 |---|---|---|
 | explorer | sonnet | high |
 | investigator | opus | medium |
-| review-correctness, review-simplify, ui-reviewer | opus | high |
 
 Retrieve missing evidence and resolve tool or environment failures before escalating. Raise effort
 when the approach is sound but reasoning or verification is insufficient; switch from Sonnet to

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "7714d9047b83b7e4c57702af8c22cf7ed495b1e4",
+  "sourceCommit": "9f9cd09af75ea158818d207ef24d48668b2518a6",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -51,24 +51,6 @@
       "executable": false
     },
     {
-      "path": ".claude/agents/review-correctness.md",
-      "kind": "file",
-      "sha256": "cb13110b1c41ced982c0a54a193d84e61437e9e615502a832e6d197e0dad1bae",
-      "executable": false
-    },
-    {
-      "path": ".claude/agents/review-simplify.md",
-      "kind": "file",
-      "sha256": "db9f0a5938dd8c410b731325f91d94b0a20e0c625ae3191b191154bd3c56cb74",
-      "executable": false
-    },
-    {
-      "path": ".claude/agents/ui-reviewer.md",
-      "kind": "file",
-      "sha256": "334c6d22aa480eb0ca64d1644fef034979e5e9595a21de925d389bf8e82aabae",
-      "executable": false
-    },
-    {
       "path": ".claude/CLAUDE.md",
       "kind": "file",
       "sha256": "077efcdac5669c148bf273937e6d71b52af1ce506bf795d85f80750c1951fb5a",
@@ -87,8 +69,9 @@
     },
     {
       "path": ".claude/instructions/FINISHING.md",
-      "kind": "symlink",
-      "target": "../../.codex/FINISHING.md"
+      "kind": "file",
+      "sha256": "b24cb41a4ed20744a0e1a54325bce1934815c4ffffd0aaacf39cac5df016db60",
+      "executable": false
     },
     {
       "path": ".claude/instructions/FRONTEND.md",
@@ -119,7 +102,7 @@
     {
       "path": ".claude/instructions/MODEL-ROUTING.md",
       "kind": "file",
-      "sha256": "b85fe5dc94c02f18ad42f9474ebf8f41721bf17ac3dfdb3df49118325b042fc6",
+      "sha256": "0dacdc3c51a44e1189d09c2a281a6f9a23562cad1af8287954dcf8b04f8d27f5",
       "executable": false
     },
     {
@@ -186,24 +169,6 @@
       "executable": false
     },
     {
-      "path": ".codex/agents/review-correctness.toml",
-      "kind": "file",
-      "sha256": "9e0029c5229bc83db89ca6c6dc90b84e99d754d112ab1c39187d23b5b9131925",
-      "executable": false
-    },
-    {
-      "path": ".codex/agents/review-simplify.toml",
-      "kind": "file",
-      "sha256": "76a09af4a3806e9bce76659540aac0986a16d6d7d5b2b3b1f2caaa9b899034fb",
-      "executable": false
-    },
-    {
-      "path": ".codex/agents/ui-reviewer.toml",
-      "kind": "file",
-      "sha256": "8caa14cd4f5cd9a1dbfd71fc456296e2a8364ecfd66ff7c10135b546f477b904",
-      "executable": false
-    },
-    {
       "path": ".codex/config.toml",
       "kind": "file",
       "sha256": "c83eee202c92d96cd737e494abaea98e9950d9f1ed8cc5587ecd5ce59dcdac2c",
@@ -224,7 +189,7 @@
     {
       "path": ".codex/FINISHING.md",
       "kind": "file",
-      "sha256": "16f4f0be2b3c2147747c84113a085f3b4a82fc18f8cfe827010f9ca608ea7286",
+      "sha256": "b24cb41a4ed20744a0e1a54325bce1934815c4ffffd0aaacf39cac5df016db60",
       "executable": false
     },
     {
@@ -440,7 +405,7 @@
     {
       "path": ".codex/MODEL-ROUTING.md",
       "kind": "file",
-      "sha256": "198724d40495981f0640f649d6011da18cd2b665d6bdd76264c65d69fde0d8d1",
+      "sha256": "24ed0e571dfa0567d43d2f807bafbce5fa850733bf7f7bd79b8439ffa4a193dc",
       "executable": false
     },
     {
@@ -549,24 +514,6 @@
       "path": ".config/devin/agents/investigator.md",
       "kind": "file",
       "sha256": "add026fc92e43303f38086b89938eedb5d20c432905fc1a3d911254b37296b59",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/agents/review-correctness.md",
-      "kind": "file",
-      "sha256": "9d64c1b6d24e493a0c0c2bcbca270416a60ba86b0ab55083417bbdc66a5a6518",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/agents/review-simplify.md",
-      "kind": "file",
-      "sha256": "c682b31b3500a40618648bbd2a9ac7a8cb2f3b25d755522b4b7fae96fdbca602",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/agents/ui-reviewer.md",
-      "kind": "file",
-      "sha256": "b8c1d487499322aae2557866a1269c98c691e8ed3936aaa8f08fae122cfc989c",
       "executable": false
     },
     {
@@ -767,24 +714,6 @@
       "executable": false
     },
     {
-      "path": ".config/kilo/agent/review-correctness.md",
-      "kind": "file",
-      "sha256": "d800eb5d53ff1f08e8d5e42a6e35ecdfb09717d447f63a45017bcaef956540ff",
-      "executable": false
-    },
-    {
-      "path": ".config/kilo/agent/review-simplify.md",
-      "kind": "file",
-      "sha256": "94c44b95a9d718b55db32754b7587cc740c52ad1647b410ec1bb961a78a2a5db",
-      "executable": false
-    },
-    {
-      "path": ".config/kilo/agent/ui-reviewer.md",
-      "kind": "file",
-      "sha256": "39dcdc4e1e24eb75d8d950bcd3e87ee926115da0f62e1132d1325b801013da8c",
-      "executable": false
-    },
-    {
       "path": ".config/lazygit/config.yml",
       "kind": "file",
       "sha256": "5ce741546dd85fa7529ce91279de67d4e72acac0fe3bc012637a355587f49ae5",
@@ -841,7 +770,7 @@
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "9d17eca530b57ee15de470d0869329f5775b4cb800156d7fe934e0b27c935ce4",
+      "sha256": "f7ec623e70fdddd95525f99ac2f13ab5f42943f35a168e01b04ffd2e11574930",
       "executable": false
     },
     {
@@ -923,24 +852,6 @@
       "executable": false
     },
     {
-      "path": ".gemini/config/agents/review-correctness.md",
-      "kind": "file",
-      "sha256": "13e84d9f8b537a6a698dafc10240df8ca305a35da05affb6cd7cadd6a425027a",
-      "executable": false
-    },
-    {
-      "path": ".gemini/config/agents/review-simplify.md",
-      "kind": "file",
-      "sha256": "686287682f331e7e81c00d2b7cd029bf4d58a80c13a8d3df0cb5352a77e2d39a",
-      "executable": false
-    },
-    {
-      "path": ".gemini/config/agents/ui-reviewer.md",
-      "kind": "file",
-      "sha256": "c7f2f7ae1e7f420b1c12edd9b2db9a1bc7f9eb31b3ee774c45facaa53a6c2c6d",
-      "executable": false
-    },
-    {
       "path": ".gemini/config/hooks.json",
       "kind": "file",
       "sha256": "0384877f2a5465179b3f374ca8ab6f5629c3060cc6dcc0c7b0a9c06ee5a5265c",
@@ -990,7 +901,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "adf615e69c9aa60cd6b1c5a430656a55fd6d26251fb09ec3bafe4e6ddcd97ef8",
+      "sha256": "0a715a5906344c5ccd0ebc7bbebcaa4b39a69da5fa4b4b929c8df7e658007eae",
       "executable": false
     },
     {
@@ -1277,7 +1188,7 @@
     {
       "path": ".local/lib/sync-agent-ports/CHANGELOG.md",
       "kind": "file",
-      "sha256": "736d7cd72be046e958552aa32698bcc690c1f7c148c35ea5224f75d923240e15",
+      "sha256": "6e1c6955ab605561745cf8ab633441a2bfdc767ddf77670fd0448f113019ccaf",
       "executable": false
     },
     {
@@ -1289,7 +1200,7 @@
     {
       "path": ".local/lib/sync-agent-ports/sync-agent-ports.ts",
       "kind": "file",
-      "sha256": "1a6be1b1125040aa620233a6057b75998e4e1be626125c426beba64949d3c33b",
+      "sha256": "a6d3c4e01010e558b7a33b95668f839b0d1d631ee9e894371f541e391337e7a9",
       "executable": false
     },
     {
@@ -1894,7 +1805,7 @@
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "9860e3022b443cf133ff3be9407842d72b1388ccd2968368d989b714fa3c1f46",
+      "sha256": "0b33923b5e13b8495cd8c770f9b240317a7d15e3f804d8947f2dc67e082d7f95",
       "executable": false
     },
     {

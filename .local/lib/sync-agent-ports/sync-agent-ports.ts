@@ -2,16 +2,13 @@ import { parse } from "smol-toml";
 import { chmodSync, closeSync, existsSync, fsyncSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-export const VERSION = "2.2.1";
+export const VERSION = "2.3.0";
 const READ_TOOLS = "Read, Grep, Glob, Bash, Write, TodoWrite";
 const CLAUDE_METADATA: Record<string, { color: string; tools: string }> = {
   "council-investigator": { color: "yellow", tools: READ_TOOLS },
   "council-member": { color: "orange", tools: "Read, Write, TodoWrite" },
   explorer: { color: "pink", tools: READ_TOOLS },
   investigator: { color: "cyan", tools: READ_TOOLS },
-  "review-correctness": { color: "red", tools: READ_TOOLS },
-  "review-simplify": { color: "green", tools: READ_TOOLS },
-  "ui-reviewer": { color: "purple", tools: READ_TOOLS },
 };
 
 export const BUILTIN_ROLES = [
@@ -30,18 +27,12 @@ const KILO_METADATA: Record<string, { color: string; model: string; variant?: st
   "council-member": { model: "inherit", color: "#F97316", permission: { bash: "deny", edit: "deny", task: "deny" } },
   explorer: { model: "kilo/openai/gpt-6.1-terra", variant: "xhigh", color: "#EC4899", permission: READ_PERMISSION },
   investigator: { model: "kilo/openai/gpt-6.2-sol", variant: "high", color: "#06B6D4", permission: READ_PERMISSION },
-  "review-correctness": { model: "kilo/openai/gpt-6.2-sol", variant: "high", color: "#EF4444", permission: READ_PERMISSION },
-  "review-simplify": { model: "kilo/openai/gpt-6.2-sol", variant: "high", color: "#22C55E", permission: READ_PERMISSION },
-  "ui-reviewer": { model: "kilo/openai/gpt-6.2-astra", variant: "high", color: "#A855F7", permission: READ_PERMISSION },
 };
 const DEVIN_METADATA: Record<string, { model: string }> = {
   "council-investigator": { model: "gpt-6-2-astra-high" },
   "council-member": { model: "claude-fable-5-2-high" },
   explorer: { model: "swe-2-high" },
   investigator: { model: "gpt-6-2-sol-high" },
-  "review-correctness": { model: "gpt-6-2-astra-high" },
-  "review-simplify": { model: "claude-opus-5-5-high" },
-  "ui-reviewer": { model: "claude-opus-5-5-high" },
 };
 
 export function adaptText(text: string): string {
