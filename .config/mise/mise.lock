@@ -151,6 +151,29 @@ checksum_source = "mise-versions"
 url = "https://github.com/lightpanda-io/browser/releases/download/1.0.0/lightpanda-aarch64-macos"
 url_api = "https://api.github.com/repos/lightpanda-io/browser/releases/assets/605336160"
 
+[[tools."github:mekugi-harness/kagami"]]
+version = "0.1.0"
+backend = "github:mekugi-harness/kagami"
+specifiers = ["latest"]
+
+[tools."github:mekugi-harness/kagami"."platforms.linux-arm64"]
+checksum = "sha256:33dfeabdc9f64175b2ca38fd65f0161b500202f923700dc5a63211ca0facf2e7"
+checksum_source = "mise-versions"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.1.0/kagami-v0.1.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/799169651"
+
+[tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
+checksum = "sha256:765e6a4eeefb9ae7af6b9e4d9e2236dda3c580d6952f765e88290152595527d1"
+checksum_source = "mise-versions"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.1.0/kagami-v0.1.0-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/799169648"
+
+[tools."github:mekugi-harness/kagami"."platforms.macos-arm64"]
+checksum = "sha256:52e881471b3398d554368d07613e240fa7691a081cf987e88e3ca6aec544cfc7"
+checksum_source = "mise-versions"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.1.0/kagami-v0.1.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/799169650"
+
 [[tools."github:tonistiigi/binfmt"]]
 version = "10.2.3-68"
 backend = "github:tonistiigi/binfmt"
@@ -221,7 +244,7 @@ backend = "go:golang.org/x/tools/cmd/deadcode"
 specifiers = ["latest"]
 
 [[tools."npm:@kilocode/cli"]]
-version = "7.8.32"
+version = "7.8.40"
 backend = "npm:@kilocode/cli"
 specifiers = ["latest"]
 
@@ -276,10 +299,10 @@ backend = "npm:vite"
 specifiers = ["latest"]
 
 [[tools."pipx:graphifyy"]]
-version = "0.9.120"
+version = "0.9.121"
 backend = "pipx:graphifyy"
 specifiers = ["latest"]
-uv = { path = "locks/pipx-graphifyy/0.9.120~d9f7bf8b", digest = "sha256:201ecf1a932debc5fd0bdc255a80a6fd331e68de9052b4c2e42dfbe94f9aecc9" }
+uv = { path = "locks/pipx-graphifyy/0.9.121~d9f7bf8b", digest = "sha256:de77c6d54bd9ccbaba36520658a5241874b9602396b3eda190573916ce724a87" }
 
 [tools."pipx:graphifyy".options]
 extras = "sql,mcp"
