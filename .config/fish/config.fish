@@ -20,6 +20,9 @@ set -x DO_NOT_TRACK 1
 set -x DISABLE_TELEMETRY 1
 set -x OMO_DISABLE_POSTHOG 1
 set -gx PLAYWRIGHT_MCP_BROWSER chromium
+if not set -q PLAYWRIGHT_CORE_PATH; and test -d "$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core"
+  set -gx PLAYWRIGHT_CORE_PATH "$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core"
+end
 
 set -x NODE_OPTIONS "--max-old-space-size=8192"
 

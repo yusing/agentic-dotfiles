@@ -53,6 +53,9 @@ export DO_NOT_TRACK=1
 export DISABLE_TELEMETRY=1
 export OMO_DISABLE_POSTHOG=1
 export PLAYWRIGHT_MCP_BROWSER=chromium
+if [[ -z "${PLAYWRIGHT_CORE_PATH:-}" && -d "$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core" ]]; then
+  export PLAYWRIGHT_CORE_PATH="$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core"
+fi
 export NODE_OPTIONS='--max-old-space-size=8192'
 
 export HOMEBREW_AUTO_UPDATE_SECS=86400

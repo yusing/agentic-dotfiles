@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "3e529fc135dd0928a945412aff3b26ec4d2c6e59",
+  "sourceCommit": "cce842770f1be26ea2a1df2f2d34b25aba586376",
   "outputs": [
     {
       "path": ".bash_profile",
       "kind": "file",
-      "sha256": "7ee7834da54afe64cd99d12cf63923f114658492d4085318af0752aaadca9f84",
+      "sha256": "770cc96f6dab63d3cd0e6eb0a16711acc78baf375c20f08fad44576cffd62bbf",
       "executable": false
     },
     {
       "path": ".bashrc",
       "kind": "file",
-      "sha256": "f6eac6f3358a23da128267b141badd3fad4a2c301588bb1d6fe9e41fdd77bf35",
+      "sha256": "399d5ff8bd201916931415cb085b71d848d55ed29fe6b0dca292bef622d4d5d0",
       "executable": false
     },
     {
@@ -613,7 +613,7 @@
     {
       "path": ".config/fish/config.fish",
       "kind": "file",
-      "sha256": "8c3f8108fd42e0267d4a568fec7a2a0c7db46fcba1301e31f3a3bae9e48882a0",
+      "sha256": "b536f0df1542fc9d6ca3b0cd27d1460eef92d3af32c6d2c8cf09dded941c57fd",
       "executable": false
     },
     {
@@ -1751,13 +1751,13 @@
     {
       "path": ".zsh/fish-mirror.zsh",
       "kind": "file",
-      "sha256": "1ee83b00d6c17c080cde4cbdb1a9ab41f3f9f1a3753e55ba769c7821610cd819",
+      "sha256": "a991860dcdea8b580923fe360ad0ec92b389276bbd425453318ab301e9d47555",
       "executable": false
     },
     {
       "path": ".zshenv",
       "kind": "file",
-      "sha256": "6736480c571860313623e4facc9bf05d625c1243809fb92a0954eeb62fe3b4d1",
+      "sha256": "28ff0aa3d8a5215cc3d84a6da2c881418983eecbc6f4a4b6adfb99243e93a186",
       "executable": false
     },
     {
@@ -1852,7 +1852,7 @@
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "8fe4e5d630aaacf852bbecdb95794bbccc76f12de1c2e0faf2363b7dcde4560e",
+      "sha256": "846a17d4000ec8721ccfd5fee56715959a11d0320f8314218c251a14760a2dec",
       "executable": false
     },
     {

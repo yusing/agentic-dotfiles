@@ -7,6 +7,9 @@ done
 unset brew_bin
 
 export PLAYWRIGHT_MCP_BROWSER=chromium
+if [ -z "${PLAYWRIGHT_CORE_PATH:-}" ] && [ -d "$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core" ]; then
+  export PLAYWRIGHT_CORE_PATH="$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core"
+fi
 
 export PATH="$HOME/.local/share/mise/shims:$HOME/go/bin:$HOME/.bun/bin:$PATH"
 if [ -r "$HOME/.local/share/dotfiles-setup/brew-paths" ]; then
