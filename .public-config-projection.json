@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "9f9cd09af75ea158818d207ef24d48668b2518a6",
+  "sourceCommit": "88bc6083cb0e6dda5419d5097bdd0dccd31c581d",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -53,7 +53,7 @@
     {
       "path": ".claude/CLAUDE.md",
       "kind": "file",
-      "sha256": "077efcdac5669c148bf273937e6d71b52af1ce506bf795d85f80750c1951fb5a",
+      "sha256": "da1b817d9493bb92cf9cb2dfbe957b8a8fd1049e7f5c9de5674360451ccd321c",
       "executable": false
     },
     {
@@ -133,6 +133,11 @@
       "target": "../../.codex/TESTING.md"
     },
     {
+      "path": ".claude/instructions/XERJ.md",
+      "kind": "symlink",
+      "target": "../../.codex/XERJ.md"
+    },
+    {
       "path": ".claude/settings.json",
       "kind": "file",
       "sha256": "5cd619abf4c69c6621645dabd5d80f2369ed1e998f4686a092bc451196ea4ba5",
@@ -141,7 +146,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "b802e3b14832c357077332daeddeb551b27fb1155f8949fc5e844c0cd99479d8",
+      "sha256": "037f273862f4372a043bf160e750a40b6597ffc410c272abbec541ab2c2029a1",
       "executable": false
     },
     {
@@ -171,7 +176,7 @@
     {
       "path": ".codex/config.toml",
       "kind": "file",
-      "sha256": "c83eee202c92d96cd737e494abaea98e9950d9f1ed8cc5587ecd5ce59dcdac2c",
+      "sha256": "b6cd80e11b3435bacea909880022467c90b29a733c991a3b684c943054853e53",
       "executable": false
     },
     {
@@ -475,6 +480,12 @@
       "executable": false
     },
     {
+      "path": ".codex/XERJ.md",
+      "kind": "file",
+      "sha256": "cdd2af53e46aa6a98f39a696aa8e9d4638c594d8500b3a8acfd6d492f4c18b3e",
+      "executable": false
+    },
+    {
       "path": ".config/atuin/config.toml",
       "kind": "file",
       "sha256": "8a4aeae371c1d691762ffc98c5b292dee9b51a3d110a7bec9e52e22ec5abd841",
@@ -489,7 +500,7 @@
     {
       "path": ".config/devin/AGENTS.md",
       "kind": "file",
-      "sha256": "c94a10c35e9f2ccc61bac1ce9a4b289e193d9f10a56c0968571b1c21bc53253e",
+      "sha256": "be574d15bc74ef9571dccbeea45e51acd302ee1f359abf0c4c72d7af9fae5aeb",
       "executable": false
     },
     {
@@ -818,7 +829,7 @@
     {
       "path": ".gemini/AGENTS.md",
       "kind": "file",
-      "sha256": "234c6530b90bea7e317c5650ec59827774f3b99531059275ef0ea196d36c9aa5",
+      "sha256": "749cd4fe3cc715859ef62bf050e0462ddfe4cc2ecd4a78f83f35c2f1dadc496a",
       "executable": false
     },
     {
@@ -901,7 +912,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "0a715a5906344c5ccd0ebc7bbebcaa4b39a69da5fa4b4b929c8df7e658007eae",
+      "sha256": "3b37cff85441134c9e7ab65b981efe689c57a6e1ac7c9f293519cc9497792325",
       "executable": false
     },
     {
@@ -1104,13 +1115,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "b8d14a5af49d62990b48d63f667e61000d621bad37ae80e2512295d659bf17a6",
+      "sha256": "75c07a3c876d1ef5eb9084166c3cd3081c3b96c0090fd83536cce2f4f3086f51",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "02ca572430d7c9f8dac77db26ea14d2b69c73cdf8e32979dbda772366b08b665",
+      "sha256": "acfd933519521215df57b6fbf6eca615f2b5f6be95b4f8e0b8a1aae191047fa0",
       "executable": true
     },
     {
@@ -1805,7 +1816,7 @@
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "0b33923b5e13b8495cd8c770f9b240317a7d15e3f804d8947f2dc67e082d7f95",
+      "sha256": "d2aaffef0a4a01c4254bc3f9791550cd26baf3c25a0cd4a648631dcb8bee8bd5",
       "executable": false
     },
     {
@@ -1829,13 +1840,13 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "0e08452038542aae92b1a8c586d1fca20ce49d06f839cd9714f89e9949d3b8d2",
+      "sha256": "874e3e14333b98aef1a09c2df3b79aa3d66434d5b6907f9feffdd80aa1308aaf",
       "executable": false
     },
     {
       "path": "setup.changelog.md",
       "kind": "file",
-      "sha256": "a80f462dc1f27bf9ffb205136f081e67b1e624c0b1b3b1994deb37eac90bd305",
+      "sha256": "f9da632257ff1825aba3754146a52a228ccf9ea5d6df33a8022d2e31cf75b02c",
       "executable": false
     },
     {
@@ -1847,7 +1858,7 @@
     {
       "path": "setup.sh",
       "kind": "file",
-      "sha256": "8da42b2b16674369d6a595528778675bb9361d19d09800a41e34bf1cb982251c",
+      "sha256": "bb2a1ceb9e1b57ad62097215e549957d3461464b55e877d1f9061b9ccd72e7f1",
       "executable": true
     }
   ]

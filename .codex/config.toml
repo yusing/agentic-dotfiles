@@ -175,6 +175,17 @@ label = "Independent work"
 ["mcp_servers"."openaiDeveloperDocs"]
 url = "https://developers.openai.com/mcp"
 
+["mcp_servers"."xerj"]
+url = "http://127.0.0.1:9330/mcp"
+enabled_tools = [
+  "xerj_search",
+  "xerj_def",
+  "xerj_references",
+  "xerj_batch_search",
+  "xerj_map",
+  "xerj_status",
+]
+
 ["notice"]
 "hide_rate_limit_model_nudge" = true
 "hide_full_access_warning" = true

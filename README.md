@@ -171,6 +171,10 @@ Claude, Antigravity, and Devin hooks index Git checkouts in the background.
 XERJ watches for edits even after the session exits. The home checkout is
 refreshed on session entry because its index journal is inside the checkout.
 XERJ skips hidden paths; use source search for dotfiles.
+Setup also starts a read-only MCP endpoint at `http://127.0.0.1:9330/mcp`
+for Codex/Mekugi and registers it at user scope in Claude Code, Devin CLI,
+and Antigravity CLI when installed. Indexing stays in the hooks; setup does
+not install any reference corpora.
 Unselected native packages, Mise tools, vendors, and Fish login shell setup
 are skipped. Helper compilation requires both `bun` and `scriptc`.
 The tracked `.config/mise/config.toml` and `mise.lock` keep their full

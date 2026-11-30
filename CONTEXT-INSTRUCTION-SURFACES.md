@@ -49,6 +49,7 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `.codex/TASK-FILE.md` (client-neutral; `.claude/instructions/TASK-FILE.md` symlinks to it)
 - `.codex/FINISHING.md` (client-neutral; `.claude/instructions/FINISHING.md` symlinks to it)
 - `.codex/TESTING.md` (client-neutral; `.claude/instructions/TESTING.md` symlinks to it)
+- `.codex/XERJ.md` (codebase navigation; Claude's `XERJ.md` symlinks to it)
 - `.codex/DOCS.md` (client-neutral; `.claude/instructions/DOCS.md` symlinks to it)
 - `.codex/INSTRUCTION-AUTHORING.md`
 - `.codex/SKILL-AUTHORING.md`

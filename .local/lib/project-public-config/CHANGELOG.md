@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.50
+
+Publish the Codex registration for the local read-only XERJ MCP endpoint and
+the shared codebase navigation instructions.
+
 ## 1.3.49
 
 Publish the XERJ session hook and its build inputs.

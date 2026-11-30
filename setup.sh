@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.13.0
+# version: 2.14.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -2162,6 +2162,111 @@ configure_image_paste() {
 }
 
 # ---------------------------------------------------------------------------
+# XERJ MCP
+# ---------------------------------------------------------------------------
+
+XERJ_MCP_BIND="127.0.0.1:9330"
+
+configure_xerj_mcp() {
+  local unit domain changed
+  case "$OS" in
+    Linux)
+      unit="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/xerj-mcp.service"
+      ;;
+    Darwin)
+      unit="$HOME/Library/LaunchAgents/org.xerj.mcp.plist"
+      domain="gui/$(id -u)"
+      ;;
+  esac
+  changed="$(python3 - "$OS" "$unit" "$MISE_SHIMS/xerj" "$XERJ_MCP_BIND" <<'PY'
+import os
+import plistlib
+import sys
+import tempfile
+from pathlib import Path
+
+platform, unit_path, executable, bind = sys.argv[1:]
+target = Path(unit_path)
+args = ["mcp", "--http", "--bind", bind, "--url",
+        "http://127.0.0.1:9200", "--no-autostart", "--disable-feedback"]
+if platform == "Linux":
+    definition = f"""[Unit]
+Description=XERJ read-only MCP
+After=xerj.service
+
+[Service]
+WorkingDirectory=%h
+Environment=TOKIO_WORKER_THREADS=2
+ExecStart=%h/.local/share/mise/shims/xerj {' '.join(args)}
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+""".encode()
+else:
+    definition = plistlib.dumps({
+        "Label": "org.xerj.mcp",
+        "ProgramArguments": [executable, *args],
+        "WorkingDirectory": str(Path.home()),
+        "EnvironmentVariables": {"TOKIO_WORKER_THREADS": "2"},
+        "RunAtLoad": True,
+        "KeepAlive": {"SuccessfulExit": False},
+    })
+if target.exists() and target.read_bytes() == definition:
+    print("no")
+else:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stage:
+        stage.write(definition)
+    try:
+        os.replace(stage.name, target)
+    finally:
+        Path(stage.name).unlink(missing_ok=True)
+    print("yes")
+PY
+)" || return
+
+  if [ "$OS" = Linux ]; then
+    systemctl --user daemon-reload || return
+    if [ "$changed" = yes ] && systemctl --user is-active --quiet xerj-mcp.service; then
+      systemctl --user restart xerj-mcp.service || return
+    fi
+    systemctl --user enable --now xerj-mcp.service
+  else
+    if launchctl print "$domain/org.xerj.mcp" >/dev/null 2>&1; then
+      [ "$changed" = yes ] || return 0
+      launchctl bootout "$domain/org.xerj.mcp" || return
+    fi
+    launchctl bootstrap "$domain" "$unit"
+  fi
+}
+
+configure_xerj_clients() {
+  local url="http://${XERJ_MCP_BIND}/mcp" servers
+  local devin_config="${XDG_CONFIG_HOME:-$HOME/.config}/devin/mcp_config.json"
+  if have claude &&
+     ! claude mcp get xerj </dev/null >/dev/null 2>&1 &&
+     ! claude mcp add --scope user --transport http xerj "$url" </dev/null; then
+    warn "could not register XERJ MCP with Claude Code"
+  fi
+  # Devin's effective server list can include imports from other clients.
+  if have devin &&
+     { [ ! -f "$devin_config" ] ||
+       jq -e '(.mcpServers // {}) | has("xerj") | not' "$devin_config" >/dev/null; } &&
+     ! devin mcp add --scope user --transport http --process-model in-process xerj "$url" </dev/null; then
+    warn "could not register XERJ MCP with Devin"
+  fi
+  if have agy; then
+    if ! servers="$(agy mcp list </dev/null)"; then
+      warn "could not list Antigravity MCP servers"
+    elif ! grep -Eq '^[[:space:]]*xerj[[:space:]]' <<<"$servers" &&
+         ! agy mcp add --type http xerj "$url" </dev/null; then
+      warn "could not register XERJ MCP with Antigravity"
+    fi
+  fi
+}
+
+# ---------------------------------------------------------------------------
 # Verification
 # ---------------------------------------------------------------------------
 
@@ -2531,6 +2636,10 @@ main() {
        { ! "$xerj_path" service status >/dev/null 2>&1 &&
          ! "$xerj_path" service install --insecure --data-dir "${HOME}/.local/share/xerj/data" </dev/null; }; then
       warn "XERJ service setup failed; start manually with xerj --detach --insecure --data-dir ~/.local/share/xerj/data"
+    elif ! configure_xerj_mcp; then
+      warn "could not start the read-only XERJ MCP user service"
+    else
+      configure_xerj_clients
     fi
   fi
 

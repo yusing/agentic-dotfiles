@@ -29,6 +29,7 @@ __pycache__
 !/.claude/instructions/SUBAGENT.md
 !/.claude/instructions/TASK-FILE.md
 !/.claude/instructions/TESTING.md
+!/.claude/instructions/XERJ.md
 !/.claude/settings.json
 !/.codex/
 !/.codex/AGENTS.md
@@ -96,6 +97,7 @@ __pycache__
 !/.codex/SUBAGENT.md
 !/.codex/TASK-FILE.md
 !/.codex/TESTING.md
+!/.codex/XERJ.md
 !/.config/
 !/.config/atuin/
 !/.config/atuin/config.toml

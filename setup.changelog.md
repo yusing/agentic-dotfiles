@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.14.0
+
+Start XERJ's read-only, loopback-only MCP endpoint with the local search
+service when the `agent-core` tool group is selected. Register it at user
+scope in installed Claude Code, Devin, and Antigravity CLIs.
+
 ## 2.13.0
 
 Switch `agent-core` from `pipx:graphifyy` to `github:xerj-org/xerj` and

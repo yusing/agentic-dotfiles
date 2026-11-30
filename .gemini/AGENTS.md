@@ -107,20 +107,12 @@ Instruction-file triggers:
 - `GITHUB.md`: preparing GitHub text, or opening, clearing, publishing, or
   merging pull requests.
 - `FRONTEND.md`: building, restyling, or reviewing a web UI.
+- `XERJ.md`: codebase navigation in a Git checkout.
 
 ### In workdir
 
 - `AGENTS.md`: when maintaining the home configuration repository, read its
   root guidance if workspace discovery omitted it.
-
-## Codebase navigation
-
-Use XERJ when a current index is available for the checkout. Use the prefix
-reported by the session hook, or find the checkout in `xerj autoindex map`
-without a folder. With that prefix, use `xerj search` for code passages,
-`xerj def` for definitions, and `xerj status` for freshness. Verify relevant
-source before editing. If the index is missing, stale, or unavailable, use
-targeted source search. Hooks build and refresh indexes; agents only query them.
 
 ## Skills and tools
 

@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.49";
+export const VERSION = "1.3.50";
 
 type TreeEntry = {
 	mode: string;
@@ -142,6 +142,7 @@ const EXACT_PATHS = new Set([
 	".claude/instructions/SUBAGENT.md",
 	".claude/instructions/TASK-FILE.md",
 	".claude/instructions/TESTING.md",
+	".claude/instructions/XERJ.md",
 	".claude/settings.json",
 	".codex/AGENTS.md",
 	".codex/DELEGATION.md",
@@ -158,6 +159,7 @@ const EXACT_PATHS = new Set([
 	".codex/SUBAGENT.md",
 	".codex/TASK-FILE.md",
 	".codex/TESTING.md",
+	".codex/XERJ.md",
 	".codex/config.toml",
 	".codex/hooks.json",
 	".codex/hooks/capture_result_gate.ts",
@@ -636,6 +638,7 @@ function projectCodexConfig(text: string): string {
 		"features.multi_agent_v2",
 		"feedback",
 		"mcp_servers.openaiDeveloperDocs",
+		"mcp_servers.xerj",
 		"memories",
 		"notice",
 		"notice.model_migrations",
