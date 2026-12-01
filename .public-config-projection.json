@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "3f2b23e11a0461f78bb1af04ad7d99b6339178a8",
+  "sourceCommit": "d2658215d104ca01c02be81ad429ad91f618b851",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -522,25 +522,25 @@
     {
       "path": ".config/devin/agents/council-investigator.md",
       "kind": "file",
-      "sha256": "161fb05285bf0f2590ceb30c0e96780cb59956dd718a0f077164ba8518759e81",
+      "sha256": "709c74f09b73e725c31952f467cfaf15d4e349b945dfc2e187feb264097919bb",
       "executable": false
     },
     {
       "path": ".config/devin/agents/council-member.md",
       "kind": "file",
-      "sha256": "4d7346020b242d144058b9338b27135cc31d1f2b8ee18082100ade3702299c1a",
+      "sha256": "142d7d1a40334fc24fed8dbd9a9a36b3611385855b625cc90c3dde2d2841a7ae",
       "executable": false
     },
     {
       "path": ".config/devin/agents/explorer.md",
       "kind": "file",
-      "sha256": "d864e46185fc75b9b67b3efc351545db868ba7cf4d9102ca85c66fdbf608bf13",
+      "sha256": "3a24e2946c13cb561a55689d1d18c1b4443899c9e10b5d29ab9b663c05778d44",
       "executable": false
     },
     {
       "path": ".config/devin/agents/investigator.md",
       "kind": "file",
-      "sha256": "e745f370686cc3fd8456e0514c57a2bf6f5d31b3d02379f48753320e7c4bccb9",
+      "sha256": "fcdedbacec693df40c1e029c68c1f40fdabcc08a9c5ec4af2a12d80a47ea4a29",
       "executable": false
     },
     {
