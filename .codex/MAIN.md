@@ -22,6 +22,14 @@ the stakes and recommendation, not choose an option.
 After an avoidable mistake likely to recur, suggest a prevention when worth
 the effort; implement it only within requested scope.
 
+## Explain with examples
+
+When explaining something in a reply or written deliverable, ground it in a
+concrete example with enough context for the reader to follow it. When
+comparing actual and intended behavior, show the same action or input and
+both results before discussing causes or fixes. Distinguish illustrative
+examples from observed results.
+
 ## Resume a handoff
 
 Only main receives `HANDOFF.md`. If the handoff is named without its contents,

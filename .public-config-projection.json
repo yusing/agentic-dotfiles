@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "1ed01d3606f69a3278690ac031c31cd019dd49f9",
+  "sourceCommit": "279c759189db848c37d72cc61c8dc5969df009cf",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -415,7 +415,7 @@
     {
       "path": ".codex/MAIN.md",
       "kind": "file",
-      "sha256": "3ca7f930d62893489e0c50ba9ed58c3c50f013fc695da187456c8e2549bca3c0",
+      "sha256": "c27276a65d382f571d02c57c5c3046254d769b01ffdff95f7f195984c3ea68d4",
       "executable": false
     },
     {
