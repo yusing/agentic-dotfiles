@@ -321,7 +321,13 @@ if [[ -d "$HOME/.bun" ]]; then
     _zfm_path_prepend "$BUN_INSTALL/bin"
 fi
 
+claude-use() {
+    command claude-config-helper use "${1:-}"
+}
 
+claude-config-edit() {
+    command claude-config-helper edit
+}
 
 claude-plugin-update() {
     claude plugin list --json \
@@ -371,4 +377,5 @@ if [[ -o interactive ]] && (( $+functions[compdef] )); then
         settings=("$HOME"/.claude/*.settings.json(N:t:r:r))
         _describe -t settings 'claude setting' settings
     }
+    compdef _claude_use_settings claude-use
 fi

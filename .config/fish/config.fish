@@ -366,7 +366,13 @@ end
 
 set -gx CLAUDE_PACKAGE_MANAGER bun
 
+function claude-use -a setting
+    command claude-config-helper use "$setting"
+end
 
+function claude-config-edit
+    command claude-config-helper edit
+end
 
 function claude-plugin-update --description "Update all installed Claude plugins"
     claude plugin list --json \

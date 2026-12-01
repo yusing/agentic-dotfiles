@@ -52,7 +52,8 @@ general applicability requests no extra features.
 
 Do not treat a truncated read as complete evidence; continue ranged reads until needed content is
 covered. Use exact-field filters to cut noise and reserve line windows for bounded exploration
-where omitted rows cannot change the next action. Report problems found during relevant work,
+where omitted rows cannot change the next action. Guidance never meets that test: read instruction
+files, skill bodies, and references uncapped. Report problems found during relevant work,
 including out-of-scope ones, without widening search or fix scope.
 
 A new turn alone is no reason to reread a document, skill, or file you already have. After
@@ -118,7 +119,8 @@ explicit reviews keep their requested scope. Subagents load only needed skills.
 Settings deny Claude's `Skill` tool, so `skills-mgr` is the only route for
 `--- skills-mgr injected ---` skills; never read placeholder files. Acquire bodies with
 `skills-mgr get <skill> [start:end]`, references with `skills-mgr get <skill>/<path> [start:end]`,
-and scripts with `skills-mgr run <skill>/<script> [args...]` (optional 1-based inclusive ranges).
+and scripts with `skills-mgr run <skill>/<script> [args...]` (1-based inclusive ranges, only to
+return to a section of a body already read whole).
 Load skills I invoke by name or `/<skill>` the same way even if omitted from the catalog, with
 required references (optional references only for the current op) and any matching reference from
 the inventory in the same shell call.

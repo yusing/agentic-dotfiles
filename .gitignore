@@ -226,7 +226,6 @@ __pycache__
 !/.local/bin/cargo.changelog.md
 !/.local/bin/check_project
 !/.local/bin/check_project.changelog.md
-!/.local/bin/claude-config-helper
 !/.local/bin/compile-agent-tools
 !/.local/bin/compile-agent-tools.changelog.md
 !/.local/bin/svn-merge

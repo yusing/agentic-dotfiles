@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "71341a977fb0d7d835aa6e2d85087dddffb163cc",
+  "sourceCommit": "e029329a21fb6b56b2b99309100244c925bd8197",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -53,7 +53,7 @@
     {
       "path": ".claude/CLAUDE.md",
       "kind": "file",
-      "sha256": "e281fda455dcf136f5076cc88748188ba2ead1e294b6e19e11fee2d054ab8967",
+      "sha256": "44d40adc2517d58a434c9d5893e837928f96ba2bcecadf03b0678606d331214d",
       "executable": false
     },
     {
@@ -624,7 +624,7 @@
     {
       "path": ".config/fish/config.fish",
       "kind": "file",
-      "sha256": "b536f0df1542fc9d6ca3b0cd27d1460eef92d3af32c6d2c8cf09dded941c57fd",
+      "sha256": "45803548b657f1ee32b83bc172bdcebcb585aff2b0c31234dc7fe272710b3776",
       "executable": false
     },
     {
@@ -923,7 +923,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "b2c1bbe7b9831e2f875ef5dfd906eab5f763eff975dbdd1b2d5df193d8b66729",
+      "sha256": "bdc4c8aa200c6028681cd4949bc2ca1bec7336f606bd2372cf40ba0ef96ca994",
       "executable": false
     },
     {
@@ -1038,12 +1038,6 @@
       "kind": "file",
       "sha256": "e466721d380eb50bebdd7589d6de98a8c4f339ce2f1129c155c7bfe444b74184",
       "executable": false
-    },
-    {
-      "path": ".local/bin/claude-config-helper",
-      "kind": "file",
-      "sha256": "20fc6ac1a0d83ed1483ff5f66a571b1810dfc14d79637843589046773bb98e5b",
-      "executable": true
     },
     {
       "path": ".local/bin/compile-agent-tools",
@@ -1762,7 +1756,7 @@
     {
       "path": ".zsh/fish-mirror.zsh",
       "kind": "file",
-      "sha256": "a991860dcdea8b580923fe360ad0ec92b389276bbd425453318ab301e9d47555",
+      "sha256": "738b452d5da3bf8dcff6eeaed88ed4d3a3bc3e10d93bda174b96edc094e32dcc",
       "executable": false
     },
     {
