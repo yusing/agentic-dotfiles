@@ -30,13 +30,6 @@ comparing actual and intended behavior, show the same action or input and
 both results before discussing causes or fixes. Distinguish illustrative
 examples from observed results.
 
-## Resume a handoff
-
-Only main receives `HANDOFF.md`. If the handoff is named without its contents,
-read it directly. If resuming that task, delete the file after consuming it.
-Give delegates scoped briefs, not the file. Use a fresh delegate context if a
-history fork would include the handoff or its contents.
-
 ## Work by outcome
 
 Organize work as usable behaviors rather than splitting by file or phase (coding, tests, docs).

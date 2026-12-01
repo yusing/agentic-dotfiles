@@ -22,7 +22,7 @@ redesign when it holds. Verify a claimed host limitation before narrowing the ou
 Requirements are the outcomes and constraints I explicitly set in my words, a tracker item, or a
 project document; my latest words win any conflict. Design choices, approved proposals, and
 existing code, configs, tests, or fixtures are replaceable means, not requirements. Cite each
-requirement's source in briefs, handoffs, and task records (not every chat message), marking
+requirement's source in briefs and task records (not every chat message), marking
 unsourced claims unconfirmed. Update requirements in project docs or tracker items only to record
 what I said; propose other scope changes. When relaying my correction, quote my words and mark
 your additions as proposals.

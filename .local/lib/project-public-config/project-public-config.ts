@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.55";
+export const VERSION = "1.3.56";
 
 type TreeEntry = {
 	mode: string;
@@ -307,7 +307,6 @@ const PROJECTED_SKILL_NAMES = [
 	"go-json-v2",
 	"go-microoptimizations",
 	"golang-best-practices",
-	"handoff",
 	"human-flavoured-writing",
 	"instruction-audit",
 	"juststore-rendering-optimizer",
@@ -618,7 +617,6 @@ function projectCodexConfig(text: string): string {
 		"approval_policy",
 		"approvals_reviewer",
 		"disable_response_storage",
-		"experimental_compact_prompt_file",
 		"hide_agent_reasoning",
 		"model",
 		"model_auto_compact_token_limit",
@@ -975,7 +973,7 @@ function missingPublicReferences(projection: Map<string, ProjectedEntry>): Set<s
 			if (/^(?:\.codex\/|\.claude\/instructions\/)[A-Za-z0-9_-]+\.md$/.test(reference)
 				|| /^CONTEXT-[A-Z-]+\.md$/.test(reference)) target = reference;
 			else if (ownerDirectory && ownerName.test(reference)
-				&& !["HANDOFF.md", "DESIGN.md", "README.md", "SKILL.md", "AGENTS.md", "CLAUDE.md"].includes(reference)) {
+				&& !["DESIGN.md", "README.md", "SKILL.md", "AGENTS.md", "CLAUDE.md"].includes(reference)) {
 				target = `${ownerDirectory}/${reference}`;
 			}
 			if (target && !projection.has(target)) missing.add(`${path} references missing projected instruction: ${target}`);

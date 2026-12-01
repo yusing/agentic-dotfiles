@@ -1,7 +1,6 @@
 "model" = "gpt-6.2-sol"
 "model_reasoning_summary" = "auto"
 "model_context_window" = 272000
-"experimental_compact_prompt_file" = "$HOME/.skills-mgr/skills/handoff/STANDARD.md"
 "personality" = "none"
 "hide_agent_reasoning" = false
 "service_tier" = "default"

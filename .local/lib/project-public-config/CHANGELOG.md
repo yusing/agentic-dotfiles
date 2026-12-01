@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.56
+
+Retire the handoff skill, its instruction filename exemption, and the
+custom Codex compaction prompt setting from the public configuration.
+
 ## 1.3.55
 
 Publish `claude-wrapper`, its changelog, and Fish `claude` completion in place

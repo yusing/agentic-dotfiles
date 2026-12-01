@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "17cd1559f9b42f741a40438677ebb7e606bdc6e0",
+  "sourceCommit": "d101cca84e124f269841cba84def573d0c22de6d",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -53,7 +53,7 @@
     {
       "path": ".claude/CLAUDE.md",
       "kind": "file",
-      "sha256": "7df6dcb6f990d89d51dd389b343cd9aeb6880532d0ff5990748ecf6cb09cf019",
+      "sha256": "adbcb30498733f3210d39b31555092a5840840e57fcc144c70cd07c8d935dde8",
       "executable": false
     },
     {
@@ -151,7 +151,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "9bfc1c40e088fe62ae329529c507a9b14f457dfb8d7c7222dff3eff333b48a1a",
+      "sha256": "de3891f8994cb9ecfbdfae6220986478dcf336eb42cc2be73cb7c4fae0e7bebd",
       "executable": false
     },
     {
@@ -181,7 +181,7 @@
     {
       "path": ".codex/config.toml",
       "kind": "file",
-      "sha256": "b6cd80e11b3435bacea909880022467c90b29a733c991a3b684c943054853e53",
+      "sha256": "e41528a24602b45d2ec4395f5fb934ef7f8444981a0b8d9b4c764ef7d5dce7a8",
       "executable": false
     },
     {
@@ -415,7 +415,7 @@
     {
       "path": ".codex/MAIN.md",
       "kind": "file",
-      "sha256": "15576697761e687fe1d2e735ed2fbe3d85b71a11dc83f8dd8d20b42632501292",
+      "sha256": "36000b21f409e63051c43b7bc59d6b8a8fcdcd63db32930e516999560e48b129",
       "executable": false
     },
     {
@@ -481,13 +481,13 @@
     {
       "path": ".codex/TASK-FILE.md",
       "kind": "file",
-      "sha256": "4f63a898dbb1ae9d26c4154c2a5b6ca0de15b952e9185651dfa0caabe86ef86c",
+      "sha256": "595fb82f9751e33fbfb8932d94494da843bf836c3d05c421c96ddac701705bb3",
       "executable": false
     },
     {
       "path": ".codex/TESTING.md",
       "kind": "file",
-      "sha256": "ee89d91ee9657b0280bef8df3c1a68ba220a54b2f146fffd6e5f35797d4c7968",
+      "sha256": "8e59c72210e95ddd2c60aa66a25ffc14ba506a13598408ae91bfa5b1cb979f51",
       "executable": false
     },
     {
@@ -511,7 +511,7 @@
     {
       "path": ".config/devin/AGENTS.md",
       "kind": "file",
-      "sha256": "fbe2a51ddc1ddcf063672e767fa10a955572777dca8f8497b24a1c9d25bd83c8",
+      "sha256": "0d1e3a9f1515396136f32ef0e80a011a93602d14566b435be0679c42e1c91727",
       "executable": false
     },
     {
@@ -846,7 +846,7 @@
     {
       "path": ".gemini/AGENTS.md",
       "kind": "file",
-      "sha256": "cf05dcd6c0feb1afbcc84093209a635986816dea51e73251510adfb8816774e2",
+      "sha256": "4ca5d599c34b73540c4f4f0eee78e02b2f3c692b8c23a1ba2792829f87e96f43",
       "executable": false
     },
     {
@@ -929,13 +929,13 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "1e81fbbc29d1cbe485a3bdde26053f1fcb85190844e1a688d3382026065124ce",
+      "sha256": "1f63fcaa1af51021c4b16a5e2411f87d147fd2dfc827c91c277e1e5005d5e4d8",
       "executable": false
     },
     {
       "path": ".gitignore_global",
       "kind": "file",
-      "sha256": "88bacc93572b9fad58977c63f20b18d5e3ef2821c8fbb664933d7826b3fbdd84",
+      "sha256": "5e17f76723bd0649675b87962a2ef5ac093ef80ebf6b22c50348bc3c28e08b30",
       "executable": false
     },
     {
@@ -1138,13 +1138,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "77bdd10cea97a6103df0b5ea1a8308461fc021d5b69a14dae0d552f8c489de0d",
+      "sha256": "28b56f0e5e1101fcf7b9bb01d923b4d2e4cc1a182652b744a5e5c253385d957c",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "51c62503f333486862e25b0b8b9ea926ddc26fa5899483dffdc75d5572804d82",
+      "sha256": "6bd3833e42fae01ef0b3bb9673bd7a94c1792f4544fadc79f8c04fc522c2d886",
       "executable": true
     },
     {
@@ -1264,7 +1264,7 @@
     {
       "path": ".skills-mgr/.skills-mgr.json",
       "kind": "file",
-      "sha256": "2d2147d4f95d5b102aa1c33dc53dd02efe935d8323fdcd4b4f6203fcae27e179",
+      "sha256": "90f08d026d501300c6a3fbe846d25094118b50704d26748fce83bfdffb5a9c63",
       "executable": false
     },
     {
@@ -1439,24 +1439,6 @@
       "path": ".skills-mgr/skills/golang-best-practices/SKILL.md",
       "kind": "file",
       "sha256": "4c14932a08947bed4aabc3191f91f5a231287578f3cd52066434ab6e33750577",
-      "executable": false
-    },
-    {
-      "path": ".skills-mgr/skills/handoff/agents/openai.yaml",
-      "kind": "file",
-      "sha256": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28",
-      "executable": false
-    },
-    {
-      "path": ".skills-mgr/skills/handoff/SKILL.md",
-      "kind": "file",
-      "sha256": "dbc454238d732f2fd06c7f805c98654b13be3d06a45ef25290a72ca18a6bdc4d",
-      "executable": false
-    },
-    {
-      "path": ".skills-mgr/skills/handoff/STANDARD.md",
-      "kind": "file",
-      "sha256": "cd4e1c67fce83af85aae59673135ffc005927aceccd29604c847da9deb2431dc",
       "executable": false
     },
     {
@@ -1809,7 +1791,7 @@
     {
       "path": "CONTEXT-CODEX-LIFECYCLE.md",
       "kind": "file",
-      "sha256": "a972db969ce99ff3404467804c45b1e0a3ba8f0072bf2867356ba7e5237e8eeb",
+      "sha256": "8bc65c0befbcb9eb6265ee70312052945ce1807f5636b186fd3492c06444b3f2",
       "executable": false
     },
     {
@@ -1839,7 +1821,7 @@
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "ae53520bd086698d2131415c20223029102898bde168f08156495ae25b93fd7f",
+      "sha256": "00875a75a2c0d6ae015bedfdc9ae486185020a08c085d9d12fcd2392465619b4",
       "executable": false
     },
     {
@@ -1863,7 +1845,7 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "c97e3451f08b04dda26fedeb585a861bc825e33b44901ff5a873d63db4a250a7",
+      "sha256": "e3bd0811686dec890ff11b5a52d83f07f37dca0da3df3e540f6ba67e694898d0",
       "executable": false
     },
     {

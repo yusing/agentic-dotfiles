@@ -36,7 +36,7 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `AGENTS.md`
 - `CLAUDE.md` (symlink to root `AGENTS.md`, not to `.claude/CLAUDE.md`)
 - `CONTEXT-*.md`
-- `.codex/config.toml` (compaction prompt and client settings)
+- `.codex/config.toml` (client settings)
 - `.codex/AGENTS.md`
 - `.codex/GITHUB.md` (client-neutral; `.claude/instructions/GITHUB.md` symlinks to it)
 - `.codex/FRONTEND.md` (client-neutral; `.claude/instructions/FRONTEND.md` symlinks to it)
@@ -75,8 +75,7 @@ Uninstall a remote skill with the selection interface's `u` action (`skills-mgr 
 entry). It removes the registry entry, remote patch, cached record and override, and placeholders;
 removing only the registry entry leaves the cached skill discoverable through get.
 Registry metadata identifies each maintained body and its activation. Skill authoring can read that
-owner directly without searching other stores. `.codex/config.toml` owns runtime compaction-prompt
-selection; an available resource alone does not establish that the runtime selects it.
+owner directly without searching other stores.
 
 Managed-skill update automation lives in `.local/lib/skills-maintenance/skills-maintenance.ts`;
 its per-skill update prompts live in the adjacent `repair-prompt.ts`. These are additional

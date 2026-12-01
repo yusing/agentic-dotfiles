@@ -4,11 +4,7 @@
    `model_messages.instructions_template` from `.codex/models_cache.json` for model-level
    communication, turn and tool-use mechanics, and safety; `.codex/config.toml` does not set
    `model_instructions_file`. The selected base is the highest-priority of these configurable
-   instruction layers; runtime and platform instructions remain separate inputs. The user-invoked
-   `handoff` skill uses `.skills-mgr/skills/handoff/STANDARD.md` for document content while its
-   `SKILL.md` owns the
-   cutoff, `HANDOFF.md` destination, and path-only response. Runtime compaction uses this
-   standard only when the effective compaction-prompt setting selects it.
+   instruction layers; runtime and platform instructions remain separate inputs.
    Codex loads `.codex/AGENTS.md` for durable workflow guidance and the root `AGENTS.md` for repository context
    routing. The routed context maps and skill bodies are loaded only when their triggers match.
    Codex also discovers `.codex/agents/*.toml`; each role description guides role selection,
@@ -30,12 +26,8 @@
    Guards are silent when their policies do not apply.
 4. **Turn end.** All matching hooks from active configuration sources run for their lifecycle
    event. Inspect effective enabled plugin manifests alongside `.codex/hooks.json`.
-5. **Compaction.** The runtime owns the compaction cutoff, prompt selection, and delivery.
-   The managed handoff standard defines shared content rules for file handoffs and for a
-   runtime that explicitly selects it, with a runtime-specific user-message boundary. Its
-   interruption and continuation rules do not establish delivery by the current runtime.
-   After handoff, the reloaded shared instructions recover the active
-   scope and reread only the guidance needed for remaining work. `MAIN.md` coordinates outcome-level
+5. **Context reset.** Main resumes from the task ledger and loads the guidance
+   needed for remaining work. `MAIN.md` coordinates outcome-level
    delivery and mid-turn work. `IMPLEMENTATION.md` sequences multi-step working-path planning,
    contract checks, and early structural constraints; main or an assigned coordinator reads
    `KANTEI.md` after substantial changes (direct push or PR) or for an

@@ -22,7 +22,7 @@ and synthetic inputs bypassing the changed path.
 Keep test helpers and configuration in tests. Git fixtures disable inherited global/system settings
 before their first command, retaining fixture-local settings under test. Add no production surface
 just for tests. Cite the ledger line behind each new or changed expected value, snapshot, or golden
-in the task record or handoff, not in test code; change an existing one only for a ledger line that
+in the task record, not in test code; change an existing one only for a ledger line that
 changed it.
 
 Validate visual appearance through rendering and text delivery through its consuming interface.

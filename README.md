@@ -13,7 +13,7 @@ preferences.
 
 - Shared working principles across Codex, Claude Code, and Grok
 - Specialized explorer, support worker, and council agent roles
-- Reusable skills for planning, implementation, review, documentation, and handoff
+- Reusable skills for planning, implementation, review, and documentation
 - Hooks that keep agent behavior consistent across a coding session
 - Fish as the primary shell, with shared daily behavior mirrored into Zsh
 - Terminal and editor configuration for a keyboard-driven workflow

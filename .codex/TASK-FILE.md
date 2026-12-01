@@ -28,8 +28,8 @@ next.
 `evidence` is required once a line is `done` or `blocked`: the check or observation that proved
 the outcome, or the reason it stopped.
 
-Only main writes the file; delegates report to main. Keep the path through compaction and name it
-in a handoff.
+Main writes the file; delegates report to main. Retain its path across context
+resets so the next context can reload the ledger.
 
 A session continuing an earlier task adopts that task's file: copy it to this session's path and
 keep its lines, their order, and their statuses, changing a status only on new evidence. A line

@@ -106,9 +106,6 @@
         "locator": "https://github.com/longbridge/gpui-kit"
       }
     },
-    "handoff": {
-      "enabled": true
-    },
     "human-flavoured-writing": {
       "enabled": true
     },

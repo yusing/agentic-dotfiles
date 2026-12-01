@@ -23,8 +23,8 @@ narrowing the outcome.
 Requirements are the outcomes and constraints I explicitly set in my words, a
 tracker item, or a project document; my latest words win any conflict. Design
 choices, approved proposals, and existing code, configs, tests, or fixtures are
-replaceable means, not requirements. Cite each requirement's source in briefs,
-handoffs, and task records. Update requirements in project docs or tracker items
+replaceable means, not requirements. Cite each requirement's source in briefs
+and task records. Update requirements in project docs or tracker items
 only to record what I said; propose other scope changes. When relaying my
 correction, quote my words and mark your additions as proposals.
 
