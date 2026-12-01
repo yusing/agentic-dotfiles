@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0
+
+- Restore native Antigravity custom subagent profiles.
+
 ## 2.4.0
 
 - Generate Antigravity role instructions for built-in subagents, not custom

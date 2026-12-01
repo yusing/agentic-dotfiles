@@ -187,6 +187,11 @@ __pycache__
 !/.gemini/antigravity-cli/
 !/.gemini/antigravity-cli/settings.json
 !/.gemini/config/
+!/.gemini/config/agents/
+!/.gemini/config/agents/council-investigator.md
+!/.gemini/config/agents/council-member.md
+!/.gemini/config/agents/explorer.md
+!/.gemini/config/agents/investigator.md
 !/.gemini/config/hooks.json
 !/.gemini/DELEGATION.md
 !/.gemini/MAIN.md

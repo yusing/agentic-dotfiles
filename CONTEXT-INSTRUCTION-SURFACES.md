@@ -89,17 +89,18 @@ maintenance records.
 Antigravity loads its own standing guidance from `.gemini/AGENTS.md`. It routes
 only the main agent to `.gemini/MAIN.md`, a symlink to the shared main guidance,
 and to `.codex/TASK-FILE.md` for project work.
-Unlike the native custom-agent ports, Antigravity uses built-in subagents
-with dedicated role instructions because custom agents use 4× the plan usage
-in this setup. `.gemini/DELEGATION.md` tells the parent to pass the role file
-path to the built-in `self` subagent. The recipient reads it on demand.
+The generator embeds `.gemini/SUBAGENT.md` in the named subagent prompts, not
+in the standing instructions or session hook. `.gemini/DELEGATION.md` owns
+native subagent invocation. CLI settings live in
+`.gemini/antigravity-cli/settings.json`.
 
-Generate `.gemini/instructions/roles/*.md` from the Codex role sources with
-`.local/bin/sync-agent-ports agy`; append `--check` to detect drift. Each file
-embeds `.gemini/SUBAGENT.md` and the adapted role body, with no custom-agent
-frontmatter. Role and shell limits are instructions: the built-in subagent
-inherits tools rather than receiving a per-role tool allowlist. CLI settings
-remain in `.gemini/antigravity-cli/settings.json`.
+Generate `.gemini/config/agents/*.md` from the Codex role sources with
+`.local/bin/sync-agent-ports agy`; append `--check` to detect drift. The
+generator adapts the role bodies and tool lists for Antigravity. The roles
+cannot delegate through native tools, and the brief-only council role has
+no terminal tool. Claude's per-role shell guard does not port: the remaining
+shell boundary is expressed in the role prompt. Antigravity's global
+discovery folder can also be read by the Antigravity App.
 
 Devin CLI loads its standing guidance from `.config/devin/AGENTS.md` and
 disables Claude/Codex/Cursor/Windsurf/Copilot/Kiro/OpenCode/Zed config imports

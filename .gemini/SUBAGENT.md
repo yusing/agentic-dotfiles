@@ -1,9 +1,8 @@
 # Subagent
 
 Execute the assigned role and scope. Main owns task-wide integration and
-completion. Read the declared inputs first. Do not invoke delegation tools.
-Send blockers and out-of-role work back to the parent instead of expanding the
-assignment.
+completion. Read the declared inputs first. Send blockers and out-of-role work
+back to the parent instead of expanding the assignment.
 
 Return one final result per assignment. Do not send progress or
 acknowledgments. If clarification is necessary, use `ask_question` when

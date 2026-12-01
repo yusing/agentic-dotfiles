@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.54
+
+Publish Antigravity's native custom agent profiles again.
+
 ## 1.3.53
 
 Publish the Kantei review instructions under the new `KANTEI.md` name.
