@@ -93,8 +93,8 @@ Instruction-file triggers:
   review.
 - `TESTING.md`: writing tests or fixtures, or selecting validation; projects own runner details.
 - `DOCS.md`: writing, integrating, or reviewing reader documents.
-- `GITHUB.md`: preparing GitHub text or opening, reviewing, addressing
-  feedback on, clearing, publishing, or merging pull requests.
+- `GITHUB.md`: monitoring CI or PR findings, preparing GitHub text, or opening,
+  reviewing, addressing feedback on, clearing, publishing, or merging PRs.
 - `FRONTEND.md`: building, restyling, or reviewing a web UI.
 - `XERJ.md`: codebase navigation in a Git checkout.
 - `KAGAMI.md`: impact analysis, dead-code and doc-reference checks, and duplicate-logic checks.

@@ -1,5 +1,14 @@
 # GitHub
 
+## Monitoring
+
+When CI checks or PR review findings need ongoing monitoring, main delegates
+the watch to one low-cost agent using the lookup budget. Main blocks on that
+agent without yielding the turn or polling for updates. The monitor reports a
+failed check, a new finding that needs a response, or an all-clear for the
+watched revision. An unchanged pending state needs no update. Main handles
+fixes and replies and reuses the monitor if another watch is needed.
+
 ## Pull request clearance
 
 When asked for a new PR or to clear/address feedback on an existing PR, ask
