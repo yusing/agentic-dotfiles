@@ -118,6 +118,7 @@ __pycache__
 !/.config/devin/SUBAGENT.md
 !/.config/fish/
 !/.config/fish/completions/
+!/.config/fish/completions/claude.fish
 !/.config/fish/completions/codex.fish
 !/.config/fish/completions/gh.fish
 !/.config/fish/completions/git-agent.fish
@@ -226,6 +227,8 @@ __pycache__
 !/.local/bin/cargo.changelog.md
 !/.local/bin/check_project
 !/.local/bin/check_project.changelog.md
+!/.local/bin/claude-wrapper
+!/.local/bin/claude-wrapper.changelog.md
 !/.local/bin/compile-agent-tools
 !/.local/bin/compile-agent-tools.changelog.md
 !/.local/bin/svn-merge

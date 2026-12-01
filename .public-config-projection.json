@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "1a07aef2898dbe6fb5d24b097eab9ced3485b7c5",
+  "sourceCommit": "1937f939e19a766f4b18b028e1907b493dd8f8b7",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -562,6 +562,12 @@
       "executable": false
     },
     {
+      "path": ".config/fish/completions/claude.fish",
+      "kind": "file",
+      "sha256": "5e93e14a55186d246b81c46776d590ff965d7c33296a7512f552260b35553236",
+      "executable": false
+    },
+    {
       "path": ".config/fish/completions/codex.fish",
       "kind": "file",
       "sha256": "6ae4373c54bceb809a2235ad79946d55e58cc5a7dee64e59a10c19ed23b0165b",
@@ -624,7 +630,7 @@
     {
       "path": ".config/fish/config.fish",
       "kind": "file",
-      "sha256": "45803548b657f1ee32b83bc172bdcebcb585aff2b0c31234dc7fe272710b3776",
+      "sha256": "4b816aa8ade7b2532769deb86af1b1b294596ad76216c945f0c06ea620c8482d",
       "executable": false
     },
     {
@@ -636,13 +642,13 @@
     {
       "path": ".config/fish/functions/gen_commit_msg.fish",
       "kind": "file",
-      "sha256": "7e7ca4d0ee5c7543711310a610cd7fd3f7f353a6dcd073eb3080c8a10e72a58c",
+      "sha256": "4becfced9eb33da4a9e15c0c6a994ef7c990485a9d8311b1707c3c7fa79309b8",
       "executable": false
     },
     {
       "path": ".config/fish/functions/gen_release_note.fish",
       "kind": "file",
-      "sha256": "c2cba596aca1a4e69a915bd1953df107bb206efb5a66efda6679f7f30681bf97",
+      "sha256": "04aaca88586a19a4ee815be0d7caea0534129deb75d1828eec71bcfe57d90f76",
       "executable": false
     },
     {
@@ -923,7 +929,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "bdc4c8aa200c6028681cd4949bc2ca1bec7336f606bd2372cf40ba0ef96ca994",
+      "sha256": "1e81fbbc29d1cbe485a3bdde26053f1fcb85190844e1a688d3382026065124ce",
       "executable": false
     },
     {
@@ -1040,6 +1046,18 @@
       "executable": false
     },
     {
+      "path": ".local/bin/claude-wrapper",
+      "kind": "file",
+      "sha256": "0bf66ddfb681f81d39b0025d8e25f74d8cb8948c9a56066e0ff7cfc8ea01b8ca",
+      "executable": true
+    },
+    {
+      "path": ".local/bin/claude-wrapper.changelog.md",
+      "kind": "file",
+      "sha256": "f05d993be8718b09e0d509dd90c80c543353ccd321144f1a5bb65ff7d422a2be",
+      "executable": false
+    },
+    {
       "path": ".local/bin/compile-agent-tools",
       "kind": "file",
       "sha256": "6a45dbc861a5ec8c24fe252adcb81cfd6f2a1ad9724486e0c0b69df42a4efceb",
@@ -1072,13 +1090,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "6e3ebfc890ca6aa3e6144ac6243fc7853c34ed1df93a3d644a93df7ccd85ddae",
+      "sha256": "0039a046c25677472f4dc4085bce3392e35e4d0c06699066aeb40bded85dc969",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "97209f2df1e3fdb725209ec5ca6e016db6fbd86971ba86c84df909af75e7d0b0",
+      "sha256": "dceaef14695969281ab2afda59ee84ec761b03b68925b74438e97988431c9fee",
       "executable": false
     },
     {
@@ -1120,13 +1138,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "03540f30022df988d5a43ce12b29c3436c4bbd76ee4d2f48ff9866189cc30b4f",
+      "sha256": "77bdd10cea97a6103df0b5ea1a8308461fc021d5b69a14dae0d552f8c489de0d",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "5612b150e92d679e9943968e6a6e87bed9bc55b3362c941469bb80cc02884b8d",
+      "sha256": "51c62503f333486862e25b0b8b9ea926ddc26fa5899483dffdc75d5572804d82",
       "executable": true
     },
     {
@@ -1756,7 +1774,7 @@
     {
       "path": ".zsh/fish-mirror.zsh",
       "kind": "file",
-      "sha256": "738b452d5da3bf8dcff6eeaed88ed4d3a3bc3e10d93bda174b96edc094e32dcc",
+      "sha256": "89d6c2af795cfe68a9085de74e3f304db627a3b8e612a744c47eb167e7599eaa",
       "executable": false
     },
     {

@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.54";
+export const VERSION = "1.3.55";
 
 type TreeEntry = {
 	mode: string;
@@ -202,6 +202,7 @@ const EXACT_PATHS = new Set([
 	".config/devin/config.json",
 	// ".config/fish/completions/bun.fish", // bun installed
 	// ".config/fish/completions/grok.fish", // grok installed
+	".config/fish/completions/claude.fish",
 	".config/fish/completions/codex.fish",
 	".config/fish/completions/gh.fish",
 	".config/fish/completions/git-agent.fish",
@@ -256,7 +257,8 @@ const EXACT_PATHS = new Set([
 	".local/bin/cargo-sccache.changelog.md",
 	".local/bin/check_project",
 	".local/bin/check_project.changelog.md",
-	".local/bin/claude-config-helper",
+	".local/bin/claude-wrapper",
+	".local/bin/claude-wrapper.changelog.md",
 	".local/bin/svn-merge",
 	".local/bin/svn-merge.changelog.md",
 	".local/lib/compile-agent-tools/compile-agent-tools.ts",
@@ -359,8 +361,6 @@ const PRIVATE_LINE_TOKENS = [
 	"GOPROXY",
 	"NODE_EXTRA_CA_CERTS",
 	"OPENAI_EMBEDDING_",
-	"claude-config-edit",
-	"claude-use",
 	"inshellisense",
 	"install_my_ca",
 	"masterpassword",
@@ -688,7 +688,7 @@ function removeFishBlocks(text: string): string {
 	let quote: "'" | '"' | undefined;
 	for (const line of lines) {
 		const privateIf = /^\s*if\b/.test(line) && PRIVATE_LINE_TOKENS.some(token => line.toLowerCase().includes(token.toLowerCase()));
-		if (depth === 0 && (/^\s*function\s+(install_my_ca|claude-use|claude-config-edit)\b/.test(line) || privateIf)) {
+		if (depth === 0 && (/^\s*function\s+install_my_ca\b/.test(line) || privateIf)) {
 			depth = 1;
 			quote = undefined;
 			continue;
@@ -751,7 +751,7 @@ function projectShell(path: string, text: string): string {
 	if (path === "setup.sh") projected = removeBraceFunction(projected, new Set(["configure_goproxy"]));
 	if (path.endsWith(".fish")) projected = removeFishBlocks(projected);
 	if (path === ".bashrc" || path.endsWith(".zsh") || path === ".zshrc") {
-		projected = removeBraceFunction(projected, new Set(["install_my_ca", "claude-use", "claude-config-edit"]));
+		projected = removeBraceFunction(projected, new Set(["install_my_ca"]));
 		projected = removePrivateShellIfBlocks(projected);
 	}
 	const lines = projected

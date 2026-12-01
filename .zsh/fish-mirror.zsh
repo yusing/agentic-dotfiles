@@ -321,12 +321,8 @@ if [[ -d "$HOME/.bun" ]]; then
     _zfm_path_prepend "$BUN_INSTALL/bin"
 fi
 
-claude-use() {
-    command claude-config-helper use "${1:-}"
-}
-
-claude-config-edit() {
-    command claude-config-helper edit
+claude() {
+    command claude-wrapper "$@"
 }
 
 claude-plugin-update() {
@@ -372,10 +368,21 @@ path=("$PNPM_HOME/bin" ${path:#$PNPM_HOME/bin})
 _zfm_path_prepend "$HOME/.grok/bin"
 
 if [[ -o interactive ]] && (( $+functions[compdef] )); then
-    _claude_use_settings() {
-        local -a settings
-        settings=("$HOME"/.claude/*.settings.json(N:t:r:r))
-        _describe -t settings 'claude setting' settings
+    _claude_wrapper() {
+        local -a profiles
+        local config_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+        if [[ "${words[CURRENT-1]}" == (-p|--profile) ]]; then
+            profiles=("$config_dir"/*.settings.json(N:t:r:r))
+            _describe -t profiles 'claude profile' profiles
+            return
+        fi
+        if [[ "$PREFIX" == -p=* || "$PREFIX" == --profile=* ]]; then
+            compset -P '*='
+            profiles=("$config_dir"/*.settings.json(N:t:r:r))
+            _describe -t profiles 'claude profile' profiles
+            return
+        fi
+        _default
     }
-    compdef _claude_use_settings claude-use
+    compdef _claude_wrapper claude
 fi

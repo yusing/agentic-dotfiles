@@ -1,0 +1,70 @@
+#!/bin/sh
+# version: 1.0.0
+# Run Claude Code with -p/--profile selecting ~/.claude/<profile>.settings.json via --settings.
+
+set -eu
+
+config_dir=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+has_profile=0
+profile=''
+after_dd=0
+remaining=$#
+
+while [ "$remaining" -gt 0 ]; do
+	arg=$1
+	shift
+	remaining=$((remaining - 1))
+	if [ "$after_dd" -eq 1 ]; then
+		set -- "$@" "$arg"
+		continue
+	fi
+	case "$arg" in
+		--)
+			after_dd=1
+			set -- "$@" "$arg"
+			;;
+		-p|--profile)
+			if [ "$remaining" -eq 0 ]; then
+				printf 'claude-wrapper: %s requires a profile name\n' "$arg" >&2
+				exit 2
+			fi
+			has_profile=1
+			profile=$1
+			shift
+			remaining=$((remaining - 1))
+			;;
+		-p=*)
+			has_profile=1
+			profile=${arg#-p=}
+			;;
+		--profile=*)
+			has_profile=1
+			profile=${arg#--profile=}
+			;;
+		*)
+			set -- "$@" "$arg"
+			;;
+	esac
+done
+
+if [ "$has_profile" -eq 1 ]; then
+	case "$profile" in
+		''|.|..|*/*|-*)
+			printf "claude-wrapper: invalid profile name '%s'\n" "$profile" >&2
+			exit 2
+			;;
+	esac
+	settings_path="$config_dir/$profile.settings.json"
+	if [ ! -f "$settings_path" ]; then
+		printf "claude-wrapper: unknown profile '%s' (expected %s)\n" "$profile" "$settings_path" >&2
+		exit 1
+	fi
+	set -- --settings "$settings_path" "$@"
+fi
+
+claude_bin=$(command -v claude 2>/dev/null) || {
+	printf 'claude-wrapper: claude not found in PATH\n' >&2
+	exit 127
+}
+
+exec "$claude_bin" "$@"

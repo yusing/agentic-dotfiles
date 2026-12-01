@@ -1,0 +1,1 @@
+complete -c claude -s p -l profile -r -f -a '(set -l dir (set -q CLAUDE_CONFIG_DIR; and echo $CLAUDE_CONFIG_DIR; or echo ~/.claude); for f in $dir/*.settings.json; if test -f $f; string replace ".settings.json" "" -- (path basename $f); end; end)' -d 'Settings profile'

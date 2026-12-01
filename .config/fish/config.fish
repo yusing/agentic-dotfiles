@@ -366,12 +366,8 @@ end
 
 set -gx CLAUDE_PACKAGE_MANAGER bun
 
-function claude-use -a setting
-    command claude-config-helper use "$setting"
-end
-
-function claude-config-edit
-    command claude-config-helper edit
+function claude --wraps claude --description "Run Claude Code with -p/--profile support"
+    command claude-wrapper $argv
 end
 
 function claude-plugin-update --description "Update all installed Claude plugins"

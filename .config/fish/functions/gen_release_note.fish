@@ -390,7 +390,7 @@ function gen-release-note-claude -a base_version -a release_version -a config
         return 1
     end
 
-    echo "$prompt" | claude -p --settings "$config" --system-prompt "$system_prompt" --no-chrome --strict-mcp-config --tools "Glob,Bash,Grep,Read,Skill" --allowedTools "Bash(grep *) Bash(ls *) Bash(cd *) Bash(git *) Read(*) Glob(*) Grep(*) Skill(*)"
+    echo "$prompt" | claude --print --settings "$config" --system-prompt "$system_prompt" --no-chrome --strict-mcp-config --tools "Glob,Bash,Grep,Read,Skill" --allowedTools "Bash(grep *) Bash(ls *) Bash(cd *) Bash(git *) Read(*) Glob(*) Grep(*) Skill(*)"
 end
 
 function gen-release-note-cursor -a base_version -a release_version -a model

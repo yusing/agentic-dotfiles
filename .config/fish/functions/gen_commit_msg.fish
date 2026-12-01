@@ -364,7 +364,7 @@ function gen-commit-msg-claude -a model
         return 1
     end
 
-    echo "$prompt" | claude -p --model "$model" --system-prompt "$system_prompt" --no-chrome --strict-mcp-config --tools "Glob,Bash,Grep,Read" --allowedTools "Bash(grep *) Bash(rg *) Bash(find *) Bash(ls *) Bash(cd *) Bash(git show *) Bash(git diff *) Bash(git log *) Bash(git reflog *) Read(*) Glob(*) Grep(*) Skill(*)"
+    echo "$prompt" | claude --print --model "$model" --system-prompt "$system_prompt" --no-chrome --strict-mcp-config --tools "Glob,Bash,Grep,Read" --allowedTools "Bash(grep *) Bash(rg *) Bash(find *) Bash(ls *) Bash(cd *) Bash(git show *) Bash(git diff *) Bash(git log *) Bash(git reflog *) Read(*) Glob(*) Grep(*) Skill(*)"
 end
 
 function gen-commit-msg -a model
@@ -410,7 +410,7 @@ function gen-commit-msg-amend-claude -a model
         return 1
     end
 
-    echo "$prompt" | claude -p --model "$model" --system-prompt "$system_prompt" --no-chrome --strict-mcp-config --tools "Glob,Bash,Grep,Read" --allowedTools "Bash(grep *) Bash(rg *) Bash(find *) Bash(ls *) Bash(cd *) Bash(git show *) Bash(git diff *) Bash(git log *) Bash(git reflog *) Read(*) Glob(*) Grep(*) Skill(*)"
+    echo "$prompt" | claude --print --model "$model" --system-prompt "$system_prompt" --no-chrome --strict-mcp-config --tools "Glob,Bash,Grep,Read" --allowedTools "Bash(grep *) Bash(rg *) Bash(find *) Bash(ls *) Bash(cd *) Bash(git show *) Bash(git diff *) Bash(git log *) Bash(git reflog *) Read(*) Glob(*) Grep(*) Skill(*)"
 end
 
 function gen-commit-msg-amend -a model

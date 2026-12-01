@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.55
+
+Publish `claude-wrapper`, its changelog, and Fish `claude` completion in place
+of the retired `claude-config-helper`, `claude-use`, and `claude-config-edit`.
+
 ## 1.3.54
 
 Publish Antigravity's native custom agent profiles again.
