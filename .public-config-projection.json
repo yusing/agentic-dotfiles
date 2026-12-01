@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "1937f939e19a766f4b18b028e1907b493dd8f8b7",
+  "sourceCommit": "bb378eb9c6db51ad0dd3c1a2e4e656994d309c07",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -953,7 +953,7 @@
     {
       "path": ".grok/config.toml",
       "kind": "file",
-      "sha256": "88ea339cab3b02d0aa857cd012569803144f6e556d7368d92dc05899487dd411",
+      "sha256": "872e8a536521ec534c9078ea8ed49544a89582dde0949b315f876ddd92f8b5c5",
       "executable": false
     },
     {

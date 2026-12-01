@@ -10,7 +10,7 @@ default_reasoning_effort = "high"
 
 [cli]
 installer = "internal"
-auto_update = true
+auto_update = false
 
 [ui]
 max_thoughts_width = 120
