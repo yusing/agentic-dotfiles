@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.14.1
+
+Isolate `HOME` when running Antigravity CLI's vendor installer and Grok CLI's
+installer and updater so they do not append `PATH` blocks to tracked shell
+profiles or overwrite `.config/fish/completions/grok.fish`.
+
 ## 2.14.0
 
 Start XERJ's read-only, loopback-only MCP endpoint with the local search

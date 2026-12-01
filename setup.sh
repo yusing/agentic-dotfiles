@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.14.0
+# version: 2.14.1
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -1993,8 +1993,19 @@ installed_pm_package() {
 # Additional tools
 # ---------------------------------------------------------------------------
 
+run_in_grok_home() {
+  local installer_home status=0
+  mkdir -p "$HOME/.grok"
+  installer_home="$(mktemp -d "${TMPDIR:-/tmp}/setup-grok-home.XXXXXX")"
+  ln -s "$HOME/.grok" "$installer_home/.grok"
+  env HOME="$installer_home" PATH="$installer_home/.grok/bin:$PATH" "$@" || status=$?
+  rm -f "$installer_home/.grok"
+  rm -rf "$installer_home"
+  return "$status"
+}
+
 install_vendor() {
-  local name="$1" path url shell label item records
+  local name="$1" path url shell label item records installer_home status
   local remote version cmd current build_pattern='\[build ([0-9a-f]{7,40})\]$'
   local updates=() environment=()
   path="${HOME}/$(setup_config vendor-field "$name" path)"
@@ -2040,12 +2051,32 @@ install_vendor() {
       curl -fsSL "$url" \
         | sed -E 's#^("\$VERSION_DIR/bin/\$COMPILED_BIN_NAME"|"\$TARGET_BIN") setup$#: #' \
         | env ${environment[@]+"${environment[@]}"} "$shell" || return
+    elif [ "$url" = https://antigravity.google/cli/install.sh ]; then
+      # Upstream install.sh always runs `agy install` without --skip-path,
+      # appending PATH lines to existing shell profiles under $HOME.
+      installer_home="$(mktemp -d "${TMPDIR:-/tmp}/setup-agy-home.XXXXXX")"
+      status=0
+      curl -fsSL "$url" \
+        | env ${environment[@]+"${environment[@]}"} HOME="$installer_home" \
+          "$shell" -s -- --dir "${path%/*}" || status=$?
+      rm -rf "$installer_home"
+      [ "$status" -eq 0 ] || return "$status"
+    elif [ "$url" = https://x.ai/cli/install.sh ]; then
+      # Upstream install.sh overwrites ~/.config/fish/completions/grok.fish and
+      # edits shell profiles under $HOME; symlink ~/.grok into a temp HOME.
+      curl -fsSL "$url" \
+        | run_in_grok_home ${environment[@]+"${environment[@]}"} "$shell" || return
     else
       curl -fsSL "$url" | env ${environment[@]+"${environment[@]}"} "$shell" || return
     fi
   elif [ "$UPGRADE" -eq 1 ]; then
     info "updating $label"
-    "$path" "${updates[@]}" || return
+    if [ "$url" = https://x.ai/cli/install.sh ]; then
+      # `grok update` regenerates ~/.config/fish/completions/grok.fish under $HOME.
+      run_in_grok_home "$path" "${updates[@]}" || return
+    else
+      "$path" "${updates[@]}" || return
+    fi
   fi
   [ -x "$path" ] || die "$label is unavailable at $path"
 
