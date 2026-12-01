@@ -7,8 +7,7 @@ disable-model-invocation: true
 # Instruction audit
 
 Audit the instructions that reach agents, not just the files that store them. Deliver prioritized,
-evidence-backed findings and owner-level resolutions. An audit invocation alone requests findings;
-implement resolutions only within the accompanying authorization.
+evidence-backed findings and owner-level resolutions. An audit alone returns findings.
 
 ## Establish the evidence boundary
 
@@ -83,14 +82,12 @@ receive; weigh what each added line duplicates and report the net change. Merge 
 load trigger matches every use of its parent. Remove a unit without load or dispatch evidence after
 moving its unique content to the owning unit.
 
-When fixes are authorized, settle their owner and consumer impact before editing. Reuse existing
+Before applying fixes, settle their owner and consumer impact before editing. Reuse existing
 validation: repair broken checks before inventing replacements, and distinguish mechanical checks
 from judgment about wording. New hooks, CI gates, scripts, and live model evaluations are not
 automatic audit outputs.
 
 ## Verify and report
-
-Follow the existing authoring, validation, and review workflow for authorized changes.
 
 Report the prioritized findings and dispositions, changed owners and consumers when applicable,
 checks actually performed, and remaining delivery or behavioral gaps. Keep per-segment necessity

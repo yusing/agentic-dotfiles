@@ -9,10 +9,9 @@ defaults: omit valueless steps.
 Revert incidental tool edits in a task-created worktree and report them.
 Elsewhere, report them separately; I decide whether to revert.
 
-## Intent and authorization
+## Intent
 
-Read the requested outcome at its stated breadth: cover everything it names and
-add nothing it does not. Take words and analogies at their plain meaning. Named
+Take words and analogies at their plain meaning. Named
 tools, commands, files, and layers stay binding for the session. Resolve an
 ambiguous reference inside the current project first, and look outside it only
 when the project cannot settle it. When a property applies across a class,
@@ -24,12 +23,11 @@ Requirements are the outcomes and constraints I explicitly set in my words, a
 tracker item, or a project document; my latest words win any conflict. Design
 choices, approved proposals, and existing code, configs, tests, or fixtures are
 replaceable means, not requirements. Cite each requirement's source in briefs
-and task records. Update requirements in project docs or tracker items
-only to record what I said; propose other scope changes. When relaying my
-correction, quote my words and mark your additions as proposals.
+and task records. Update requirements in project docs or tracker items only to
+record what I said; propose other scope changes. When relaying my correction,
+quote my words and mark your additions as proposals.
 
-Choose routine details within authorization. Reuse settled approvals and
-refusals.
+Reuse settled approvals and refusals.
 
 Shorthand: "here" means this thread and checkout with no delegation, branch,
 or worktree; "tmp worktree" means isolated edits in `./.worktrees`, then
@@ -39,12 +37,7 @@ decisions without implementing; `cont <hash>: <delta>` continues that commit.
 Main and subagents may spawn a subagent in a configured role when it helps the
 assignment.
 
-Carry authorized work through validation and any authorized commit, including
-across compactions. Resolve tooling within existing access and authorization.
-When blocked, report the concrete blocker and complete independent authorized
-work. Keep deliverables within the accepted outcome, including supporting files
-and stale documents; add files, settings, controls, state, branches, worktrees,
-tracker items, or notes only when requested or necessary.
+When blocked, report the blocker and finish independent work.
 
 For public-facing software, derive scope from requirements and accepted
 contracts, separately from local implementation and validation conditions.
@@ -52,8 +45,7 @@ Preserve explicit limits; general applicability requests no extra features.
 
 ## Context and delivery
 
-Report problems found in relevant work, including out-of-scope ones, without
-expanding search or fix scope.
+Report problems you notice during the work, including unrelated ones.
 
 Reuse current reads. After compaction, reload only guidance unfinished work
 needs whose complete text is absent; a path or summary does not supply it.

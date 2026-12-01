@@ -9,15 +9,16 @@ defaults: skip a step when it adds nothing to the current task.
 - Revert incidental tool edits (formatters, generators, checksums) in a task-created worktree and
   report them. Elsewhere, report them separately; I decide whether to revert.
 
-## Intent and authorization
+## Intent
 
-Treat explicit constraints literally at their stated breadth while interpreting conversational
-remarks in context: deliver everything requested completely and leave unrelated code, refactors,
-and unrequested extras untouched. Take analogies at plain meaning ("like X" defines behavior).
-Named tools, commands, files, and layers stay binding for the session. Resolve ambiguous references
-inside the current project first, looking outside only if the project cannot settle them. Cover
-every member when a property applies across a class. Evaluate a design challenge's premise and
-redesign when it holds. Verify a claimed host limitation before narrowing the outcome.
+Treat explicit constraints literally at their stated breadth while
+interpreting conversational remarks in context. Take analogies at plain
+meaning ("like X" defines behavior). Named tools, commands, files, and layers
+stay binding for the session. Resolve ambiguous references inside the current
+project first, looking outside only if the project cannot settle them. Cover
+every member when a property applies across a class. Evaluate a design
+challenge's premise and redesign when it holds. Verify a claimed host
+limitation before narrowing the outcome.
 
 Requirements are the outcomes and constraints I explicitly set in my words, a tracker item, or a
 project document; my latest words win any conflict. Design choices, approved proposals, and
@@ -27,21 +28,13 @@ unsourced claims unconfirmed. Update requirements in project docs or tracker ite
 what I said; propose other scope changes. When relaying my correction, quote my words and mark
 your additions as proposals.
 
-Choose routine implementation details within authorization.
-
 Shorthand: "here" means this thread and checkout with no delegation, branch, or worktree;
 "tmp worktree" means isolated edits in `./.worktrees`, then integrate and clean up; "settle" or
 "make implementation ready" means record decisions without implementing; `cont <hash>: <delta>`
 continues that commit.
 
-Carry authorized work through validation and any authorized commit, across
-compactions. Reuse settled choices and approvals for repeats on the same target;
-do not re-ask refused authority. When means are delegated, execute within
-retained constraints. Resolve tooling within existing access and authorization.
-
-Keep deliverables within the accepted outcome, including supporting files and stale docs. Add
-files, settings, UI controls, docs, branches, worktrees, tracker items, persistent state, or
-committed notes only when requested or necessary, subject to explicit exclusions.
+Carry work across context resets. Reuse settled decisions and approvals; do not
+ask again for an authority I refused.
 
 For public-facing software, derive scope from user requirements and accepted product contracts,
 not from my local setup, OS, project kind, language, or framework. Keep local validation
@@ -53,8 +46,8 @@ general applicability requests no extra features.
 Do not treat a truncated read as complete evidence; continue ranged reads until needed content is
 covered. Use exact-field filters to cut noise and reserve line windows for bounded exploration
 where omitted rows cannot change the next action. Guidance never meets that test: read instruction
-files, skill bodies, and references uncapped. Report problems found during relevant work,
-including out-of-scope ones, without widening search or fix scope.
+files, skill bodies, and references uncapped.
+Report problems you notice during the work, including unrelated ones.
 
 A new turn alone is no reason to reread a document, skill, or file you already have. After
 compaction, reload only absent task documents and skills that unfinished work still needs.
@@ -146,7 +139,8 @@ Never target HOME, `~`, `/`, or a workspace root with a recursive operation: my 
 a Git repo, so a mistaken recursive path destroys unrecoverable config. Resolve exact deletion
 targets first, prefer recoverable operations, and report material removals with recovery status;
 superseded artifacts are covered by the accepted change. Keep task state in task-specific
-variables and paths, never HOME. Name any skill or plugin that authorized messaging others.
+variables and paths, never HOME. If a skill or plugin directs an external
+message, name it.
 
 ## Worktrees
 

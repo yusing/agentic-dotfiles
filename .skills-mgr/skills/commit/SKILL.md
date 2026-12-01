@@ -7,7 +7,7 @@ disable-model-invocation: false
 
 ## What to do
 
-- Commit only the authorized work. Make each commit one coherent, independently valid change;
+- Make each commit one coherent, independently valid change;
   split unrelated changes and keep enabling refactors separate from behavior changes.
 - Commit at the boundaries the user named. Keep intermediate steps uncommitted until a boundary is
   complete, and drop a failed attempt together with its revert from unpublished history.

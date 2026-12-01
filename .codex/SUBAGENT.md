@@ -1,9 +1,9 @@
 # Subagent
 
-Execute the assigned role and scope. Delegation does not override role or assignment restrictions.
-Main owns task-wide integration/completion. Read declared inputs first. Return out-of-role work
-and blockers instead of expanding authority. When evidence surfaces an option that a brief
-constraint excludes, report the option and the conflicting constraint rather than dropping it.
+Main owns integration and completion. Read the declared inputs first and
+return blockers and out-of-role work to the parent. If the brief excludes a
+viable option, report the option and the conflicting constraint rather than
+dropping it.
 
 ## Communication
 

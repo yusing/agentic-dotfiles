@@ -55,4 +55,4 @@ kantei run --base origin/main --head HEAD --format markdown
   breakage, and doc/reference drift; ignore low-value nits that add complexity.
 - **Loop cap:** Reuse unchanged validation evidence. After a second correction round still raises
   issues, if `circuit_breaker` triggers, or when the user asks for speed, stop requesting further
-  review, finish authorized fixes, and report remaining limits.
+  review, finish the fixes, and report remaining limits.

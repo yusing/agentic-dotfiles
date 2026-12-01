@@ -26,7 +26,7 @@ not add seats.
 
 Require strict blindness only when the assessment needs it. In those cases, verify assembled client
 context, including inherited instructions/hooks; no-history alone is not isolation. If the required
-boundary cannot be maintained, report the limitation and seek an authorized alternative. Otherwise,
+boundary cannot be maintained, report the limitation and ask how to proceed. Otherwise,
 shared source evidence is compatible with independent judgments; keep first passes peer-independent.
 
 ## Member configuration
@@ -43,7 +43,7 @@ endpoint and replace the affected member with an available flagship, preferring 
 Keep the selected effort where supported, the assigned role, and the current phase's evidence
 and isolation boundaries.
 Report the fallback and any lost provider coverage. If replacement would violate user-specified
-membership or configuration, request approval instead; continue independent authorized work.
+membership or configuration, request approval instead; continue independent work.
 
 ## Artifacts and phases
 

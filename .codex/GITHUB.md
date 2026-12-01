@@ -55,5 +55,4 @@ published again as new changes.
 
 ## GitHub text
 
-Preparing text does not authorize publishing it or changing Git state; preserve
-the requested operation and approval boundary.
+Drafting GitHub text leaves it unpublished and Git unchanged.

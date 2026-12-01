@@ -1,8 +1,7 @@
 # Delegation
 
 Applies to main (and any custom subagent configured with `max-nesting`) when
-delegating or coordinating subagents. Keep delegated work within your existing
-role, scope, and authorization.
+delegating or coordinating subagents.
 
 ## Assignment
 

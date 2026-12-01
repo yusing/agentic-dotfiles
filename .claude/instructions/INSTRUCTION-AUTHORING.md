@@ -4,9 +4,10 @@ Check the instructions that actually take effect at each consumer, not just the 
 
 ## Design
 
-State the intended outcome, scope, constraints, and checkable completion criteria. Keep
-authorization and unresolved user decisions explicit. Standards constrain requested work; they must
-not turn neighboring concerns into added product requirements or automatic approval gates.
+State the intended outcome, scope, constraints, and checkable completion
+criteria. Identify unresolved decisions. Standards constrain requested work;
+they must not turn neighboring concerns into added product requirements or
+automatic approval gates.
 
 For written outputs, specify the intended audience and useful level of detail; include tone
 constraints when relevant.
@@ -15,13 +16,11 @@ Prefer stable outcomes over recipes the model can work out itself. Prescribe mec
 unfamiliar tools, domain constraints, or local integration. Keep non-obvious facts, reasons, and
 gotchas; leave discoverable commands, layout, and configuration with their owners.
 
-Give each rule one owner: base communication and safety, shared authorization, main orchestration,
+Give each rule one owner: base communication and safety, standing preferences, main orchestration,
 delegate delivery, agent role methods, project facts, or skill-specific methods. Link instead of
 copying, and point each link one way: from the document that routes to or loads another, never
 back. Put universally needed context inline and conditional detail behind a precise operation
 trigger. Do not add a layer that only moves the same complexity elsewhere.
-Authorized instruction maintenance may adapt a rule for separately loaded clients or regenerate
-its consumers.
 
 Skill descriptions own applicability. Keep specific skill names and trigger rules out of standing
 instructions and role prompts; those instructions must work when no skills are available.
@@ -119,7 +118,7 @@ explanation before moving or strengthening the same fix.
 
 Trace affected main and subagent paths, applicable instructions, pointers, and generated consumers.
 For renames, align paths, references, metadata, selection, tests, and allowlists, and keep
-historical names in records. Regenerate authorized consumers from authoritative sources. Shared ownership, port
+historical names in records. Regenerate affected consumers from authoritative sources. Shared ownership, port
 mappings, and drift checks do not authorize changes to another client's settings. Propagate shared
 instruction changes to affected consumers that do not already receive the owning layer; keep model,
 effort, and other client-specific changes within the requested client, and report excluded drift

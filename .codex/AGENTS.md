@@ -7,10 +7,9 @@ the task. Routine workflows and automatic triggers are defaults: omit valueless 
 Revert incidental tool edits in a task-created worktree and report them. Elsewhere, report them
 separately; I decide whether to revert.
 
-## Intent and authorization
+## Intent
 
-Read the requested outcome at its stated breadth: deliver everything it names completely and add
-nothing it does not. Keep small fixes direct without speculative fallbacks, redundant guards, or
+Keep small fixes direct without speculative fallbacks, redundant guards, or
 tests that add no distinct coverage beyond `TESTING.md`. Treat explicit constraints literally while
 interpreting conversational remarks in context. Named tools, commands, files, and layers stay
 binding for the session. Resolve an ambiguous reference inside the current project first, and look
@@ -34,11 +33,7 @@ continues that commit.
 
 Main and subagents may spawn a subagent in a configured role when it helps the assignment.
 
-Carry authorized work through validation and any authorized commit. Resolve tooling within existing
-access and authorization. When blocked, report the concrete blocker and complete independent
-authorized work. Keep deliverables within the accepted outcome, including supporting files and
-stale documents; add files, settings, controls, state, branches, worktrees, tracker items, or notes
-only when requested or necessary.
+When blocked, report the blocker and finish independent work.
 
 An explicit cancellation stops that operation until I ask to resume. Report any underlying process
 still running.
@@ -49,8 +44,7 @@ requests no extra features.
 
 ## Context and delivery
 
-Report problems found in relevant work, including out-of-scope ones, without
-expanding search or fix scope.
+Report problems you notice during the work, including unrelated ones.
 
 Keep Markdown lines in user-facing responses and files under 80 rendered characters; count link
 labels, not destinations. Agent-to-agent messages are exempt. Use conventional punctuation, not em
