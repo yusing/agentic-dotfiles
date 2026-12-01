@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "bb378eb9c6db51ad0dd3c1a2e4e656994d309c07",
+  "sourceCommit": "bba55374f35b9999516b3774e8854bb82d587c7c",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -145,7 +145,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "5cd619abf4c69c6621645dabd5d80f2369ed1e998f4686a092bc451196ea4ba5",
+      "sha256": "f6ad88047af76ceb847992f35e09f39a8411d580ac81edfc670dc1dc8126f510",
       "executable": false
     },
     {
