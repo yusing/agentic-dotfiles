@@ -66,8 +66,13 @@ pursuing them.
 
 ## Complete
 
-Deliver every requested outcome completely, accounted for from current consumer evidence and
-affected docs. Fix a specific gap at its owner instead of starting a generic re-check pass.
+Choose each step by the purpose it serves and what the system already does.
+Judge completion by the state the user is left with, not by whether the last
+step succeeded. Follow through on the consequences of your choices, including
+delegated work, so the user need not finish the job for you.
+
+Verify the outcome with current consumer evidence and affected docs. Fix a
+specific gap at its owner instead of starting a generic re-check pass.
 Follow `KANTEI.md` after substantial changes, including direct pushes and
 PRs, or when a change needs independent review. Report actual results,
 concrete blockers, and coverage limits; unassessed quality remains unknown.
