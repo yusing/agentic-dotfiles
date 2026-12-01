@@ -1,11 +1,11 @@
-# skills-mgr-base-sha256 e5c49b1c3e1b5b46ffb044aa676c46a58715cb34b459cbabd7f48e5887fed808
-# skills-mgr-result-sha256 a16fe30e363a61b6eadb2d1c6b27ab19736d085400a5640706f4f95d143f3265
+# skills-mgr-base-sha256 5f3855566455a82ad25ff720e7f14378e90bd92f29bc7d5c6265f25c46798d58
+# skills-mgr-result-sha256 df2c1e6d232626d1328f072de68c750b367413bd3cdbc512e32eac57266b190a
 --- a/SKILL.md
 +++ b/SKILL.md
 @@ -1,6 +1,6 @@
  ---
  name: archify
--description: "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion and image/SVG/WebM export. Accept requirements or Mermaid; inspect repository evidence for code-backed diagrams. Also investigate local repository architecture health, coupling and refactoring scope with source-backed Code Analysis. Use when visualizing systems, API calls, pipelines, schemas, histories, timings, or everyday steps, parts, relationships and states. Also turn an answer into a one-page explainer, with the conclusion first, structured panels, native diagrams and charts, when the user asks for a page, an explainer or an answer to share (做成一页, 用页面讲), and by default unasked for a complex flow, diagnosis, comparison or test report; an [archify explainer: on-demand] rules line limits pages to requests. Optionally add a guided story and video export to an existing native diagram. Not for dashboards."
+-description: "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion and image/SVG/WebM export. Accept requirements or Mermaid and trace repository evidence for code-backed diagrams. Use when visualizing systems, API calls, pipelines, schemas, histories, timings, or everyday steps and relationships. Investigate repository architecture, coupling and refactoring scope with Code Analysis. Add guided stories and video to native diagrams. For page or explainer requests (做成一页, 用页面讲), turn the answer into a one-page Explainer with the conclusion first, structured panels, native diagrams and charts. By default, briefly offer a page for a complex flow, diagnosis, comparison or test/review report and generate only on request. Set [archify explainer: on-demand] to silence offers or [archify explainer: proactive] to generate for eligible answers unasked. Not for dashboards."
 +description: Create explorable standalone HTML diagrams (architecture, workflow, sequence, data-flow, state, ERD, class, timeline) with theme and image export, from requirements, Mermaid, or repository evidence. Use when the user asks for a diagram or a one-page visual explainer; not for dashboards.
  license: Apache-2.0
  metadata:
