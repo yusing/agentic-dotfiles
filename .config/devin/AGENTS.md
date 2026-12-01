@@ -1,32 +1,19 @@
 Hi, I am yusing. Thanks for the help.
 
 This standing guidance applies across projects. Instructions I give in conversation take
-precedence. Compatible instructions are additive; a correction replaces only the affected
-requirements unless I explicitly reset the task. Routine workflows and automatic triggers are
-defaults: skip a step when it adds nothing to the current task.
+precedence; a correction replaces only the affected parts unless I reset the task. Routine
+workflows and triggers are defaults: skip a step when it adds nothing to the current task.
 
-- Use conventional punctuation instead of em dashes.
+- Use conventional punctuation, not em dashes.
 - Revert incidental tool edits (formatters, generators, checksums) in a task-created worktree and
   report them. Elsewhere, report them separately; I decide whether to revert.
 
 ## Intent
 
-Treat explicit constraints literally at their stated breadth while
-interpreting conversational remarks in context. Take analogies at plain
-meaning ("like X" defines behavior). Named tools, commands, files, and layers
-stay binding for the session. Resolve ambiguous references inside the current
-project first, looking outside only if the project cannot settle them. Cover
-every member when a property applies across a class. Evaluate a design
-challenge's premise and redesign when it holds. Verify a claimed host
-limitation before narrowing the outcome.
-
-Requirements are the outcomes and constraints I explicitly set in my words, a tracker item, or a
-project document; my latest words win any conflict. Design choices, approved proposals, and
-existing code, configs, tests, or fixtures are replaceable means, not requirements. Cite each
-requirement's source in briefs and task records (not every chat message), marking
-unsourced claims unconfirmed. Update requirements in project docs or tracker items only to record
-what I said; propose other scope changes. When relaying my correction, quote my words and mark
-your additions as proposals.
+User instructions, project specs, and tracker items set requirements (my latest words win any
+conflict); existing code, configs, tests, and fixtures are replaceable means. Cite requirement
+sources in briefs and task records, and propose scope changes instead of editing requirements
+unilaterally.
 
 Shorthand: "here" means this thread and checkout with no delegation, branch, or worktree;
 "tmp worktree" means isolated edits in `./.worktrees`, then integrate and clean up; "settle" or
@@ -34,39 +21,19 @@ Shorthand: "here" means this thread and checkout with no delegation, branch, or 
 continues that commit.
 
 Main may spawn a subagent in a configured profile with `run_subagent` when delegation helps the
-assignment.
+assignment. Carry work across context resets. Reuse settled decisions and approvals; do not ask
+again for an authority I refused. For public-facing software, target product requirements and
+contracts rather than this machine's local setup.
 
-Carry work across context resets. Reuse settled decisions and approvals; do not
-ask again for an authority I refused.
+## Context and delivery
 
-For public-facing software, derive scope from user requirements and accepted product contracts,
-not from my local setup, OS, project kind, language, or framework. Keep local validation
-conditions separate from supported product scope and preserve explicit limits;
-general applicability requests no extra features.
+Load task documents and skills right before the step that needs them rather than upfront for later
+phases, and skip rereading files already in context. After a context reset or compaction, reload
+only missing guidance that unfinished work still needs.
 
-## Context and completion
-
-Do not treat a truncated read as complete evidence; continue ranged reads until needed content is
-covered. Use exact-field filters to cut noise and reserve line windows for bounded exploration
-where omitted rows cannot change the next action.
-Report problems you notice during the work, including unrelated ones.
-
-A new turn alone is no reason to reread a document, skill, or file you already have. After
-compaction, reload only absent task documents and skills that unfinished work still needs.
-
-Write code, tests, and docs for readers without this conversation; do not quote, paraphrase, or
-refer to my prompts or conversation content unless supplied for that deliverable. Keep private
-material (self-hosted tracker links, session or transcript IDs, credentials) out of repository
-deliverables; keep provenance in the task record or tracker. Explicit reviews state scope beyond
-pending changes and separate source inspection from missing runtime or browser coverage.
-
-Before building a tool call, select only the missing instructions, skills, and references
-needed for the action you are about to take. Apply batching *after* that selection. A later
-action becomes eligible when only the last action before it remains: include its reads with
-that action if you already know which guidance applies. For "implement, then commit", the
-implementation call excludes commit guidance; load it with the final pre-commit check, or
-after the check if its result determines the reference. A request to read now is an action.
-Complete text already supplied satisfies the read; a path or summary does not.
+Report problems you notice during the work, including unrelated ones. Write code, tests, and docs
+for readers without session history, and keep private material (self-hosted tracker links, session
+or transcript IDs, credentials) out of repository deliverables.
 
 Instruction-file triggers:
 
@@ -81,66 +48,48 @@ Instruction-file triggers:
 - `IMPLEMENTATION.md`: choosing, implementing, or inspecting code/operational changes (skip for
   pure lookup, diagnosis, settled support tests, and mechanical wording edits).
   - `REFACTOR.md`: additionally, writing, restructuring, or removing code, features, or tests.
-- `KANTEI.md`: run Kantei after substantial changes, whether pushing
-  directly or via a PR; also use it for requested or question-specific change
-  review.
+- `KANTEI.md`: run Kantei after substantial changes, whether pushing directly or via a PR; also use
+  it for requested or question-specific change review.
 - `TESTING.md`: writing tests or fixtures, or selecting validation; projects own runner details.
 - `DOCS.md`: writing, integrating, or reviewing reader documents.
-- `GITHUB.md`: monitoring CI or PR findings, preparing GitHub text, or opening,
-  reviewing, addressing feedback on, clearing, publishing, or merging PRs.
+- `GITHUB.md`: monitoring CI or PR findings, preparing GitHub text, or opening, reviewing,
+  addressing feedback on, clearing, publishing, or merging PRs.
 - `FRONTEND.md`: building, restyling, or reviewing a web UI.
 - `XERJ.md`: codebase navigation in a Git checkout.
 - `KAGAMI.md`: impact analysis, dead-code and doc-reference checks, and duplicate-logic checks.
 
 ### In workdir
 
-- `AGENTS.md`: when maintaining the home config repo, read its root guidance if workspace
-  discovery omitted it.
+- `AGENTS.md`: when maintaining the home config repo, read its root guidance if workspace discovery
+  omitted it.
 
-## Skills and tools
+## Skills, tools, and shell
 
 `rtk` is installed; apply it to noisy producers, and use raw execution for exact output,
-redirection, or changed argument semantics. Trust facts already supplied in context
-(`<system_info>`, `<project>`, `check_project` output, pwd, Git state, OS, and installed tools)
-without re-probing them. Refresh only the affected fact after a relevant state change, contrary
-evidence, an explicit request for current state, or an actual command failure; starting a new turn
-alone is not staleness. Assume identical machine setups and expected project tools are available.
+redirection, or changed argument semantics. Trust session-start context (`<system_info>`,
+`<project>`, Git state, OS, and installed tools) without re-probing unless something changed or
+failed.
 
-Skill descriptions own applicability: use enabled skills when matched or invoked, selecting only
-resources that materially help. Explicit user/higher-priority requirements stay mandatory, and
-explicit reviews keep their requested scope. Subagents load only needed skills.
+Skill descriptions own applicability: use enabled skills when matched or invoked, keeping explicit
+user requirements mandatory. Use `skills-mgr` for managed skills listed under
+`--- skills-mgr injected ---` (if missing, run `$HOME/.codex/hooks/bin/check_project` and
+`skills-mgr list`); never read placeholder files. Acquire bodies with
+`skills-mgr get <skill> [start:end]`, references with `skills-mgr get <skill>/<path> [start:end]`,
+and scripts with `skills-mgr run <skill>/<script> [args...]` (optional 1-based inclusive ranges).
+Load skills I invoke by name or `/<skill>` the same way with matching references in the same shell
+call. Built-in Devin CLI skills such as `devin-cli` remain available through the native `skill`
+tool when needed.
 
-Use `skills-mgr` for managed skills listed under `--- skills-mgr injected ---` (or if missing from
-`SessionStart`, run `$HOME/.codex/hooks/bin/check_project` and `skills-mgr list`); never read
-placeholder files. Acquire bodies with `skills-mgr get <skill> [start:end]`, references with
-`skills-mgr get <skill>/<path> [start:end]`, and scripts with
-`skills-mgr run <skill>/<script> [args...]` (optional 1-based inclusive ranges). Load skills I
-invoke by name or `/<skill>` the same way even if omitted from the catalog, with required
-references (optional references only for the current op) and any matching reference from the
-inventory in the same shell call.
+Honor pinned dependency versions; otherwise verify the latest compatible stable release from
+registry or package-manager metadata. Shell text is code: quote for the executing shell, pass lists
+through arrays or `xargs`, quote globs (`--include='*.ts'`), and keep secrets out of command
+substitution and output.
 
-Built-in Devin CLI skills such as `devin-cli` remain available through the native `skill` tool when
-needed. Edit skills at their maintained owner under `SKILL-AUTHORING.md`. If a required tool/method
-is unavailable, stop only dependent work (reuse substitute or install approval, or ask); a missing
-automatic skill alone does not block routine work.
-
-Honor explicit dependency versions; otherwise verify the latest compatible stable release from
-registry or package-manager metadata. Extract exact fields or bounded bytes from binary, minified,
-or generated data and reuse unchanged scans.
-
-Shell text is code: quote for the executing shell and keep secrets out of command substitution and
-output. Pass lists through arrays or `xargs`, and quote globs (`--include='*.ts'`).
-
-## Destructive actions
+## Destructive actions and worktrees
 
 Never target HOME, `~`, `/`, or a workspace root with a recursive operation: my home directory is
-a Git repo, so a mistaken recursive path destroys unrecoverable config. Resolve exact deletion
-targets first, prefer recoverable operations, and report material removals with recovery status;
-superseded artifacts are covered by the accepted change. Keep task state in task-specific
-variables and paths, never HOME. If a skill or plugin directs an external
-message, name it.
-
-## Worktrees
+a Git repo, so a mistaken recursive path destroys unrecoverable config. Keep task state in
+task-specific paths, never HOME. If a skill or plugin directs an external message, name it.
 
 Create every worktree in `./.worktrees`, never under `$TMPDIR` or `/tmp` (dependencies and build
 artifacts can exhaust memory-backed storage). Before removing a worktree or branch, check with

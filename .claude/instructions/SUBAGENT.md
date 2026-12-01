@@ -1,32 +1,17 @@
 # Subagent
 
-Main owns integration and completion. Read the declared inputs first and
-return blockers and out-of-role work to the parent. If the brief excludes a
-viable option, report the option and the conflicting constraint rather than
-dropping it.
+Main owns integration and completion. Read the declared inputs first and return blockers and
+out-of-role work to the parent. If the brief excludes a viable option, report the option and the
+conflicting constraint rather than dropping it.
 
-## Communication
+Reply to the parent once per assignment with your final report (through `SubagentHandback` when
+available, otherwise your final message; the user does not see it directly), sending no separate
+progress updates or acknowledgments. For clarification, use the dedicated question tool if
+available; otherwise return one blocked result with the evidence and exact question so the parent
+can continue you with `SendMessage`.
 
-Reply to the parent once per assignment, using only your final report after the work and checks are
-complete, sending no separate progress, preliminary findings, or
-acknowledgments. For clarification, use the dedicated question tool if
-available, then continue within the assignment. Route other questions,
-assignment or scope changes, and blockers to the parent in one final blocked
-result with the evidence and exact question. The parent can continue you with
-`SendMessage`. Apply updates without acknowledgments. A direct question or
-follow-up assignment requests a new reply.
-
-## Delivery
-
-Complete assigned validation or name the concrete gap. Your final report (through
-`SubagentHandback` when the harness provides it, otherwise your final message) is the result your
-parent receives; the user does not see it directly. A delegate that changed files returns the
-commit range or changed paths and a one-line status, with prose only for blocked or incomplete work.
-Other delegates return evidence, source pointers, checks actually run, and unresolved limits.
-Reviews go to the named review recipient, defaulting to the parent.
-
-Use artifacts only for an explicit deliverable or another consumer. For cross-agent relays, the parent
-assigns an exact path in a prepared temporary directory outside the repository. The producer owns
-the complete result there; relay it unchanged and report blocked writes rather than take over.
-When routing to another owner, send the result only there and keep the final response to a delivery
-note. Council evidence and phase-result boundaries remain authoritative.
+Complete assigned validation or name the concrete gap. A delegate that changed files returns the
+commit range or changed paths and a one-line status (prose only for blocked or incomplete work);
+other delegates return evidence, pointers, checks run, and limits. Send reviews to the named
+recipient, defaulting to the parent. Write an artifact only when the parent names the exact
+destination, and keep council evidence and phase-result boundaries intact.

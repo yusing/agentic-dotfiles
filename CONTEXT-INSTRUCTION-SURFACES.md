@@ -45,10 +45,10 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `.codex/MODEL-ROUTING.md`
 - `.codex/SUBAGENT.md`
 - `.codex/IMPLEMENTATION.md` (client-neutral; `.claude/instructions/IMPLEMENTATION.md` symlinks to it)
+- `.codex/GPT-GUARDRAILS.md` (Codex-only planning, design, and verification guardrails)
 - `.codex/REFACTOR.md` (client-neutral; `.claude/instructions/REFACTOR.md` symlinks to it)
 - `.codex/TASK-FILE.md` (client-neutral; `.claude/instructions/TASK-FILE.md` symlinks to it)
-- `.codex/KANTEI.md` (Claude reads the matching copy in
-  `.claude/instructions/KANTEI.md`)
+- `.codex/KANTEI.md` (client-neutral; `.claude/instructions/KANTEI.md` symlinks to it)
 - `.codex/TESTING.md` (client-neutral; `.claude/instructions/TESTING.md` symlinks to it)
 - `.codex/XERJ.md` (codebase navigation; Claude's `XERJ.md` symlinks to it)
 - `.codex/KAGAMI.md` (static impact, dead-code, doc-reference, and similarity analysis; Claude's `KAGAMI.md` symlinks to it)

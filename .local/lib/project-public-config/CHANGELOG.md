@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.57
+
+Publish Codex-only `.codex/GPT-GUARDRAILS.md` decoupled from the shared
+implementation and testing instructions, and symlink `.claude/instructions/KANTEI.md`.
+
 ## 1.3.56
 
 Retire the handoff skill, its instruction filename exemption, and the

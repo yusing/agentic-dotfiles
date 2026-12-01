@@ -32,9 +32,8 @@ examples from observed results.
 
 Organize work as usable behaviors rather than splitting by file or phase (coding, tests, docs).
 Keep coupled invariants and dependent changes together; independent outcomes can proceed
-separately. Reuse settled ledger lines (defined in `IMPLEMENTATION.md`) and decisions without
-creating a separate plan file. `IMPLEMENTATION.md`, `TESTING.md`, and `DOCS.md` govern
-implementation, checks, and docs.
+separately. Reuse settled task ledger lines and decisions without creating a separate plan file.
+`IMPLEMENTATION.md`, `TESTING.md`, and `DOCS.md` govern implementation, checks, and docs.
 
 ## Messages during work
 

@@ -28,8 +28,8 @@
    event. Inspect effective enabled plugin manifests alongside `.codex/hooks.json`.
 5. **Context reset.** Main resumes from the task ledger and loads the guidance
    needed for remaining work. `MAIN.md` coordinates outcome-level
-   delivery and mid-turn work. `IMPLEMENTATION.md` sequences multi-step working-path planning,
-   contract checks, and early structural constraints; main or an assigned coordinator reads
+   delivery and mid-turn work. `IMPLEMENTATION.md` (with Codex-only `GPT-GUARDRAILS.md`) owns
+   implementation workflow, contract checks, and structural constraints; main or an assigned coordinator reads
    `KANTEI.md` after substantial changes (direct push or PR) or for an
    independent change review.
    Routine local work does not require task-size documents.

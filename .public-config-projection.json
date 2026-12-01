@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "0625930623cfd6953e035843b5c8c231cb633717",
+  "sourceCommit": "3f2b23e11a0461f78bb1af04ad7d99b6339178a8",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -53,13 +53,13 @@
     {
       "path": ".claude/CLAUDE.md",
       "kind": "file",
-      "sha256": "972639570c0509efe888843928a7dd01f83dabc405d0e1ff8e596cb5290fd94c",
+      "sha256": "c12f347701d561efb8f98201a3c20fed3858834f3c01e0e8cd3fcad4045f817a",
       "executable": false
     },
     {
       "path": ".claude/instructions/DELEGATION.md",
       "kind": "file",
-      "sha256": "9ad6e280a927adc7d94348fa9707b6f72a96229818e3844a5dc7ea44bdc25bfa",
+      "sha256": "875681ecb9290aa2b2361bfac621518b6b201a155120c4d899139b239bbcc82a",
       "executable": false
     },
     {
@@ -85,7 +85,7 @@
     {
       "path": ".claude/instructions/INSTRUCTION-AUTHORING.md",
       "kind": "file",
-      "sha256": "e9074c3176681d94b0dafd6e7eec75e3d61f37e2758731f350a3b7fc2186a2be",
+      "sha256": "4e722c434c7ca002e5306dc7e4f6c9780432c4b7fd61b8dbfa594d0aa1bd84b4",
       "executable": false
     },
     {
@@ -95,9 +95,8 @@
     },
     {
       "path": ".claude/instructions/KANTEI.md",
-      "kind": "file",
-      "sha256": "5944da3758d52493ea3d0e85f4e555df705e246c97bea67880704615c0a29106",
-      "executable": false
+      "kind": "symlink",
+      "target": "../../.codex/KANTEI.md"
     },
     {
       "path": ".claude/instructions/MAIN.md",
@@ -124,7 +123,7 @@
     {
       "path": ".claude/instructions/SUBAGENT.md",
       "kind": "file",
-      "sha256": "8fb42b6603cae8d3a3ae10af29ed3b06f3945ff20b98412d9453930a962313c7",
+      "sha256": "e81f969445044bf8dfbfa136e3858fc7e9a2f02db738867687284b5b0d30ae56",
       "executable": false
     },
     {
@@ -151,7 +150,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "4e62e328323796293f2b67827b6206d4c03ca8746e304bc22cfc7550b51e75ab",
+      "sha256": "3e5e78154fc645cf40f25e2f83479b0bc25ade34c45ff43c0d869ac0b884bd5a",
       "executable": false
     },
     {
@@ -193,7 +192,7 @@
     {
       "path": ".codex/DOCS.md",
       "kind": "file",
-      "sha256": "1a5c2798dd7e9e16a830eef3fd6ea9f459e9af8eb3c1ad12043556466b00f976",
+      "sha256": "d20e84072685ce920b5ac533f085744c08d45a0b581dbc4ebd5e54c080b73b37",
       "executable": false
     },
     {
@@ -206,6 +205,12 @@
       "path": ".codex/GITHUB.md",
       "kind": "file",
       "sha256": "38945e4e780fa962542bf11c3bb6ffd77a5a83077c4bdc6fc89bba75db6ab5c3",
+      "executable": false
+    },
+    {
+      "path": ".codex/GPT-GUARDRAILS.md",
+      "kind": "file",
+      "sha256": "96314ace8cde1364cea5ba7f79f5127eae111c60e0b71292df1c4b8b62018676",
       "executable": false
     },
     {
@@ -391,7 +396,7 @@
     {
       "path": ".codex/IMPLEMENTATION.md",
       "kind": "file",
-      "sha256": "276a55e7e376d5cc3586cbfd71ff102d69ddce48b862b27e65635255540c2541",
+      "sha256": "db98b8cd2deb99bcf3956e62c41d43d0806102bd9a482d50e5ac39692c6ade27",
       "executable": false
     },
     {
@@ -415,7 +420,7 @@
     {
       "path": ".codex/MAIN.md",
       "kind": "file",
-      "sha256": "c2f80d941e7d45539ca588a81781119e11caeca54dae922a879eab23f1edcdcc",
+      "sha256": "b191ea4d7b2c374a7c62c9cb753562cd4a0e258068bbb0bdf596edd0eb4c34f5",
       "executable": false
     },
     {
@@ -487,7 +492,7 @@
     {
       "path": ".codex/TESTING.md",
       "kind": "file",
-      "sha256": "8e59c72210e95ddd2c60aa66a25ffc14ba506a13598408ae91bfa5b1cb979f51",
+      "sha256": "a604b4e510b59e175659290fa743e55a85af307966b1251e5da7f3afa1abb5c9",
       "executable": false
     },
     {
@@ -511,7 +516,7 @@
     {
       "path": ".config/devin/AGENTS.md",
       "kind": "file",
-      "sha256": "b8a953c233bdc9c2822c5cd4bcefabe7c4aab5f20fc5296e88c1b4fe36d30605",
+      "sha256": "c5f0429a69c88c47bff38b68142f2f5c0eb25ceac80dd565594f041c38e657f4",
       "executable": false
     },
     {
@@ -547,7 +552,7 @@
     {
       "path": ".config/devin/DELEGATION.md",
       "kind": "file",
-      "sha256": "008404b5ac9032d47349bf1092d44eab622abe50d1b1891cf68508e41cd5de9e",
+      "sha256": "b321733d77684a79398bb85099ec445b93b140e0bb93fe563dd8cc46ca3bc38a",
       "executable": false
     },
     {
@@ -558,7 +563,7 @@
     {
       "path": ".config/devin/SUBAGENT.md",
       "kind": "file",
-      "sha256": "e179b916d23d3e66611df2dd5716e3020c398f9c3f8883935f271857daf5b68e",
+      "sha256": "ab80530150eda670bf7397cb901df0e8f099c55196f9d2ad6937c969a7ff27c5",
       "executable": false
     },
     {
@@ -846,7 +851,7 @@
     {
       "path": ".gemini/AGENTS.md",
       "kind": "file",
-      "sha256": "4b51c1abb96f87a6c2aae869e7210e5a3aa22278559f43fb8bbeb3922a9a452d",
+      "sha256": "0ddcc1ea3bbfb337d4042582fc4a115303177c5ffa9ed13e288cf39cb49b88ed",
       "executable": false
     },
     {
@@ -929,7 +934,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "1f63fcaa1af51021c4b16a5e2411f87d147fd2dfc827c91c277e1e5005d5e4d8",
+      "sha256": "bda7598936958e252bae1d8cb2c4afc17f32889846e4d7dd247690c7c26c1260",
       "executable": false
     },
     {
@@ -1138,13 +1143,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "28b56f0e5e1101fcf7b9bb01d923b4d2e4cc1a182652b744a5e5c253385d957c",
+      "sha256": "4ba2bcd3f282bdb711c3c5cfc9d3d53e7e0c40871f96639ae41ecf494cf2ea52",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "6bd3833e42fae01ef0b3bb9673bd7a94c1792f4544fadc79f8c04fc522c2d886",
+      "sha256": "fea63edb799e706378816cb507f73ae46d33175b7cef25fe8643f53b31580c0e",
       "executable": true
     },
     {
@@ -1791,7 +1796,7 @@
     {
       "path": "CONTEXT-CODEX-LIFECYCLE.md",
       "kind": "file",
-      "sha256": "8bc65c0befbcb9eb6265ee70312052945ce1807f5636b186fd3492c06444b3f2",
+      "sha256": "1776c67be9fbfbb4b2962314b8ed11b99ae91be73d3751f5b48d26836c7c4fea",
       "executable": false
     },
     {
@@ -1821,7 +1826,7 @@
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "00875a75a2c0d6ae015bedfdc9ae486185020a08c085d9d12fcd2392465619b4",
+      "sha256": "c77ac1c7197240521422370f62448ec9a335aff33a9ad79c5d30e8defd8ab6a9",
       "executable": false
     },
     {

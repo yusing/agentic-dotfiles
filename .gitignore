@@ -44,6 +44,7 @@ __pycache__
 !/.codex/DOCS.md
 !/.codex/FRONTEND.md
 !/.codex/GITHUB.md
+!/.codex/GPT-GUARDRAILS.md
 !/.codex/hooks.json
 !/.codex/hooks/
 !/.codex/hooks/capture_result_gate.changelog.md

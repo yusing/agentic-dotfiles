@@ -51,10 +51,9 @@ differ from the general guide, they take precedence. Each bullet links the secti
   notes that Opus 4.5 and 4.6 may overtrigger on aggressive emphasis ([tool usage][bp-tools]).
   Strengthen wording only for a rule observed being ignored; Anthropic shows stronger wording as one
   option after such an observation ([iterating on skills][sk-iterate]).
-- Leave out generic re-check or double-check steps and verification subagents beyond the contract
-  check in `IMPLEMENTATION.md` and the review policy in `KANTEI.md`: Opus 5 verifies and corrects its own
-  work unprompted, so such instructions add cost without improving results
-  ([over-verification][o5-scope], [self-correction][o5-selfcorr]).
+- Leave out generic re-check or double-check steps and verification subagents beyond the review
+  policy in `KANTEI.md`: Opus 5 verifies and corrects its own work unprompted, so such instructions
+  add cost without improving results ([over-verification][o5-scope], [self-correction][o5-selfcorr]).
 - Control thinking depth with effort rather than prompt wording ([calibrate effort][o55-effort]); in
   chat prompts, Anthropic found removing "think carefully" lines made replies start sooner with no
   clear quality loss ([chat thinking][o55-chat]).

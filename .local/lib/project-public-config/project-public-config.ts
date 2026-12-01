@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.56";
+export const VERSION = "1.3.57";
 
 type TreeEntry = {
 	mode: string;
@@ -150,6 +150,7 @@ const EXACT_PATHS = new Set([
 	".codex/DOCS.md",
 	".codex/KANTEI.md",
 	".codex/GITHUB.md",
+	".codex/GPT-GUARDRAILS.md",
 	".codex/IMPLEMENTATION.md",
 	".codex/INSTRUCTION-AUTHORING.md",
 	".codex/SKILL-AUTHORING.md",
