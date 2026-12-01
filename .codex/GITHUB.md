@@ -2,12 +2,29 @@
 
 ## Monitoring
 
-When CI checks or PR review findings need ongoing monitoring, main delegates
-the watch to one low-cost agent using the lookup budget. Main blocks on that
-agent without yielding the turn or polling for updates. The monitor reports a
-failed check, a new finding that needs a response, or an all-clear for the
-watched revision. An unchanged pending state needs no update. Main handles
-fixes and replies and reuses the monitor if another watch is needed.
+Use `gh-pr-watch` (on `PATH`) to watch PR checks and review findings in a single
+blocking call rather than polling `gh` across LLM turns. It polls CI check
+rollup, GraphQL `reviewThreads`, reviews, and PR comments locally, saves failed
+GitHub Actions logs under `$SESSION_TMP/gh-pr-watch/`, and exits on:
+
+- `0`: `all_clear` (checks passed and post-check settle window elapsed with no
+  new or unanswered findings)
+- `2`: `check_failed`
+- `3`: `finding` (new or unanswered review thread, review, or PR comment)
+- `4`: `check_failed_and_finding`
+- `5`: `pr_state_changed` (merged, closed, or head SHA changed)
+- `124`: `timeout`
+
+Pass `--sha <head>` after a push to guard against stale commits, and `--since <ISO>`
+when catching comments posted right before the watch started.
+
+When monitoring runs while main has other work or the harness caps foreground
+command waits, main delegates `gh-pr-watch` to one low-cost agent using the
+lookup budget and blocks on that agent without yielding the turn or polling for
+updates. The monitor runs `gh-pr-watch` directly rather than writing its own
+poll loop, and reports only a failed check, a new finding that needs a response,
+a PR state change, or an all-clear for the watched revision. Main handles fixes
+and replies and reuses the monitor if another watch is needed.
 
 ## Pull request clearance
 

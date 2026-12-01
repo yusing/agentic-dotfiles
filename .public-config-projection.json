@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "d2658215d104ca01c02be81ad429ad91f618b851",
+  "sourceCommit": "d796042306a2708ad821108d354dd926fe180983",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -204,7 +204,7 @@
     {
       "path": ".codex/GITHUB.md",
       "kind": "file",
-      "sha256": "38945e4e780fa962542bf11c3bb6ffd77a5a83077c4bdc6fc89bba75db6ab5c3",
+      "sha256": "eb5c7229bc4146654773121683ae570c27b75f1c5021015ddf76caae456ed360",
       "executable": false
     },
     {
@@ -934,7 +934,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "bda7598936958e252bae1d8cb2c4afc17f32889846e4d7dd247690c7c26c1260",
+      "sha256": "ad26cb2670d0fc1823088c126dc713bbf12f1e6e72c277b0fbcfd4f6891a6f1d",
       "executable": false
     },
     {
@@ -1095,13 +1095,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "0039a046c25677472f4dc4085bce3392e35e4d0c06699066aeb40bded85dc969",
+      "sha256": "a0f03af83fe54bce0ce654a3a8d5ea5224a4c1866bbd3ea3162e2ecf5b2ec521",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "dceaef14695969281ab2afda59ee84ec761b03b68925b74438e97988431c9fee",
+      "sha256": "6d4c01e4137f93ab5615ddb071e0c07fb9b1d36f51b88f4df53a93b621d0e694",
       "executable": false
     },
     {
@@ -1141,15 +1141,27 @@
       "executable": false
     },
     {
+      "path": ".local/lib/gh-pr-watch/CHANGELOG.md",
+      "kind": "file",
+      "sha256": "331156b5698c70f7eedbc63a687f960dc336296ea73a57357ca63390cdd21554",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/gh-pr-watch/gh-pr-watch.ts",
+      "kind": "file",
+      "sha256": "b8db982e0c8c4f7c8482a7558360dbfa67423687b76de48119065bd51d9c7dda",
+      "executable": false
+    },
+    {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "4ba2bcd3f282bdb711c3c5cfc9d3d53e7e0c40871f96639ae41ecf494cf2ea52",
+      "sha256": "7f24d8dc77ebc33d4411fe03c59d0a812b5d12a2f6f6d7b6dd1c3961c80d5bfb",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "fea63edb799e706378816cb507f73ae46d33175b7cef25fe8643f53b31580c0e",
+      "sha256": "7ae657a3ef827685a542b2d26aa40a2738b27fc97cf17142cadacd33d656515b",
       "executable": true
     },
     {

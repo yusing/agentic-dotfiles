@@ -17,7 +17,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.1.4";
+const VERSION = "1.1.5";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml"]);
 
 class BuildFailure {
@@ -289,6 +289,7 @@ function main(): void {
     ["disk-clean", "cargo-worktree"],
     ["scc-prod", "scc-prod"],
     ["scc-prod", "git-diffstat"],
+    ["gh-pr-watch", "gh-pr-watch"],
     ["sync-agent-ports", "sync-agent-ports"],
     ["update-oh-my-posh-theme", "update-oh-my-posh-theme"],
   ]) {

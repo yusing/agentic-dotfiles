@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5
+
+Build the `gh-pr-watch` GitHub PR watcher helper with scriptc.
+
 ## 1.1.4
 
 Drop the retired `claude-config-helper` build target.

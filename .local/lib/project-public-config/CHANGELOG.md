@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.58
+
+Publish the `gh-pr-watch` helper source and changelog alongside the GitHub PR
+monitoring guidance.
+
 ## 1.3.57
 
 Publish Codex-only `.codex/GPT-GUARDRAILS.md` decoupled from the shared

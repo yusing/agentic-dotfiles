@@ -246,6 +246,9 @@ __pycache__
 !/.local/lib/disk-clean/go-cache.ts
 !/.local/lib/disk-clean/README.md
 !/.local/lib/disk-clean/rust-cache.ts
+!/.local/lib/gh-pr-watch/
+!/.local/lib/gh-pr-watch/CHANGELOG.md
+!/.local/lib/gh-pr-watch/gh-pr-watch.ts
 !/.local/lib/project-public-config/
 !/.local/lib/project-public-config/CHANGELOG.md
 !/.local/lib/project-public-config/project-public-config.ts
