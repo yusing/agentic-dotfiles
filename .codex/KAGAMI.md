@@ -11,19 +11,21 @@ duplicate logic, and find dead code or broken Markdown references.
   cross-language bridges, and referencing docs:
   `kagami blast-radius <rel-file> [Symbol]` (`Type.Method` or `Type::method`;
   for Markdown files, `[Symbol]` is optional and accepts `#slug` or heading
-  text; add `--direction callers`, `--depth <n>`, `--no-tests`, `--no-docs`, or
-  `--include-env`).
+  text; add `--direction callers`, `--depth <n>`, `--no-tests`, `--no-docs`,
+  `--no-cross-lang`, or `--include-env`).
 - **Duplicate logic (`similar`):** Run before adding a non-trivial helper or
   after refactoring to avoid reimplementing existing code or duplicated docs:
   `kagami similar --path <path-or-glob>` (indexes the full repo and reports
   pairs touching `--path`; tune `--min-similarity`, `--min-nodes`,
-  `--cross-lang`, `--strict-literals`, or `--no-docs`).
+  `--cross-lang`, `--strict-literals`, `--no-docs`, or `--limit <n>`).
 - **Dead code (`dead`):** Run after removing, replacing, or restructuring code
   or docs to catch unreferenced symbols, unreachable call cycles, orphaned
   docs, broken links/anchors, and stale code refs:
   `kagami dead --path <path-or-glob>` (use `--kinds types`, `docs`, or `all`;
-  `--lang md` auto-enables `--kinds docs`; `--scope all` includes test-only
-  callers; `--min-confidence resolved` filters heuristic candidates).
+  `--lang md` auto-enables `--kinds docs`, and mixing `md` with other
+  languages auto-enables `--kinds all`; `--scope all` includes test-only
+  callers; `--min-confidence resolved` filters heuristic candidates;
+  `--no-clusters` excludes unreachable cycles).
 
 ## Usage rules
 
@@ -31,7 +33,14 @@ duplicate logic, and find dead code or broken Markdown references.
   (literal paths containing glob metacharacters such as `[id]` routes match
   literally when present; `dead` and `similar` index the full repo before
   filtering, while `blast-radius` scopes indexing to `--path`). Use
-  `--format json` when filtering output programmatically.
+  `--format json` when filtering output programmatically (Markdown locations
+  report `file:start-end` spans for multiline symbols; JSON includes `span`).
+- Targeting a nested git worktree (such as under `./.worktrees/`) or submodule
+  via `--path` or `blast-radius <file>` automatically re-roots analysis,
+  `.kagami.toml`, `.deadcode-allowlist`, and `.kagami/` cache to that checkout
+  and rebases output paths relative to it. Do not mix targets across multiple
+  git roots in one invocation; pass `--root` or run `kagami` separately per
+  root.
 - Pass `--scip <index>` when a SCIP index is available for compiler-exact
   edges.
 - Verify source before deleting or editing on `Heuristic` edges; dynamic

@@ -22,23 +22,37 @@ kantei run --base origin/main --head HEAD --format markdown
   contradictions and enable the spiral circuit breaker.
 - Keep default `--verify-repro auto` for change review (use `--verify-repro never` only for a
   quick local sanity pass).
-- Defaults to `gpt-6.1-terra` with `--thinking-effort xhigh` and `--service-tier fast`
-  (`priority`); override with `--model`, `--falsifier-model`, `--auditor-model`,
-  `--thinking-effort`, or `--service-tier <fast|default|flex>` when needed.
-- When a repo configures `[ui]` in `.kantei.toml` and UI files changed, Stage 0 browser checks run
-  automatically and fail fast if prerequisites are missing; pass `--skip-browser` only when
-  explicitly bypassing browser checks on a headless environment.
+- `kantei` embeds `kagami` in memory on pinned git refs without touching the working tree or
+  writing `.kagami/`; pass repeatable `--scip <path>` when SCIP indices are available (or
+  configure `[kagami]` in `.kantei.toml`).
+- Select the inference backend with `--backend <openai|claude>`: `openai` (default) uses
+  `gpt-6.1-terra`, `--thinking-effort xhigh` (`medium` for older models), and
+  `--service-tier fast` (`priority`); `claude` uses `opus`, `--thinking-effort high`, and
+  `--service-tier default` (`fast` is supported, `flex` is not; pass `--claude-bin` if needed).
+  Override per stage with `--model`, `--falsifier-model`, `--auditor-model`,
+  `--thinking-effort`, or `--service-tier <fast|default|flex>`. Run
+  `kantei doctor [--backend <openai|claude>]` when preflight or auth fails.
+- Repository `.kantei.toml` sections run automatically when applicable: `[ui]` runs Stage 0
+  browser checks on UI changes and fails fast on missing prerequisites (pass `--skip-browser`
+  only to bypass on a headless environment); `[[static_gates.checks]]` runs in an isolated
+  `./.worktrees` worktree locally or container in CI (`--sandbox auto|worktree|container`; pass
+  `--no-static-gates` only when those checks already ran for the same commit). Approach
+  Challenger runs when diff heuristics trigger; override with `--approach` or `--no-approach`.
 - `kantei` replaces the retired native `review-correctness`, `review-simplify`, and
   `ui-reviewer` subagent roles. Do not spawn ad-hoc adversarial reviewer subagents unless `kantei`
   is unavailable or the user explicitly requests one.
 
 ## Findings
 
+- **Verdicts & exit codes:** `0` = `clean`, `1` = `blocking` or `circuit_breaker`, `2` =
+  config/preflight error, `3` = `incomplete` or runtime error (fail-closed — treat `incomplete`
+  as unreviewed, not clean).
 - **Blocking findings (`blocking_findings`):** Fix established in-scope defects at their owners,
   preferring boundary enforcement or narrowing flawed mechanisms over adding defensive guards.
-- **Advisory channels (`perf_findings`, `bloat_candidates`, `approach_findings`,
-  `ui_findings`, `doc_and_wording_findings`):** Act on high-signal hot-path inefficiencies,
-  dead/duplicate code, real UI breakage, and doc drift; ignore low-value nits that add complexity.
+- **Advisory channels (`perf_findings`, `test_quality_findings`, `bloat_candidates`,
+  `approach_findings`, `ui_findings`, `doc_and_wording_findings`):** Act on high-signal hot-path
+  inefficiencies, tautological/brittle/redundant/slow tests, dead/duplicate code, real UI
+  breakage, and doc/reference drift; ignore low-value nits that add complexity.
 - **Loop cap:** Reuse unchanged validation evidence. After a second correction round still raises
   issues, if `circuit_breaker` triggers, or when the user asks for speed, stop requesting further
   review, finish authorized fixes, and report remaining limits.

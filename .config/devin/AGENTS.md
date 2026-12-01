@@ -97,7 +97,7 @@ Instruction-file triggers:
   feedback on, clearing, publishing, or merging pull requests.
 - `FRONTEND.md`: building, restyling, or reviewing a web UI.
 - `XERJ.md`: codebase navigation in a Git checkout.
-- `KAGAMI.md`: impact analysis, dead-code checks, and duplicate-logic checks.
+- `KAGAMI.md`: impact analysis, dead-code and doc-reference checks, and duplicate-logic checks.
 
 ### In workdir
 
