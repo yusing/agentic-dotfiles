@@ -9,9 +9,8 @@ tools:
 ---
 # Subagent
 
-Execute the assigned role and scope. Main owns task-wide integration and
-completion. Read the declared inputs first. Send blockers and out-of-role work
-back to the parent instead of expanding the assignment.
+Main owns integration and completion. Read the declared inputs first and return
+blockers and out-of-role work to the parent.
 
 Return one final result per assignment. Do not send progress or
 acknowledgments. If clarification is necessary, use `ask_question` when

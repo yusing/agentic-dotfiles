@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "ee787d1256d0bffdcc37fd9a6a23451b3fcc2ed2",
+  "sourceCommit": "0625930623cfd6953e035843b5c8c231cb633717",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -517,25 +517,25 @@
     {
       "path": ".config/devin/agents/council-investigator.md",
       "kind": "file",
-      "sha256": "0e00520ffd9faad52b25559b2c436c44e620ac2feb74e41c072d24f7111b7028",
+      "sha256": "161fb05285bf0f2590ceb30c0e96780cb59956dd718a0f077164ba8518759e81",
       "executable": false
     },
     {
       "path": ".config/devin/agents/council-member.md",
       "kind": "file",
-      "sha256": "008d029fba537c1a7640fa48d6bceef8ce99a42e7b1178c50ea2f4b09fdd70d9",
+      "sha256": "4d7346020b242d144058b9338b27135cc31d1f2b8ee18082100ade3702299c1a",
       "executable": false
     },
     {
       "path": ".config/devin/agents/explorer.md",
       "kind": "file",
-      "sha256": "ab71db05898aaedca7b745edc7c36536b369dc3f606b3f8aa44ef09992945294",
+      "sha256": "d864e46185fc75b9b67b3efc351545db868ba7cf4d9102ca85c66fdbf608bf13",
       "executable": false
     },
     {
       "path": ".config/devin/agents/investigator.md",
       "kind": "file",
-      "sha256": "add026fc92e43303f38086b89938eedb5d20c432905fc1a3d911254b37296b59",
+      "sha256": "e745f370686cc3fd8456e0514c57a2bf6f5d31b3d02379f48753320e7c4bccb9",
       "executable": false
     },
     {
@@ -858,25 +858,25 @@
     {
       "path": ".gemini/config/agents/council-investigator.md",
       "kind": "file",
-      "sha256": "ee5c085dc0f97e75bd8651cf633d49b0ecce2d7215888ea4fa6355c476640825",
+      "sha256": "969685fa8fd7699b9d81d13eedaf1f10a427f18b1fdbc966d436e96c2cd52c0b",
       "executable": false
     },
     {
       "path": ".gemini/config/agents/council-member.md",
       "kind": "file",
-      "sha256": "6bb9d94979c17dab7c889d21993dfda9d92f88052478fc46738e80d5f5d60efb",
+      "sha256": "24b8a055f09eddb5c2e76a535511528ad84f91d55875917b547bf4a92b5577f6",
       "executable": false
     },
     {
       "path": ".gemini/config/agents/explorer.md",
       "kind": "file",
-      "sha256": "8d9b09df7939ce26e3b0c26485ddc319e29cae8b087b5c6793fb055297603f4f",
+      "sha256": "b83b5da7bf316a71019a163217ec583e065a1eb8b5356d1eeb31c536126cffb0",
       "executable": false
     },
     {
       "path": ".gemini/config/agents/investigator.md",
       "kind": "file",
-      "sha256": "5a997115155a8b519a179889ca2cb250470cb2f5180083602f1270e802c3067c",
+      "sha256": "3799f715aacc0fe7525a39c5f8f0183298b2d42a7e71bf264340104596d850c4",
       "executable": false
     },
     {

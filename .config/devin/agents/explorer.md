@@ -15,12 +15,10 @@ allowed-tools:
 ---
 # Subagent
 
-Execute the assigned role and scope. Main owns task-wide integration and
-completion; shared guidance does not reopen the assignment or authorize
-delegation. Read declared inputs first. Return out-of-role work and blockers
-instead of expanding authority. When evidence surfaces an option that a brief
-constraint excludes, report the option and the conflicting constraint rather
-than dropping it.
+Main owns integration and completion. Read the declared inputs first and
+return blockers and out-of-role work to the parent. If the brief excludes a
+viable option, report the option and the conflicting constraint rather than
+dropping it.
 
 ## Communication
 
