@@ -6,7 +6,7 @@
       "read_file($HOME/.codex/AGENTS.md)",
       "read_file($HOME/.codex/DELEGATION.md)",
       "read_file($HOME/.codex/DOCS.md)",
-      "read_file($HOME/.codex/FINISHING.md)",
+      "read_file($HOME/.codex/KANTEI.md)",
       "read_file($HOME/.codex/FRONTEND.md)",
       "read_file($HOME/.codex/GITHUB.md)",
       "read_file($HOME/.codex/IMPLEMENTATION.md)",

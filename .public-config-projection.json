@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "125c731a9a2933c55226eafb40e5aebf7080b54b",
+  "sourceCommit": "a41b1e4108e88f7bafb2699a43a3c7e5111708e6",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -53,7 +53,7 @@
     {
       "path": ".claude/CLAUDE.md",
       "kind": "file",
-      "sha256": "9185d829845ea50f59ad3e16a135f8d39245a71a9040439aae93967d0ae803c2",
+      "sha256": "cb16c6bda1b7bb46761ca30f5a8aa6314b2d70b3865f22aa7a4a02a6ed06d269",
       "executable": false
     },
     {
@@ -66,12 +66,6 @@
       "path": ".claude/instructions/DOCS.md",
       "kind": "symlink",
       "target": "../../.codex/DOCS.md"
-    },
-    {
-      "path": ".claude/instructions/FINISHING.md",
-      "kind": "file",
-      "sha256": "b24cb41a4ed20744a0e1a54325bce1934815c4ffffd0aaacf39cac5df016db60",
-      "executable": false
     },
     {
       "path": ".claude/instructions/FRONTEND.md",
@@ -91,13 +85,19 @@
     {
       "path": ".claude/instructions/INSTRUCTION-AUTHORING.md",
       "kind": "file",
-      "sha256": "e26cf13b8819b961825d29641ffdc657127d9ccebdf01dfe7661a3a0c4e1b401",
+      "sha256": "df8f8cecc996728914ae0944fb083cb89f67dbe2944226e4475a615209e3efa1",
       "executable": false
     },
     {
       "path": ".claude/instructions/KAGAMI.md",
       "kind": "symlink",
       "target": "../../.codex/KAGAMI.md"
+    },
+    {
+      "path": ".claude/instructions/KANTEI.md",
+      "kind": "file",
+      "sha256": "be768510590f1bd73a842c16133952fdb17d82a45807470848e8b7c6456dfac6",
+      "executable": false
     },
     {
       "path": ".claude/instructions/MAIN.md",
@@ -151,7 +151,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "7c06412b336880f5132bc532e32e86a4d294fbddc2ee231f0ed0e220588dea82",
+      "sha256": "df8dc748559d4b37c2ec8ffddfb0c4e29364cac87db8828cb5b357092f72dd88",
       "executable": false
     },
     {
@@ -194,12 +194,6 @@
       "path": ".codex/DOCS.md",
       "kind": "file",
       "sha256": "1a5c2798dd7e9e16a830eef3fd6ea9f459e9af8eb3c1ad12043556466b00f976",
-      "executable": false
-    },
-    {
-      "path": ".codex/FINISHING.md",
-      "kind": "file",
-      "sha256": "b24cb41a4ed20744a0e1a54325bce1934815c4ffffd0aaacf39cac5df016db60",
       "executable": false
     },
     {
@@ -413,9 +407,15 @@
       "executable": false
     },
     {
+      "path": ".codex/KANTEI.md",
+      "kind": "file",
+      "sha256": "be768510590f1bd73a842c16133952fdb17d82a45807470848e8b7c6456dfac6",
+      "executable": false
+    },
+    {
       "path": ".codex/MAIN.md",
       "kind": "file",
-      "sha256": "6da1cc4c31f733e175c2cef1552339d74ece6e357aba8fa3106e303964784597",
+      "sha256": "3ca7f930d62893489e0c50ba9ed58c3c50f013fc695da187456c8e2549bca3c0",
       "executable": false
     },
     {
@@ -511,7 +511,7 @@
     {
       "path": ".config/devin/AGENTS.md",
       "kind": "file",
-      "sha256": "5f90c93a1a8d7ed79264c422b917ceb560ff5f3a2298a8473be249cdec091824",
+      "sha256": "74d1d192983fa4c350ff9b50ebd3ad10da2c74ce452ba8e4a140be77211ca146",
       "executable": false
     },
     {
@@ -840,13 +840,13 @@
     {
       "path": ".gemini/AGENTS.md",
       "kind": "file",
-      "sha256": "96fc1c0caf8c8632cbd3169848b63be39798f4d701cdd82209039364cc8375b4",
+      "sha256": "1da19a8883e57427d1efdeec6d41a3870ec2da2b7ac179b14685f74a9c8ba690",
       "executable": false
     },
     {
       "path": ".gemini/antigravity-cli/settings.json",
       "kind": "file",
-      "sha256": "2f3a8ebf108bc850f3b44377e225851fdd88db03033a24180519443b88a21cf9",
+      "sha256": "eb9916bf17ee6a86289806a79529175c7bad6a5c33ea0372983733af423a9f24",
       "executable": false
     },
     {
@@ -859,30 +859,6 @@
       "path": ".gemini/DELEGATION.md",
       "kind": "file",
       "sha256": "62f41c063cc206d779fd389b4c821ce4acb496d9c4d252cb5869679cdaea4cfc",
-      "executable": false
-    },
-    {
-      "path": ".gemini/instructions/roles/council-investigator.md",
-      "kind": "file",
-      "sha256": "44f94e085c7179b26470a73cfb95cfcc5c8b2232248575870f686549e145a236",
-      "executable": false
-    },
-    {
-      "path": ".gemini/instructions/roles/council-member.md",
-      "kind": "file",
-      "sha256": "018887671bac388d942f6cd1e8e4b6d543c64d34b3a1b795835f27e44e6b3f37",
-      "executable": false
-    },
-    {
-      "path": ".gemini/instructions/roles/explorer.md",
-      "kind": "file",
-      "sha256": "185f9e2f402f50a775afc67b998069fa47737ea27571975efba3c126ef430663",
-      "executable": false
-    },
-    {
-      "path": ".gemini/instructions/roles/investigator.md",
-      "kind": "file",
-      "sha256": "2cda28a1deb14ce9bddce451ecef109cc9febb86bb2f93f372092e51ae4ce73b",
       "executable": false
     },
     {
@@ -923,7 +899,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "3aced471727d19a4479f405c82dbcd192a71943bc20c9f5a29684ecdfdfcd19d",
+      "sha256": "32e66b53be814af39068c615a5e7f99f92bd48730e32ef488c2322b8b1b011e8",
       "executable": false
     },
     {
@@ -1126,13 +1102,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "589f0be6fc9260292f2a8369a31e2131532ee484f7f9d3f6b6cde8d6427f6032",
+      "sha256": "c705a7db9d63770eb43b479a4e9b56f2b1cce5470d6a5d0c6aae193d10748074",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "042ac44f5ce6587a17a9bb54f8e6ba7064d23f34c7586479efb5016672bad196",
+      "sha256": "1fa11bc0747a5640f5cac8742dfa899c3b5d98718e06074f98e7f9f0255b7f56",
       "executable": true
     },
     {
@@ -1360,7 +1336,7 @@
     {
       "path": ".skills-mgr/skills/council/SKILL.md",
       "kind": "file",
-      "sha256": "fd2a027a41c8550a9e9847463bb306cfc888210f75cb1da3c0b4734d66971b82",
+      "sha256": "264a798309c85d3b3eca9de76974fd13e6a89c4cf2024cbdb521ae7f4f5e9cdb",
       "executable": false
     },
     {
@@ -1791,13 +1767,13 @@
     {
       "path": "CONTEXT-CLAUDE-AGENT-PORT.md",
       "kind": "file",
-      "sha256": "6c43a3646066f82dea71352e34f8fb6bf9240ef001e383964bd4278481223bb2",
+      "sha256": "5dd6a6e8ffcef0eb39d348de1de4dc10556748c080fda4f5112df1d1deae784a",
       "executable": false
     },
     {
       "path": "CONTEXT-CODEX-LIFECYCLE.md",
       "kind": "file",
-      "sha256": "372f7b533e4e6d26f34d6fcd310b223f1526bb1797f8a6c9985ccbc79d1edf3f",
+      "sha256": "a972db969ce99ff3404467804c45b1e0a3ba8f0072bf2867356ba7e5237e8eeb",
       "executable": false
     },
     {
@@ -1827,13 +1803,13 @@
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "e44e3a687e4efc84eb848d236f9cbea897f5da1da540bf7afd698d358aa30f42",
+      "sha256": "2237e08fc27f26390b53000fc23f82522be65173313912b77893618de41adbb5",
       "executable": false
     },
     {
       "path": "CONTEXT-KILO-AGENT-PORT.md",
       "kind": "file",
-      "sha256": "6c0779d434837a1ba93db8940e0949c2bc917398d19c173d9c9f5e248101f5fe",
+      "sha256": "e1b680a972c0ae2ae310b22f9837c4e0021427abb0388c0cdb7c0b9639baa1b8",
       "executable": false
     },
     {
@@ -1851,7 +1827,7 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "874e3e14333b98aef1a09c2df3b79aa3d66434d5b6907f9feffdd80aa1308aaf",
+      "sha256": "4bcedac045505df9044a9444937e19235f9275b574cfdc21c326b433f8509d40",
       "executable": false
     },
     {

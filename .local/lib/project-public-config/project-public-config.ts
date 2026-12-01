@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.52";
+export const VERSION = "1.3.53";
 
 type TreeEntry = {
 	mode: string;
@@ -129,7 +129,7 @@ const EXACT_PATHS = new Set([
 	".zshrc",
 	".claude/CLAUDE.md",
 	".claude/instructions/DOCS.md",
-	".claude/instructions/FINISHING.md",
+	".claude/instructions/KANTEI.md",
 	".claude/instructions/GITHUB.md",
 	".claude/instructions/IMPLEMENTATION.md",
 	".claude/instructions/INSTRUCTION-AUTHORING.md",
@@ -148,7 +148,7 @@ const EXACT_PATHS = new Set([
 	".codex/AGENTS.md",
 	".codex/DELEGATION.md",
 	".codex/DOCS.md",
-	".codex/FINISHING.md",
+	".codex/KANTEI.md",
 	".codex/GITHUB.md",
 	".codex/IMPLEMENTATION.md",
 	".codex/INSTRUCTION-AUTHORING.md",

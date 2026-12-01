@@ -23,7 +23,8 @@ that platform metadata is supplied. The behavioral
 prompt and task/result contract are read directly from the native TOML, so source edits
 cannot pass the focused test while generated ports are stale.
 
-Role tool allowlists omit `Agent`; main owns inspection dispatch through FINISHING.md.
+Role tool allowlists omit `Agent`; main coordinates change review
+through `KANTEI.md`.
 They also omit `Skill`: skills-mgr serves skill bodies, and `permissions.deny` in
 `.claude/settings.json` turns off Claude's native Skill tool for every agent.
 The allowlist omits `Edit` and `NotebookEdit` for every role. `Write` stays

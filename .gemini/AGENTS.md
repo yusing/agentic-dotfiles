@@ -102,7 +102,9 @@ Instruction-file triggers:
     code, including a feature and its tests.
 - `TASK-FILE.md`: main only, for project work including documentation and
   reviews; not answer-only exchanges.
-- `FINISHING.md`: coordinating question-specific independent review.
+- `KANTEI.md`: run Kantei after substantial changes, whether pushing
+  directly or via a PR; also use it for requested or question-specific change
+  review.
 - `TESTING.md`: tests, fixtures, and validation selection; projects own runner
   details.
 - `DOCS.md`: writing, integrating, or reviewing reader documents.

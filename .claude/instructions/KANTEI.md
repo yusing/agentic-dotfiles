@@ -1,15 +1,16 @@
-# Finishing
+# Kantei review
 
-Main or an explicitly assigned coordinator uses this document for independent pre-PR review via
-`kantei`. Construction, validation (`TESTING.md`), and documentation (`DOCS.md`) remain with their
-existing owners; completion does not require loading this document or reassessing established
-results.
+Main or an explicitly assigned coordinator runs Kantei after focused
+validation of substantial changes, even when no question remains open.
+Review the completed change before pushing it directly or publishing a PR
+update. For smaller changes, run Kantei when the user requests a change
+review or an unresolved question warrants independent review.
 
 ## Review execution
 
-Run `kantei` after focused validation and before opening or updating a PR when a change has an
-unanswered correctness, security, contract, complexity, performance, or UI question (or when the
-user requests a review):
+Compare the intended commits: for a direct push, use the upstream tip
+before the push as the base; for a PR, use its target branch. For example,
+when the base is `origin/main` and the completed change is at `HEAD`:
 
 ```sh
 kantei run --base origin/main --head HEAD --format markdown
@@ -19,7 +20,7 @@ kantei run --base origin/main --head HEAD --format markdown
   matter so the Falsifier does not flag intentional scope cutoffs.
 - Pass `--decision-log <path>` across multi-round PR updates to prevent round-to-round
   contradictions and enable the spiral circuit breaker.
-- Keep default `--verify-repro auto` for pre-PR clearance (use `--verify-repro never` only for a
+- Keep default `--verify-repro auto` for change review (use `--verify-repro never` only for a
   quick local sanity pass).
 - Defaults to `gpt-6.1-terra` with `--thinking-effort xhigh` and `--service-tier fast`
   (`priority`); override with `--model`, `--falsifier-model`, `--auditor-model`,

@@ -205,7 +205,8 @@ Start with the instruction stack before copying client settings:
 - [`AGENTS.md`](AGENTS.md) is this checkout's repository-level agent file, not the
   shared client workflow.
 - [`.codex/MAIN.md`](.codex/MAIN.md) covers coordination and delegation;
-  [`.codex/FINISHING.md`](.codex/FINISHING.md) covers question-specific independent review;
+  [`.codex/KANTEI.md`](.codex/KANTEI.md) covers Kantei review after
+  substantial changes, whether pushed directly or through a PR;
   [`.codex/IMPLEMENTATION.md`](.codex/IMPLEMENTATION.md) covers implementation craft,
   [`.codex/REFACTOR.md`](.codex/REFACTOR.md) covers code hygiene and removal of superseded code,
   [`.codex/TESTING.md`](.codex/TESTING.md) covers validation and regression evidence,

@@ -17,12 +17,12 @@ __pycache__
 !/.claude/instructions/
 !/.claude/instructions/DELEGATION.md
 !/.claude/instructions/DOCS.md
-!/.claude/instructions/FINISHING.md
 !/.claude/instructions/FRONTEND.md
 !/.claude/instructions/GITHUB.md
 !/.claude/instructions/IMPLEMENTATION.md
 !/.claude/instructions/INSTRUCTION-AUTHORING.md
 !/.claude/instructions/KAGAMI.md
+!/.claude/instructions/KANTEI.md
 !/.claude/instructions/MAIN.md
 !/.claude/instructions/MODEL-ROUTING.md
 !/.claude/instructions/REFACTOR.md
@@ -42,7 +42,6 @@ __pycache__
 !/.codex/config.toml
 !/.codex/DELEGATION.md
 !/.codex/DOCS.md
-!/.codex/FINISHING.md
 !/.codex/FRONTEND.md
 !/.codex/GITHUB.md
 !/.codex/hooks.json
@@ -80,6 +79,7 @@ __pycache__
 !/.codex/IMPLEMENTATION.md
 !/.codex/INSTRUCTION-AUTHORING.md
 !/.codex/KAGAMI.md
+!/.codex/KANTEI.md
 !/.codex/MAIN.md
 !/.codex/MODEL-ROUTING.md
 !/.codex/REFACTOR.md
@@ -189,12 +189,6 @@ __pycache__
 !/.gemini/config/
 !/.gemini/config/hooks.json
 !/.gemini/DELEGATION.md
-!/.gemini/instructions/
-!/.gemini/instructions/roles/
-!/.gemini/instructions/roles/council-investigator.md
-!/.gemini/instructions/roles/council-member.md
-!/.gemini/instructions/roles/explorer.md
-!/.gemini/instructions/roles/investigator.md
 !/.gemini/MAIN.md
 !/.gemini/SUBAGENT.md
 !/.gitattributes

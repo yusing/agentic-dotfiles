@@ -60,6 +60,6 @@ pursuing them.
 
 Deliver every requested outcome completely, accounted for from current consumer evidence and
 affected docs. Fix a specific gap at its owner instead of starting a generic re-check pass.
-`FINISHING.md` owns question-specific independent review when an unresolved correctness,
-integration, or complexity question warrants it. Report actual results, concrete blockers, and
-coverage limits; unassessed quality remains unknown.
+Follow `KANTEI.md` after substantial changes, including direct pushes and
+PRs, or when a change needs independent review. Report actual results,
+concrete blockers, and coverage limits; unassessed quality remains unknown.

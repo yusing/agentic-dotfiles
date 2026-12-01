@@ -38,7 +38,8 @@
    scope and reread only the guidance needed for remaining work. `MAIN.md` coordinates outcome-level
    delivery and mid-turn work. `IMPLEMENTATION.md` sequences multi-step working-path planning,
    contract checks, and early structural constraints; main or an assigned coordinator reads
-   `FINISHING.md` for an unresolved question needing independent review, not for routine delivery.
+   `KANTEI.md` after substantial changes (direct push or PR) or for an
+   independent change review.
    Routine local work does not require task-size documents.
    No hook-specific state rotation runs at compaction.
 

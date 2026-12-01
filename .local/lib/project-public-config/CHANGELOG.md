@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.53
+
+Publish the Kantei review instructions under the new `KANTEI.md` name.
+
 ## 1.3.52
 
 Publish Antigravity's dedicated role instructions in place of custom agent

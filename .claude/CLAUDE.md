@@ -85,7 +85,9 @@ Instruction-file triggers:
   pure lookup, diagnosis, settled support tests, and mechanical wording edits).
   - `REFACTOR.md`: additionally, writing, restructuring, or removing code, features, or tests.
 - `TASK-FILE.md`: main, for project work including docs and reviews; not answer-only exchanges.
-- `FINISHING.md`: coordinating question-specific independent review.
+- `KANTEI.md`: run Kantei after substantial changes, whether pushing
+  directly or via a PR; also use it for requested or question-specific change
+  review.
 - `TESTING.md`: writing tests or fixtures, or selecting validation; projects own runner details.
 - `DOCS.md`: writing, integrating, or reviewing reader documents.
 - `GITHUB.md`: preparing GitHub text or opening, reviewing, addressing

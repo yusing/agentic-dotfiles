@@ -9,7 +9,7 @@ disable-model-invocation: false
 Use when explicitly requested, or when an important decision remains unsettled after investigation.
 An explicit request does not require established alternatives; members may discover objections and
 alternatives during assessment. State the target, output, evidence boundary, assumptions, exclusions,
-and authority. Ordinary inspection follows the delivery and review guidance in FINISHING.md.
+and authority. For Kantei change reviews, follow `KANTEI.md`.
 
 ## Composition
 
