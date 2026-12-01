@@ -12,7 +12,7 @@ preferences.
 ## Highlights
 
 - Shared working principles across Codex, Claude Code, and Grok
-- Specialized explorer, support worker, reviewer, and council agent roles
+- Specialized explorer, support worker, and council agent roles
 - Reusable skills for planning, implementation, review, documentation, and handoff
 - Hooks that keep agent behavior consistent across a coding session
 - Fish as the primary shell, with shared daily behavior mirrored into Zsh
@@ -221,7 +221,6 @@ The agent definitions divide work by responsibility:
 - **Support workers** author bounded test suites against a settled contract and a
   compiling, stable interface, plus reader documentation, fixtures, and other support
   artifacts. Production, configuration, and dependency changes stay with main.
-- **Reviewers** inspect correctness without owning the implementation.
 - **Council members** provide independent judgment for genuinely ambiguous
   decisions.
 

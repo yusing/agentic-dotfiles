@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "f5e99ee9d64f91ec6eb86aeb3f1ed35ff4200028",
+  "sourceCommit": "71341a977fb0d7d835aa6e2d85087dddffb163cc",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -1833,7 +1833,7 @@
     {
       "path": "CONTEXT-KILO-AGENT-PORT.md",
       "kind": "file",
-      "sha256": "e1b680a972c0ae2ae310b22f9837c4e0021427abb0388c0cdb7c0b9639baa1b8",
+      "sha256": "043335a73951b0988c29d1c6ca503cd4f38a4add69e85d1da013616662200f22",
       "executable": false
     },
     {
@@ -1851,7 +1851,7 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "4bcedac045505df9044a9444937e19235f9275b574cfdc21c326b433f8509d40",
+      "sha256": "c97e3451f08b04dda26fedeb585a861bc825e33b44901ff5a873d63db4a250a7",
       "executable": false
     },
     {
