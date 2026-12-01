@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a41b1e4108e88f7bafb2699a43a3c7e5111708e6",
+  "sourceCommit": "1ed01d3606f69a3278690ac031c31cd019dd49f9",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -840,7 +840,7 @@
     {
       "path": ".gemini/AGENTS.md",
       "kind": "file",
-      "sha256": "1da19a8883e57427d1efdeec6d41a3870ec2da2b7ac179b14685f74a9c8ba690",
+      "sha256": "c55a7b38a160641db0f86dcba6d8cfc946fbd0989471116f01272853e9e93f0b",
       "executable": false
     },
     {

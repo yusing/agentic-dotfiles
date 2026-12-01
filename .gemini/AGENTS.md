@@ -77,6 +77,9 @@ action.
 If you are the main agent for this conversation, read `~/.gemini/MAIN.md` at
 startup. Do not load it when carrying out a delegated task.
 
+The main agent uses the task file as the only tracker for project work.
+Do not use Antigravity CLI's built-in task/todo tool.
+
 Use project facts and the skills inventory from SessionStart. If missing, run
 `$HOME/.codex/hooks/bin/check_project` and `skills-mgr list` as needed. Acquire
 bodies with `skills-mgr get <skill> [start:end]`, references with
