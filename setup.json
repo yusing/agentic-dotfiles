@@ -71,7 +71,7 @@
     "chromium-font-liberation": {"packages": {"apt": ["fonts-liberation"], "pacman": ["ttf-liberation"]}, "commands": [], "os": ["linux"], "groups": ["chromium"]},
     "chromium-font-noto-emoji": {"packages": {"apt": ["fonts-noto-color-emoji"], "pacman": ["noto-fonts-emoji"]}, "commands": [], "os": ["linux"], "groups": ["chromium"]},
     "chromium-font-tlwg-loma": {"packages": {"apt": ["fonts-tlwg-loma-otf"]}, "commands": [], "os": ["linux"], "groups": ["chromium"]},
-    "chromium-font-unifont": {"packages": {"apt": ["fonts-unifont"], "pacman": ["bdf-unifont"]}, "commands": [], "os": ["linux"], "groups": ["chromium"]},
+    "chromium-font-unifont": {"packages": {"apt": ["fonts-unifont"]}, "commands": [], "os": ["linux"], "groups": ["chromium"]},
     "chromium-font-wqy-zenhei": {"packages": {"apt": ["fonts-wqy-zenhei"], "pacman": ["wqy-zenhei"]}, "commands": [], "os": ["linux"], "groups": ["chromium"]},
     "chromium-xfonts-scalable": {"packages": {"apt": ["xfonts-scalable"]}, "commands": [], "os": ["linux"], "groups": ["chromium"]},
     "font-cascadia-code-nf": {"packages": {"brew": ["font-cascadia-code-nf"]}, "commands": [], "groups": ["fonts"]},

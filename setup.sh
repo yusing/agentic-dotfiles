@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.14.1
+# version: 2.14.2
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #

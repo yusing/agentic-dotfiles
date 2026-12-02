@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.14.2
+
+Keep GNU Unifont in the APT Chromium package set only. The Arch Chromium
+package set no longer requires the AUR-only `bdf-unifont`.
+
 ## 2.14.1
 
 Isolate `HOME` when running Antigravity CLI's vendor installer and Grok CLI's
