@@ -6,18 +6,18 @@
   where possible. For mutations, cover invalid input, stale state, ownership,
   and neighboring valid cases so rejection preserves state and success works
   end-to-end.
-- Avoid tautologies, copied-message assertions, synthetic inputs that bypass the
-  changed path, and production code added only for tests.
+- Avoid tautological, change-detector, or path-bypassing tests, and test-only
+  production code.
 - Git fixtures must disable inherited global and system settings before their
   first command while keeping fixture-local settings under test.
 - Cite the ledger line behind any new or changed expected value, snapshot, or
   golden in the task record, not in test code; update an existing one only when
   a ledger line changes it.
-- Validate visual appearance by rendering and text delivery through its
+- Validate visual appearance by rendering it, and text delivery through its
   consuming interface. Only added or moved delivery paths need new text checks
-  (referencing their owner); rewording alone does not. Measure explicit size,
-  latency, or resource targets through the consumer and report unmeasured
-  targets.
+  (referencing their owner); rewording alone does not. Prove explicit size,
+  latency, or resource targets empirically through the consumer; report any
+  unmeasured target.
 
 ## Execution
 

@@ -14,7 +14,7 @@ Preserve explanations and examples that serve those decisions.
 Identify the reader, the software's operator, and the scope of each action. They
 can differ: a human may read about a command invoked by an agent. Name the agent,
 thread, workspace, or account whose state the command uses instead of calling all
-of it “your” state. Preserve the project's established voice and terminology.
+of it "your" state. Preserve the project's established voice and terminology.
 
 Ground affected claims in supported behavior, authoritative source, public
 interfaces, and user-facing specifications. Distinguish available behavior from

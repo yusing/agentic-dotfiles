@@ -3,8 +3,8 @@
 A project's design guide (such as a `DESIGN.md` beside its UI) and its established component kit own
 the visual and interaction decisions for the surfaces they cover: tokens, spacing, alignment,
 components, and control patterns. The skills below fill only what the guide and kit leave open; when
-a skill's advice conflicts with them, follow the project. Generic taste applied to an established
-app replaces its conventions with averages, which is the slop a guide exists to prevent.
+a skill's advice conflicts with them, follow the project. Generic defaults erode an established
+app's conventions.
 
 Use applicable visual direction before building or redesigning a page. Consult technical guidance
 when it can change an implementation decision; defer finished-UI review until there is a UI to
@@ -48,8 +48,8 @@ only when Storybook does not support the project's stack or build versions.
 
 - Refresh buttons: Keep displayed data up to date automatically; do not make users click to refresh.
 - "Load More": Loading should be automatic when near the edge.
-- "Loading" text: Use skeleton to represent loading instead.
-- Periodic fetch (polling): UI states should be server-pushed, not client pulled.
+- "Loading" text: Use a skeleton to represent loading instead.
+- Periodic fetch (polling): UI states should be server-pushed, not client-pulled.
 - UI clutter: small secondary text scattered across a screen, sentences that describe what the
   screen is or is not ("These are", "are not", "does not"), and unsolicited lists of what the app
   does not require or support. Use one body text size.

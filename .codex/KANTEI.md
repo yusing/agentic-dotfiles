@@ -45,14 +45,14 @@ kantei run --base origin/main --head HEAD --format markdown
 ## Findings
 
 - **Verdicts & exit codes:** `0` = `clean`, `1` = `blocking` or `circuit_breaker`, `2` =
-  config/preflight error, `3` = `incomplete` or runtime error (fail-closed — treat `incomplete`
+  config/preflight error, `3` = `incomplete` or runtime error (fail-closed: treat `incomplete`
   as unreviewed, not clean).
 - **Blocking findings (`blocking_findings`):** Fix established in-scope defects at their owners,
   preferring boundary enforcement or narrowing flawed mechanisms over adding defensive guards.
 - **Advisory channels (`perf_findings`, `test_quality_findings`, `bloat_candidates`,
   `approach_findings`, `ui_findings`, `doc_and_wording_findings`):** Act on high-signal hot-path
-  inefficiencies, tautological/brittle/redundant/slow tests, dead/duplicate code, real UI
-  breakage, and doc/reference drift; ignore low-value nits that add complexity.
+  inefficiencies, tautological/change-detector/brittle/redundant/slow tests, dead/duplicate code,
+  real UI breakage, and doc/reference drift; ignore low-value nits that add complexity.
 - **Loop cap:** Reuse unchanged validation evidence. After a second correction round still raises
   issues, if `circuit_breaker` triggers, or when the user asks for speed, stop requesting further
   review, finish the fixes, and report remaining limits.

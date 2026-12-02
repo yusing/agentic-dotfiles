@@ -16,8 +16,8 @@ denser code or moving complexity into another file or dependency is not a reduct
 - Duplicate rules or transformations that belong at one authoritative owner.
 - Speculative configuration, validation, or error translation outside the supported contract.
 - Wrappers, caches, abstractions, and test-only production surfaces with no current purpose.
-- Tests that duplicate coverage or assert their own setup rather than live behavior.
-- Brittle implementation-detail assertions and unnecessary mocks, fixtures, or test-helper layers.
+- Redundant or tautological tests.
+- Change-detector tests and unnecessary mocks, fixtures, or test-helper layers.
 
 Establish why a candidate is unnecessary from its callers and contracts. Account for
 indirect consumers such as registration, reflection, and public APIs before declaring

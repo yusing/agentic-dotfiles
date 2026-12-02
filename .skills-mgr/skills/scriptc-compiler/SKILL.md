@@ -22,11 +22,11 @@ Published docs: [scriptc.dev](https://scriptc.dev/docs). References link the ver
 
 ## Commands
 
-- `scriptc build <file.ts|.js>` — typecheck, compile. Default `--emit=exe`. Without `-o`, the artifact lands in `.scriptc/` next to the input.
-- `scriptc run <file>` — build and run with inherited stdio. **Does not forward extra argv**; `build` then invoke the binary to pass arguments.
-- `scriptc coverage <file>` — per-statement native / dynamic-tier / blocker report with `SC` codes. Does not emit a binary. Type errors gate analysis.
-- `scriptc cache warm [runtime|tls]` — verify and load installed precompiled runtime families; ordinary builds need no warm step.
-- `scriptc merge-profiles -o app.profdata <profiles…>` — merge instrumentation profiles for a subsequent `--profile-use` build.
+- `scriptc build <file.ts|.js>`: typecheck, compile. Default `--emit=exe`. Without `-o`, the artifact lands in `.scriptc/` next to the input.
+- `scriptc run <file>`: build and run with inherited stdio. **Does not forward extra argv**; `build` then invoke the binary to pass arguments.
+- `scriptc coverage <file>`: per-statement native / dynamic-tier / blocker report with `SC` codes. Does not emit a binary. Type errors gate analysis.
+- `scriptc cache warm [runtime|tls]`: verify and load installed precompiled runtime families; ordinary builds need no warm step.
+- `scriptc merge-profiles -o app.profdata <profiles...>`: merge instrumentation profiles for a subsequent `--profile-use` build.
 - `scriptc types patch <package> <selector> <type> --dry-run` and `types list` inspect declaration patches before recording them in the nearest package manifest.
 - `scriptc mcp` serves compiler commands over stdio; it also permits compiling and executing code.
 

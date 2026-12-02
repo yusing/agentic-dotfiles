@@ -53,10 +53,10 @@ counterevidence before generalizing. Similar text serving separate clients or di
 not automatically redundant.
 
 For behavioral claims, recover the instruction version available at the time, the agent action,
-and any user correction or rework. Distinguish an original trace from a later report of it. Report
-measured costs only when established; elapsed time is not isolated overhead. A rule permitting an
-action does not prove it caused that action. Do not transfer one model's observed behavior to
-another client without evidence.
+and any user correction or rework. Distinguish an original trace from a later report of it. Be
+empirical: report measured costs only when established (elapsed time is not isolated overhead), do
+not infer causation from permission, and do not generalize one model's observed behavior to another
+client.
 
 ## Synthesize and resolve
 
@@ -92,5 +92,5 @@ automatic audit outputs.
 Report the prioritized findings and dispositions, changed owners and consumers when applicable,
 checks actually performed, and remaining delivery or behavioral gaps. Keep per-segment necessity
 verdicts in a ledger file and report the falsified verdicts, keeps resting only on judgment, and
-verdict counts. Structural checks and source
-inspection do not establish live reload, enforcement, or improved model outcomes.
+verdict counts. Be empirical: structural checks and static inspection do not prove live reload,
+enforcement, or better model outcomes.

@@ -12,5 +12,5 @@ owning topic and link from other documents rather than copying.
 
 Update documents when a change alters what readers must understand, decide, or rely on; internal
 implementation changes alone need no prose updates. Replace superseded descriptions rather than
-appending task history, distinguish planned from available behavior where relevant, and back claims
-about validation or measured behavior with evidence.
+appending task history, distinguish planned from available behavior where relevant, and prove
+validation and measurement claims empirically.

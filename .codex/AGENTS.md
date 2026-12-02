@@ -10,12 +10,12 @@ separately; I decide whether to revert.
 ## Intent
 
 Keep small fixes direct without speculative fallbacks, redundant guards, or
-tests that add no distinct coverage beyond `TESTING.md`. Treat explicit constraints literally while
+redundant tests. Treat explicit constraints literally while
 interpreting conversational remarks in context. Named tools, commands, files, and layers stay
 binding for the session. Resolve an ambiguous reference inside the current project first, and look
 outside it only when the project cannot settle it. When a property applies across a class, cover
 every member before claiming completion. Evaluate a design challenge's premise and redesign when it
-holds. Verify a claimed host limitation before narrowing the outcome.
+holds. Prove claimed host limitations empirically before narrowing scope.
 
 Requirements are the outcomes and constraints I explicitly set in my words, a tracker item, or a
 project document; my latest words win any conflict. Design choices, approved proposals, and
@@ -39,8 +39,8 @@ An explicit cancellation stops that operation until I ask to resume. Report any 
 still running.
 
 For public-facing software, derive scope from requirements and accepted contracts, separately from
-local implementation and validation conditions. Preserve explicit limits; general applicability
-requests no extra features.
+local implementation and validation conditions. Preserve explicit limits; general applicability does
+not imply extra features.
 
 ## Context and delivery
 
@@ -50,19 +50,17 @@ Keep Markdown lines in user-facing responses and files under 80 rendered charact
 labels, not destinations. Agent-to-agent messages are exempt. Use conventional punctuation, not em
 dashes.
 
-Reuse current reads. Do not treat a path or summary as a substitute for missing complete guidance.
+Reuse current reads. Do not treat a path or summary as a substitute for reading the full guidance.
 
 Write deliverables for readers without session history. Include conversation text only when supplied
 for that deliverable. Keep private resources, session identifiers, and credentials out of repository
 deliverables. Keep approval/provenance evidence in the task record or tracker.
 
-Before reading in the current context, select only the missing instructions, skills, and
-references needed for the action you are about to take. Apply batching *after* that selection. A
-later
-action becomes eligible when only the last action before it remains: include its reads with
-that action if you already know which guidance applies. For “implement, then commit”, the
-implementation call excludes commit guidance; load it with the final pre-commit check, or
-after the check if its result determines the reference. A request to read now is an action.
+Load only the missing instructions, skills, and references needed for the immediate action, then
+batch those reads. Prefetch the next phase's guidance only alongside the final step before it
+(e.g., load commit guidance with the final pre-commit check, not during implementation; if the
+check's result decides the reference, load it after). An explicit request to read now counts as an
+immediate action.
 
 Instruction-file triggers:
 

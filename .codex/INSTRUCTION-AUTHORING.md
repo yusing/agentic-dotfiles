@@ -17,9 +17,9 @@ tools, domain constraints, or local integration. Retain non-obvious facts, reaso
 leave discoverable commands, layout, and configuration with their owners.
 
 State desired behavior directly and name the actor. Keep a prohibition only for a distinct boundary
-with no useful positive form. Delete generic coaching, no-op assurances, repeated caveats, and
-examples that add no needed distinction. Shorter wording must preserve the actor, trigger,
-authority, exceptions, and required behavior, not just the topic or supported capabilities.
+with no useful positive form. Delete nagging, filler assurances, repeated caveats, and examples
+that add no needed distinction. Shorter wording must preserve the actor, trigger, authority,
+exceptions, and required behavior, not just the topic or supported capabilities.
 
 Give each rule one owner: base communication/safety, standing preferences, main orchestration,
 delegate delivery, native role methods, project facts, or skill-specific methods. Link instead of
@@ -61,7 +61,6 @@ Check that required steps change behavior, serve the task, and do not cause redu
 tests, permission requests, or broader scope.
 Remove stale rules at their owner rather than append another correction beside them.
 
-Separate delivery and structural/drift checks from evidence that the reported decision changes.
-Source inspection cannot prove live
-reload or better model outcomes. Treat rationale as a claim, not an approval checklist; observed
-behavior resolves disputes about defaults. Report concrete coverage gaps and remaining limitations.
+Separate delivery and structural/drift checks from evidence that the reported decision changes. Be
+empirical: static inspection does not prove live reload or better model outcomes; observed behavior
+settles disputes over defaults. Report concrete coverage gaps and remaining limitations.

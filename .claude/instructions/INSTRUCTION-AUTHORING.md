@@ -68,7 +68,7 @@ differ from the general guide, they take precedence. Each bullet links the secti
   descriptive XML tag ([XML tags][bp-xml]).
 - State expected length for written deliverables, which Opus 5 makes longer by default
   ([deliverable length][o5-length]).
-- Delete generic coaching, no-op assurances, and repeated caveats. Shorter wording must preserve
+- Delete nagging, filler assurances, and repeated caveats. Shorter wording must preserve
   the actor, trigger, authority, exceptions, and required behavior, not just the topic or supported
   capabilities.
 
@@ -133,10 +133,8 @@ Check that each required step changes behavior, serves the task, and causes no r
 tests, permission prompts, or broader scope. Remove a stale rule at its owner rather than appending
 another correction beside it.
 
-Keep delivery and structural checks separate from evidence that the reported decision changes.
-Source inspection cannot
-prove live reload or better model outcomes. Treat a rationale as a claim, not an approval checklist;
-observed behavior settles disputes about defaults. Report concrete coverage gaps and remaining
-limitations.
+Keep delivery and structural checks separate from evidence that the reported decision changes. Be
+empirical: static inspection does not prove live reload or better model outcomes; observed behavior
+settles disputes over defaults. Report concrete coverage gaps and remaining limitations.
 
 [cc-subagents]: https://code.claude.com/docs/en/sub-agents#what-loads-at-startup

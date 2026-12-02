@@ -29,5 +29,5 @@ high-frequency update handling. It owns API-specific decision guidance and examp
 Verify the affected render behavior, subscription cleanup, and state round trips. Use debounce or
 local state only when the source's frequency and accepted latency justify it; do not add buffering
 merely because input or websocket code is present. Finish when the chosen boundaries satisfy the
-required behavior and preserve its contracts. Support optimization claims with measured improvement;
-identify unmeasured claims without requiring a pre-existing defect for design or review work.
+required behavior and preserve its contracts. Prove optimization claims empirically; flag unmeasured
+claims without requiring a pre-existing defect for design or review work.

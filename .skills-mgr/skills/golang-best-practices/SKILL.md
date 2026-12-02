@@ -11,7 +11,7 @@ description: Apply go local conventions during implementation finishing or expli
 - When porting logic, retain a `Source: rel/path:<start>:<end>@[<revision>] <symbol>` comment
   near the ported code.
 
-## Utilize tools over manual work
+## Prefer tools over manual work
 
 - `deadcode`
 - `golangci-lint`

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "6a114eaf90e04e69b8889b3701a315c6a28c4bd3",
+  "sourceCommit": "c280e05e87f0e885d59f28a4fa427015ba971c66",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -85,7 +85,7 @@
     {
       "path": ".claude/instructions/INSTRUCTION-AUTHORING.md",
       "kind": "file",
-      "sha256": "4e722c434c7ca002e5306dc7e4f6c9780432c4b7fd61b8dbfa594d0aa1bd84b4",
+      "sha256": "f65e855bbc906e999735b0614eef3ad0572d2d152781326a5ba079a18ca98da4",
       "executable": false
     },
     {
@@ -150,31 +150,31 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "3e5e78154fc645cf40f25e2f83479b0bc25ade34c45ff43c0d869ac0b884bd5a",
+      "sha256": "ef93d8f779001172359a937a88974c9575a9b081d40865220eea451246662536",
       "executable": false
     },
     {
       "path": ".codex/agents/council-investigator.toml",
       "kind": "file",
-      "sha256": "612bbb8ce8427f8e735288b17bde728b58e18b2b2c575e6fb28a88ed2a729da7",
+      "sha256": "b3ae6ed8d635e894f6fe0143021eab2cbe644bdf7ded08904c9edfaa56f06318",
       "executable": false
     },
     {
       "path": ".codex/agents/council-member.toml",
       "kind": "file",
-      "sha256": "81419402d90055495bd6141c9e2eaba635fdadfa4702935fe80177ad24cd4433",
+      "sha256": "67a5daa4e7f3092b0dce74550604b6c46639e5eb293bf3a5ec62ff782bfc622f",
       "executable": false
     },
     {
       "path": ".codex/agents/explorer.toml",
       "kind": "file",
-      "sha256": "d4a5ed8387fed8741a8878380e4a2260e59f9f394e10ab528e49da79e4f0abde",
+      "sha256": "ea466409957003ad1f12ff253cd39956dac7db1301e5ede55bf4811dc90d49fc",
       "executable": false
     },
     {
       "path": ".codex/agents/investigator.toml",
       "kind": "file",
-      "sha256": "dd7935e192ae551610f53bdb2f3bf74efeaea4adca79df5bb2dcdae0c32272a6",
+      "sha256": "bb36e970ebee5e5939f5b5971d113c9a6c8d0f7809150ffe12946d2077b37674",
       "executable": false
     },
     {
@@ -192,13 +192,13 @@
     {
       "path": ".codex/DOCS.md",
       "kind": "file",
-      "sha256": "d20e84072685ce920b5ac533f085744c08d45a0b581dbc4ebd5e54c080b73b37",
+      "sha256": "908f0c42e25b8e40352ff58f2ebbf3e9ad88d0326a1a1e9ec774eb899ca0faa5",
       "executable": false
     },
     {
       "path": ".codex/FRONTEND.md",
       "kind": "file",
-      "sha256": "0d034b3dd48f3dedab01d633d8df99a17f4b2a7afd009c5ca71743964168f816",
+      "sha256": "5de5dfa83cb4569b7fc00d4e83e1659993c83440cc42bfff885150504920e4bb",
       "executable": false
     },
     {
@@ -210,7 +210,7 @@
     {
       "path": ".codex/GPT-GUARDRAILS.md",
       "kind": "file",
-      "sha256": "96314ace8cde1364cea5ba7f79f5127eae111c60e0b71292df1c4b8b62018676",
+      "sha256": "bfb4b3709c4da786873f575729d6f5463b030141076fd26a3307fa37bcdcb0d9",
       "executable": false
     },
     {
@@ -402,7 +402,7 @@
     {
       "path": ".codex/INSTRUCTION-AUTHORING.md",
       "kind": "file",
-      "sha256": "e223854185ae3983b748014fdb47ceeeacdacc988b2cb63aa6479a57955ae21f",
+      "sha256": "46b63918e22fa379d7d81d235f7a3631ecf6729126b03a8631f0c787f933ce8d",
       "executable": false
     },
     {
@@ -414,13 +414,13 @@
     {
       "path": ".codex/KANTEI.md",
       "kind": "file",
-      "sha256": "5944da3758d52493ea3d0e85f4e555df705e246c97bea67880704615c0a29106",
+      "sha256": "537f698127915cd7c30886cb4a03e0c8435d5dbb18ce02852cac740d427f6805",
       "executable": false
     },
     {
       "path": ".codex/MAIN.md",
       "kind": "file",
-      "sha256": "b191ea4d7b2c374a7c62c9cb753562cd4a0e258068bbb0bdf596edd0eb4c34f5",
+      "sha256": "3477704ca163248d176a26603bfd5a704316241e5e470fe985895a4142a88d5f",
       "executable": false
     },
     {
@@ -432,7 +432,7 @@
     {
       "path": ".codex/REFACTOR.md",
       "kind": "file",
-      "sha256": "b1bae70b88c652f2f46605a24854da43e25157f2a1371239049f32acd55372bf",
+      "sha256": "886da7a3b55fa83ab1fa1b645fe950494771641657a9a8850670022b65bbc78d",
       "executable": false
     },
     {
@@ -474,7 +474,7 @@
     {
       "path": ".codex/skills/session-usage/SKILL.md",
       "kind": "file",
-      "sha256": "2fccbabec440d693d85b7e00c7d4c6529cf42d17ee77c87e7de30cf5a0018c8e",
+      "sha256": "651356afa8e55faa3f31db6b3de71b64fba26aedb4075acdbb0123d452f3e4e8",
       "executable": false
     },
     {
@@ -492,7 +492,7 @@
     {
       "path": ".codex/TESTING.md",
       "kind": "file",
-      "sha256": "a604b4e510b59e175659290fa743e55a85af307966b1251e5da7f3afa1abb5c9",
+      "sha256": "1b941417cdade99d83d815eb2dfd16376b1102e32d5205747d01e42bfc57eb8a",
       "executable": false
     },
     {
@@ -1407,7 +1407,7 @@
     {
       "path": ".skills-mgr/skills/deslop/SKILL.md",
       "kind": "file",
-      "sha256": "1f9c8fff56aabdd2b1fc70fbacfa4689076d98c5c0d59098fcbaa1d9f6dfe23b",
+      "sha256": "d447db5247cdc018f59160e1cf81c6f429e378ce633e89ce80ab9db8353d601c",
       "executable": false
     },
     {
@@ -1467,7 +1467,7 @@
     {
       "path": ".skills-mgr/skills/golang-best-practices/SKILL.md",
       "kind": "file",
-      "sha256": "4c14932a08947bed4aabc3191f91f5a231287578f3cd52066434ab6e33750577",
+      "sha256": "f5a1ea19e8963904812050be54b12debe8574ee904c14018789704e2ae72a157",
       "executable": false
     },
     {
@@ -1491,7 +1491,7 @@
     {
       "path": ".skills-mgr/skills/instruction-audit/SKILL.md",
       "kind": "file",
-      "sha256": "bd287d92072fedae1559bc59e0949bd61c3e37cbe59dd909a588fa7fee9e7dfe",
+      "sha256": "53d04d3be8465db5226851d1e5371ef0f0ece30e13a1f4fe7005dc256b670153",
       "executable": false
     },
     {
@@ -1503,7 +1503,7 @@
     {
       "path": ".skills-mgr/skills/juststore-rendering-optimizer/SKILL.md",
       "kind": "file",
-      "sha256": "97953bd845fffba5404aa143b30e61d4da1ae1385a27fb5207d16ac6bbfb36ed",
+      "sha256": "0fec5d5d9e96f8fed6e72a37b6130e3d8f27b285dab10801b40f10322ada8309",
       "executable": false
     },
     {
@@ -1569,7 +1569,7 @@
     {
       "path": ".skills-mgr/skills/scriptc-compiler/SKILL.md",
       "kind": "file",
-      "sha256": "f00755d917e669eac61ce6c243e27266c88cbbc9e43dba6521e5fd62c5dbfea2",
+      "sha256": "eca4fb64d4441a2fd0d31d63cd3a00fed6ffd8fa6653cbf704e8cf919476877f",
       "executable": false
     },
     {
@@ -1761,7 +1761,7 @@
     {
       "path": ".skills-mgr/skills/writing-readme/SKILL.md",
       "kind": "file",
-      "sha256": "30036e290d99a8fd88ee9c850736fc26e7ae846ee50155cfc13dd00d6b64756f",
+      "sha256": "7c8db045280a771065f7c8b7e315e718dad0ab53da68d935af55e37f9f9b5fa5",
       "executable": false
     },
     {
