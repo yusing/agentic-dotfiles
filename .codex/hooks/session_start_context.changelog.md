@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+Add `--active-ledger <client>` to inject unfinished session task files on
+`resume`, `clear`, and `compact` SessionStart events, and include any unfinished
+`agy-<conversationId>` ledger in Antigravity SessionStart output.
+
 ## 1.4.0
 
 Include Antigravity's conversation ID in SessionStart context so main can

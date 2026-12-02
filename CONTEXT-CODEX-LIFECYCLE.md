@@ -26,10 +26,13 @@
    Guards are silent when their policies do not apply.
 4. **Turn end.** All matching hooks from active configuration sources run for their lifecycle
    event. Inspect effective enabled plugin manifests alongside `.codex/hooks.json`.
-5. **Context reset.** Main resumes from the task ledger and loads the guidance
-   needed for remaining work. `MAIN.md` coordinates outcome-level
-   delivery and mid-turn work. `IMPLEMENTATION.md` (with Codex-only `GPT-GUARDRAILS.md`) owns
-   implementation workflow, contract checks, and structural constraints; main or an assigned coordinator reads
+5. **Context reset.** `SessionStart` (`resume`, `clear`, `compact`) runs
+   `session_start_context --active-ledger codex` to inject any unfinished
+   session task file directly into root context. Main resumes from the task
+   ledger and loads the guidance needed for remaining work. `MAIN.md`
+   coordinates outcome-level delivery and mid-turn work. `IMPLEMENTATION.md`
+   (with Codex-only `GPT-GUARDRAILS.md`) owns implementation workflow, contract
+   checks, and structural constraints; main or an assigned coordinator reads
    `KANTEI.md` after substantial changes (direct push or PR) or for an
    independent change review.
    Routine local work does not require task-size documents.

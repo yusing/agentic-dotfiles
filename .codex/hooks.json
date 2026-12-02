@@ -24,6 +24,16 @@
       {
         "hooks": [
           {
+            "command": "$HOME/.codex/hooks/bin/session_start_context --active-ledger codex",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "^(resume|clear|compact)$"
+      },
+      {
+        "hooks": [
+          {
             "command": "$HOME/.codex/hooks/bin/xerj_index",
             "timeout": 5,
             "type": "command"

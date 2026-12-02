@@ -272,6 +272,11 @@
           },
           {
             "type": "command",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --active-ledger claude",
+            "timeout": 5
+          },
+          {
+            "type": "command",
             "command": "$HOME/.codex/hooks/bin/xerj_index",
             "timeout": 5
           }

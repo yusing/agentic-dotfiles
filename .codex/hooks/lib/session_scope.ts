@@ -1,9 +1,43 @@
 import { createHash } from "crypto";
 import * as fs from "fs";
+import * as os from "os";
 import * as path from "path";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const DEFAULT_STATE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+const SAFE_TASK_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+export function taskDirectory(): string {
+  const stateHome = process.env.XDG_STATE_HOME || path.join(process.env.HOME || os.homedir(), ".local", "state");
+  return path.join(stateHome, "agent-work");
+}
+
+function taskNumber(name: string, prefix: string): number {
+  const rest = name.slice(prefix.length, name.length - 5);
+  return rest.length === 0 ? 0 : parseInt(rest.slice(1), 10);
+}
+
+export function sessionTaskFiles(client: string, sessionId: string | undefined): string[] {
+  if (
+    sessionId === undefined ||
+    !SAFE_TASK_TOKEN.test(client) ||
+    !SAFE_TASK_TOKEN.test(sessionId)
+  ) {
+    return [];
+  }
+  const directory = taskDirectory();
+  const prefix = `${client}-${sessionId}`;
+  let names: string[];
+  try {
+    names = fs.readdirSync(directory);
+  } catch {
+    return [];
+  }
+  return names
+    .filter((name) => name.startsWith(prefix) && /^(-[0-9]+)?\.json$/.test(name.slice(prefix.length)))
+    .sort((left, right) => taskNumber(left, prefix) - taskNumber(right, prefix))
+    .map((name) => path.join(directory, name));
+}
 
 export function eventSessionId(event: Record<string, unknown>): string | undefined {
   const sessionId = event.session_id;

@@ -1,39 +1,19 @@
 import * as fs from "fs";
-import * as os from "os";
-import * as path from "path";
 import { handleVersion, isRecord, readEvent, runMain, writeJson } from "./lib/hook_runtime.ts";
-import { eventSessionId } from "./lib/session_scope.ts";
+import { eventSessionId, sessionTaskFiles, taskDirectory } from "./lib/session_scope.ts";
 
-export const VERSION = "3.3.0";
+export const VERSION = "3.4.0";
 // Task files live outside repositories, where the Herdr Work pane's watcher
 // reads them. Agents address theirs with $CODEX_SESSION_ID, the root session id
 // that hooks receive as session_id; extra tasks in one session add -2, -3, ...
-const SAFE_SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const TASK_FIELDS = ["title", "cwd", "status", "note", "resume", "lines"];
+const TASK_FIELDS = ["title", "cwd", "status", "note", "constraints", "resume", "lines"];
 const LINE_FIELDS = ["id", "outcome", "source", "status", "evidence"];
 const STATUSES = ["pending", "active", "blocked", "done"];
 
-export function taskDirectory(): string {
-  return path.join(process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state"), "agent-work");
-}
+export { taskDirectory };
 
 export function taskFiles(event: Record<string, unknown>): string[] {
-  const sessionId = eventSessionId(event);
-  if (sessionId === undefined || !SAFE_SESSION_ID.test(sessionId)) {
-    return [];
-  }
-  const directory = taskDirectory();
-  const prefix = `codex-${sessionId}`;
-  let names: string[];
-  try {
-    names = fs.readdirSync(directory);
-  } catch {
-    return [];
-  }
-  return names
-    .filter((name) => name.startsWith(prefix) && /^(-[0-9]+)?\.json$/.test(name.slice(prefix.length)))
-    .sort()
-    .map((name) => path.join(directory, name));
+  return sessionTaskFiles("codex", eventSessionId(event));
 }
 
 function entryLabel(entry: unknown, index: number): string {
@@ -57,11 +37,17 @@ function problems(task: Record<string, unknown>): string[] {
   if (extra.length > 0) {
     found.push(
       `the task has fields the task file does not define: ${extra.join(", ")}. Move what a later ` +
-        'session needs into "resume" or a line\'s "evidence" and remove them',
+        'session needs into "constraints", "resume", or a line\'s "evidence" and remove them',
     );
   }
   if (task.status !== undefined && !STATUSES.includes(task.status as string)) {
     found.push(`the task status must be one of ${STATUSES.join(", ")}`);
+  }
+  if (
+    task.constraints !== undefined &&
+    !(Array.isArray(task.constraints) && task.constraints.every((item) => typeof item === "string"))
+  ) {
+    found.push('"constraints" must be an array of strings');
   }
   if (task.resume !== undefined && !(Array.isArray(task.resume) && task.resume.every((item) => typeof item === "string"))) {
     found.push('"resume" must be an array of strings');
@@ -72,6 +58,7 @@ function problems(task: Record<string, unknown>): string[] {
   const unsourced: string[] = [];
   const unevidenced: string[] = [];
   const active: string[] = [];
+  const unfinished: string[] = [];
   lines.forEach((line: unknown, index: number) => {
     const label = entryLabel(line, index);
     if (!isRecord(line) || !nonEmpty(line.id) || !nonEmpty(line.outcome) || !STATUSES.includes(line.status as string)) {
@@ -90,6 +77,9 @@ function problems(task: Record<string, unknown>): string[] {
     }
     if (line.status === "active") {
       active.push(label);
+    }
+    if (line.status === "pending" || line.status === "active") {
+      unfinished.push(label);
     }
   });
   if (malformed.length > 0) {
@@ -119,6 +109,12 @@ function problems(task: Record<string, unknown>): string[] {
     found.push(
       `lines ${active.join(", ")} are all "active". Keep at most one line "active" for the ` +
         'outcome currently in progress and set queued or unstarted lines to "pending"',
+    );
+  }
+  if (task.status === "done" && unfinished.length > 0) {
+    found.push(
+      `task status is "done" while lines ${unfinished.join(", ")} are still unfinished. ` +
+        'Finish or block those lines with "evidence", or set the task status to "active" or "blocked"',
     );
   }
   return found;

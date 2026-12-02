@@ -1,7 +1,7 @@
 # Codex hook owners
 
 - Shared infrastructure: `.codex/hooks/lib/session_scope.ts` owns session-id validation,
-  digests, session-scoped state paths, spawned-agent scope digests, age-based pruning, and
+  digests, session-scoped state and task-file paths, spawned-agent scope digests, age-based pruning, and
   live command-session detection; `.codex/hooks/lib/shell_command.ts` owns shared shell
   tokenization, segmenting, `-c` payload extraction, command-substitution extraction, prefix
   stripping, and option skipping; `.codex/hooks/lib/hook_response.ts` owns denial and
@@ -26,7 +26,10 @@
   compaction or clearing while excluding session resume. `.codex/hooks/bin/session_start_context`
   skips the project check on fork startup when the transcript's first
   `session_meta` record has `forked_from_id`; unavailable metadata keeps the check enabled.
-  Compaction and clearing still refresh root context. SubagentStart uses the same wrapper to
+  Compaction and clearing still refresh root context. Its `--active-ledger <client>` mode
+  injects unfinished per-session task files on `resume`, `clear`, and `compact` SessionStart
+  events (registered for Codex and Claude; Antigravity checks `agy-<conversationId>` inside
+  `--antigravity`, which is silent for fresh starts and subagents). SubagentStart uses the same wrapper to
   deliver project context and role guidance, comparing each command's output with retained hook
   context in the child transcript. It suppresses only proven identical output from a complete
   transcript of at most 256 KiB. Missing, oversized,

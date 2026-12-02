@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.4.0
+
+Allow the optional string-array `constraints` field on task files, and reject
+tasks marked `done` while any line is still `pending` or `active`.
+
 ## 3.3.0
 
 Reject task files with more than one `active` line so queued or unstarted
