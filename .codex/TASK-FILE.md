@@ -16,12 +16,16 @@ It is a JSON object
 `{"title": "...", "cwd": "...", "status": "...", "note": "...", "resume": [], "lines": []}` with no
 other fields. `cwd` is the task's absolute directory and `note` its current step in a sentence.
 `resume` lists, as strings, the facts a later session cannot recover from the lines, such as
-worktree and artifact paths, unpublished commits, and running delegates; omit it when there are none.
+worktree and artifact paths, unpublished commits, and running delegates; distinguish settled user
+decisions from unconfirmed uncommitted drafts, and omit `resume` when there are none.
 
 Each `lines` entry
 `{"id": "L1", "outcome": "...", "source": "...", "status": "pending", "evidence": "..."}` is one
-observable outcome, listed in delivery order and citing the user's words, a project document, or a
-tracker item. A line has no other fields. Statuses are `pending`, `active`, `blocked`, and `done`:
+observable outcome, listed in delivery order and quoting the user's words, a project document, or a
+tracker item in `source` (preserve earlier verbatim user constraints across rewrites instead of
+replacing them with post-hoc summaries). Split requirements that span distinct modes or entry
+points into separate lines so an unsatisfied mode is marked `blocked` rather than folded into a
+`done` line. A line has no other fields. Statuses are `pending`, `active`, `blocked`, and `done`:
 new and queued lines start `pending`; at most one line may be `active` at a time (the outcome in
 progress right now); finish, block, or return the active line to `pending` before activating the
 next.

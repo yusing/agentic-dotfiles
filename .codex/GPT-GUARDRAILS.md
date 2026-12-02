@@ -9,8 +9,11 @@ Codex-only guardrails paired with `IMPLEMENTATION.md` and `TESTING.md`.
 - Carry read ranges forward and read only missing or changed ranges on return to
   an owner. Follow references only for real dependencies, compatibility
   promises, or concrete failures rather than touring adjacent subsystems.
-- Before building supporting machinery for a new or disputed design, make its
-  smallest real consumer path pass.
+- Before building supporting machinery for a new or disputed design, verify the
+  cheapest feasibility check on existing entry points and make the smallest real
+  consumer path pass. Pause and confirm before crossing into an unrequested
+  runtime or language layer, adding dependencies, or introducing a new binary or
+  protocol boundary.
 - When a multi-part change must keep public entry points aligned or mutates
   stored data, main obtains one independent contract check before the first
   shared-owner edit (delegates reuse that result). Give the reviewer the request
@@ -37,7 +40,9 @@ Codex-only guardrails paired with `IMPLEMENTATION.md` and `TESTING.md`.
   repeating work.
 - Batch coupled edits before running tests rather than testing each micro-edit.
   Defer source formatting until code changes are settled unless needed to
-  unblock a step.
+  unblock a step. When a correction invalidates the layer or approach of
+  uncommitted work, revert those obsolete edits and dependencies first instead
+  of patching around leftover scaffolding.
 
 ## Verification
 

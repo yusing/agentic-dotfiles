@@ -14,8 +14,9 @@ redundant tests. Treat explicit constraints literally while
 interpreting conversational remarks in context. Named tools, commands, files, and layers stay
 binding for the session. Resolve an ambiguous reference inside the current project first, and look
 outside it only when the project cannot settle it. When a property applies across a class, cover
-every member before claiming completion. Evaluate a design challenge's premise and redesign when it
-holds. Prove claimed host limitations empirically before narrowing scope.
+every member before claiming completion. Evaluate a design challenge's premise; when it holds,
+settle the replacement before editing unless I already chose it. Prove claimed host limitations
+empirically before proposing a scope cut.
 
 Requirements are the outcomes and constraints I explicitly set in my words, a tracker item, or a
 project document; my latest words win any conflict. Design choices, approved proposals, and

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "db40105ddf9fe26f835c06f94aec125b9954ba8c",
+  "sourceCommit": "15d523731955935322778bb141e4e2bf1469c8b5",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -150,7 +150,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "ef93d8f779001172359a937a88974c9575a9b081d40865220eea451246662536",
+      "sha256": "d71d892284c2ecc78ac9b2df296062b4354d29631a5bf6133b7d8f2fd7f08a3d",
       "executable": false
     },
     {
@@ -210,7 +210,7 @@
     {
       "path": ".codex/GPT-GUARDRAILS.md",
       "kind": "file",
-      "sha256": "bfb4b3709c4da786873f575729d6f5463b030141076fd26a3307fa37bcdcb0d9",
+      "sha256": "1027d741e4feacf71d8ee835ac956ee1b4cc808ae3707d560f6ba984d66049ae",
       "executable": false
     },
     {
@@ -420,7 +420,7 @@
     {
       "path": ".codex/MAIN.md",
       "kind": "file",
-      "sha256": "3477704ca163248d176a26603bfd5a704316241e5e470fe985895a4142a88d5f",
+      "sha256": "10867394da130317429bd42cfb39f9829811cd5384042d863ce3bb7be841f6fc",
       "executable": false
     },
     {
@@ -486,7 +486,7 @@
     {
       "path": ".codex/TASK-FILE.md",
       "kind": "file",
-      "sha256": "595fb82f9751e33fbfb8932d94494da843bf836c3d05c421c96ddac701705bb3",
+      "sha256": "3c812c72b8bba90b27dd41171fd1dcad5655c45361a8ee8050887e906733a8a3",
       "executable": false
     },
     {
