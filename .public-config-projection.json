@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "fd3bee6dc3ebae41d81ee3dd90f3b097a12194d1",
+  "sourceCommit": "6a114eaf90e04e69b8889b3701a315c6a28c4bd3",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -11,7 +11,7 @@
     {
       "path": ".bashrc",
       "kind": "file",
-      "sha256": "399d5ff8bd201916931415cb085b71d848d55ed29fe6b0dca292bef622d4d5d0",
+      "sha256": "0841d16346d53bfc4541b0de6512b57ff515a4450ee0998dd5d785920a09399a",
       "executable": false
     },
     {
@@ -635,7 +635,7 @@
     {
       "path": ".config/fish/config.fish",
       "kind": "file",
-      "sha256": "4b816aa8ade7b2532769deb86af1b1b294596ad76216c945f0c06ea620c8482d",
+      "sha256": "1716449c2e41b69bf9aa01605dc0fa548ca4f52f783e9e67271cb140bf2a6efc",
       "executable": false
     },
     {
@@ -1886,7 +1886,7 @@
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "47ed9acd07bf511b1219a607a3f21ceb5d689f49088c6387d7386db04b30daee",
+      "sha256": "44e803108035d8fc6b7962664eceb53ce3ad95ea3da9f51b5f195834f606d610",
       "executable": false
     },
     {

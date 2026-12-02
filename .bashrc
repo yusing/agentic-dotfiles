@@ -12,6 +12,7 @@ if [ -z "${PLAYWRIGHT_CORE_PATH:-}" ] && [ -d "$HOME/.local/share/mise/installs/
 fi
 
 export PATH="$HOME/go/bin:$HOME/.bun/bin:$PATH"
+command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 if [ -r "$HOME/.local/share/dotfiles-setup/brew-paths" ]; then
   while IFS= read -r brew_path; do
     [ ! -d "$brew_path" ] || export PATH="$brew_path:$PATH"
@@ -25,7 +26,6 @@ case ":$PATH:" in
   *":$HOME/.cargo/bin:"*) ;;
   *) export PATH="$PATH:$HOME/.cargo/bin" ;;
 esac
-command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 
 
 export NVM_DIR="$HOME/.nvm"

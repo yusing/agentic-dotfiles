@@ -134,7 +134,7 @@ end
 if test -r $HOME/.local/share/dotfiles-setup/brew-paths
     while read -l brew_path
         if test -d $brew_path
-            fish_add_path --path $brew_path
+            fish_add_path --path --move $brew_path
         end
     end <$HOME/.local/share/dotfiles-setup/brew-paths
 end
