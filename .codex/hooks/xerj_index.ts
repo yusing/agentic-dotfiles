@@ -1,26 +1,145 @@
 import * as fs from "fs";
 import * as path from "path";
 import { additionalContext } from "./lib/hook_response.ts";
-import { asString, handleVersion, isRecord, readEvent, runCommand, runMain, writeJson } from "./lib/hook_runtime.ts";
+import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, runMain, writeJson } from "./lib/hook_runtime.ts";
+import { tryWithLockedFile } from "./lib/locked_state.ts";
 import { digest } from "./lib/session_scope.ts";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
+const LOCAL_NODE = "http://localhost:9200";
 
-// XERJ owns the watcher lock. Detach it from the hook's pipes and, where
-// available, from the client's process group.
+// Detach the workers from the hook's pipes and, where available, process group.
 const START_INDEX = `
 if ! command -v xerj >/dev/null 2>&1; then
   export PATH="$PATH:$HOME/.local/share/mise/shims"
   command -v xerj >/dev/null 2>&1 || exit 1
 fi
-set -- xerj autoindex "$@"
-if command -v setsid >/dev/null 2>&1; then set -- setsid "$@"; fi
+detach() {
+  if command -v setsid >/dev/null 2>&1; then set -- setsid "$@"; fi
+  nohup "$@" </dev/null >/dev/null 2>&1 &
+}
 export TOKIO_WORKER_THREADS=2
-nohup "$@" </dev/null >/dev/null 2>&1 &
+worker=$1
+state_root=$2
+sweep=$3
+shift 3
+detach "$worker" --index "$state_root" "$@"
+if [ "$sweep" = yes ]; then detach "$worker" --prune "$state_root"; fi
 `;
+
+const RUN_INDEX = `
+log=$1
+linked=$2
+root=$3
+shift 3
+exec >/dev/null 2>"$log"
+if [ "$linked" != yes ]; then exec xerj autoindex "$root" "$@"; fi
+
+xerj autoindex "$root" "$@" &
+watcher=$!
+stop_watcher() {
+  if [ -n "$watcher" ]; then
+    kill "$watcher" 2>/dev/null
+    wait "$watcher"
+  fi
+}
+trap 'stop_watcher; exit 1' INT TERM
+# Git has no removal hook. Keep checking even if the indexer exits early.
+while [ -e "$root/.git" ]; do
+  if [ -n "$watcher" ] && ! kill -0 "$watcher" 2>/dev/null; then
+    wait "$watcher"
+    watcher=
+  fi
+  sleep 2
+done
+stop_watcher
+exit 0
+`;
+
+function checkoutPrefix(root: string): string {
+  return `repo${digest(root).slice(0, 20)}`;
+}
+
+function removeWorktreeIndex(root: string, state: string): number {
+  if (fs.existsSync(path.join(root, ".git"))) return 0;
+  const reportPath = path.join(state, "remove.json");
+  // The prefix belongs to this path. Include an interrupted build that
+  // created an index without ever publishing a catalog entry or journal.
+  const result = runCommand([
+    "sh", "-c", 'report=$1; shift; xerj autoindex remove "$@" >"$report" 2>/dev/null',
+    "sh", reportPath, "--prefix", checkoutPrefix(root), "--state-dir", state,
+    "--url", LOCAL_NODE, "--uncataloged", "--yes", "--disable-feedback",
+  ]);
+  let removed = result.status === 0;
+  if (fs.existsSync(reportPath)) {
+    if (result.status === 1) {
+      try {
+        const report: unknown = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+        removed = isRecord(report) && report.action === "autoindex-remove" && report.empty === true;
+      } catch {
+        // An invalid or absent report isn't evidence that cleanup finished.
+      }
+    }
+    fs.unlinkSync(reportPath);
+  }
+  if (removed) {
+    fs.unlinkSync(path.join(state, "worktree-root"));
+    return 0;
+  }
+  fs.appendFileSync(path.join(state, "index.log"),
+    "XERJ could not remove the index for this deleted worktree; will retry on session start.\n");
+  return result.status;
+}
+
+function pruneWorktreeIndexes(stateRoot: string): void {
+  if (!fs.existsSync(stateRoot)) return;
+  for (const prefix of fs.readdirSync(stateRoot)) {
+    const state = path.join(stateRoot, prefix);
+    const registration = path.join(state, "worktree-root");
+    if (!fs.existsSync(registration)) continue;
+    try {
+      tryWithLockedFile(path.join(state, ".lifecycle.lock"), () => {
+        if (!fs.existsSync(registration)) return 0;
+        const root = fs.readFileSync(registration, "utf8");
+        if (!path.isAbsolute(root) || checkoutPrefix(root) !== prefix) return 0;
+        return removeWorktreeIndex(root, state);
+      });
+    } catch {
+      // One unreadable or concurrently removed registration must not stop pruning.
+    }
+  }
+}
+
+function indexCheckout(stateRoot: string, root: string, linked: string): number {
+  const state = path.join(stateRoot, checkoutPrefix(root));
+  fs.mkdirSync(state, { recursive: true, mode: 0o700 });
+  // Hold the lifecycle lock through indexing and retirement. XERJ's locks
+  // still serialize native index operations.
+  return tryWithLockedFile(path.join(state, ".lifecycle.lock"), () => {
+    if (!fs.existsSync(path.join(root, ".git"))) return 0;
+    const args = ["--prefix", checkoutPrefix(root), "--state-dir", state,
+      "--url", LOCAL_NODE, "--no-graph", "--workers", "2", "--pdf-workers", "1",
+      "--quiet", "--yes", "--disable-feedback"];
+    // XERJ refuses to watch a folder that contains its own journal.
+    if (!state.startsWith(root.endsWith(path.sep) ? root : root + path.sep)) args.push("--watch");
+    if (linked === "yes") fs.writeFileSync(path.join(state, "worktree-root"), root);
+    const result = runCommand([
+      "sh", "-c", RUN_INDEX, "sh", path.join(state, "index.log"), linked, root, ...args,
+    ]);
+    return linked === "yes" && result.status === 0
+      ? removeWorktreeIndex(root, state) : result.status;
+  }) ?? 0;
+}
 
 function main(): number {
   if (handleVersion(VERSION)) return 0;
+  const args = programArgs();
+  if (args[0] === "--index") return indexCheckout(args[1] ?? "", args[2] ?? "", args[3] ?? "");
+  if (args[0] === "--prune") {
+    pruneWorktreeIndexes(args[1] ?? "");
+    return 0;
+  }
+
   const event = readEvent();
   if (!isRecord(event)) return 0;
   const antigravity = process.argv.includes("--antigravity");
@@ -32,20 +151,25 @@ function main(): number {
   const home = process.env.HOME;
   if (!cwd || !path.isAbsolute(cwd) || !home) return 0;
 
-  const git = runCommand(["git", "rev-parse", "--show-toplevel"], { cwd });
+  const git = runCommand([
+    "git", "rev-parse", "--path-format=absolute", "--show-toplevel", "--absolute-git-dir", "--git-common-dir",
+  ], { cwd });
   if (git.status !== 0) return 0;
-  const root = fs.realpathSync(git.stdout.slice(0, -1));
-  const prefix = `repo${digest(root).slice(0, 20)}`;
-  const state = path.join(fs.realpathSync(home), ".xerj", "agent-autoindex", prefix);
-  const args = [root, "--prefix", prefix, "--state-dir", state, "--no-graph",
-    "--workers", "2", "--pdf-workers", "1", "--quiet", "--yes", "--disable-feedback"];
-  // XERJ will not watch a tree that contains its own journal, such as a
-  // home-directory dotfiles checkout. Reconcile it once on session entry.
-  if (!state.startsWith(root.endsWith(path.sep) ? root : root + path.sep)) args.push("--watch");
-  const start = runCommand(["sh", "-c", START_INDEX, "sh", ...args], { cwd: root });
+  const gitPaths = git.stdout.split("\n");
+  const root = fs.realpathSync(gitPaths[0] ?? "");
+  const linked = gitPaths[1] !== gitPaths[2] ? "yes" : "no";
+  const prefix = checkoutPrefix(root);
+  const stateRoot = path.join(fs.realpathSync(home), ".xerj", "agent-autoindex");
+  const log = path.join(stateRoot, prefix, "index.log");
+  const diagnostics = fs.existsSync(log) && fs.statSync(log).size > 0;
+  const sweep = event.hook_event_name === "SubagentStart" ? "no" : "yes";
+  const start = runCommand([
+    "sh", "-c", START_INDEX, "sh", process.argv[1] ?? "", stateRoot, sweep, root, linked,
+  ], { cwd: home });
   if (start.status !== 0) return 0;
 
-  const context = `Local XERJ prefix for Git checkout ${JSON.stringify(root)}: ${prefix}. The index may still be building.`;
+  let context = `Local XERJ prefix for Git checkout ${JSON.stringify(root)}: ${prefix}. The index may still be building.`;
+  if (diagnostics) context += ` Indexer diagnostics: ${JSON.stringify(log)}.`;
   if (antigravity) {
     writeJson({ injectSteps: [{ systemMessage: { systemMessage: context } }] });
   } else {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+Expose a nonblocking file lock for detached lifecycle workers.
+
 ## 1.0.3
 
 Create lock files with mode 0600 using numeric fs.constants flags supported by

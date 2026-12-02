@@ -1,9 +1,10 @@
 import * as fs from "fs";
 import * as path from "path";
 
-export const VERSION = "1.0.3";
+export const VERSION = "1.1.0";
 
 const LOCK_EX = 2;
+const LOCK_NB = 4;
 const LOCK_UN = 8;
 
 declare function flock(fd: number, operation: number): number;
@@ -114,4 +115,17 @@ export function withLockedFile<T>(
     }
     fs.closeSync(descriptor);
   }
+}
+
+export function tryWithLockedFile<T>(
+  filePath: string,
+  body: () => T,
+): T | undefined {
+  const fd = fs.openSync(filePath, fs.constants.O_WRONLY | fs.constants.O_CREAT, 0o600);
+  try {
+    if (flock(fd, LOCK_EX | LOCK_NB) === 0) return body();
+  } finally {
+    fs.closeSync(fd);
+  }
+  return undefined;
 }

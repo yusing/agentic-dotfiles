@@ -39,6 +39,9 @@
   indexing in the background and supplies the checkout's prefix without
   waiting for results. Prefixes and journals are isolated by checkout path,
   including linked worktrees. XERJ owns live refresh and watcher locking.
+  The hook stops the watcher and retires its index when a linked worktree
+  disappears. Session entry retries interrupted cleanup. Background
+  diagnostics go to `~/.xerj/agent-autoindex/<prefix>/index.log`.
   If the journal is inside the checkout, as in the home repository, the hook
   reconciles once per invocation because XERJ refuses to watch that layout.
   Codex and Claude register it on SessionStart and SubagentStart. Antigravity

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "7a3d6defe32cf03c0c051189a625a14298242a3f",
+  "sourceCommit": "db40105ddf9fe26f835c06f94aec125b9954ba8c",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -312,13 +312,13 @@
     {
       "path": ".codex/hooks/lib/locked_state.changelog.md",
       "kind": "file",
-      "sha256": "405dfa42b5aea15fe04d383aff37ffec0f02e0f94a8a2fbf81af3b023cc4bc51",
+      "sha256": "1f82c38ac278ff859e51305a8d40e74ba931c97646242f630049644de529f017",
       "executable": false
     },
     {
       "path": ".codex/hooks/lib/locked_state.ts",
       "kind": "file",
-      "sha256": "727a08cf8878c9c8ffd2e280bd4b2fce35069c63895fc191725e63c9dafe7b03",
+      "sha256": "e710eb5d655c966d8d578364bcd66dc353faab2ab19ff371639be6e06c3b8ed4",
       "executable": false
     },
     {
@@ -384,13 +384,13 @@
     {
       "path": ".codex/hooks/xerj_index.changelog.md",
       "kind": "file",
-      "sha256": "014fd2ed0ecaff912b1ec3a8b5921feea1c5ef5fa1bf0520f9feb2d8fca40105",
+      "sha256": "7a88ad2ba1290e5f1bea3dfc91bd29d07b1480092c5017cb89f7a8fbe4f0273b",
       "executable": false
     },
     {
       "path": ".codex/hooks/xerj_index.ts",
       "kind": "file",
-      "sha256": "584d3b5cae37d5057e30ff58005c0cec57d7b631fc75126c2db10e8a98a53c62",
+      "sha256": "6b01f42d168ccf093168d765c46f3b1a0dd793819b74dc43fff4209a8854e742",
       "executable": false
     },
     {
@@ -498,7 +498,7 @@
     {
       "path": ".codex/XERJ.md",
       "kind": "file",
-      "sha256": "cdd2af53e46aa6a98f39a696aa8e9d4638c594d8500b3a8acfd6d492f4c18b3e",
+      "sha256": "a1e1064ff479f455d3b3558a2257fce527545151fb681b9ea5e87228a1f8163d",
       "executable": false
     },
     {
@@ -1844,7 +1844,7 @@
     {
       "path": "CONTEXT-HOOK-OWNERS.md",
       "kind": "file",
-      "sha256": "5bda7d96fc2dbd8f3b6a3655a365ffd1d4b6a46673abe2e6ec09bf38ac3f9c63",
+      "sha256": "0f11e203945f80ef724f19b01cc27acbebb5e5878394e6bc4b8a84c62c6a7c0a",
       "executable": false
     },
     {
