@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.58";
+export const VERSION = "1.3.59";
 
 type TreeEntry = {
 	mode: string;
@@ -269,8 +269,10 @@ const EXACT_PATHS = new Set([
 	".local/lib/tmp-clean/CHANGELOG.md",
 	".local/lib/disk-clean/cargo-worktree.ts",
 	".local/lib/disk-clean/disk-clean.ts",
+	".local/lib/disk-clean/docker-cache.ts",
 	".local/lib/disk-clean/rust-cache.ts",
 	".local/lib/disk-clean/go-cache.ts",
+	".local/lib/disk-clean/scratch-cache.ts",
 	".local/lib/disk-clean/CHANGELOG.md",
 	".local/lib/disk-clean/README.md",
 	".local/lib/skills-maintenance/skills-maintenance.ts",

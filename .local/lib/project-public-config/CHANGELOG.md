@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.59
+
+Publish the new `docker-cache.ts` and `scratch-cache.ts` modules used by `disk-clean`.
+
 ## 1.3.58
 
 Publish the `gh-pr-watch` helper source and changelog alongside the GitHub PR

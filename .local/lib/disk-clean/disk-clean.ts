@@ -2,19 +2,22 @@ import { spawnSync } from "node:child_process";
 import { accessSync, constants, statSync, statfsSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
-import { cleanOrphanWorktrees, cleanRustWorkingSessions, discoverManagedRustTargets, discoverRustTargets, sweepLegacyCargoTarget } from "./rust-cache";
+import { cleanDockerCache } from "./docker-cache";
+import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, cleanRustWorkingSessions, discoverManagedRustTargets, discoverRustTargets, sweepLegacyCargoTarget } from "./rust-cache";
 import { cleanRetiredGoArchives, retiredGoCache } from "./go-cache";
+import { cleanCacheScratch } from "./scratch-cache";
 
-const VERSION = "1.2.2";
+const VERSION = "1.3.0";
 const help = `disk-clean [--dry-run] [--retired-go goX.Y.Z]
-Remove obsolete tool versions, garbage-collect npm's cache, and clean abandoned
-Rust working sessions, orphan worktree targets and unused legacy Cargo artifacts.
+Remove obsolete tool versions, garbage-collect npm's cache, prune unused Docker
+images and build cache, and clean dead/orphan Rust targets, idle in-tree Cargo
+targets, abandoned Rust working sessions, legacy Cargo artifacts, and stale test scratch.
 --dry-run previews without changing caches or tools.
 --retired-go runs only Go archive cleanup for that older compiler release.
 Use only after retiring that release; keep its builds and cache consumers stopped.
 Current-toolchain archives, opaque Go data, indexes and executables stay intact.
-Otherwise retains finalized build caches, Cargo/Go dependencies, Docker storage,
-session history, and recovery data. Age alone cannot identify obsolete revisions.
+Otherwise retains active managed build caches, shared sccache, Cargo/Go dependencies,
+Docker containers and volumes, session history, and recovery data.
 Mise protects tracked configurations and running tools, not ad-hoc future pins.
 On Linux, the legacy sweep skips busy profiles regardless of artifact age.
 Temporary cleanup is separate: tmp_clean --dry-run.`;
@@ -77,7 +80,7 @@ function main(): number {
       console.error(`Failed: ${command}: ${result.error?.message ?? result.signal ?? `exit ${result.status}`}`);
     }
   }
-  console.log("Preserving active build caches, downloaded build dependencies, Docker storage, sessions, and recovery data.");
+  console.log("Preserving active managed build caches, shared sccache, downloaded build dependencies, Docker containers/volumes, sessions, and recovery data.");
   if (retiredGo && goCache) {
     try {
       const result = cleanRetiredGoArchives(goCache, retiredGo, dryRun);
@@ -91,6 +94,15 @@ function main(): number {
   run("mise", ["prune", "--tools", dryRun ? "--dry-run" : "--yes"]);
   if (dryRun) console.log("Would run: npm cache verify (no cache purge)");
   else run("npm", ["cache", "verify"]);
+  if (!commandAvailable("docker")) {
+    console.log("Skipped unavailable tool: docker");
+  } else {
+    try { failures += cleanDockerCache(dryRun).failures; }
+    catch (error) {
+      failures++;
+      console.error(`Docker cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
   const worktreeTargets = join(homedir(), ".cache", "rust", "targets");
   try { cleanOrphanWorktrees(worktreeTargets, dryRun); }
   catch (error) {
@@ -98,11 +110,27 @@ function main(): number {
     console.error(`Cargo worktree cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
   }
   if (process.platform === "linux") {
+    const projectRoots = process.env.DISK_CLEAN_PROJECT_ROOTS !== undefined
+      ? process.env.DISK_CLEAN_PROJECT_ROOTS.split(delimiter).filter(Boolean)
+      : [join(homedir(), "projects"), "/workspace"];
+    const removedTargets = new Set<string>();
+    try {
+      for (const target of cleanDeadManagedTargets(worktreeTargets, dryRun).targets) removedTargets.add(target);
+    } catch (error) {
+      failures++;
+      console.error(`Dead Rust target cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    try {
+      for (const target of cleanIdleInTreeTargets(projectRoots, dryRun).targets) removedTargets.add(target);
+    } catch (error) {
+      failures++;
+      console.error(`In-tree Rust target cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
     try {
       const targets = [
-        ...discoverRustTargets(join(homedir(), "projects")),
+        ...projectRoots.flatMap(discoverRustTargets),
         ...discoverManagedRustTargets(worktreeTargets),
-      ];
+      ].filter(target => !removedTargets.has(target));
       for (const target of targets) {
         const result = cleanRustWorkingSessions(target, dryRun);
         console.log(`Rust target ${target}: ${result.removed} abandoned sessions ${dryRun ? "eligible" : "removed"}, ${result.locked} locked/indeterminate sessions retained.`);
@@ -115,6 +143,11 @@ function main(): number {
     catch (error) {
       failures++;
       console.error(`Legacy Cargo cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    try { cleanCacheScratch(join(homedir(), ".cache"), dryRun); }
+    catch (error) {
+      failures++;
+      console.error(`Cache scratch cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
   return finish();

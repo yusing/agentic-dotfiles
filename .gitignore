@@ -243,9 +243,11 @@ __pycache__
 !/.local/lib/disk-clean/cargo-worktree.ts
 !/.local/lib/disk-clean/CHANGELOG.md
 !/.local/lib/disk-clean/disk-clean.ts
+!/.local/lib/disk-clean/docker-cache.ts
 !/.local/lib/disk-clean/go-cache.ts
 !/.local/lib/disk-clean/README.md
 !/.local/lib/disk-clean/rust-cache.ts
+!/.local/lib/disk-clean/scratch-cache.ts
 !/.local/lib/gh-pr-watch/
 !/.local/lib/gh-pr-watch/CHANGELOG.md
 !/.local/lib/gh-pr-watch/gh-pr-watch.ts

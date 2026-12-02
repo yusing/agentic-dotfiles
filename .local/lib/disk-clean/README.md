@@ -8,16 +8,30 @@ tracked configurations and running tools. Versions used only
 through ad-hoc `mise exec tool@version` or environment overrides are not protected;
 put required versions in a tracked Mise configuration before cleaning.
 
+When `docker` is installed and its daemon is reachable, `disk-clean` prunes unused
+images (`docker image prune -a --force`) and build cache (`docker builder prune --force`),
+leaving all containers and volumes untouched. `--dry-run` reports reclaimable image
+and build-cache totals via `docker system df` without mutating Docker storage.
+
 Temporary cleanup runs separately. See [temporary cleanup](../../../README.md#temporary-cleanup).
 
-Rust cleanup discovers Cargo target directories under `~/projects` and
-`~/.cache/rust/targets`, including pre-created targets identified by
-`.rustc_info.json` plus a profile `.cargo-lock`, worktrees, and
-cross-target/custom profiles. It removes only recognized unfinished
+Rust cleanup discovers Cargo target directories under `~/projects`, `/workspace`, and
+`~/.cache/rust/targets` (override project roots with `DISK_CLEAN_PROJECT_ROOTS`),
+including pre-created targets identified by `.rustc_info.json` plus a profile
+`.cargo-lock`, worktrees, and cross-target/custom profiles. It removes idle unlocked
+in-tree `target/` directories (siblings of a `Cargo.toml`, untouched for two hours),
+dead untagged managed targets under `~/.cache/rust/targets` whose `.d` dep-info
+cryptographically matches a missing `Cargo.toml` (untouched for two hours and
+unlocked), and recognized unfinished
 `-working` sessions untouched for two hours, holding the existing rustc-compatible
 exclusive lock until removal finishes. Finalized caches, locked sessions, symlinks,
 foreign owners, and mounted children are retained. Missing or indeterminate locks
 are never treated as permission to delete.
+
+On Linux, `disk-clean` also removes stale unreferenced `~/.cache/mekugi-*` test
+scratch directories (`mekugi-session-storage.*`, `mekugi-core-tests.*`,
+`mekugi-native-acceptance.*`, `mekugi-protocol-tests.*`, `mekugi-native-test-tmp*`)
+untouched for two hours, leaving `~/.cache/mekugi` and active process paths intact.
 
 On Linux, the helper sweeps recognized artifacts in the retired shared target at
 `~/.cache/cargo-target`, regardless of age. It keeps unmatched artifacts and
@@ -27,7 +41,7 @@ Do not start new builds against this retired path or use its outputs during clea
 Under `~/.cache/rust/targets`, cleanup removes a registered worktree target when
 its checkout path or `.git` marker no longer exists and the wrapper is not using
 the target. A missing manifest inside a live Git checkout does not qualify. Old
-targets without a worktree record and the shared sccache are retained. Dry-runs
+unproven targets without a worktree record and the shared sccache are retained. Dry-runs
 acquire existing locks without creating lock files or deleting data.
 
 Go caches are retained by default. On Linux, after permanently retiring an older
@@ -51,11 +65,9 @@ modules stay intact. Using the retired release again requires rebuilding its cac
 Symlinked, foreign-owned and mounted paths are retained. Counts report allocated
 bytes, which can differ from physical space reclaimed.
 
-Outside orphan worktree targets and the retired Cargo target, finalized Rust, Docker, other compiler, and
-downloaded dependency caches are retained. Neither
-age nor Docker's “reclaimable” label proves that a finalized entry belongs only to obsolete
-revisions. The helper also preserves installed Rust toolchains, Docker images,
-containers and volumes, session history, and recovery data. It does not perform
+Active managed Rust targets, shared sccache, other compiler caches, and downloaded
+dependency caches are retained. The helper also preserves installed Rust toolchains,
+Docker containers and volumes, session history, and recovery data. It does not perform
 privileged system-log or package cleanup.
 
 Dry-run does not invoke mutating npm verification. Execution continues after an

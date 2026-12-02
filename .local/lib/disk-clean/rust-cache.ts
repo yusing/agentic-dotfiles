@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readdirSync, realpathSync, rmSync, statfsSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync, rmSync, statfsSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { intersectsMounts } from "../cleanup-safety";
 
 export const ownerFile = ".cargo-worktree-owner";
@@ -11,6 +11,12 @@ export const targetFlock = (fd: number, operation: number) => flock(fd, operatio
 const signature = "Signature: 8a477f597d28d172789f06886806bc55";
 const sessionName = /^s-[a-z0-9]+-[a-z0-9]+-working$/;
 const profileLocks = [".cargo-lock", ".cargo-build-lock", ".cargo-artifact-lock"];
+
+export function formatBytes(bytes: number): string {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2)} GiB`;
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MiB`;
+  return `${(bytes / 1024).toFixed(1)} KiB`;
+}
 
 function hasCacheTag(path: string): boolean {
   const tag = join(path, "CACHEDIR.TAG");
@@ -86,6 +92,107 @@ function lockFile(path: string, uid: number, device: number): number | undefined
     held = true;
     return fd;
   } finally { if (!held) closeSync(fd); }
+}
+
+function acquireProfileLocks(target: string, uid: number, device: number): number[] | undefined {
+  const locks: number[] = [];
+  const first = directories(target);
+  const profiles = [...first, ...first.flatMap(directories)];
+  try {
+    for (const profile of profiles) {
+      for (const name of profileLocks) {
+        const path = join(profile, name);
+        if (!lstatSync(path, { throwIfNoEntry: false })) continue;
+        const fd = lockFile(path, uid, device);
+        if (fd === undefined) {
+          for (const held of locks) closeSync(held);
+          return undefined;
+        }
+        locks.push(fd);
+      }
+    }
+    return locks;
+  } catch (error) {
+    for (const held of locks) closeSync(held);
+    throw error;
+  }
+}
+
+function inspectRemovableTarget(path: string, uid: number, device: number, cutoff: number): number | null {
+  const st = lstatSync(path);
+  if (st.uid !== uid || st.dev !== device || st.mtimeMs >= cutoff) return null;
+  let bytes = st.blocks * 512;
+  if (st.isFile()) return bytes;
+  if (!st.isDirectory()) return null;
+  for (const name of readdirSync(path)) {
+    if (name === ".git") return null;
+    const child = inspectRemovableTarget(join(path, name), uid, device, cutoff);
+    if (child === null) return null;
+    bytes += child;
+  }
+  return bytes;
+}
+
+function depInfoTokens(content: string): string[] {
+  const tokens: string[] = [];
+  let current = "";
+  for (let i = 0; i < content.length; i++) {
+    const ch = content[i];
+    if (ch === "\\" && i + 1 < content.length) {
+      const next = content[i + 1];
+      if (next === "\n" || next === "\r") {
+        if (current) { tokens.push(current); current = ""; }
+        i++;
+      } else {
+        current += next;
+        i++;
+      }
+    } else if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") {
+      if (current) { tokens.push(current); current = ""; }
+    } else {
+      current += ch;
+    }
+  }
+  if (current) tokens.push(current);
+  return tokens;
+}
+
+export function inferManifestFromDepInfo(target: string, key: string): string | undefined {
+  const first = directories(target);
+  const profiles = [...first, ...first.flatMap(directories)];
+  const scanDirs = [...profiles, ...profiles.map(profile => join(profile, "deps"))];
+  const checkedDirs = new Set<string>();
+  const buffer = Buffer.alloc(8192);
+  let scanned = 0;
+  for (const dir of scanDirs) {
+    let entries;
+    try { entries = readdirSync(dir, { withFileTypes: true }); }
+    catch { continue; }
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith(".d")) continue;
+      if (++scanned > 500) return undefined;
+      let fd: number | undefined;
+      let text = "";
+      try {
+        fd = openSync(join(dir, entry.name), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+        const read = readSync(fd, buffer, 0, buffer.length, 0);
+        text = buffer.toString("utf8", 0, read);
+      } catch { continue; }
+      finally { if (fd !== undefined) closeSync(fd); }
+      for (const raw of depInfoTokens(text)) {
+        const token = raw.endsWith(":") ? raw.slice(0, -1) : raw;
+        if (!token.startsWith("/") || token.includes("/.cargo/") || token.includes("/.cache/") || token.includes("/.rustup/")) continue;
+        let cur = dirname(token);
+        while (cur && cur !== "/" && !checkedDirs.has(cur)) {
+          checkedDirs.add(cur);
+          const candidate = join(cur, "Cargo.toml");
+          if (targetKey(candidate) === key) return candidate;
+          cur = dirname(cur);
+        }
+      }
+    }
+  }
+  return undefined;
 }
 
 export function sweepLegacyCargoTarget(target: string, dryRun: boolean): void {
@@ -249,4 +356,109 @@ export function cleanOrphanWorktrees(root: string, dryRun: boolean): void {
       console.log(`${dryRun ? "Would remove" : "Removed"} orphan worktree target: ${target} (checkout: ${owner.worktree})`);
     } finally { closeSync(fd); }
   }
+}
+
+function manifestMissing(manifest: string): boolean {
+  try {
+    lstatSync(manifest);
+    return false;
+  } catch (error) {
+    return ["ENOENT", "ENOTDIR"].includes((error as NodeJS.ErrnoException).code ?? "");
+  }
+}
+
+export function cleanDeadManagedTargets(
+  root: string,
+  dryRun: boolean,
+  idleMs = 2 * 60 * 60 * 1000,
+): { removed: number; bytes: number; targets: string[] } {
+  const result = { removed: 0, bytes: 0, targets: [] as string[] };
+  const rootStat = lstatSync(root, { throwIfNoEntry: false });
+  if (!rootStat?.isDirectory() || realpathSync(root) !== resolve(root)) return result;
+  const uid = process.getuid!();
+  if (rootStat.uid !== uid) return result;
+  if (process.platform === "linux" && statfsSync(root).type === 0x6969) return result;
+  const cutoff = Date.now() - idleMs;
+
+  for (const target of directories(root)) {
+    const key = basename(target);
+    if (!/^[a-f0-9]{64}$/.test(key)) continue;
+    if (lstatSync(join(target, ownerFile), { throwIfNoEntry: false })) continue;
+    if (!cargoTarget(target)) continue;
+    const fd = openSync(target, constants.O_DIRECTORY | constants.O_NOFOLLOW);
+    let locks: number[] | undefined;
+    try {
+      const dir = fstatSync(fd);
+      if (dir.uid !== uid || dir.dev !== rootStat.dev || !targetFlock(fd, 2 | 4)) continue;
+      if (dir.mtimeMs >= cutoff) continue;
+      const infoStat = lstatSync(join(target, ".rustc_info.json"), { throwIfNoEntry: false });
+      if (!infoStat?.isFile() || infoStat.mtimeMs >= cutoff) continue;
+      locks = acquireProfileLocks(target, uid, dir.dev);
+      if (!locks) continue;
+      const manifest = inferManifestFromDepInfo(target, key);
+      if (!manifest || !manifestMissing(manifest)) continue;
+      const mounted = () => process.platform === "linux" && intersectsMounts(root, target, readFileSync("/proc/self/mountinfo", "utf8"));
+      if (mounted()) continue;
+      const size = inspectRemovableTarget(target, uid, dir.dev, cutoff);
+      if (size === null || !manifestMissing(manifest) || mounted()) continue;
+      if (!dryRun) rmSync(target, { recursive: true });
+      console.log(`${dryRun ? "Would remove" : "Removed"} dead managed Rust target: ${target} (missing manifest: ${manifest}, ${formatBytes(size)})`);
+      result.removed++;
+      result.bytes += size;
+      result.targets.push(target);
+    } finally {
+      if (locks) for (const lock of locks) closeSync(lock);
+      closeSync(fd);
+    }
+  }
+  return result;
+}
+
+export function cleanIdleInTreeTargets(
+  roots: string[],
+  dryRun: boolean,
+  idleMs = 2 * 60 * 60 * 1000,
+): { removed: number; bytes: number; skippedRecent: number; targets: string[] } {
+  const result = { removed: 0, bytes: 0, skippedRecent: 0, targets: [] as string[] };
+  const uid = process.getuid!();
+  const cutoff = Date.now() - idleMs;
+  const seen = new Set<string>();
+
+  for (const root of roots) {
+    for (const target of discoverRustTargets(root)) {
+      let canonical: string;
+      try { canonical = realpathSync(target); }
+      catch { continue; }
+      if (canonical !== resolve(target) || seen.has(canonical)) continue;
+      seen.add(canonical);
+      if (basename(target) !== "target") continue;
+      if (lstatSync(join(dirname(target), "Cargo.toml"), { throwIfNoEntry: false })?.isFile() !== true) continue;
+      const st = lstatSync(target, { throwIfNoEntry: false });
+      if (!st?.isDirectory() || st.uid !== uid || !cargoTarget(target)) continue;
+      if (process.platform === "linux" && statfsSync(target).type === 0x6969) continue;
+      const mounted = () => process.platform === "linux" && intersectsMounts(target, target, readFileSync("/proc/self/mountinfo", "utf8"));
+      if (mounted()) continue;
+      const infoStat = lstatSync(join(target, ".rustc_info.json"), { throwIfNoEntry: false });
+      if (st.mtimeMs >= cutoff || !infoStat?.isFile() || infoStat.mtimeMs >= cutoff) {
+        result.skippedRecent++;
+        continue;
+      }
+      const locks = acquireProfileLocks(target, uid, st.dev);
+      if (!locks) continue;
+      try {
+        const size = inspectRemovableTarget(target, uid, st.dev, cutoff);
+        if (size === null) {
+          result.skippedRecent++;
+          continue;
+        }
+        if (mounted()) continue;
+        if (!dryRun) rmSync(target, { recursive: true });
+        console.log(`${dryRun ? "Would remove" : "Removed"} idle in-tree Rust target: ${target} (${formatBytes(size)})`);
+        result.removed++;
+        result.bytes += size;
+        result.targets.push(target);
+      } finally { for (const lock of locks) closeSync(lock); }
+    }
+  }
+  return result;
 }

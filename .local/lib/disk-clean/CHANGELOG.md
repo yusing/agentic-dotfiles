@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+Prune unused Docker images (`docker image prune -a --force`) and build cache
+(`docker builder prune --force`) while preserving containers and volumes, and
+preview reclaimable Docker space in `--dry-run` via `docker system df`.
+Identify and remove dead untagged managed Rust targets under `~/.cache/rust/targets`
+whose `.d` dep-info proves an exact missing `Cargo.toml` hash and whose files are
+idle and unlocked. Sweep idle unlocked in-tree Cargo `target/` directories across
+`~/projects` and `/workspace` (also scanning `/workspace` for abandoned Rust
+working sessions). Clean stale unreferenced `~/.cache/mekugi-*` test scratch
+directories.
+
 ## 1.2.2 / cargo-worktree 1.0.2
 
 Build both helpers with scriptc. Acquire Cargo cache locks through the
