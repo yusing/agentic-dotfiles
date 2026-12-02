@@ -10,7 +10,7 @@
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": false,
     "gopls-lsp@claude-plugins-official": true,
-    "playwright@claude-plugins-official": false,
+    "playwright@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": false,
     "php-lsp@claude-plugins-official": false,
     "frontend-design@claude-plugins-official": false,
