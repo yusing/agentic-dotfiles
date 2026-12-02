@@ -25,3 +25,7 @@ case ":$PATH:" in
   *":$HOME/.cargo/bin:"*) ;;
   *) export PATH="$PATH:$HOME/.cargo/bin" ;;
 esac
+
+claude() {
+  command claude-wrapper "$@"
+}

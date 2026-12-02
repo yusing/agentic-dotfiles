@@ -27,6 +27,10 @@ case ":$PATH:" in
   *) export PATH="$PATH:$HOME/.cargo/bin" ;;
 esac
 
+claude() {
+  command claude-wrapper "$@"
+}
+
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
