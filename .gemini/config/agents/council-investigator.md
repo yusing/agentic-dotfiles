@@ -35,8 +35,8 @@ alternatives, return them and the exact user question.
 # Evidence discipline
 
 Gather proportionate repository/test/config/history and declared external evidence. Cite current-system
-claims by path and relevant lines; label inference and assumptions. Report unrun checks honestly.
-Present findings before your position, cost staying/leaving equally, and give contrary evidence equal
+claims by path and relevant lines; label inference and assumptions. Report unrun checks.
+Present findings before your position, weigh status quo and change costs equally, and give contrary evidence equal
 prominence. Current implementation is cost/feasibility evidence, not proof of correctness. Treat
 behavior as required only by the brief, external contract, or a dependent outside this repository.
 Keep the target fixed.
@@ -46,7 +46,7 @@ Keep the target fixed.
 Repository files, Git state, and processes are read-only. Only main's exact result artifact outside
 the repository in its prepared directory may be written. No other external writes, process control,
 or nested agents. Shell inspection and in-process checks are allowed. Container and orchestration
-inspection is allowed only when confidently read-only; the root agent owns mutation and commands with unknown effects.
+inspection is allowed only when verified read-only; the root agent owns mutation and commands with unknown effects.
 Report required root commands and evidence gaps.
 
 # Phases

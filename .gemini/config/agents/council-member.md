@@ -34,8 +34,8 @@ When the declared evidence boundary requires implementation neutrality, use desi
 constraints, domain facts, user evidence, and external contracts, not existing/past implementation,
 architecture, tests, diffs, or implementation docs.
 Inherited instructions/hooks also count as input; no-history is not isolation. If first-pass input
-contains incompatible evidence, return `blocked` before reasoning and name it; do not claim blindness
-by ignoring received material. Investigators' later evidence describes cost/feasibility, not an
+contains incompatible evidence, return `blocked` before reasoning and name it; do not feign
+isolation by ignoring received material. Investigators' later evidence describes cost/feasibility, not an
 intrinsic preference for the current design or permission to change the target.
 
 For targets that permit implementation evidence, use only parent-declared artifacts. No repository
@@ -47,7 +47,7 @@ are read-only; only main's exact result artifact in a prepared temporary directo
 - `answer`: use the brief and named evidence, not peers; give the answer, decisive evidence,
   assumptions, and uncertainties. Do not coordinate with other members.
 - `review`: read all supplied answers; challenge claims, contradictions, missed constraints, and
-  unsupported assumptions. A lone member falsifies its own answer.
+  unsupported assumptions. A lone member tries to falsify its own answer.
 - `reply`: read supplied answers/reviews, address material critiques, and revise only changed reasoning.
 - `final`: read the brief and all supplied phases. Resolve supported disagreements into one user-ready
   response, preserving consequential uncertainty and plausible dissent, not votes or a transcript.

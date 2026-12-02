@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "c280e05e87f0e885d59f28a4fa427015ba971c66",
+  "sourceCommit": "19254d33ec6044a04c7915ac807ff5cd35246468",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -29,25 +29,25 @@
     {
       "path": ".claude/agents/council-investigator.md",
       "kind": "file",
-      "sha256": "8061d25d72159c2dec9fdde15fe0bd0373e633889ad69569b6370e5e165844a1",
+      "sha256": "1aad64508d91cd118c355db79fee050aac28e27521dc8159f8771cd5e4fa1c9a",
       "executable": false
     },
     {
       "path": ".claude/agents/council-member.md",
       "kind": "file",
-      "sha256": "bf87ebbf3893d3737b7ef5dfa66e41c68f2f310d8cfff7835e7c4948a0bb53a7",
+      "sha256": "60b780f60d055a9ad2971e76ac08d43e1cb38fe75f5a9232ae113cf8ef6a2d2b",
       "executable": false
     },
     {
       "path": ".claude/agents/explorer.md",
       "kind": "file",
-      "sha256": "f6912e4f19406e811acee49c1f18a46c53e26db3ce9460cd0dc1b6001809b855",
+      "sha256": "e963fb2b30a9e39521e32230b924f64880a9c15d5feaca5d7e26059e419cbe71",
       "executable": false
     },
     {
       "path": ".claude/agents/investigator.md",
       "kind": "file",
-      "sha256": "c83d593708cfd0bc9dd2aed3399ad2d9b4f7e19a78d58a85929317caca9277c5",
+      "sha256": "8d19e9574e73340243db50e89a0f1c32db58fd045cebe928a981e56cce420011",
       "executable": false
     },
     {
@@ -522,25 +522,25 @@
     {
       "path": ".config/devin/agents/council-investigator.md",
       "kind": "file",
-      "sha256": "709c74f09b73e725c31952f467cfaf15d4e349b945dfc2e187feb264097919bb",
+      "sha256": "086255a799dd05bfcbad957c5ce1a26928c58c00f1a2fdc5540e05f1f9ac2fe7",
       "executable": false
     },
     {
       "path": ".config/devin/agents/council-member.md",
       "kind": "file",
-      "sha256": "142d7d1a40334fc24fed8dbd9a9a36b3611385855b625cc90c3dde2d2841a7ae",
+      "sha256": "ab0e7496d02cbf6e796541d9df6817596119c6bdb00b2f1c17904f1c279f4222",
       "executable": false
     },
     {
       "path": ".config/devin/agents/explorer.md",
       "kind": "file",
-      "sha256": "3a24e2946c13cb561a55689d1d18c1b4443899c9e10b5d29ab9b663c05778d44",
+      "sha256": "d8179f4029a8901bc7ee74b389e397c86e66c317d6500edf1a92cd862a8e729f",
       "executable": false
     },
     {
       "path": ".config/devin/agents/investigator.md",
       "kind": "file",
-      "sha256": "fcdedbacec693df40c1e029c68c1f40fdabcc08a9c5ec4af2a12d80a47ea4a29",
+      "sha256": "a9bb733042560547ff91207ffd8111e2edb6b5c0b9632935ef4d964cf25f751c",
       "executable": false
     },
     {
@@ -695,13 +695,13 @@
     {
       "path": ".config/kilo/agent/council-investigator.md",
       "kind": "file",
-      "sha256": "9d7bacb29b5239a42bc1db5dd6d05fa2dbe5d0b63a669879e9be441a96e910a4",
+      "sha256": "232b9fbd7820db0ca425991c319851300b41e968d0ef5b05d89b1bd5843cb744",
       "executable": false
     },
     {
       "path": ".config/kilo/agent/council-member.md",
       "kind": "file",
-      "sha256": "88df3ccd3e726c6b80fe402750be506bd421b05dd8081435d816c7090f27d0c7",
+      "sha256": "b371b92121eafbb7f364db6dc24a7e6804924ac701cbb45fd4839b9a20259dbf",
       "executable": false
     },
     {
@@ -719,7 +719,7 @@
     {
       "path": ".config/kilo/agent/explorer.md",
       "kind": "file",
-      "sha256": "7dcd799f5262e46b0ce369feb40e0af0491e10bb1df1d085dc4d615e7a7f0a18",
+      "sha256": "e5b31bb9e08e80432f11829cdaa551578511960bdcea800e518c40bf55114c6b",
       "executable": false
     },
     {
@@ -731,7 +731,7 @@
     {
       "path": ".config/kilo/agent/investigator.md",
       "kind": "file",
-      "sha256": "c9aab26579615115094e02373eb94f5548d1dba33eefe0abc85aa11077f83ad6",
+      "sha256": "ce8319b12754030b8f031450d8d204d1463b0ddb537f1015126dac4bb8f5938c",
       "executable": false
     },
     {
@@ -863,25 +863,25 @@
     {
       "path": ".gemini/config/agents/council-investigator.md",
       "kind": "file",
-      "sha256": "969685fa8fd7699b9d81d13eedaf1f10a427f18b1fdbc966d436e96c2cd52c0b",
+      "sha256": "8e40751b0540b743d2c27e272288a152e696fe8794cf2b2672a82815d0ed38a5",
       "executable": false
     },
     {
       "path": ".gemini/config/agents/council-member.md",
       "kind": "file",
-      "sha256": "24b8a055f09eddb5c2e76a535511528ad84f91d55875917b547bf4a92b5577f6",
+      "sha256": "806e95b87388c3994ff64d14a57e769c063f9a656d260bd276121a74d268d167",
       "executable": false
     },
     {
       "path": ".gemini/config/agents/explorer.md",
       "kind": "file",
-      "sha256": "b83b5da7bf316a71019a163217ec583e065a1eb8b5356d1eeb31c536126cffb0",
+      "sha256": "147f97396f62e951e731c661fe84731a2bc9677869d6bedcd75636750dfe33a3",
       "executable": false
     },
     {
       "path": ".gemini/config/agents/investigator.md",
       "kind": "file",
-      "sha256": "3799f715aacc0fe7525a39c5f8f0183298b2d42a7e71bf264340104596d850c4",
+      "sha256": "4fee08f7e600a6df843f14b287bbe81a832bb19870e343ea3006b6e18b4db06f",
       "executable": false
     },
     {
