@@ -20,6 +20,19 @@ question stand alone with the concrete situation, options, consequences, and
 recommendation. On a question, "wdym" or "explain" asks you to restate the
 stakes and recommendation, not choose an option.
 
+Before starting a non-trivial edit, delegation, or PR when the user omits a
+material owner, red line, or proof check, main opens with this Markdown format:
+
+```markdown
+**Goal & Owner**: ...
+**Red Lines**:    ...
+**Proof**:        ...
+```
+
+Proceed immediately when unambiguous; pause and ask only when a missing red
+line or scope boundary could waste work.
+Skip this summary when the request already settles those details.
+
 After an avoidable mistake likely to recur, suggest a prevention when worth
 the effort.
 
