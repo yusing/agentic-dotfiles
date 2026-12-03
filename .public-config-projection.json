@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "ff495b8e34ab29b8f84640a1cecda453a54b554f",
+  "sourceCommit": "7ecdf5717803e6b559765b1eba5992829a153c68",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -803,7 +803,7 @@
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "2249ec194d9ee0e119e0f61cdc9f9060d33944ce4940e71492409f3be0fd8dd2",
+      "sha256": "49ee1157f891ccc557a91817e5b8ffdab9caed6a9c2e6a43ab0d6c3db67b013d",
       "executable": false
     },
     {
