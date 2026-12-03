@@ -235,6 +235,9 @@ __pycache__
 !/.local/bin/svn-merge
 !/.local/bin/svn-merge.changelog.md
 !/.local/lib/
+!/.local/lib/cargo-sccache/
+!/.local/lib/cargo-sccache/cargo-sccache-watch.ts
+!/.local/lib/cargo-sccache/CHANGELOG.md
 !/.local/lib/cleanup-safety.ts
 !/.local/lib/compile-agent-tools/
 !/.local/lib/compile-agent-tools/CHANGELOG.md

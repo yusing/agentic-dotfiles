@@ -17,7 +17,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.1.5";
+const VERSION = "1.1.6";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml"]);
 
 class BuildFailure {
@@ -296,6 +296,7 @@ function main(): void {
     compileHelper(join(localLib, directory, `${name}.ts`), "scriptc");
   }
   for (const [directory, name] of [
+    ["cargo-sccache", "cargo-sccache-watch"],
     ["plane", "plane"],
     ["patch-bitwarden-cli-fast-exit", "patch-bitwarden-cli-fast-exit"],
     ["svn-merge", "svn-merge"],

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.60
+
+Publish the sccache watchdog source alongside its wrapper.
+
 ## 1.3.59
 
 Publish the new `docker-cache.ts` and `scratch-cache.ts` modules used by `disk-clean`.

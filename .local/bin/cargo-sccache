@@ -1,5 +1,21 @@
 #!/bin/sh
-# version: 1.0.0
+# version: 1.1.0
+# Leave explicit mode selections (and sccache debugging) alone.
+watcher=${0%/*}/cargo-sccache-watch
+if [ -x "$watcher" ] && [ -z "${SCCACHE_CLIENT_SIDE+x}${SCCACHE_LOG+x}" ]; then
+    endpoint=${SCCACHE_SERVER_PORT:-4226}
+    case ${SCCACHE_SERVER_UDS-}:$endpoint in
+        :*[!0-9]*|?*:*) endpoint=$(printf '%s:%s' "${SCCACHE_SERVER_UDS-}" "$endpoint" | cksum)
+    esac
+    state=${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}/cargo-sccache/$endpoint
+    if { [ -d "$state/requests" ] || (umask 077 && mkdir -p "$state/requests"); } &&
+        true > "$state/requests/$$"; then
+        if ! { read -r monitor < "$state/pid" && kill -0 "$monitor"; } 2>/dev/null; then
+            "$watcher" "$state" "$1" </dev/null >>"$state/monitor.log" 2>&1 &
+        fi
+        if [ -f "$state/client-side" ]; then export SCCACHE_CLIENT_SIDE=1; fi
+    fi
+fi
 # Both libraries include a generated private module by absolute path. Keep its
 # source name stable in the metadata sccache hashes for downstream crates.
 case ${CARGO_PKG_NAME-}:${CARGO_CRATE_NAME-}:${OUT_DIR-} in

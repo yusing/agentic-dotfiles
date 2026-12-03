@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.59";
+export const VERSION = "1.3.60";
 
 type TreeEntry = {
 	mode: string;
@@ -254,6 +254,8 @@ const EXACT_PATHS = new Set([
 	".grok/hooks/skills_path_guard.changelog.md",
 	".local/bin/cargo",
 	".local/bin/cargo.changelog.md",
+	".local/lib/cargo-sccache/cargo-sccache-watch.ts",
+	".local/lib/cargo-sccache/CHANGELOG.md",
 	".local/bin/cargo-sccache",
 	".local/bin/cargo-sccache.changelog.md",
 	".local/bin/check_project",
