@@ -12,5 +12,6 @@ rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 [env]
 SCCACHE_DIR = { value = ".cache/rust/sccache", relative = true }
 SCCACHE_CACHE_SIZE = "100G"
+SCCACHE_IDLE_TIMEOUT = "0"
 # Permit projects opting into incremental builds to compile without caching them.
 SCCACHE_ALLOW_INCREMENTAL = "1"

@@ -1,5 +1,10 @@
 # Changelog
 
+## cargo-worktree 1.0.3
+
+Skip stale duplicate third-party fingerprint hashes older than 24 hours relative
+to each crate's newest build when seeding a linked worktree target directory.
+
 ## 1.3.0
 
 Prune unused Docker images (`docker image prune -a --force`) and build cache

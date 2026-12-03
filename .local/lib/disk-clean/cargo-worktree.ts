@@ -4,26 +4,41 @@ import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { cargoTarget, targetKey, ownerFile, targetFlock } from "./rust-cache";
 
-const VERSION = "1.0.2";
+const VERSION = "1.0.3";
 
 function directories(path: string): string[] {
   return readdirSync(path, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => join(path, entry.name));
 }
+
+const STALE_HASH_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 // Copy only finished library units whose source stays in the same place across
 // checkouts. Cargo rechecks features, compiler flags and transitive dependencies.
 function seedProfile(source: string, dest: string, cargoHome: string): void {
   const fingerprints = join(source, ".fingerprint");
   if (!lstatSync(fingerprints, { throwIfNoEntry: false })?.isDirectory()) return;
+  const entries: { group: string; crate: string; hash: string; unit: string; marker: string; ino: bigint; ctimeNs: bigint; mtimeMs: number }[] = [];
+  const newestByCrate = new Map<string, number>();
   for (const group of directories(fingerprints)) {
-    const hash = /-([a-f0-9]{16})$/.exec(group)?.[1];
-    if (!hash) continue;
+    const match = /^(.+)-([a-f0-9]{16})$/.exec(basename(group));
+    if (!match) continue;
+    const crate = match[1], hash = match[2];
     try {
       const unit = readdirSync(group).find(name => /^lib-[\w-]+$/.test(name));
       if (!unit) continue;
       const marker = join(group, unit);
       const before = lstatSync(marker, { bigint: true });
       if (!before.isFile() || before.size === 0n) continue; // Cargo truncates this before rebuilding.
+      const mtimeMs = Number(before.mtimeNs / 1_000_000n);
+      entries.push({ group, crate, hash, unit, marker, ino: before.ino, ctimeNs: before.ctimeNs, mtimeMs });
+      if (mtimeMs > (newestByCrate.get(crate) ?? -1)) newestByCrate.set(crate, mtimeMs);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+  for (const { group, crate, hash, unit, marker, ino, ctimeNs, mtimeMs } of entries) {
+    if ((newestByCrate.get(crate) ?? mtimeMs) - mtimeMs > STALE_HASH_WINDOW_MS) continue;
+    try {
       const stem = unit.slice(4) + "-" + hash;
       const deps = join(source, "deps"), output = join(dest, "deps");
       // Proc macros can read checkout-relative files without reporting them to
@@ -57,7 +72,7 @@ function seedProfile(source: string, dest: string, cargoHome: string): void {
       // Never publish a fingerprint for a unit modified during the copy.
       const contents = readFileSync(marker);
       const after = lstatSync(marker, { bigint: true });
-      if (before.ino === after.ino && before.ctimeNs === after.ctimeNs && contents.length)
+      if (ino === after.ino && ctimeNs === after.ctimeNs && contents.length)
         writeFileSync(join(fingerprint, unit), contents);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;

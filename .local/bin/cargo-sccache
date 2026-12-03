@@ -1,5 +1,5 @@
 #!/bin/sh
-# version: 1.1.0
+# version: 1.2.0
 # Leave explicit mode selections (and sccache debugging) alone.
 watcher=${0%/*}/cargo-sccache-watch
 if [ -x "$watcher" ] && [ -z "${SCCACHE_CLIENT_SIDE+x}${SCCACHE_LOG+x}" ]; then
@@ -16,15 +16,20 @@ if [ -x "$watcher" ] && [ -z "${SCCACHE_CLIENT_SIDE+x}${SCCACHE_LOG+x}" ]; then
         if [ -f "$state/client-side" ]; then export SCCACHE_CLIENT_SIDE=1; fi
     fi
 fi
-# Both libraries include a generated private module by absolute path. Keep its
-# source name stable in the metadata sccache hashes for downstream crates.
-case ${CARGO_PKG_NAME-}:${CARGO_CRATE_NAME-}:${OUT_DIR-} in
-    serde:serde:/*|serde_core:serde_core:/*)
-        package="$CARGO_PKG_NAME-${CARGO_PKG_VERSION-}"
-        if [ -n "${CARGO_PKG_VERSION-}" ] &&
-            [ "${CARGO_MANIFEST_DIR-}" = "${CARGO_HOME:-$HOME/.cargo}/registry/src/index.crates.io-1949cf8c6b5b557f/$package" ]; then
-            compiler=$1; shift
-            set -- "$compiler" --remap-path-prefix "$OUT_DIR=/cargo-generated/$package" "$@"
-        fi ;;
-esac
+# Registry and git crates that include generated files from OUT_DIR would
+# otherwise embed checkout-specific target paths into .rmeta, breaking
+# downstream sccache hits across worktrees.
+if [ -n "${CARGO_PKG_NAME-}" ] && [ -n "${CARGO_PKG_VERSION-}" ]; then
+    case ${OUT_DIR-} in
+        /*)
+            cargo_home=${CARGO_HOME:-$HOME/.cargo}
+            package="$CARGO_PKG_NAME-$CARGO_PKG_VERSION"
+            case ${CARGO_MANIFEST_DIR-} in
+                "$cargo_home/registry/src/index.crates.io-1949cf8c6b5b557f/$package"|"$cargo_home/git/checkouts/"*/*)
+                    compiler=$1; shift
+                    set -- "$compiler" --remap-path-prefix "$OUT_DIR=/cargo-generated/$package" "$@"
+                    ;;
+            esac ;;
+    esac
+fi
 exec sccache "$@"

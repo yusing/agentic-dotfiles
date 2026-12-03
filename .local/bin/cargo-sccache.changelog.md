@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+Generalize generated `OUT_DIR` path remapping from `serde` and `serde_core` to
+all crates.io registry and Cargo git-checkout dependencies so crates such as
+`thiserror`, `aws-types`, `libsqlite3-sys`, `mime_guess`, and `v8` keep
+identical `.rmeta` metadata and downstream sccache hits across worktrees.
+
 ## 1.1.0
 
 Route new calls through the shared cache in client-side mode when the
