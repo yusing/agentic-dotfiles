@@ -17,7 +17,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.1.6";
+const VERSION = "1.1.7";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml"]);
 
 class BuildFailure {
@@ -290,12 +290,12 @@ function main(): void {
     ["scc-prod", "scc-prod"],
     ["scc-prod", "git-diffstat"],
     ["gh-pr-watch", "gh-pr-watch"],
-    ["sync-agent-ports", "sync-agent-ports"],
     ["update-oh-my-posh-theme", "update-oh-my-posh-theme"],
   ]) {
     compileHelper(join(localLib, directory, `${name}.ts`), "scriptc");
   }
   for (const [directory, name] of [
+    ["sync-agent-ports", "sync-agent-ports"],
     ["cargo-sccache", "cargo-sccache-watch"],
     ["plane", "plane"],
     ["patch-bitwarden-cli-fast-exit", "patch-bitwarden-cli-fast-exit"],

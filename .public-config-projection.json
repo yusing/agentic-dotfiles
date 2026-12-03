@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "5acce84c17e7afff9ef1d85dd6bab0cfb5d7eebb",
+  "sourceCommit": "becfda580843d3b5152a161f1f875cb131282a07",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -797,13 +797,13 @@
     {
       "path": ".config/mise/config.toml",
       "kind": "file",
-      "sha256": "7fdc772e4be79f502232d709b720181fc5d4f9bbe03a703024e0289c0c28fa80",
+      "sha256": "6de58d64de2ca05b42b28557d66f466d71d9dec0ad5309cc591714bb6563fe42",
       "executable": false
     },
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "50f926378d0773c55fbd33ab3d67c1ec1e677b26d41d6b5429145d176bfd797b",
+      "sha256": "f0bf0e6c1db15feb97e562863d64393afe2868a3e8c320a7594ba0db20476549",
       "executable": false
     },
     {
@@ -1107,13 +1107,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "f843a3e418f668bc0b04b7cf08289df57d63d49f39fbee9e6509007c78512ea0",
+      "sha256": "261e904464cf50bb1a1553b3a600d53a9be4119655ed0fb1fd32ab205f1d9696",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "84a3223f7513e5c413007b708641f39436d0479f5d1db5df4c6fdb64b6d11e15",
+      "sha256": "0b988b6116ce9710eecafe89ba7ecc39bf799786538b33300e8e2e99c0322cda",
       "executable": false
     },
     {
@@ -1563,25 +1563,25 @@
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/cli.md",
       "kind": "file",
-      "sha256": "76db90d962d477a27af7dbfbebcb0f018c5dff833edda71e25a90d6bb0864363",
+      "sha256": "4741f83119c28af22ca101d9c15cac4cdfada829a221a63e4499166d8c7848cb",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/ffi.md",
       "kind": "file",
-      "sha256": "b9904e59232c641c196eafca6270d21916713302d598d9abec3ceb55f630dc5b",
+      "sha256": "ad852360605af4e6a0624ade09461df44f3f992b6ac1db2095b9d484ae2be857",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/limitations.md",
       "kind": "file",
-      "sha256": "ff8e6f7acfc3f78900c48984fa268f34cfae34f78f882b985c3bf44dd737fd33",
+      "sha256": "ca52f480c367dbe2c10add1bbb0527ff85ecc1367f412daf403ae2f8314fc33a",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/SKILL.md",
       "kind": "file",
-      "sha256": "eca4fb64d4441a2fd0d31d63cd3a00fed6ffd8fa6653cbf704e8cf919476877f",
+      "sha256": "b0e01d5f06c3ed7dffaa44e7546fbf0d4f5d9cc2542c36573a068411f1d4464a",
       "executable": false
     },
     {
@@ -1886,7 +1886,7 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "1e3b38717954aa64e662ca2ff399f3bf795fe223905605430d718dbab06b7ee2",
+      "sha256": "5c22e4549d479e84c8b0827091352ae097f95ec67ecd3782c1e1dd1d372d3172",
       "executable": false
     },
     {
@@ -1898,7 +1898,7 @@
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "ccc74520a73768287364076e116a16cae5533a415ec9800148431b9226c1b3af",
+      "sha256": "be2226f6950d889b20dc4014f2b371db2a51c32d1659ab6ef2791b013b087cde",
       "executable": false
     },
     {

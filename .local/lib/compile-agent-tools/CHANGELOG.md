@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.7
+
+Build sync-agent-ports with Bun because scriptc 0.5.0 rejects its locked
+smol-toml dependency.
+
 ## 1.1.6
 
 Build the host sccache watchdog.

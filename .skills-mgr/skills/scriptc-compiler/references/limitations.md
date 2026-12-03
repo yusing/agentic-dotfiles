@@ -1,8 +1,15 @@
 # scriptc limitations
 
-Contract: scriptc 0.4.17. Sources: [version-tagged limitations](https://github.com/vercel-labs/scriptc/blob/v0.4.17/docs/content/docs/limitations.mdx) and its [included sections](https://github.com/vercel-labs/scriptc/tree/v0.4.17/docs/content/limitations). Use `scriptc coverage` and a compiled reproduction for the concrete entry; support is operation-specific.
+Contract: scriptc 0.5.0. Sources: [version-tagged limitations](https://github.com/vercel-labs/scriptc/blob/v0.5.0/docs/content/docs/limitations.mdx) and its [included sections](https://github.com/vercel-labs/scriptc/tree/v0.5.0/docs/content/limitations). Use `scriptc coverage` and a compiled reproduction for the concrete entry; support is operation-specific.
 
 ## Compile fences
+
+- Reading a `void`-typed call result, or testing a void expression that can
+  hold a value for truthiness, is refused with `SC1090`. Return a value or
+  discard the result. Some partial record assertions with unproven key order
+  are refused with `SC3001`; complete the record before asserting it.
+- Conditional object spreads beyond supported simple shapes and variadic
+  function values stored behind narrower signatures can be refused.
 
 - Loose equality between represented primitives supports coercions. Object-to-primitive `==` / `!=` is unsupported; convert explicitly.
 - Generic functions nested inside another function, generic class expressions, and generic methods requiring dynamic dispatch are unsupported. Generic function values need a concrete signature and immutable binding. Generic bases compile when each specialization has a concrete layout.
@@ -37,11 +44,12 @@ Contract: scriptc 0.4.17. Sources: [version-tagged limitations](https://github.c
 
 ## Packages and runtime evaluation
 
-Native-compiled code uses no embedded engine. `--dynamic` and the quickjs-ng engine were removed in 0.3, but Node islands introduced in 0.4.6 can load Node.js in-process for unsupported modules. This changes startup and deployment assumptions. Installed 0.4.17 help retains stale report-only labels; verify the concrete package through build and execution. An island build requires the matching target libnode pack, and native bindings need their install scripts. Coverage describes the islands a build selects, and `--native=<package>` requires native compilation.
+Native-compiled code uses no embedded engine. `--dynamic` and the quickjs-ng engine were removed in 0.3, but Node islands introduced in 0.4.6 can load Node.js in-process for unsupported modules. This changes startup and deployment assumptions. The 0.5.0 help still labels island flags report-only; verify the concrete
+package through build and execution. An island build requires the matching target libnode pack, and native bindings need their install scripts. Coverage describes the islands a build selects, and `--native=<package>` requires native compilation.
 
 In native-compiled code, runtime source evaluation (`eval`, `Function`) throws a catchable `EvalError`; `vm` is refused. Build-time evaluation is a separate experimental facility. npm native addons require supported static bindings or replacement, not ordinary dynamic loading.
 
-Across native/island boundaries, event ordering, timer turns, object conversions and machine-dependent module initialization have documented differences. Inspect the [version-tagged boundary limits](https://github.com/vercel-labs/scriptc/tree/v0.4.17/docs/content/limitations/runtime-differences-from-node-js) before depending on shared identity or scheduling.
+Across native/island boundaries, event ordering, timer turns, object conversions and machine-dependent module initialization have documented differences. Inspect the [version-tagged boundary limits](https://github.com/vercel-labs/scriptc/tree/v0.5.0/docs/content/limitations/runtime-differences-from-node-js) before depending on shared identity or scheduling.
 
 ## WASI
 

@@ -111,8 +111,8 @@ the host C/C++ headers and runtime libraries needed to link native binaries.
 npm packages retain their npm source through Mise, including `@playwright/cli` and
 markdownlint-cli. Bun performs npm installation. Mise also supplies tools
 without a compatible current Brew source, including gh-dash and go-swagger,
-plus pinned scriptc 0.4.17, Lightpanda 1.0.0, and XERJ. The shells select Chromium as
-Playwright CLI's default browser (`PLAYWRIGHT_MCP_BROWSER=chromium`).
+plus pinned scriptc 0.5.0, Lightpanda 1.0.0, and XERJ. The shells select
+Chromium as Playwright CLI's default browser (`PLAYWRIGHT_MCP_BROWSER=chromium`).
 
 Brew supplies rustup across platforms. Manage Rust toolchains and targets
 separately with rustup.
