@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.65
+
+Project the renamed agent tools maintenance sources. Keep the Plane skill and
+its release review baseline private.
+
 ## 1.3.64
 
 Publish the Plane mod's build inputs, the work board watcher, and the Codex and

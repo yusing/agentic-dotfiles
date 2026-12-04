@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.8
+
+Build the maintenance worker under its new `agent-tools-maintenance` name.
+
 ## 1.1.7
 
 Build sync-agent-ports with Bun because scriptc 0.5.0 rejects its locked

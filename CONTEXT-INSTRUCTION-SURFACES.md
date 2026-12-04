@@ -77,7 +77,7 @@ removing only the registry entry leaves the cached skill discoverable through ge
 Registry metadata identifies each maintained body and its activation. Skill authoring can read that
 owner directly without searching other stores.
 
-Managed-skill update automation lives in `.local/lib/skills-maintenance/skills-maintenance.ts`;
+Managed-skill update automation lives in `.local/lib/agent-tools-maintenance/agent-tools-maintenance.ts`;
 its per-skill update prompts live in the adjacent `repair-prompt.ts`. These are additional
 consumers when removing or replacing a managed skill, alongside selection and placeholders.
 Remove a retired skill's dedicated updater and prompt with its owner, while retaining historical

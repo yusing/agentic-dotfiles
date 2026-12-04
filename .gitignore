@@ -616,6 +616,10 @@ __pycache__
 !/.local/bin/svn-merge
 !/.local/bin/svn-merge.changelog.md
 !/.local/lib/
+!/.local/lib/agent-tools-maintenance/
+!/.local/lib/agent-tools-maintenance/agent-tools-maintenance.ts
+!/.local/lib/agent-tools-maintenance/CHANGELOG.md
+!/.local/lib/agent-tools-maintenance/repair-prompt.ts
 !/.local/lib/agent-work/
 !/.local/lib/agent-work/agent-work-watch.ts
 !/.local/lib/agent-work/CHANGELOG.md
@@ -663,10 +667,6 @@ __pycache__
 !/.local/lib/scc-prod/CHANGELOG.md
 !/.local/lib/scc-prod/git-diffstat.ts
 !/.local/lib/scc-prod/scc-prod.ts
-!/.local/lib/skills-maintenance/
-!/.local/lib/skills-maintenance/CHANGELOG.md
-!/.local/lib/skills-maintenance/repair-prompt.ts
-!/.local/lib/skills-maintenance/skills-maintenance.ts
 !/.local/lib/sync-agent-ports/
 !/.local/lib/sync-agent-ports/bun.lock
 !/.local/lib/sync-agent-ports/CHANGELOG.md

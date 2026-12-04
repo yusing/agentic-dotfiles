@@ -5,9 +5,9 @@ import { homedir, hostname, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
-import { openaiDocsUpdatePrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
+import { openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "1.7.0";
+export const VERSION = "2.0.0";
 const roots = [".agents/skills", ".claude/skills"];
 const claudeProfile = "gemini-web";
 const disappeared = /does not contain skill|0 matching skills|remote skill name .+ does not match SKILL\.md name|remote skill .+ (?:is missing|has invalid) SKILL\.md|repository not found|repository .+ not found|\b(?:404|410)\b/i;
@@ -427,18 +427,52 @@ async function updateScriptc(cwd: string, env: NodeJS.ProcessEnv): Promise<boole
 	return true;
 }
 
+async function reviewPlane(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
+	const skill = ".skills-mgr/skills/plane/SKILL.md";
+	const owned = [skill, ".local/lib/plane", ".config/herdr-app/mods/plane"];
+	if (!await Bun.file(join(cwd, skill)).exists()) return;
+	const baseline = (body: string) => body.match(/^Release compatibility reviewed through Plane (v\d+\.\d+\.\d+)\.$/m)?.[1];
+	const committedSkill = await run(cwd, env, ["git", "show", `HEAD:${skill}`]);
+	if (committedSkill.status) throw new Error(`Cannot read committed Plane skill: ${committedSkill.stderr}`);
+	const previous = baseline(committedSkill.stdout);
+	if (!previous) throw new Error("Missing Plane compatibility baseline.");
+
+	const release = await run(cwd, env, ["gh", "api", "repos/makeplane/plane/releases/latest", "--jq", ".tag_name"]);
+	if (release.status) throw new Error(`Plane release lookup failed: ${release.stderr || release.stdout}`);
+	const target = release.stdout.trim();
+	if (!/^v\d+\.\d+\.\d+$/.test(target)) throw new Error("Plane latest did not resolve to a stable release.");
+	if (Bun.semver.order(target.slice(1), previous.slice(1)) <= 0) return;
+
+	const dirty = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", ...owned]);
+	if (dirty.status) throw new Error(dirty.stderr);
+	if (dirty.stdout) throw new Error("Plane helper, skill or mod has local changes; preserving them.");
+	const result = await dispatchAgent(cwd, env, `Plane compatibility review (${previous} -> ${target})`,
+		`${planeReviewPrompt}\nPreviously reviewed Plane release: ${previous}\nTarget Plane release: ${target}\n`);
+	if (result.status || !result.completed) {
+		throw new Error(`Plane compatibility review failed (exit ${result.status}, completed=${result.completed}). ${result.stderr}`);
+	}
+	const committed = await run(cwd, env, ["git", "show", `HEAD:${skill}`]);
+	const pending = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", ...owned]);
+	if (committed.status || baseline(committed.stdout) !== target || pending.status || pending.stdout) {
+		throw new Error(`Plane compatibility review did not commit the completed review for ${target}.`);
+	}
+	const checked = await run(cwd, env, ["skills-mgr", "check", "plane"]);
+	if (checked.status) throw new Error(`Plane skill resource check failed: ${checked.stderr || checked.stdout}`);
+	console.log(`Plane compatibility review for ${target} committed and checked.`);
+}
+
 export async function maintain(cwd = homedir(), options: { leader?: string } = {}): Promise<void> {
 	if (options.leader !== undefined) {
 		const current = hostname();
 		if (!matchesLeader(current, options.leader)) {
-			console.log(`Skipping skills maintenance on ${current} (leader is ${options.leader}).`);
+			console.log(`Skipping agent tools maintenance on ${current} (leader is ${options.leader}).`);
 			return;
 		}
 	}
 	const env = schedulerEnvironment();
 	const cache = join(process.platform === "darwin" ? join(homedir(), "Library/Caches") : process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "skills-mgr");
 	const release = await lock(join(cache, "maintenance.lock"));
-	if (!release) { console.log("Skills maintenance already running."); return; }
+	if (!release) { console.log("Agent tools maintenance already running."); return; }
 	const snapshots = new Map<string, string | null>();
 	const restore = async () => {
 		const protectedDirectories = new Set<string>();
@@ -454,14 +488,14 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 	};
 	try {
 		const gitState = await run(cwd, env, ["git", "rev-parse", "--show-toplevel"]);
-		if (gitState.status || gitState.stdout.trim() !== cwd) throw new Error("Skills maintenance must run in the home configuration repository.");
+		if (gitState.status || gitState.stdout.trim() !== cwd) throw new Error("Agent tools maintenance must run in the home configuration repository.");
 		for (const state of ["MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD"]) {
 			const path = await run(cwd, env, ["git", "rev-parse", "--git-path", state]);
 			try { await access(resolve(cwd, path.stdout.trim())); } catch (error) {
 				if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
 				throw error;
 			}
-			throw new Error(`Finish Git ${state} before skills maintenance.`);
+			throw new Error(`Finish Git ${state} before agent tools maintenance.`);
 		}
 		let failed = false;
 		try { await commitBaseInstructions(cwd, env); } catch (error) {
@@ -483,6 +517,10 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 		try { scriptcReady = await updateScriptc(cwd, env); } catch (error) {
 			failed = true;
 			console.error(`scriptc maintenance unresolved: ${(error as Error).message}`);
+		}
+		try { await reviewPlane(cwd, env); } catch (error) {
+			failed = true;
+			console.error(`Plane maintenance unresolved: ${(error as Error).message}`);
 		}
 		console.log("Refreshing remote skills (skills-mgr owns cache expiry).");
 		const started = Date.now();
@@ -543,8 +581,8 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 			];
 			await commitPlaceholders(cwd, env, new Set([...names, ...updatedNames, ...managedNames]), protectedDirectories);
 		}
-		if (failed || finalSync.status) throw new Error(finalSync.stderr || "Skills maintenance remains unresolved; see diagnostics above.");
-		console.log("Skills maintenance complete.");
+		if (failed || finalSync.status) throw new Error(finalSync.stderr || "Agent tools maintenance remains unresolved; see diagnostics above.");
+		console.log("Agent tools maintenance complete.");
 	} finally {
 		try { await restore(); } finally { await release(); }
 	}
@@ -571,11 +609,11 @@ function parseArgs(argv: string[]): { version?: boolean; leader?: string } | nul
 if (import.meta.main) {
 	const parsed = parseArgs(process.argv.slice(2));
 	if (!parsed) {
-		console.error("Usage: skills-maintenance [--leader <host>] [--version]");
+		console.error("Usage: agent-tools-maintenance [--leader <host>] [--version]");
 		process.exitCode = 2;
 	} else if (parsed.version) console.log(VERSION);
 	else {
 		for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => { stopped = true; active?.kill(signal); });
-		try { await maintain(homedir(), { leader: parsed.leader }); } catch (error) { console.error(`skills-maintenance: ${(error as Error).message}`); process.exitCode = 1; }
+		try { await maintain(homedir(), { leader: parsed.leader }); } catch (error) { console.error(`agent-tools-maintenance: ${(error as Error).message}`); process.exitCode = 1; }
 	}
 }

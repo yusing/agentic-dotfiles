@@ -17,7 +17,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.1.7";
+const VERSION = "1.1.8";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml"]);
 
 class BuildFailure {
@@ -301,7 +301,7 @@ function main(): void {
     ["patch-bitwarden-cli-fast-exit", "patch-bitwarden-cli-fast-exit"],
     ["svn-merge", "svn-merge"],
     ["deltapath-wifi-routes", "deltapath-wifi-routes"],
-    ["skills-maintenance", "skills-maintenance"],
+    ["agent-tools-maintenance", "agent-tools-maintenance"],
   ]) {
     compileHelper(join(localLib, directory, `${name}.ts`), "bun");
   }

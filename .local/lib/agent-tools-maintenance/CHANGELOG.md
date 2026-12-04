@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+Rename the worker to `agent-tools-maintenance` and track stable Plane releases
+for compatibility review of the local helper, tests and managed skill.
+
 ## 1.7.0
 
 Check npm for stable scriptc releases and dispatch upgrades with matching

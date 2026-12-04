@@ -243,20 +243,21 @@ instructions and conditions. Local sources live under
 ### Automated maintenance
 
 `compile-agent-tools` builds
-[skills-maintenance](.local/lib/skills-maintenance/skills-maintenance.ts). It
+[agent-tools-maintenance](.local/lib/agent-tools-maintenance/agent-tools-maintenance.ts). It
 requires Git, `skills-mgr`, and at least one configured agent backend: Codex
 via Mekugi, Claude Code with a `gemini-web` profile at
 `~/.claude/gemini-web.settings.json`, or Devin CLI (`devin`), plus the normal
 commit-hook dependencies. It can launch paid model sessions with full local
 repair and commit permissions. For hourly maintenance across multiple machines,
-pin one leader host with `--leader <host>` in the user's cron schedule:
+pin one leader host with `--leader <host>`. With `mise` and the worker on the
+cron PATH, use:
 
 ```cron
-17 * * * * "$HOME/.local/bin/mise" exec -- "$HOME/.local/bin/skills-maintenance" --leader <host>
+17 * * * * mise exec -- agent-tools-maintenance --leader maintenance-host
 ```
 
 Non-leader hosts exit without modifying the repository or starting agents. Run
-`mise exec -- skills-maintenance` without `--leader` for an immediate local
+`mise exec -- agent-tools-maintenance` without `--leader` for an immediate local
 cycle on any machine.
 
 The worker uses skills-mgr's refresh runner and three-hour remote cache
@@ -284,6 +285,12 @@ maintenance of the compiler and the skill together. The agent reads the release
 notes, runs the named setup upgrade, and rebuilds the helpers before committing.
 Local edits to the pin, mise files or skill defer the upgrade. The worker checks
 the resulting pins, installed compiler and skill resources.
+
+When the managed Plane skill is present, the worker checks GitHub for a newer
+stable Plane release. A new release triggers a compatibility review of the
+local Plane helper, fixtures and skill. The agent commits the reviewed release
+baseline with any needed changes. It does not upgrade the running server or
+write to live work items.
 
 Repair authors maintain one local newest-first, 100-entry rolling log at
 `.skills-mgr/MAINTENANCE.md`. The activity log stays outside the public projection.
