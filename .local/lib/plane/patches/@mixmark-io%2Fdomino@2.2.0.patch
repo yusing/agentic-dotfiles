@@ -1,0 +1,24 @@
+diff --git a/lib/NodeFilter.js b/lib/NodeFilter.js
+index efa5183060fb931680217c31389c19ad03d00385..21e137d45bcf74e19334e887c8c99a9a31cbddb8 100644
+--- a/lib/NodeFilter.js
++++ b/lib/NodeFilter.js
+@@ -21,4 +21,5 @@ var NodeFilter = {
+   SHOW_NOTATION: 0x800 // historical
+ };
+ 
+-module.exports = (NodeFilter.constructor = NodeFilter.prototype = NodeFilter);
++Object.defineProperty(NodeFilter, "constructor", { value: NodeFilter, writable: true, enumerable: true, configurable: true });
++module.exports = (NodeFilter.prototype = NodeFilter);
+diff --git a/lib/defineElement.js b/lib/defineElement.js
+index 5ba5295399c5eea4bfba7ef16aec187c4c2a7672..e2cc66982e4c29d46860f620e18d9020a7216948 100644
+--- a/lib/defineElement.js
++++ b/lib/defineElement.js
+@@ -17,7 +17,7 @@ module.exports = function(spec, defaultConstructor, tagList, tagNameToImpl) {
+       }
+     }
+ 
+-    props.constructor = { value : c, writable: isApiWritable };
++    Object.defineProperty(props, "constructor", { value: { value: c, writable: isApiWritable }, writable: true, enumerable: true, configurable: true });
+     c.prototype = Object.create((spec.superclass || defaultConstructor).prototype, props);
+     if (spec.events) {
+       addEventHandlers(c, spec.events);

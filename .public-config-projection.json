@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "f11d9a7ab95b85d2cf0deb622cbe0ebcc4a65eec",
+  "sourceCommit": "a4850f46a349909e6043750a7db5cd8d66d028a4",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3100,7 +3100,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "e31d8c2f70922d7a490a45388e9545a4329e874f56fa4c227c10670add4cbfb9",
+      "sha256": "27078b50b19c2c87dcb450cae5224001ee3625e5c8ab0c66a41b2f473a8e9f95",
       "executable": false
     },
     {
@@ -3253,6 +3253,24 @@
       "executable": false
     },
     {
+      "path": ".local/lib/agent-work/agent-work-watch.ts",
+      "kind": "file",
+      "sha256": "0f986433ebc99fba414f668d493674d313a7c9ae620f7bbf4374724036bcd365",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/agent-work/CHANGELOG.md",
+      "kind": "file",
+      "sha256": "4311c38555808f2c9a06662b662e26d5023d3176b706ef5c02764459c3193b4a",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/agent-work/contract.ts",
+      "kind": "file",
+      "sha256": "2b3a0d12a3cc28805783b1c7ad176d8569f46689f114f1924634b74998ab081d",
+      "executable": false
+    },
+    {
       "path": ".local/lib/cargo-sccache/cargo-sccache-watch.ts",
       "kind": "file",
       "sha256": "b6c7c211b4466b56c0a80c0e390e9fe68b952ad6dd81d8c008300bcbdfa16083",
@@ -3340,6 +3358,54 @@
       "path": ".local/lib/gh-pr-watch/gh-pr-watch.ts",
       "kind": "file",
       "sha256": "b8db982e0c8c4f7c8482a7558360dbfa67423687b76de48119065bd51d9c7dda",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/herdr-ai-usage/CHANGELOG.md",
+      "kind": "file",
+      "sha256": "c187d575122090ead28512ca358e5f12684a2c267fd5a845a7866aa57d5f92aa",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/herdr-ai-usage/herdr-ai-usage.ts",
+      "kind": "file",
+      "sha256": "92348dede18c88a997afde28ccc6f40ac266244d2aa957e46589402f43d5de86",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/plane/bun.lock",
+      "kind": "file",
+      "sha256": "220e0550a8fa0208b54e5110613d57c42db96a357cfdc360de29c459ddc88134",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/plane/content.ts",
+      "kind": "file",
+      "sha256": "7299a5c571c293ab39c9b99a900c87c9a09e63825ca87170b5662f3d45f64d85",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/plane/network.ts",
+      "kind": "file",
+      "sha256": "b592ebf972b180036058908516c35e83b63b87596b1df0fc646f32cc26c0e69e",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/plane/package.json",
+      "kind": "file",
+      "sha256": "828c80cee4cccdd992a78f28ae3c1a34b8fdc2840fb60c3e6cd0c27349224b52",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/plane/patches/@mixmark-io%2Fdomino@2.2.0.patch",
+      "kind": "file",
+      "sha256": "725afd64b941232bd65595d4d3998fcc5221b2656f16c684f11b5603d5d26698",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/plane/work-items.ts",
+      "kind": "file",
+      "sha256": "33587b96e631fefe722ada8586fdf9dcba12fd60c8b8af118398d089f112450a",
       "executable": false
     },
     {

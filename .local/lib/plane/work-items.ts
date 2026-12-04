@@ -1,0 +1,197 @@
+import type { PlaneNetwork } from "./network";
+import { editorWarnings, equivalentHtml, toHtml, toMarkdown } from "./content";
+
+type Named = { id: string; name: string; identifier?: string };
+export type Item = {
+  id: string; project: string; sequence_id: number; name: string;
+  updated_at: string; description_html?: string | null; state: string | null;
+  labels: string[]; priority: string; parent: string | null; archived_at?: string | null;
+};
+type Comment = { id: string; comment_html: string; created_at: string; actor?: string };
+export type WorkItemOptions = Record<string, string | string[] | boolean | undefined>;
+type Result = { metadata: Record<string, unknown>; markdown?: string }
+  | { comments: { id: string; created_at: string; actor?: string; body: string }[] };
+
+export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function uuid(value: string): string {
+  if (!uuidPattern.test(value)) throw new Error("Expected an item or asset UUID");
+  return value;
+}
+function oneNamed(rows: Named[], name: string, kind: string): Named {
+  const matches = rows.filter(row => row.id === name || row.name === name || row.identifier === name);
+  if (matches.length !== 1) throw new Error(`${kind} ${JSON.stringify(name)}: expected one match, found ${matches.length}`);
+  return matches[0];
+}
+export function priority(value: string): string {
+  if (!["urgent", "high", "medium", "low", "none"].includes(value)) throw new Error("Priority must be urgent, high, medium, low, or none");
+  return value;
+}
+export function itemPath(item: Pick<Item, "project" | "id">): string {
+  return `projects/${uuid(item.project)}/work-items/${uuid(item.id)}/`;
+}
+export function validItem(item: Item): Item {
+  if (!item || typeof item.name !== "string" || typeof item.updated_at !== "string" || !Array.isArray(item.labels)) {
+    throw new Error("Plane returned an incomplete work item");
+  }
+  uuid(item.id); uuid(item.project);
+  return item;
+}
+
+export function validateWorkItemOptions(command: string, values: WorkItemOptions): void {
+  const option = (name: string) => typeof values[name] === "string" ? values[name] as string : undefined;
+  if (option("priority") !== undefined) priority(option("priority")!);
+  if (command === "create" && !option("title")) throw new Error("create requires --title");
+  if (option("title") !== undefined && !option("title")!.trim()) throw new Error("Title must not be empty");
+  if (values.labels !== undefined && ["label", "add-label", "remove-label"].some(name => option(name) !== undefined)) {
+    throw new Error("Use --labels or --label/--add-label/--remove-label, not both");
+  }
+}
+
+export function createPlaneOperations(client: PlaneNetwork, positionals: string[], values: WorkItemOptions,
+  bodyActivity?: (item: Item, before: string, after: string) => Promise<void>) {
+  const option = (name: string) => typeof values[name] === "string" ? values[name] as string : undefined;
+  let projectCache: Promise<Named[]> | undefined;
+  const projects = () => projectCache ??= client.all<Named>("projects/");
+  const project = async (name: string) => oneNamed(await projects(), name, "Project");
+  const getItem = async (identifier: string) => {
+    if (uuidPattern.test(identifier) || !/^.+-\d+$/.test(identifier)) {
+      throw new Error("Expected an item identifier such as MEKUGI-123, not the UUID in an id field");
+    }
+    return validItem(await client.request<Item>("GET", `work-items/${encodeURIComponent(identifier)}/`));
+  };
+  const catalog = (pid: string, kind: string) => client.all<Named>(`projects/${uuid(pid)}/${kind}/`);
+  const receipt = (item: Item, identifier: string, changed?: string[]) => ({
+    identifier, title: item.name,
+    updated_at: item.updated_at, ...(changed ? { changed } : {}),
+  });
+  const parentIdentifier = async (item: Item, identifier: string, known = new Map<string, string>()) => {
+    if (!item.parent) return null;
+    if (!known.has(item.parent)) {
+      const parent = validItem(await client.request<Item>("GET", itemPath({ project: item.project, id: item.parent })));
+      known.set(item.parent, identifier.replace(/\d+$/, String(parent.sequence_id)));
+    }
+    return known.get(item.parent)!;
+  };
+  const parentId = async (value: string, pid: string, self?: string) => {
+    if (value === "none") return null;
+    const parent = await getItem(value);
+    if (parent.project !== pid) throw new Error("Parent must belong to the same project");
+    if (parent.id === self) throw new Error("An item cannot be its own parent");
+    return parent.id;
+  };
+  const fields = async (pid: string, item?: Item) => {
+    const body: Record<string, unknown> = {};
+    if (option("title") !== undefined) body.name = option("title");
+    if (option("priority") !== undefined) body.priority = option("priority");
+    if (option("state") !== undefined) body.state = oneNamed(await catalog(pid, "states"), option("state")!, "State").id;
+    if (option("parent") !== undefined) body.parent = await parentId(option("parent")!, pid, item?.id);
+    if (["labels", "label", "add-label", "remove-label"].some(name => values[name] !== undefined)) {
+      const labels = await catalog(pid, "labels");
+      const ids = (value: string) => value === "" ? [] : value.split(",").map(name => oneNamed(labels, name.trim(), "Label").id);
+      const base = Array.isArray(values.labels) ? values.labels.map(name => oneNamed(labels, name, "Label").id)
+        : option("labels") !== undefined ? ids(option("labels")!) : item?.labels ?? [];
+      const removed = new Set(ids(option("remove-label") ?? ""));
+      const single = option("label") === undefined ? [] : [oneNamed(labels, option("label")!, "Label").id];
+      body.labels = [...new Set([...base, ...single, ...ids(option("add-label") ?? "")])].filter(id => !removed.has(id));
+    }
+    return body;
+  };
+  const bodyVerification = (html: string) => {
+    const warnings = editorWarnings(html);
+    return { verified: true, verification_scope: "server-readback", ...(warnings.length ? { warnings } : {}) };
+  };
+  const saveBody = async (item: Item, html: string, updates: Record<string, unknown> = {}) => {
+    if (option("expect-updated") !== undefined && option("expect-updated") !== item.updated_at) throw new Error("Revision conflict. This item changed on the server; read it again and reconcile the edit.");
+    const changed = html !== (item.description_html ?? "");
+    if (!changed && !Object.keys(updates).length) return { ...receipt(item, positionals[0], []), ...bodyVerification(html) };
+    const current = await client.request<{ updated_at: string }>("GET", `${itemPath(item)}?fields=updated_at`);
+    if (current.updated_at !== item.updated_at) throw new Error("Revision conflict. This item changed on the server; read it again and reconcile the edit.");
+    const saved = validItem(await client.request<Item>("PATCH", itemPath(item), { ...updates, ...(changed ? { description_html: html } : {}) }));
+    const canonical = typeof saved.description_html === "string" ? saved.description_html
+      : (await client.request<Item>("GET", itemPath(item))).description_html ?? "";
+    if (!equivalentHtml(html, canonical)) throw new Error(`Item ${positionals[0]} was written but description verification failed. Inspect it before retrying.`);
+    if (changed && bodyActivity) {
+      try { await bodyActivity(item, item.description_html ?? "", canonical); }
+      catch (error) { throw new Error(`Item ${positionals[0]} body was saved, but its signed activity failed. Inspect activities before retrying; do not repeat the body edit. ${error instanceof Error ? error.message : "Unknown error"}`); }
+    }
+    return { ...receipt(saved, positionals[0], [...Object.keys(updates), ...(changed ? ["description"] : [])]), ...bodyVerification(html) };
+  };
+
+  async function run(command: string, inputText?: string): Promise<Result | undefined> {
+    if (command === "projects") return { metadata: { projects: (await projects()).map(({ name, identifier }) => ({ name, identifier })) } };
+    if (command === "states" || command === "labels") {
+      const rows = await catalog((await project(positionals[0])).id, command);
+      return { metadata: { [command]: rows.map(({ id, name }) => ({ id, name })) } };
+    }
+    if (command === "unarchive") {
+      const selected = await project(positionals[0]);
+      const saved = validItem(await client.request<Item>("PATCH", itemPath({ project: selected.id, id: positionals[1] }), { archived_at: null }));
+      if (saved.archived_at) throw new Error("Unarchive returned an archived item; inspect before retrying");
+      return { metadata: { ...receipt(saved, `${selected.identifier}-${saved.sequence_id}`, ["archived_at"]), archived: false } };
+    }
+    if (command === "create" || command === "list") {
+      const selected = await project(positionals[0]);
+      const path = `projects/${selected.id}/work-items/`;
+      if (command === "create") {
+        const body = await fields(selected.id);
+        if (inputText !== undefined) body.description_html = toHtml(inputText);
+        const saved = validItem(await client.request<Item>("POST", path, body));
+        if (typeof body.description_html === "string" && !equivalentHtml(body.description_html, saved.description_html ?? "")) {
+          throw new Error(`Created ${selected.identifier}-${saved.sequence_id}, but body verification failed. Inspect before retrying.`);
+        }
+        return { metadata: { ...receipt(saved, `${selected.identifier}-${saved.sequence_id}`),
+          ...(typeof body.description_html === "string" ? bodyVerification(body.description_html) : {}) } };
+      }
+      const [states, labels, rows, parent] = await Promise.all([
+        catalog(selected.id, "states"), catalog(selected.id, "labels"),
+        client.all<Item>(`${path}?fields=id,project,sequence_id,name,updated_at,state,labels,priority,parent`),
+        option("parent") === undefined ? undefined : parentId(option("parent")!, selected.id),
+      ]);
+      const state = option("state") === undefined ? undefined : oneNamed(states, option("state")!, "State").id;
+      const label = option("label") === undefined ? undefined : oneNamed(labels, option("label")!, "Label").id;
+      const matches = rows.filter(row => (state === undefined || row.state === state)
+        && (label === undefined || row.labels.includes(label)) && (parent === undefined || row.parent === parent)
+        && (option("priority") === undefined || row.priority === option("priority"))
+        && (option("search") === undefined || row.name.toLowerCase().includes(option("search")!.toLowerCase())));
+      const known = new Map(rows.map(row => [row.id, `${selected.identifier}-${row.sequence_id}`]));
+      const items = [];
+      for (const row of matches.slice(0, Number(option("limit") ?? 50))) {
+        const identifier = known.get(row.id)!;
+        items.push({ identifier, title: row.name,
+          state: states.find(state => state.id === row.state)?.name ?? row.state,
+          labels: row.labels.map(id => labels.find(label => label.id === id)?.name ?? id),
+          priority: row.priority, parent: await parentIdentifier(row, identifier, known) });
+      }
+      return { metadata: { matched: matches.length, shown: items.length, items } };
+    }
+    if (!["get", "update", "comments", "delete"].includes(command)) return;
+    const item = await getItem(positionals[0]);
+    const path = itemPath(item);
+    if ((command === "update" || command === "delete") && option("expect-updated") !== undefined && option("expect-updated") !== item.updated_at) {
+      throw new Error("Revision conflict. This item changed on the server; read it again and reconcile the edit.");
+    }
+    if (command === "get") {
+      const [states, labels, parent] = await Promise.all([
+        catalog(item.project, "states"), catalog(item.project, "labels"), parentIdentifier(item, positionals[0]),
+      ]);
+      return { metadata: { ...receipt(item, positionals[0]),
+        state: states.find(state => state.id === item.state)?.name ?? item.state,
+        labels: item.labels.map(id => labels.find(label => label.id === id)?.name ?? id), priority: item.priority, parent },
+        markdown: toMarkdown(item.description_html ?? "") };
+    }
+    if (command === "update") {
+      const body = await fields(item.project, item);
+      if (inputText !== undefined) return { metadata: await saveBody(item, toHtml(inputText), body) };
+      if (!Object.keys(body).length) throw new Error("update requires at least one field option");
+      const saved = validItem(await client.request<Item>("PATCH", path, body));
+      return { metadata: receipt(saved, positionals[0], Object.keys(body)) };
+    }
+    if (command === "comments") {
+      const rows = await client.all<Comment>(`${path}comments/`);
+      return { comments: rows.map(row => ({ id: row.id, created_at: row.created_at, actor: row.actor, body: toMarkdown(row.comment_html) })) };
+    }
+    await client.request("DELETE", path);
+    return { metadata: { item: positionals[0], deleted: true } };
+  }
+  return { run, getItem, receipt, saveBody, bodyVerification };
+}
