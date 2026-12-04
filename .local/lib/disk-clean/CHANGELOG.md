@@ -5,6 +5,13 @@
 Skip stale duplicate third-party fingerprint hashes older than 24 hours relative
 to each crate's newest build when seeding a linked worktree target directory.
 
+## 1.4.0
+
+Skip a Docker host whose daemon is unreachable, whatever the CLI's error wording,
+instead of failing the run. Prune unused images and build cache on running Colima
+Docker profiles through their own sockets, cleaning a shared daemon once. On macOS,
+prune images unused by Apple `container` containers.
+
 ## 1.3.0
 
 Prune unused Docker images (`docker image prune -a --force`) and build cache

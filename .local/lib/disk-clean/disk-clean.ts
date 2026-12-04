@@ -2,22 +2,24 @@ import { spawnSync } from "node:child_process";
 import { accessSync, constants, statSync, statfsSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
+import { cleanAppleContainerImages } from "./apple-container";
 import { cleanDockerCache } from "./docker-cache";
 import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, cleanRustWorkingSessions, discoverManagedRustTargets, discoverRustTargets, sweepLegacyCargoTarget } from "./rust-cache";
 import { cleanRetiredGoArchives, retiredGoCache } from "./go-cache";
 import { cleanCacheScratch } from "./scratch-cache";
 
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 const help = `disk-clean [--dry-run] [--retired-go goX.Y.Z]
 Remove obsolete tool versions, garbage-collect npm's cache, prune unused Docker
-images and build cache, and clean dead/orphan Rust targets, idle in-tree Cargo
+images and build cache (default host and running Colima profiles; unreachable
+hosts skipped), prune unused Apple container images, and clean dead/orphan Rust targets, idle in-tree Cargo
 targets, abandoned Rust working sessions, legacy Cargo artifacts, and stale test scratch.
 --dry-run previews without changing caches or tools.
 --retired-go runs only Go archive cleanup for that older compiler release.
 Use only after retiring that release; keep its builds and cache consumers stopped.
 Current-toolchain archives, opaque Go data, indexes and executables stay intact.
 Otherwise retains active managed build caches, shared sccache, Cargo/Go dependencies,
-Docker containers and volumes, session history, and recovery data.
+Docker and Apple container containers and volumes, session history, and recovery data.
 Mise protects tracked configurations and running tools, not ad-hoc future pins.
 On Linux, the legacy sweep skips busy profiles regardless of artifact age.
 Temporary cleanup is separate: tmp_clean --dry-run.`;
@@ -80,7 +82,7 @@ function main(): number {
       console.error(`Failed: ${command}: ${result.error?.message ?? result.signal ?? `exit ${result.status}`}`);
     }
   }
-  console.log("Preserving active managed build caches, shared sccache, downloaded build dependencies, Docker containers/volumes, sessions, and recovery data.");
+  console.log("Preserving active managed build caches, shared sccache, downloaded build dependencies, Docker/Apple container containers and volumes, sessions, and recovery data.");
   if (retiredGo && goCache) {
     try {
       const result = cleanRetiredGoArchives(goCache, retiredGo, dryRun);
@@ -97,10 +99,18 @@ function main(): number {
   if (!commandAvailable("docker")) {
     console.log("Skipped unavailable tool: docker");
   } else {
-    try { failures += cleanDockerCache(dryRun).failures; }
+    try { failures += cleanDockerCache(dryRun, commandAvailable("colima")); }
     catch (error) {
       failures++;
       console.error(`Docker cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  // Apple's `container` CLI is macOS-only; the generic name may belong to another tool elsewhere.
+  if (process.platform === "darwin" && commandAvailable("container")) {
+    try { failures += cleanAppleContainerImages(dryRun); }
+    catch (error) {
+      failures++;
+      console.error(`Apple container cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
   const worktreeTargets = join(homedir(), ".cache", "rust", "targets");

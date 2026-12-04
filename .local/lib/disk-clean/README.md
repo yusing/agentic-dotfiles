@@ -8,10 +8,20 @@ tracked configurations and running tools. Versions used only
 through ad-hoc `mise exec tool@version` or environment overrides are not protected;
 put required versions in a tracked Mise configuration before cleaning.
 
-When `docker` is installed and its daemon is reachable, `disk-clean` prunes unused
-images (`docker image prune -a --force`) and build cache (`docker builder prune --force`),
-leaving all containers and volumes untouched. `--dry-run` reports reclaimable image
-and build-cache totals via `docker system df` without mutating Docker storage.
+When `docker` is installed, `disk-clean` prunes unused images
+(`docker image prune -a --force`) and build cache (`docker builder prune --force`) on
+the default host (`DOCKER_HOST` or the current context) and on every running Colima
+profile that uses the Docker runtime, addressed through the profile's own socket.
+It skips hosts whose daemon is unreachable, stopped Colima profiles, and Colima
+profiles with other runtimes, and cleans a daemon reached through two hosts once.
+It never starts Colima. All containers and volumes stay untouched. `--dry-run`
+reports each host's reclaimable image and build-cache totals via `docker system df`
+without mutating Docker storage.
+
+On macOS, when Apple's `container` CLI services are running, `disk-clean` removes
+images that no container uses (`container image prune --all`). Containers, including
+the stopped `buildkit` builder and its build cache, and volumes stay untouched.
+`--dry-run` reports image totals via `container system df`. Stopped services are skipped.
 
 Temporary cleanup runs separately. See [temporary cleanup](../../../README.md#temporary-cleanup).
 
@@ -67,7 +77,7 @@ bytes, which can differ from physical space reclaimed.
 
 Active managed Rust targets, shared sccache, other compiler caches, and downloaded
 dependency caches are retained. The helper also preserves installed Rust toolchains,
-Docker containers and volumes, session history, and recovery data. It does not perform
+Docker and Apple container containers and volumes, session history, and recovery data. It does not perform
 privileged system-log or package cleanup.
 
 Dry-run does not invoke mutating npm verification. Execution continues after an
