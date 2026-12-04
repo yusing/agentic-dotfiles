@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.62";
+export const VERSION = "1.3.63";
 
 type TreeEntry = {
 	mode: string;
@@ -902,6 +902,14 @@ function transformText(path: string, content: Buffer, privateHomes: string[]): B
 	// machine running the projection. `/home/linuxbrew` is the Linuxbrew prefix,
 	// so keep it, including its descendants, as rewrite-home-paths does.
 	projected = projected.replaceAll(HOME_PATH, "$HOME");
+	if (path === ".gemini/antigravity-cli/settings.json") {
+		const settings = objectValue(JSON.parse(projected), path);
+		// Only the portable home entry belongs in the published trust list.
+		if (Array.isArray(settings.trustedWorkspaces)) {
+			settings.trustedWorkspaces = settings.trustedWorkspaces.filter(workspace => workspace === "$HOME");
+		}
+		projected = encodeJson(settings);
+	}
 	// A tailnet address names one of the author's own machines, so replace it with
 	// the documentation placeholder rather than publishing the host it points at.
 	projected = projected.replaceAll(TAILNET_ADDRESS, TAILNET_PLACEHOLDER);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.63
+
+Keep only the portable home entry in the published Gemini trusted workspaces.
+Leave the source settings and other projected preferences unchanged.
+
 ## 1.3.62
 
 Project the tracked Herdr app configuration and mods verbatim, including
