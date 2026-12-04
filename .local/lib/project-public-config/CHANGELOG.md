@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.64
+
+Publish the Plane mod's build inputs, the work board watcher, and the Codex and
+Claude usage helper. Keep the Plane CLI and machine-local data out of the
+projection, and leave the tracked Herdr tree unchanged.
+
 ## 1.3.63
 
 Keep only the portable home entry in the published Gemini trusted workspaces.

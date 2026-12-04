@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.63";
+export const VERSION = "1.3.64";
 
 type TreeEntry = {
 	mode: string;
@@ -265,6 +265,17 @@ const EXACT_PATHS = new Set([
 	".local/bin/claude-wrapper.changelog.md",
 	".local/bin/svn-merge",
 	".local/bin/svn-merge.changelog.md",
+	".local/lib/agent-work/agent-work-watch.ts",
+	".local/lib/agent-work/contract.ts",
+	".local/lib/agent-work/CHANGELOG.md",
+	".local/lib/herdr-ai-usage/herdr-ai-usage.ts",
+	".local/lib/herdr-ai-usage/CHANGELOG.md",
+	".local/lib/plane/bun.lock",
+	".local/lib/plane/content.ts",
+	".local/lib/plane/network.ts",
+	".local/lib/plane/package.json",
+	".local/lib/plane/patches/@mixmark-io%2Fdomino@2.2.0.patch",
+	".local/lib/plane/work-items.ts",
 	".local/lib/compile-agent-tools/compile-agent-tools.ts",
 	".local/lib/compile-agent-tools/CHANGELOG.md",
 	".local/lib/cleanup-safety.ts",

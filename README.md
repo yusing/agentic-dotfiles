@@ -398,6 +398,26 @@ Reload with Ctrl+Shift+, and use Ctrl+0 to reset any manual font zoom; open a ne
 window for changed padding and initial dimensions. Ghostty's Ctrl+- changes the
 size by one point, not WezTerm's multiplicative step.
 
+### Herdr app
+
+`.config/herdr-app/` includes the settings, layouts, and ready-to-load mods.
+The bundled Plane mod uses credentials configured on the machine running
+Herdr. On Windows it also needs a separately installed `plane` CLI.
+
+To rebuild the mods after editing their sources, run from the checkout root
+with Bun installed:
+
+```sh
+(cd .local/lib/plane && bun install --frozen-lockfile --ignore-scripts)
+bun .config/herdr-app/build-mods.ts
+```
+
+For a home-directory checkout, run `~/.local/bin/compile-agent-tools` with Bun
+and scriptc installed. Run it on the work board's task source machine to build
+`agent-work-watch`, and keep `~/.local/bin` on that machine's PATH. Run it on
+the machine running the usage status script to build `herdr-ai-usage`. The
+usage counters read local Codex and Claude sign-ins.
+
 ## Repository Map
 
 ```text
