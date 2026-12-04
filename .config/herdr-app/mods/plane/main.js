@@ -27306,13 +27306,6 @@ function createPlaneOperations(client, positionals, values, bodyActivity) {
       const rows = await catalog((await project(positionals[0])).id, command);
       return { metadata: { [command]: rows.map(({ id, name }) => ({ id, name })) } };
     }
-    if (command === "unarchive") {
-      const selected = await project(positionals[0]);
-      const saved = validItem(await client.request("PATCH", itemPath({ project: selected.id, id: positionals[1] }), { archived_at: null }));
-      if (saved.archived_at)
-        throw new Error("Unarchive returned an archived item; inspect before retrying");
-      return { metadata: { ...receipt(saved, `${selected.identifier}-${saved.sequence_id}`, ["archived_at"]), archived: false } };
-    }
     if (command === "create" || command === "list") {
       const selected = await project(positionals[0]);
       const path = `projects/${selected.id}/work-items/`;
@@ -27393,7 +27386,7 @@ function createPlaneOperations(client, positionals, values, bodyActivity) {
     await client.request("DELETE", path);
     return { metadata: { item: positionals[0], deleted: true } };
   }
-  return { run, getItem, receipt, saveBody, bodyVerification };
+  return { run, getItem, saveBody, bodyVerification };
 }
 
 // .config/herdr-app/mods/plane/provider.js
