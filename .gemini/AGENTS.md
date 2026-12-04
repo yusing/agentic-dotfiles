@@ -104,7 +104,9 @@ compatible stable release from registry or package-manager metadata.
 
 Never target HOME, `~`, `/`, or a workspace root with a recursive operation: my
 home directory is a Git repo, so a mistaken recursive path destroys
-unrecoverable config. Create every worktree in `./.worktrees`, never under
+unrecoverable config. Give a recursive `rm` its target as a literal absolute
+path, not a variable, glob, or relative path, so the command shows exactly what
+it deletes. Create every worktree in `./.worktrees`, never under
 `$TMPDIR` or `/tmp` (dependencies and build artifacts can exhaust memory-backed
 storage). Before removing a worktree or branch, check with `git cherry` whether
 its patches are upstream, since merge ancestry misses cherry-picks and rebases.

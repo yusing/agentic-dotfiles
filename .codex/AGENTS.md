@@ -111,6 +111,9 @@ runtime/browser coverage.
 
 ## Worktrees
 
+Give a recursive `rm` its target as a literal absolute path, not a variable, glob, or relative path,
+so the command shows exactly what it deletes.
+
 Create every worktree in `./.worktrees`, never under temporary storage; dependencies and build output
 can exhaust memory-backed storage. Before removing a worktree or branch, use `git cherry` to check
 whether its patches are upstream; merge ancestry misses cherry-picked or rebased work.

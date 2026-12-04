@@ -88,8 +88,10 @@ substitution and output.
 ## Destructive actions and worktrees
 
 Never target HOME, `~`, `/`, or a workspace root with a recursive operation: my home directory is
-a Git repo, so a mistaken recursive path destroys unrecoverable config. Keep task state in
-task-specific paths, never HOME. If a skill or plugin directs an external message, name it.
+a Git repo, so a mistaken recursive path destroys unrecoverable config. Give a recursive `rm`
+its target as a literal absolute path, not a variable, glob, or relative path, so the command
+shows exactly what it deletes. Keep task state in task-specific paths, never HOME. If a skill or
+plugin directs an external message, name it.
 
 Create every worktree in `./.worktrees`, never under `$TMPDIR` or `/tmp` (dependencies and build
 artifacts can exhaust memory-backed storage). Before removing a worktree or branch, check with
