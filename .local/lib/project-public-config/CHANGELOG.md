@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.62
+
+Project the tracked Herdr app configuration and mods verbatim, including
+vendored 2code. Validate text without redacting or reformatting the files.
+
 ## 1.3.61
 
 Publish the user-invoked `zoom-out` skill.

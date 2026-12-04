@@ -1,0 +1,281 @@
+import { div, svg } from "gpui-kit";
+import { h_flex } from "gpui-base";
+import { icon } from "../../lib/ui.js";
+
+const PLANE_ICONS = "mods/plane/icons";
+const LUCIDE = "mods/2code/icons";
+const STOCK = "mods/workspace-chrome";
+
+export const PLANE_ICON_PATHS = {
+  "state-backlog": `${PLANE_ICONS}/state-backlog.svg`,
+  "state-unstarted": `${PLANE_ICONS}/state-unstarted.svg`,
+  "state-started": `${PLANE_ICONS}/state-started.svg`,
+  "state-completed": `${PLANE_ICONS}/state-completed.svg`,
+  "state-cancelled": `${PLANE_ICONS}/state-cancelled.svg`,
+  "priority-urgent": `${PLANE_ICONS}/priority-urgent.svg`,
+  "priority-high": `${PLANE_ICONS}/priority-high.svg`,
+  "priority-medium": `${PLANE_ICONS}/priority-medium.svg`,
+  "priority-low": `${PLANE_ICONS}/priority-low.svg`,
+  "priority-none": `${PLANE_ICONS}/priority-none.svg`,
+  "filter-plus": `${PLANE_ICONS}/filter-plus.svg`,
+  sliders: `${PLANE_ICONS}/sliders.svg`,
+  tag: `${PLANE_ICONS}/tag.svg`,
+  sort: `${PLANE_ICONS}/sort.svg`,
+  rows: `${LUCIDE}/rows.svg`,
+  columns: `${LUCIDE}/columns.svg`,
+  copy: `${LUCIDE}/copy.svg`,
+  "external-link": `${LUCIDE}/external-link.svg`,
+  layers: `${STOCK}/layers.svg`,
+};
+
+export const STATE_GROUPS = [
+  { value: "unstarted", label: "Unstarted", color: "#8b949e" },
+  { value: "backlog", label: "Backlog", color: "#60646c" },
+  { value: "started", label: "Started", color: "#f59e0b" },
+  { value: "completed", label: "Completed", color: "#46a758" },
+  { value: "cancelled", label: "Canceled", color: "#9aa4bc" },
+];
+
+export const STATE_GROUP_WORKFLOW_ORDER = {
+  backlog: 0, unstarted: 1, started: 2, completed: 3, cancelled: 4,
+};
+
+export const PRIORITIES = [
+  { value: "urgent", label: "Urgent", rank: 0 },
+  { value: "high", label: "High", rank: 1 },
+  { value: "medium", label: "Medium", rank: 2 },
+  { value: "low", label: "Low", rank: 3 },
+  { value: "none", label: "None", rank: 4 },
+];
+
+export const GROUP_OPTIONS = [
+  { value: "none", label: "None" },
+  { value: "state", label: "State" },
+  { value: "state_group", label: "State Group" },
+  { value: "priority", label: "Priority" },
+  { value: "label", label: "Labels" },
+];
+
+export const ORDER_OPTIONS = [
+  { value: "updated_at", label: "Last updated" },
+  { value: "created_at", label: "Created" },
+  { value: "priority", label: "Priority" },
+  { value: "state", label: "State" },
+  { value: "sequence_id", label: "ID" },
+  { value: "title", label: "Title" },
+];
+
+const HEX_COLOR = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
+export const validHex = color => typeof color === "string" && HEX_COLOR.test(color.trim()) ? color.trim() : null;
+
+export function planeIcon(name, size = 14) {
+  return svg(PLANE_ICON_PATHS[name]).size(size).flex_none();
+}
+
+export function stateGroupInfo(group) {
+  return STATE_GROUPS.find(g => g.value === group) ?? null;
+}
+
+export function stateGroupLabel(group) {
+  return stateGroupInfo(group)?.label ?? (group ? group[0].toUpperCase() + group.slice(1) : "No group");
+}
+
+export function priorityInfo(priority) {
+  return PRIORITIES.find(p => p.value === priority) ?? PRIORITIES[4];
+}
+
+export function priorityLabel(priority) {
+  return priorityInfo(priority).label;
+}
+
+export function priorityColor(priority, t) {
+  if (priority === "urgent") return t.ansi1 || "#ef4444";
+  if (priority === "high") return "#f97316";
+  if (priority === "medium") return t.ansi3 || "#eab308";
+  if (priority === "low") return t.ansi4 || "#3b82f6";
+  return t.dim || "#6b7280";
+}
+
+export function stateGroupIcon(group, t, size = 14, color = null) {
+  const key = `state-${STATE_GROUPS.some(g => g.value === group) ? group : "unstarted"}`;
+  const info = stateGroupInfo(group);
+  const ink = validHex(color) ?? info?.color ?? t.dim;
+  return div().flex_none().items_center().justify_center().text_color(ink).child(planeIcon(key, size));
+}
+
+export function stateDetailFor(name, itemOrCatalog) {
+  if (!name) return null;
+  if (itemOrCatalog?.state === name && (itemOrCatalog.state_group || itemOrCatalog.state_color)) {
+    return { name, group: itemOrCatalog.state_group ?? null, color: itemOrCatalog.state_color ?? null };
+  }
+  const details = itemOrCatalog?.stateDetails;
+  if (Array.isArray(details)) {
+    const match = details.find(s => s.name === name);
+    if (match) return match;
+  }
+  return null;
+}
+
+export function stateIcon(name, item, catalog, t, size = 14) {
+  const detail = stateDetailFor(name, item) ?? stateDetailFor(name, catalog);
+  return stateGroupIcon(detail?.group ?? "unstarted", t, size, detail?.color ?? null);
+}
+
+export function priorityIcon(priority, t, size = 14) {
+  const info = priorityInfo(priority);
+  return div().flex_none().items_center().justify_center()
+    .text_color(priorityColor(info.value, t))
+    .child(planeIcon(`priority-${info.value}`, size));
+}
+
+export function labelColorFor(name, item, catalog, t) {
+  const fromItem = item?.label_details?.find(l => l.name === name)?.color;
+  const fromCatalog = catalog?.labelDetails?.find(l => l.name === name)?.color;
+  return validHex(fromItem) ?? validHex(fromCatalog) ?? t.muted;
+}
+
+export function labelDot(color, t, size = 8) {
+  return div().size(size).rounded(size / 2).flex_none().bg(validHex(color) ?? t.muted);
+}
+
+export function checkboxMark(checked, t) {
+  return h_flex().size(15).flex_none().items_center().justify_center().rounded(4).border_1()
+    .border_color(checked ? (t.accent || t.solid) : t.border)
+    .bg(checked ? (t.accent || t.solid) : "#00000000")
+    .text_color(checked ? (t.accent_foreground || t.solid_foreground || "#ffffff") : t.dim)
+    .when(checked, el => el.child(icon("check", 10)));
+}
+
+export function chip(t, children) {
+  return h_flex().h(22).px(6).gap(4).flex_none().items_center().rounded(5)
+    .border_1().border_color(t.border).bg(t.raised)
+    .text_size(11).text_color(t.foreground).children(children);
+}
+
+export function relativeTime(iso) {
+  if (!iso) return "";
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return "";
+  const diff = Math.max(0, Date.now() - ms);
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function sequenceNumber(item) {
+  if (Number.isInteger(item.sequence_id)) return item.sequence_id;
+  const match = String(item.identifier ?? "").match(/(\d+)$/);
+  return match ? Number(match[1]) : 0;
+}
+
+export function sortItems(items, orderBy = "updated_at", orderDir = "desc", catalog = null) {
+  const dir = orderDir === "asc" ? 1 : -1;
+  const stateRank = new Map((catalog?.states ?? []).map((name, idx) => [name, idx]));
+  const score = item => {
+    if (orderBy === "priority") return priorityInfo(item.priority).rank;
+    if (orderBy === "state") return stateRank.get(item.state) ?? 9999;
+    if (orderBy === "sequence_id") return sequenceNumber(item);
+    if (orderBy === "title") return (item.title ?? "").toLowerCase();
+    if (orderBy === "created_at") return Date.parse(item.created_at ?? "") || 0;
+    return Date.parse(item.updated_at ?? "") || 0;
+  };
+  return [...items].sort((a, b) => {
+    const va = score(a), vb = score(b);
+    const cmp = typeof va === "string" ? va.localeCompare(vb) : va - vb;
+    if (cmp !== 0) return cmp * dir;
+    return sequenceNumber(b) - sequenceNumber(a);
+  });
+}
+
+export function groupItems(items, groupBy = "none", catalog = null, showEmpty = false) {
+  if (groupBy === "none") return [{ key: "all", label: "All", items, defaults: {} }];
+
+  if (groupBy === "priority") {
+    const buckets = new Map(PRIORITIES.map(p => [p.value, []]));
+    for (const item of items) {
+      const key = priorityInfo(item.priority).value;
+      buckets.get(key).push(item);
+    }
+    return PRIORITIES
+      .map(p => ({
+        key: p.value, label: p.label, items: buckets.get(p.value),
+        prefix: t => priorityIcon(p.value, t, 14),
+        defaults: { priority: p.value },
+      }))
+      .filter(g => showEmpty || g.items.length > 0);
+  }
+
+  if (groupBy === "state_group") {
+    const order = ["backlog", "unstarted", "started", "completed", "cancelled"];
+    const buckets = new Map(order.map(g => [g, []]));
+    const extra = [];
+    for (const item of items) {
+      const g = item.state_group ?? stateDetailFor(item.state, catalog)?.group ?? null;
+      if (g && buckets.has(g)) buckets.get(g).push(item);
+      else extra.push(item);
+    }
+    const groups = order.map(g => {
+      const firstState = catalog?.stateDetails?.find(s => s.group === g)?.name ?? "";
+      return {
+        key: g, label: stateGroupLabel(g), items: buckets.get(g),
+        prefix: t => stateGroupIcon(g, t, 14),
+        defaults: firstState ? { state: firstState } : {},
+      };
+    });
+    if (extra.length) {
+      groups.push({ key: "__none__", label: "No group", items: extra, prefix: t => stateGroupIcon("unstarted", t, 14), defaults: {} });
+    }
+    return groups.filter(g => showEmpty || g.items.length > 0);
+  }
+
+  if (groupBy === "state") {
+    const names = [...(catalog?.states ?? [])];
+    for (const item of items) if (item.state && !names.includes(item.state)) names.push(item.state);
+    const buckets = new Map(names.map(name => [name, []]));
+    const unset = [];
+    for (const item of items) {
+      if (item.state && buckets.has(item.state)) buckets.get(item.state).push(item);
+      else unset.push(item);
+    }
+    const groups = names.map(name => ({
+      key: name, label: name, items: buckets.get(name),
+      prefix: t => stateIcon(name, buckets.get(name)[0], catalog, t, 14),
+      defaults: { state: name },
+    }));
+    if (unset.length) {
+      groups.push({ key: "__none__", label: "No state", items: unset, prefix: t => stateGroupIcon("unstarted", t, 14), defaults: {} });
+    }
+    return groups.filter(g => showEmpty || g.items.length > 0);
+  }
+
+  if (groupBy === "label") {
+    const names = [...(catalog?.labels ?? [])];
+    for (const item of items) for (const l of item.labels ?? []) if (!names.includes(l)) names.push(l);
+    const buckets = new Map(names.map(name => [name, []]));
+    const unlabeled = [];
+    for (const item of items) {
+      if (!item.labels?.length) { unlabeled.push(item); continue; }
+      for (const l of item.labels) buckets.get(l)?.push(item);
+    }
+    const groups = names.map(name => ({
+      key: name, label: name, items: buckets.get(name),
+      prefix: t => labelDot(labelColorFor(name, buckets.get(name)[0], catalog, t), t, 9),
+      defaults: { labels: [name] },
+    }));
+    if (unlabeled.length) {
+      groups.push({
+        key: "__none__", label: "No labels", items: unlabeled,
+        prefix: t => div().text_color(t.dim).child(planeIcon("tag", 13)),
+        defaults: {},
+      });
+    }
+    return groups.filter(g => showEmpty || g.items.length > 0);
+  }
+
+  return [{ key: "all", label: "All", items, defaults: {} }];
+}

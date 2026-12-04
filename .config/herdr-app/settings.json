@@ -1,0 +1,14 @@
+{
+  "zoom": 1.0,
+  "sounds": {
+    "enabled": true
+  },
+  "font": "JetBrainsMono Nerd Font Mono",
+  "font_size": 13.0,
+  "font_ligatures": false,
+  "ui_font": "IBM Plex Sans",
+  "telemetry": false,
+  "minimum_contrast": 3.0,
+  "appearance": "dark",
+  "theme": "ghostty"
+}

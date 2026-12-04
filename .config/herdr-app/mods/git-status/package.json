@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "scripts": { "build": "bun build.js" },
+  "dependencies": { "diff": "9.0.0", "prismjs": "1.30.0" }
+}

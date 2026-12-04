@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.61";
+export const VERSION = "1.3.62";
 
 type TreeEntry = {
 	mode: string;
@@ -53,6 +53,7 @@ type Options = {
 };
 
 const COMMAND_PATH = ".local/lib/project-public-config/project-public-config.ts";
+const HERDR_APP_PATH = ".config/herdr-app";
 const OUTPUT_MANIFEST_PATH = ".public-config-projection.json";
 const TEXT_EXTENSIONS = new Set([
 	".conf",
@@ -334,6 +335,7 @@ const TREE_PREFIXES = [
 	".claude/agents",
 	".codex/agents",
 	".config/devin/agents",
+	HERDR_APP_PATH,
 	".config/kilo/agent",
 	".config/mise/locks",
 	".codex/skills/dump-last-response",
@@ -362,6 +364,7 @@ const EXCLUDED_PATH_PARTS = new Set([
 // with the one placeholder in that range allowed in published configuration.
 const TAILNET_PLACEHOLDER = "100.64.0.1";
 const TAILNET_ADDRESS = /(?<![\d.])100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}(?!\d|\.\d)/g;
+const HOME_PATH = /(?<![A-Za-z0-9._~\/-])(?:\/home(?!\/linuxbrew(?=\/|[^\w.-]|$))|\/Users)\/[A-Za-z0-9._-]+/g;
 
 const PRIVATE_LINE_TOKENS = [
 	"APPRISE_URL",
@@ -485,6 +488,7 @@ function isIncludedPath(path: string): boolean {
 }
 
 function isExcludedPath(path: string): boolean {
+	if (path.startsWith(`${HERDR_APP_PATH}/`)) return false;
 	const parts = path.toLowerCase().split("/");
 	return parts.some(part => EXCLUDED_PATH_PARTS.has(part));
 }
@@ -849,10 +853,23 @@ function projectMarkdown(path: string, text: string): string {
 	return `${projected.trimEnd()}\n`;
 }
 
-function transformText(path: string, text: string, privateHomes: string[]): string {
+function transformText(path: string, content: Buffer, privateHomes: string[]): Buffer {
 	// The helper is part of its own output. Preserve its deny rules verbatim rather than
 	// rewriting the private examples those rules are responsible for detecting.
-	if (path === COMMAND_PATH) return text;
+	if (path === COMMAND_PATH) return content;
+	const text = content.toString("utf8");
+	if (path.startsWith(`${HERDR_APP_PATH}/`)) {
+		// This example is a placeholder, not an authored machine path.
+		const checked = path === `${HERDR_APP_PATH}/mods/work-board/README.md`
+			? text.replace('  "cwd": "/home/me/projects/app",', "")
+			: text;
+		if (privateHomes.some(home => checked.includes(home))
+			|| checked.search(HOME_PATH) !== -1
+			|| checked.replaceAll(TAILNET_ADDRESS, TAILNET_PLACEHOLDER) !== checked) {
+			throw new Error(`${path} contains a private location that cannot be rewritten in the verbatim Herdr projection`);
+		}
+		return content;
+	}
 	let projected = text;
 	if (path === ".codex/config.toml") projected = projectCodexConfig(projected);
 	else if (path === ".grok/config.toml") projected = projectGrokConfig(projected);
@@ -884,18 +901,16 @@ function transformText(path: string, text: string, privateHomes: string[]): stri
 	// Committed content can retain home paths from a different host than the
 	// machine running the projection. `/home/linuxbrew` is the Linuxbrew prefix,
 	// so keep it, including its descendants, as rewrite-home-paths does.
-	projected = projected.replaceAll(
-		/(?<![A-Za-z0-9._~\/-])(?:\/home(?!\/linuxbrew(?=\/|[^\w.-]|$))|\/Users)\/[A-Za-z0-9._-]+/g,
-		"$HOME",
-	);
+	projected = projected.replaceAll(HOME_PATH, "$HOME");
 	// A tailnet address names one of the author's own machines, so replace it with
 	// the documentation placeholder rather than publishing the host it points at.
 	projected = projected.replaceAll(TAILNET_ADDRESS, TAILNET_PLACEHOLDER);
-	return projected;
+	return Buffer.from(projected);
 }
 
 function isTextPath(path: string): boolean {
 	if (TEXT_PATHS_WITHOUT_STANDARD_EXTENSIONS.has(path)) return true;
+	if (path.startsWith(`${HERDR_APP_PATH}/`) && /\.(?:js|svg|txt|lock|license)$|\/NOTICE$/i.test(path)) return true;
 	const name = path.split("/").at(-1) ?? path;
 	if (!name.includes(".")) return path === COMMAND_PATH || path.startsWith(".local/bin/") || path.startsWith(".codex/hooks/");
 	return TEXT_EXTENSIONS.has(`.${name.split(".").at(-1)!.toLowerCase()}`);
@@ -918,9 +933,13 @@ function publicContentFailure(path: string, text: string): string | undefined {
 	for (const [pattern, label] of checks) if (pattern.test(text)) return label;
 
 	if (path.endsWith(".json") || path.endsWith(".toml") || path.endsWith(".yml") || path.endsWith(".yaml") || path.startsWith(".config/") || path.startsWith(".local/bin/")) {
-		if (/(?:^|[^A-Za-z0-9_-])["']?(?:api[_-]?key|auth[_-]?token|password|secret)["']?\s*[:=]\s*["']?(?!\$|<|env\b|false\b|null\b|redacted\b)[^\s"']+/im.test(text)) {
-			return "literal credential-like value";
-		}
+		// Require a string literal in JavaScript, where values can be expressions.
+		const valueStart = path.endsWith(".js") ? /["'`](?!`)/ : /["']?/;
+		const assignment = new RegExp(
+			String.raw`(?:^|[^A-Za-z0-9_-])["']?(?:api[_-]?key|auth[_-]?token|password|secret)["']?\s*[:=]\s*${valueStart.source}(?!\$|<|env\b|false\b|null\b|redacted\b)[^\s"']+`,
+			"im",
+		);
+		if (assignment.test(text)) return "literal credential-like value";
 	}
 	return undefined;
 }
@@ -948,7 +967,7 @@ function buildProjection(source: string, commit: string, staged = false): Map<st
 			continue;
 		}
 		const projected = isTextPath(entry.path)
-			? Buffer.from(transformText(entry.path, content.toString("utf8"), privateHomes))
+			? transformText(entry.path, content, privateHomes)
 			: content;
 		projection.set(entry.path, { kind: "file", content: projected, executable: entry.mode === "100755" });
 	}
