@@ -1,6 +1,8 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/settings.json",
-  "colorScheme": "tokyo night",
+  "agentMode": "",
+  "colorScheme": "dark",
+  "model": "Gemini 4 Neon (High)",
   "permissions": {
     "allow": [
       "read_file($HOME/.codex/AGENTS.md)",
@@ -75,5 +77,6 @@
   "toolPermission": "always-proceed",
   "trustedWorkspaces": [
     "$HOME"
-  ]
+  ],
+  "verbosity": "high"
 }

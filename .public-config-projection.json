@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "48e36c4b2191d24e1100b3a35c73241aba794ddc",
+  "sourceCommit": "f11d9a7ab95b85d2cf0deb622cbe0ebcc4a65eec",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3023,7 +3023,7 @@
     {
       "path": ".gemini/antigravity-cli/settings.json",
       "kind": "file",
-      "sha256": "e3277f4680acf817c46998879d0c2cf7e450b57dc5228e8cfa9380793ff212a2",
+      "sha256": "14e9d19176829fd3c826007a8ad9159c2f6a57f0b4ac0cc9caa05959e6f95e51",
       "executable": false
     },
     {
