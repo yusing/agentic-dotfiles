@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.60";
+export const VERSION = "1.3.61";
 
 type TreeEntry = {
 	mode: string;
@@ -327,6 +327,7 @@ const PROJECTED_SKILL_NAMES = [
 	"teardown",
 	"using-pjdoc",
 	"writing-readme",
+	"zoom-out",
 ];
 
 const TREE_PREFIXES = [

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.61
+
+Publish the user-invoked `zoom-out` skill.
+
 ## 1.3.60
 
 Publish the sccache watchdog source alongside its wrapper.

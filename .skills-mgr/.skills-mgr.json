@@ -255,6 +255,9 @@
     },
     "writing-readme": {
       "enabled": true
+    },
+    "zoom-out": {
+      "enabled": true
     }
   }
 }
