@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "41afefa471bbdf1db8493683aad09d619a47293d",
+  "sourceCommit": "9cb461065b3368a016de13852894ebba1e4e86f7",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -635,7 +635,7 @@
     {
       "path": ".config/fish/config.fish",
       "kind": "file",
-      "sha256": "1716449c2e41b69bf9aa01605dc0fa548ca4f52f783e9e67271cb140bf2a6efc",
+      "sha256": "a945d2b2fc66e7a0e7a23bbdbb1b0f9391b7df030573ba669eed6e26f6b6308d",
       "executable": false
     },
     {
@@ -4035,7 +4035,7 @@
     {
       "path": ".zsh/fish-mirror.zsh",
       "kind": "file",
-      "sha256": "89d6c2af795cfe68a9085de74e3f304db627a3b8e612a744c47eb167e7599eaa",
+      "sha256": "eedfcd912d197f378c14cbbbc1466fef0d184afb4f14dd20551a859deafb8e50",
       "executable": false
     },
     {

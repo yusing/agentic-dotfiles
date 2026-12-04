@@ -160,15 +160,17 @@ if not set -q GOPATH
     end
 end
 
-# docker
-if check-command docker
-    if test -z "$DOCKER_HOST"
-        if test -S ~/.docker/run/docker.sock
-            set -gx DOCKER_HOST "unix://$HOME/.docker/run/docker.sock"
-        else
-            set -gx DOCKER_HOST "unix:///var/run/docker.sock"
+# docker: export the first live local socket (Docker Desktop, Colima, system) for
+# tools that ignore Docker contexts. With none, leave DOCKER_HOST unset so the CLI
+# follows its current context instead of a dead socket.
+if check-command docker; and test -z "$DOCKER_HOST"
+    for docker_socket in ~/.docker/run/docker.sock ~/.colima/default/docker.sock /var/run/docker.sock
+        if test -S $docker_socket
+            set -gx DOCKER_HOST "unix://$docker_socket"
+            break
         end
     end
+    set -e docker_socket
 end
 
 

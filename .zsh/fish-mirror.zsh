@@ -158,12 +158,17 @@ if [[ -z ${GOPATH:-} ]]; then
     unset gopath_from_go
 fi
 
+# Export the first live local socket (Docker Desktop, Colima, system) for tools that
+# ignore Docker contexts. With none, leave DOCKER_HOST unset so the CLI follows its
+# current context instead of a dead socket.
 if _zfm_command_exists docker && [[ -z ${DOCKER_HOST:-} ]]; then
-    if [[ -S "$HOME/.docker/run/docker.sock" ]]; then
-        export DOCKER_HOST="unix://$HOME/.docker/run/docker.sock"
-    else
-        export DOCKER_HOST="unix:///var/run/docker.sock"
-    fi
+    for _zfm_docker_socket in "$HOME/.docker/run/docker.sock" "$HOME/.colima/default/docker.sock" /var/run/docker.sock; do
+        if [[ -S $_zfm_docker_socket ]]; then
+            export DOCKER_HOST="unix://$_zfm_docker_socket"
+            break
+        fi
+    done
+    unset _zfm_docker_socket
 fi
 
 
