@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "39316e086f258e8d136ef27da6cb078e21c3b122",
+  "sourceCommit": "1775961ca77de906853f3abea8980522014774c4",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3100,7 +3100,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "59dcde29dcada1af3f8caf6a061c69ead83dab4f776acdf4b2c3e280ad9ae409",
+      "sha256": "24cdf5ecc9d407a7e37ea3df30b32e77fefebd9dd84f813ba0c0be8d87ea5858",
       "executable": false
     },
     {
@@ -3429,13 +3429,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "13df3165a30abd620e1e83830429b735e265ff318eb9c92746da28151048ae15",
+      "sha256": "16d77eef8430b6c22f62fc64d935a169700ccadd07fa69435241e2944ec5b161",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "9ecce78c9bd3716c56d3a4ce6993a90047b0e070f000fbb25fee066b4b637e28",
+      "sha256": "8a1b716ce0cab84e537024cf1af7a185a4790179a72a8561ab27b6f792291ab1",
       "executable": true
     },
     {
@@ -3537,7 +3537,7 @@
     {
       "path": ".skills-mgr/.skills-mgr.json",
       "kind": "file",
-      "sha256": "0e5af0f87dddee98d636b4d9a0b11bad9914f00e734f6cd4e8efc28a99740d59",
+      "sha256": "91e33d27e0cfb092726d322890ec2377ec0541608a72224b13dd8c7e592cc4e1",
       "executable": false
     },
     {
@@ -3778,6 +3778,18 @@
       "path": ".skills-mgr/skills/postgres-17-18-features/SKILL.md",
       "kind": "file",
       "sha256": "85fe1a997d7af6c19f4132675b69bdffc4138849ef004ba6d278e5fc6e29cf93",
+      "executable": false
+    },
+    {
+      "path": ".skills-mgr/skills/repo-init/agents/openai.yaml",
+      "kind": "file",
+      "sha256": "5e632ac6a57f91f1e2231a30e4b5fba1d4d696d56b6daa572227b9db715e7200",
+      "executable": false
+    },
+    {
+      "path": ".skills-mgr/skills/repo-init/SKILL.md",
+      "kind": "file",
+      "sha256": "e28d65b1dcc7d5c39a7bc7a4c5dad41ddc1b3aab8648b513e3afe96e77d81e63",
       "executable": false
     },
     {

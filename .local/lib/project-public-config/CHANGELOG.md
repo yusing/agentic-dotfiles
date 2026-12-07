@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.66
+
+Project the `repo-init` skill and remove stale `deliver-vertical-slice` and
+`new-project` entries from `PROJECTED_SKILL_NAMES`.
+
 ## 1.3.65
 
 Project the renamed agent tools maintenance sources. Keep the Plane skill and

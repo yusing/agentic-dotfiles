@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.65";
+export const VERSION = "1.3.66";
 
 type TreeEntry = {
 	mode: string;
@@ -320,7 +320,6 @@ const PROJECTED_SKILL_NAMES = [
 	"commit",
 	"context7-docs",
 	"council",
-	"deliver-vertical-slice",
 	"deslop",
 	"find-skills",
 	"go-json-v2",
@@ -329,8 +328,8 @@ const PROJECTED_SKILL_NAMES = [
 	"human-flavoured-writing",
 	"instruction-audit",
 	"juststore-rendering-optimizer",
-	"new-project",
 	"postgres-17-18-features",
+	"repo-init",
 	"rust-reliability",
 	"scriptc-compiler",
 	"shadcn",

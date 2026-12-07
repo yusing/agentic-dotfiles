@@ -1,0 +1,7 @@
+interface:
+  display_name: "Repo Init"
+  short_description: "Bootstrap .kantei.toml gates, verify recipe, and repo invariants"
+  default_prompt: "Use $repo-init to bootstrap .kantei.toml static gates, a verify entry point, and minimal non-discoverable AGENTS.md invariants for this repository."
+
+policy:
+  allow_implicit_invocation: false
