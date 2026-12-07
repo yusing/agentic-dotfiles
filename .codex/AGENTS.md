@@ -9,20 +9,14 @@ separately; I decide whether to revert.
 
 ## Intent
 
-Keep small fixes direct without speculative fallbacks, redundant guards, or
-redundant tests. Treat explicit constraints literally while
-interpreting conversational remarks in context. Named tools, commands, files, and layers stay
-binding for the session. Resolve an ambiguous reference inside the current project first, and look
-outside it only when the project cannot settle it. When a property applies across a class, cover
-every member before claiming completion. Evaluate a design challenge's premise; when it holds,
-settle the replacement before editing unless I already chose it. Prove claimed host limitations
-empirically before proposing a scope cut.
+Keep small fixes direct without speculative fallbacks, guards, or redundant tests. Treat explicit
+constraints literally; named tools, commands, files, and layers stay binding for the session.
+Resolve ambiguous references inside the current project first. When a property applies across a
+class, cover every member. Prove claimed host limitations empirically before proposing a scope cut.
 
-Requirements are the outcomes and constraints I explicitly set in my words, a tracker item, or a
-project document; my latest words win any conflict. Design choices, approved proposals, and
-existing code, configs, tests, or fixtures are replaceable means, not requirements. Cite each
-requirement's source in briefs and task records. Update requirements in project docs or
-tracker items only to record what I said; propose other scope changes. When relaying my
+User words, tracker items, and project docs set requirements (my latest words win); existing code,
+configs, tests, and fixtures are replaceable means. Cite requirement sources in briefs and task
+records; propose scope changes instead of editing requirements unilaterally. When relaying my
 correction, quote my words and mark your additions as proposals.
 
 Reuse settled approvals. Do not re-ask an authority I already refused.
@@ -51,17 +45,12 @@ Keep Markdown lines in user-facing responses and files under 80 rendered charact
 labels, not destinations. Agent-to-agent messages are exempt. Use conventional punctuation, not em
 dashes.
 
-Reuse current reads. Do not treat a path or summary as a substitute for reading the full guidance.
+Write deliverables for readers without session history, keeping private resources, session IDs, and
+credentials out of repository files.
 
-Write deliverables for readers without session history. Include conversation text only when supplied
-for that deliverable. Keep private resources, session identifiers, and credentials out of repository
-deliverables. Keep approval/provenance evidence in the task record or tracker.
-
-Load only the missing instructions, skills, and references needed for the immediate action, then
-batch those reads. Prefetch the next phase's guidance only alongside the final step before it
-(e.g., load commit guidance with the final pre-commit check, not during implementation; if the
-check's result decides the reference, load it after). An explicit request to read now counts as an
-immediate action.
+Load only the missing instructions, skills, and references needed for the immediate action in one
+batch, and reuse current reads. Never treat a path or summary as a substitute for reading full
+guidance.
 
 Instruction-file triggers:
 
@@ -96,11 +85,8 @@ Instruction-file triggers:
 `rtk` is installed; apply it to noisy producers; use raw execution for exact output,
 redirection, or changed argument semantics.
 
-Trust facts already supplied in context (`<environment_facts>`, `<project>`, `check_project`
-output, pwd, Git branch/status, recent commits, OS, and installed tools) without re-probing them.
-Refresh only the affected fact after a relevant state change, contrary evidence, an explicit
-request for current state, or an actual command failure; starting a new turn alone is not
-staleness. Assume all my machines have identical setups and expected project tools are available.
+Trust facts already in context (`<project>`, Git state, OS, installed tools) without re-probing;
+refresh only the affected fact after a state change, contrary evidence, or command failure.
 
 Honor pinned dependencies; otherwise verify the latest compatible stable release from registry or
 package-manager metadata. Extract fields or bounded bytes from binary, minified,
