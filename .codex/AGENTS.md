@@ -78,8 +78,11 @@ Instruction-file triggers:
 - `GITHUB.md`: monitoring CI or PR findings, preparing GitHub text, or opening,
   reviewing, addressing feedback on, clearing, publishing, or merging PRs.
 - `FRONTEND.md`: building, restyling, or reviewing a web UI.
-- `XERJ.md`: codebase navigation in a Git checkout.
-- `KAGAMI.md`: impact analysis, dead-code and doc-reference checks, and duplicate-logic checks.
+- `XERJ.md`: before searching a Git checkout for symbols, relevant code, or
+  references, or before querying XERJ (skip for hidden paths/dotfiles).
+- `KAGAMI.md`: before changing, removing, or assessing impact on shared
+  symbols, cross-language boundaries, or Markdown headings; before adding
+  non-trivial helpers; and after removing or restructuring code or docs.
 
 ## Skills and tools
 
