@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "b6fe34c3b9f8fa06df1a4e281d7b4290ce94621e",
+  "sourceCommit": "497721e79657b8655deb77d6bb42a0f5d577fd53",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3573,7 +3573,7 @@
     {
       "path": ".skills-mgr/skills/.remote-patches/72af4d9e0d00c4e4a9e66bbe2525a6b029fc1bedc63ea0eceb54d4d8e29888de.patch",
       "kind": "file",
-      "sha256": "675205f322a06022055194cf9c439834deebb7596f6a8870e159fb038b47a680",
+      "sha256": "d82b71487c324281ee26eeddac102c73b4be2474eac690e3c7321d27ac61772c",
       "executable": false
     },
     {
