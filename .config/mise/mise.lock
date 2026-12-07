@@ -338,9 +338,9 @@ backend = "npm:pyright"
 specifiers = ["latest"]
 
 [[tools."npm:scriptc"]]
-version = "0.5.0"
+version = "0.5.1"
 backend = "npm:scriptc"
-specifiers = ["0.5.0"]
+specifiers = ["0.5.1"]
 
 [[tools."npm:vite"]]
 version = "8.4.1"
