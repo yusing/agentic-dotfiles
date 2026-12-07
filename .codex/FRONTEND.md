@@ -44,6 +44,27 @@ only when Storybook does not support the project's stack or build versions.
   a web UI project; in an existing project without it, set it up with the first task that builds or
   restructures a component with conditional states. A small fix does not trigger the setup.
 
+## Good UX
+
+- Liveness: Displayed state stays current continuously as data, connections, or other users change,
+  without manual reloads or stale snapshots; when a live channel drops or reconnects, show
+  freshness and recovery state clearly.
+- Low perceived latency: Interactions respond immediately so waiting does not stall the user's
+  flow; give instant input feedback, preload or prefetch likely next views, use layout-matched
+  skeletons for unavoidable waits, and keep unrelated controls interactive during background work.
+- Optimistic UI: For predictable, reversible mutations, apply the expected state immediately on
+  action instead of blocking on a round trip, then reconcile with the server response or roll back
+  cleanly with an inline error beside the action on failure.
+- Graceful degradation: When a request, live channel, optional capability, or non-critical section
+  fails or is unavailable, keep the rest of the screen usable, preserve user input, and provide a
+  clear recovery path instead of breaking the whole view.
+- Information scent: Labels, navigation, controls, and previews indicate clearly what lies behind
+  them and what an action will do, using the user's domain language so users choose the right path
+  without guessing or trial clicks.
+- Progressive disclosure: Present the primary task, data, and frequent actions upfront, and reveal
+  secondary options, advanced controls, and supporting detail on demand where they become relevant,
+  keeping each layer understandable on its own.
+
 ## Unaccepted UI approaches
 
 - Refresh buttons: Keep displayed data up to date automatically; do not make users click to refresh.
