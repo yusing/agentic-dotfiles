@@ -31,7 +31,8 @@
    session task file directly into root context. Main resumes from the task
    ledger and loads the guidance needed for remaining work. `MAIN.md`
    coordinates outcome-level delivery and mid-turn work. `IMPLEMENTATION.md`
-   (with Codex-only `GPT-GUARDRAILS.md`) owns implementation workflow, contract
+   (with GPT-only `GPT-GUARDRAILS.md` on GPT models) owns implementation
+   workflow, contract
    checks, and structural constraints; main or an assigned coordinator reads
    `KANTEI.md` after substantial changes (direct push or PR) or for an
    independent change review.

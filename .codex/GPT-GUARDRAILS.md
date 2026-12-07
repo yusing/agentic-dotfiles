@@ -1,6 +1,7 @@
-# Codex workflow guardrails
+# GPT workflow guardrails
 
-Codex-only guardrails paired with `IMPLEMENTATION.md` and `TESTING.md`.
+GPT-only guardrails paired with `IMPLEMENTATION.md` and `TESTING.md`. Skip on
+non-GPT models even in a Codex/Mekugi session.
 
 ## Reading and planning
 

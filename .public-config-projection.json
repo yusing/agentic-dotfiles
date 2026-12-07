@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "49487772e9ac309a202f4656add649cc881b039e",
+  "sourceCommit": "7779004aa2f099397d4fb5b4c32db5da73d0cd09",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -150,7 +150,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "13fc5edf88dc8ed0e97249502e0a61a3655e91580fe118d701d38f8216710b96",
+      "sha256": "49123964473959964927f0f19742be77b9f8f0ef6d570cbe5101c5dee278d89a",
       "executable": false
     },
     {
@@ -210,7 +210,7 @@
     {
       "path": ".codex/GPT-GUARDRAILS.md",
       "kind": "file",
-      "sha256": "1027d741e4feacf71d8ee835ac956ee1b4cc808ae3707d560f6ba984d66049ae",
+      "sha256": "f85a93d777681c3fd4e223ef2230f63e8eeb006e718cd142e7302b99cf087885",
       "executable": false
     },
     {
@@ -4082,7 +4082,7 @@
     {
       "path": "CONTEXT-CODEX-LIFECYCLE.md",
       "kind": "file",
-      "sha256": "98e76ee84f6d9f1e01c5992cda5e25e2c419ebf12bc30fa1068c809124fa4977",
+      "sha256": "3009c5721c20b82b976c6e53dd9eeb9e80c7b6e22df4021a579ff3a0bb0f6e43",
       "executable": false
     },
     {
@@ -4112,7 +4112,7 @@
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "f33d43e0a5231a08dd96be3511e1b33e1391086ae77421a0ff6c84a6b32546d8",
+      "sha256": "d0a5f39c9ab081debed551c173f866441ddee4a9734ce7b506d2453b2093d5f7",
       "executable": false
     },
     {

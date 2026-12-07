@@ -63,8 +63,9 @@ Instruction-file triggers:
 - `IMPLEMENTATION.md`: choosing or implementing code/operational changes; explicit quality audits
   use applicable sections. Pure lookup, diagnosis, settled support tests, and mechanical wording
   edits do not need it.
-  - `GPT-GUARDRAILS.md`: Codex-only planning, design, and verification guardrails (load with
-    `IMPLEMENTATION.md` or `TESTING.md`).
+  - `GPT-GUARDRAILS.md`: GPT-only planning, design, and verification
+    guardrails (load with `IMPLEMENTATION.md` or `TESTING.md` on GPT models
+    only; skip on non-GPT models even in a Codex/Mekugi session).
   - `REFACTOR.md`: additionally, when writing, restructuring, or removing code, including removing a
     feature and its tests.
 - `TASK-FILE.md`: Codex main, for project work including documentation and reviews; not

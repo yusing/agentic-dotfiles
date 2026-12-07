@@ -45,7 +45,8 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `.codex/MODEL-ROUTING.md`
 - `.codex/SUBAGENT.md`
 - `.codex/IMPLEMENTATION.md` (client-neutral; `.claude/instructions/IMPLEMENTATION.md` symlinks to it)
-- `.codex/GPT-GUARDRAILS.md` (Codex-only planning, design, and verification guardrails)
+- `.codex/GPT-GUARDRAILS.md` (GPT-only planning, design, and verification
+  guardrails; skipped on non-GPT models even in Codex/Mekugi sessions)
 - `.codex/REFACTOR.md` (client-neutral; `.claude/instructions/REFACTOR.md` symlinks to it)
 - `.codex/TASK-FILE.md` (client-neutral; `.claude/instructions/TASK-FILE.md` symlinks to it)
 - `.codex/KANTEI.md` (client-neutral; `.claude/instructions/KANTEI.md` symlinks to it)
