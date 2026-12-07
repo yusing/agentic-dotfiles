@@ -1,6 +1,6 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex, Input, Popup, TextareaState } from "gpui-base";
-import { theme, notify } from "herdr";
+import { theme, notify, window } from "herdr";
 import { WorkItemsPanel } from "../../lib/work-items/panel.js";
 import { hasActiveFilters } from "../../lib/work-items/cache.js";
 import { avatar, button, field, header, icon, iconButton, message, metrics, panel, skeleton, text, toolbar } from "../../lib/ui.js";
@@ -35,8 +35,53 @@ function defaultView(saved = null) {
 export default class Plane extends WorkItemsPanel {
   init(_props, cx) {
     this.viewPrefs = JSON.parse(localStorage.getItem(VIEW_PREFS_KEY) ?? "{}");
+    this.catalogs = new Map();
+    this.pendingTimers = new Set();
     const timer = cx.timer;
-    super.init(createProvider(ms => new Promise(resolve => timer.after(ms, () => resolve(), { owner: this }))), cx);
+    super.init(createProvider(ms => new Promise(resolve => {
+      let done = false;
+      let task;
+      task = timer.after(ms, () => {
+        done = true;
+        if (task) this.pendingTimers.delete(task);
+        resolve();
+      }, { owner: this });
+      if (task && !done) this.pendingTimers.add(task);
+    })), cx);
+  }
+
+  catalogState(project) {
+    if (!project) return null;
+    if (!this.catalogs) this.catalogs = new Map();
+    if (!this.catalogs.has(project)) {
+      this.catalogs.set(project, { data: null, loading: false, error: null, reloadPending: false });
+    }
+    return this.catalogs.get(project);
+  }
+
+  syncCatalogInto(data) {
+    if (!data?.project) return;
+    const cat = this.catalogState(data.project);
+    if (!cat) return;
+    data.catalog = cat.data;
+    data.catalogLoading = cat.loading;
+    data.catalogError = cat.error;
+    if (cat.data) {
+      for (const [fieldName, picker] of data.filterPickers ?? []) {
+        picker.setOptions(optionsForField(fieldName, cat.data));
+      }
+      if (data.detailPickers) this.syncDetailPickerOptions(data);
+      if (data.filtering) {
+        for (const [name, values] of [["state", cat.data.states], ["priority", cat.data.priorities], ["label", cat.data.labels]]) {
+          const choice = data.filtering.choices?.[name];
+          if (choice) choice.setOptions([choice.options[0], ...values.map(value => ({ value, label: value }))]);
+        }
+      }
+    }
+    if (data.filtering) {
+      data.filtering.loading = cat.loading;
+      data.filtering.error = cat.error;
+    }
   }
 
   prefsKey(space, project) {
@@ -64,14 +109,15 @@ export default class Plane extends WorkItemsPanel {
     const activeFilters = filters ?? pillsToFilters(saved.pills);
     const base = super.fresh(space, project, search, activeFilters);
     const grouped = saved.layout === "board" || saved.groupBy !== "none";
+    const cat = this.catalogState(project);
     return {
       ...base,
       limit: grouped ? Math.max(base.limit, GROUPED_LIMIT) : base.limit,
       view: saved,
       trail: [],
-      catalog: null,
-      catalogLoading: false,
-      catalogError: null,
+      catalog: cat?.data ?? null,
+      catalogLoading: Boolean(cat?.loading),
+      catalogError: cat?.error ?? null,
       filterPickers: new Map(),
       addFilterPicker: null,
       detailPickers: null,
@@ -103,47 +149,57 @@ export default class Plane extends WorkItemsPanel {
   }
 
   carryUiState(from, to) {
-    to.catalog = from.catalog;
-    to.catalogLoading = from.catalogLoading;
-    to.catalogError = from.catalogError;
     to.filterPickers = from.filterPickers ?? new Map();
     to.addFilterPicker = from.addFilterPicker ?? null;
     to.filtering = from.filtering;
+    this.syncCatalogInto(to);
   }
 
   // Ensures state & label catalogs are loaded for filters, display grouping, and inline editing.
   ensureCatalog(data, cx, force = false) {
-    if (!data?.project || !this.provider.filters) return;
-    if (data.catalogLoading || (data.catalog && !force)) return;
-    data.catalogLoading = true;
-    data.catalogError = null;
+    const project = data?.project;
+    if (!project || !this.provider.filters) return;
+    const cat = this.catalogState(project);
+    if (cat.loading) {
+      if (force) cat.reloadPending = true;
+      this.syncCatalogInto(data);
+      return;
+    }
+    if (cat.data && !force) {
+      this.syncCatalogInto(data);
+      return;
+    }
+    cat.loading = true;
+    cat.error = null;
+    this.syncCatalogInto(data);
     cx.spawn(async cx => {
       try {
-        const fields = await this.provider.filters(data.project);
-        data.catalog = fields;
-        for (const [fieldName, picker] of data.filterPickers ?? []) {
-          picker.setOptions(optionsForField(fieldName, fields));
-        }
-        if (data.detailPickers) this.syncDetailPickerOptions(data);
-        if (data.filtering) {
-          for (const [name, values] of [["state", fields.states], ["priority", fields.priorities], ["label", fields.labels]]) {
-            const choice = data.filtering.choices?.[name];
-            if (choice) choice.setOptions([choice.options[0], ...values.map(value => ({ value, label: value }))]);
-          }
-        }
+        cat.data = await this.provider.filters(project);
+        cat.error = null;
       } catch (error) {
-        data.catalogError = String(error);
-        if (data.filtering) data.filtering.error = String(error);
+        cat.error = String(error);
       } finally {
-        data.catalogLoading = false;
-        if (data.filtering) data.filtering.loading = false;
+        cat.loading = false;
+        for (const target of [this.data, data, ...this.states.values()]) {
+          if (target?.project === project) this.syncCatalogInto(target);
+        }
+        if (cat.reloadPending) {
+          cat.reloadPending = false;
+          const active = this.data?.project === project ? this.data : data;
+          this.ensureCatalog(active, cx, true);
+        }
         cx.notify();
       }
     });
   }
 
   load(data, cx, refresh = false) {
-    if (!data.project || data.loading) return;
+    if (!data.project) return;
+    if (data.loading) {
+      data.reloadNeeded = true;
+      data.reloadRefresh = Boolean(data.reloadRefresh || refresh);
+      return;
+    }
     data.loading = true; data.attempted = true; data.error = null;
     cx.spawn(async cx => {
       try {
@@ -154,7 +210,15 @@ export default class Plane extends WorkItemsPanel {
         const result = await this.cache.list(data.project, data.limit, data.search, data.filters);
         data.items = result.items; data.matched = result.matched;
       } catch (error) { data.error = String(error); }
-      finally { data.loading = false; cx.notify(); }
+      finally {
+        data.loading = false;
+        if (data.reloadNeeded) {
+          const nextRefresh = Boolean(data.reloadRefresh);
+          data.reloadNeeded = false; data.reloadRefresh = false;
+          if (this.data === data || nextRefresh) this.load(data, cx, nextRefresh);
+        }
+        cx.notify();
+      }
     });
   }
 
@@ -178,7 +242,13 @@ export default class Plane extends WorkItemsPanel {
   }
 
   open(item, data, cx, refresh = false) {
-    if (data.detailLoading && data.selected?.identifier === item.identifier) return;
+    if (data.detailLoading && data.selected?.identifier === item.identifier) {
+      if (refresh) {
+        data.detailRefreshPending = true;
+        if (this.provider.refresh) data.listStale = true;
+      }
+      return;
+    }
     this.closePopovers(data);
     if (data.selected?.identifier !== item.identifier) this.releaseDetailUi(data);
     this.ensureCommentInput(data);
@@ -492,6 +562,22 @@ export default class Plane extends WorkItemsPanel {
       parent: base.parent ?? null,
       description: base.description ?? "",
     };
+    const previousDetail = data.detail;
+    const previousSelected = data.selected;
+    const stateMeta = data.catalog?.stateDetails?.find(state => state.name === fields.state) ?? null;
+    const optimistic = {
+      ...base,
+      state: fields.state || null,
+      state_group: stateMeta ? stateMeta.group : (patch.state === undefined ? base.state_group : null),
+      state_color: stateMeta ? stateMeta.color : (patch.state === undefined ? base.state_color : null),
+      priority: fields.priority,
+      labels: [...fields.labels],
+      label_details: fields.labels.map(name => ({ name, color: labelColorFor(name, base, data.catalog, theme()) })),
+    };
+    if (data.selected?.identifier === base.identifier) {
+      data.detail = optimistic;
+      data.selected = optimistic;
+    }
     data.inlineBusy = true;
     data.inlineError = null;
     cx.notify();
@@ -500,7 +586,7 @@ export default class Plane extends WorkItemsPanel {
         const { item, warning } = await this.provider.save(data.project, base, fields);
         this.cache.remember(data.project, item, false);
         if (!data.search && !hasActiveFilters(data.filters)) Object.assign(data, this.cache.data.lists[data.project]);
-        else data.listStale = true;
+        else this.load(data, cx);
         if (data.selected?.identifier === base.identifier) {
           data.selected = item;
           data.detail = item;
@@ -508,6 +594,10 @@ export default class Plane extends WorkItemsPanel {
         }
         notify({ title: `Updated ${item.identifier}`, body: warning, level: warning ? "warning" : "success" });
       } catch (error) {
+        if (data.selected?.identifier === base.identifier) {
+          data.detail = previousDetail;
+          data.selected = previousSelected;
+        }
         data.inlineError = String(error);
       } finally {
         data.inlineBusy = false;
@@ -634,7 +724,12 @@ export default class Plane extends WorkItemsPanel {
   render(cx) {
     const t = theme(), id = this.id, data = this.sync();
     if (!data.view) data.view = defaultView(this.viewPrefs[this.prefsKey(data.space, data.project)]);
-    if (data.project && !data.attempted) this.load(data, cx);
+    if (data.project && !data.attempted) {
+      const viewed = this.visible() && window().active !== false ? data.space ?? "" : null;
+      const returning = viewed !== null && this.viewed !== undefined && viewed !== this.viewed;
+      if (returning) this.viewed = viewed;
+      this.load(data, cx, returning);
+    }
     const project = this.projects.find(p => p.identifier === data.project), picker = data.choosing || !data.project;
     const refreshing = picker ? this.projectsLoading : data.selected ? data.detailLoading : data.loading;
     const retry = (suffix, action) => toolbar(t).pt(0).child(button(`${id}-${suffix}`, "Retry", action, t));

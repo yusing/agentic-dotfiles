@@ -97,7 +97,7 @@ export class WorkItemsPanel extends View {
 
   loadFilters(data, cx) {
     const filtering = data.filtering;
-    if (filtering.loading) return;
+    if (filtering.loading) { filtering.reloadNeeded = true; return; }
     filtering.loading = true; filtering.error = null;
     cx.spawn(async cx => {
       try {
@@ -107,7 +107,14 @@ export class WorkItemsPanel extends View {
           choice.setOptions([choice.options[0], ...values.map(value => ({ value, label: value }))]);
         }
       } catch (error) { filtering.error = String(error); }
-      finally { filtering.loading = false; cx.notify(); }
+      finally {
+        filtering.loading = false;
+        if (filtering.reloadNeeded && data.filtering === filtering) {
+          filtering.reloadNeeded = false;
+          this.loadFilters(data, cx);
+        }
+        cx.notify();
+      }
     });
   }
 
@@ -149,7 +156,12 @@ export class WorkItemsPanel extends View {
   }
 
   load(data, cx, refresh = false) {
-    if (!data.project || data.loading) return;
+    if (!data.project) return;
+    if (data.loading) {
+      data.reloadNeeded = true;
+      data.reloadRefresh = Boolean(data.reloadRefresh || refresh);
+      return;
+    }
     data.loading = true; data.attempted = true; data.error = null;
     cx.spawn(async cx => {
       try {
@@ -160,22 +172,45 @@ export class WorkItemsPanel extends View {
         const result = await this.cache.list(data.project, data.limit, data.search, data.filters);
         data.items = result.items; data.matched = result.matched;
       } catch (error) { data.error = String(error); }
-      finally { data.loading = false; cx.notify(); }
+      finally {
+        data.loading = false;
+        if (data.reloadNeeded) {
+          const nextRefresh = Boolean(data.reloadRefresh);
+          data.reloadNeeded = false; data.reloadRefresh = false;
+          if (this.data === data || nextRefresh) this.load(data, cx, nextRefresh);
+        }
+        cx.notify();
+      }
     });
   }
 
   open(item, data, cx, refresh = false) {
-    if (data.detailLoading && data.selected?.identifier === item.identifier) return;
+    if (data.detailLoading && data.selected?.identifier === item.identifier) {
+      if (refresh) {
+        data.detailRefreshPending = true;
+        if (this.provider.refresh) data.listStale = true;
+      }
+      return;
+    }
     const selection = {}; data.selection = selection; data.selected = item;
     data.detail = this.cache.data.details[item.identifier] ?? null;
-    data.detailError = null; data.detailLoading = true;
+    data.detailError = null; data.detailLoading = true; data.detailRefreshPending = false;
     cx.spawn(async cx => {
       try {
         if (refresh && this.provider.refresh) { await this.provider.refresh(data.project); data.listStale = true; }
         const detail = await this.cache.get(item.identifier, item); if (data.selection === selection) data.detail = detail;
       }
       catch (error) { if (data.selection === selection) data.detailError = String(error); }
-      finally { if (data.selection === selection) data.detailLoading = false; cx.notify(); }
+      finally {
+        if (data.selection === selection) {
+          data.detailLoading = false;
+          if (data.detailRefreshPending && data.selected) {
+            data.detailRefreshPending = false;
+            this.open(data.selected, data, cx, true);
+          }
+        }
+        cx.notify();
+      }
     });
     this.loadComments(item, data, cx, selection); cx.notify();
   }
@@ -200,20 +235,28 @@ export class WorkItemsPanel extends View {
   }
 
   startForm(data, item, cx, defaults = {}) {
-    if (!this.provider.save || data.loading || data.detailLoading || data.form) return;
+    if (!this.provider.save || data.form || (item && data.detailLoading)) return;
     const choice = (name, label, value, options, extra = {}) => new Choice({ id: `${this.id}-${name}`, label, value, options, ...extra }, cx);
-    const options = values => values.map(value => ({ value, label: value }));
+    const catalog = data.catalog ?? this.catalogs?.get(data.project)?.data ?? null;
+    const formatOptions = (name, values, selected) => {
+      const all = [...new Set([...(values ?? []), ...selected])];
+      return all.map(value => this.formatFieldOption?.(name, value, catalog) ?? { value, label: value || (name === "state" ? "Default state" : value) });
+    };
     const initialState = item?.state ?? defaults.state ?? "";
     const initialPriority = item?.priority ?? defaults.priority ?? this.provider.defaultPriority;
     const initialLabels = item?.labels ?? defaults.labels ?? [];
     const initialParent = item?.parent ?? defaults.parent ?? "";
+    const cachedItems = this.cache.data.lists[data.project]?.items ?? data.items ?? [];
+    const initialParents = cachedItems.length ? [{ value: "", label: "No parent" }, ...cachedItems
+      .filter(row => row.identifier !== item?.identifier).slice(0, 100)
+      .map(row => ({ value: row.identifier, label: `${row.reference ?? row.identifier} · ${row.title}` }))] : [];
     const form = data.form = { base: item, inputs: {
       title: InputState.new({ value: item?.title ?? "" }), description: TextareaState.new({ value: item?.description ?? "" }),
     }, choices: {
-      state: choice("state", "State", initialState, options([initialState])),
-      priority: choice("priority", "Priority", initialPriority, options([initialPriority])),
-      labels: choice("labels", "Labels", initialLabels, options(initialLabels), { multiple: true }),
-      parent: choice("parent", "Parent work item", initialParent, [], { onSearch: (_query, cx) => {
+      state: choice("state", "State", initialState, formatOptions("state", catalog?.states, [initialState])),
+      priority: choice("priority", "Priority", initialPriority, formatOptions("priority", catalog?.priorities, [initialPriority])),
+      labels: choice("labels", "Labels", initialLabels, formatOptions("labels", catalog?.labels, initialLabels), { multiple: true }),
+      parent: choice("parent", "Parent work item", initialParent, initialParents, { onSearch: (_query, cx) => {
         form.parentRequest = null; form.parentDue = Date.now() + 300; form.choices.parent.setOptions([]); cx.notify();
       } }),
     } };
@@ -382,7 +425,12 @@ export class WorkItemsPanel extends View {
 
   render(cx) {
     const t = theme(), id = this.id, data = this.sync();
-    if (data.project && !data.attempted) this.load(data, cx);
+    if (data.project && !data.attempted) {
+      const viewed = this.visible() && window().active !== false ? data.space ?? "" : null;
+      const returning = viewed !== null && this.viewed !== undefined && viewed !== this.viewed;
+      if (returning) this.viewed = viewed;
+      this.load(data, cx, returning);
+    }
     const project = this.projects.find(p => p.identifier === data.project), picker = data.choosing || !data.project;
     const refreshing = picker ? this.projectsLoading : data.selected ? data.detailLoading : data.loading;
     const retry = (suffix, action) => toolbar(t).pt(0).child(button(`${id}-${suffix}`, "Retry", action, t));

@@ -84,13 +84,16 @@ titles case-insensitively within the selected project. A full Plane item identif
 or a numeric query selects that exact item, combined with any active filters.
 
 Plane loads a complete project snapshot once for broad title searches, filters
-and expanded display prefixes. Exact-ID searches go directly to the item while
-the snapshot is unavailable. Returning to the panel reloads the snapshot; successful edits
-invalidate it. Expanded item responses include status, labels and parent details;
-expanded comments include readable author names. Opening an item needs no catalog,
-parent or member lookup. Item addresses survive mod reloads in the existing cache,
-so fresh detail and comment requests can start independently before the project
-snapshot finishes loading.
+and display prefixes using unexpanded paged work-item reads in parallel with the
+project's state and label catalogs. Exact-ID searches go directly to the item
+while the snapshot is unavailable. Returning to the panel reloads the snapshot
+(queuing a reload if one is already in flight); successful edits update the
+cached snapshot in place and construct the returned item from the write response
+when catalogs and parent sequences are already known. Expanded item responses
+include status, labels and parent details; expanded comments include readable
+author names. Opening an item needs no catalog, parent or member lookup. Item
+addresses survive mod reloads in the existing cache, so fresh detail and comment
+requests can start independently before the project snapshot finishes loading.
 
 When scrolling grows the limit, `previous` supplies the cached prefix so a
 provider can fetch only new pages. Providers can ignore this optional optimization.
