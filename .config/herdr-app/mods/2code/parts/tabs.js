@@ -7,13 +7,12 @@
 // onto another, and a "+" after the last tab opens a new terminal directly.
 import { div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
-import { panes, run, theme, settings, openOverlay, shared, layout, window } from "herdr";
+import { spaces, panes, run, hc, theme, settings, openOverlay, shared, layout, window } from "herdr";
 import { fileIcon } from "../lib/fileIcons.js";
 import { editorOf, isDirty, baseName, pruneEditors } from "../lib/editor.js";
 import { t } from "../lib/i18n.js";
 import { readProjectConfig } from "../lib/config.js";
 import { repoOf, here } from "../lib/git.js";
-import { openTerminal } from "../lib/terminal.js";
 import { icon, dot, find, stop } from "../lib/ui.js";
 import { openDiffDialog } from "./changes.js";
 
@@ -45,10 +44,33 @@ export class Tabs {
 
   newTerminal(cx) {
     const { space, cwd, on } = here();
+    const spaceId = space?.id;
+    const before = new Set((spaces().find((s) => s.id === spaceId)?.tabs ?? []).map((t) => t.id));
+    run("tab.new", { ...(spaceId ? { space: spaceId } : {}), ...(cwd ? { folder: cwd } : {}) });
+    if (!cwd) return;
     cx.spawn(async (cx) => {
-      const repo = await repoOf(cwd, on);
-      const config = await readProjectConfig(repo?.main, on);
-      await openTerminal(cx, { space: space?.id, folder: cwd ?? undefined, commands: config.init_script });
+      let cancelled = false;
+      const configPromise = repoOf(cwd, on)
+        .then((repo) => readProjectConfig(repo?.main, on))
+        .then((config) => config?.init_script ?? [])
+        .catch(() => []);
+      const findCreated = (async () => {
+        for (let i = 0; i < 60 && !cancelled; i++) {
+          const tab = spaces().find((s) => s.id === spaceId)?.tabs.find((t) => !before.has(t.id));
+          const terminal = tab && panes().find((p) => p.tab === tab.id && p.terminal)?.terminal;
+          if (tab && terminal) return { tabId: tab.id, terminal };
+          await cx.sleep(100);
+        }
+        return null;
+      })();
+      const commands = await configPromise;
+      if (!commands.length) { cancelled = true; return; }
+      const created = await findCreated;
+      if (!created) return;
+      const stillOpen = spaces().find((s) => s.id === spaceId)?.tabs.some((t) => t.id === created.tabId)
+        && panes().some((p) => p.tab === created.tabId && p.terminal === created.terminal);
+      if (!stillOpen) return;
+      for (const line of commands) await hc(["send", created.terminal, line]);
     });
   }
 

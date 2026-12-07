@@ -72,17 +72,25 @@ const READ = ["--no-optional-locks", "-c", "core.fsmonitor=false"];
 // 2code's switch, up to 50 untracked text files count as added lines.
 export async function changeCounts(exec, readTextFile, root, on) {
   const head = await exec("git", [...READ, "rev-parse", "--verify", "HEAD"], { cwd: root, on });
-  const numstat = await exec("git", [...READ, "diff", ...(head.code === 0 ? ["HEAD"] : ["--cached"]), "--numstat"], { cwd: root, on });
+  const [numstat, untracked] = await Promise.all([
+    exec("git", [...READ, "diff", ...(head.code === 0 ? ["HEAD"] : ["--cached"]), "--numstat"], { cwd: root, on }),
+    exec("git", [...READ, "ls-files", "--others", "--exclude-standard", "-z"], { cwd: root, on }),
+  ]);
   if (numstat.code !== 0) throw new Error(numstat.stderr || "Cannot read changes");
   let add = 0, del = 0;
   for (const line of numstat.stdout.split("\n")) {
     const [added, deleted] = line.split("\t");
     add += Number(added) || 0; del += Number(deleted) || 0;
   }
-  const untracked = await exec("git", [...READ, "ls-files", "--others", "--exclude-standard", "-z"], { cwd: root, on });
-  if (untracked.code === 0) for (const path of untracked.stdout.split("\0").filter(Boolean).slice(0, 50)) {
-    const text = await readTextFile(`${root}/${path}`, { on }).catch(() => null);
-    if (text && !text.includes("\0")) add += text.split("\n").length - Number(text.endsWith("\n"));
+  if (untracked.code === 0) {
+    const paths = untracked.stdout.split("\0").filter(Boolean).slice(0, 50);
+    for (let index = 0; index < paths.length; index += 8) {
+      const texts = await Promise.all(paths.slice(index, index + 8).map(path =>
+        readTextFile(`${root}/${path}`, { on }).catch(() => null)));
+      for (const text of texts) {
+        if (text && !text.includes("\0")) add += text.split("\n").length - Number(text.endsWith("\n"));
+      }
+    }
   }
   return { add, del };
 }

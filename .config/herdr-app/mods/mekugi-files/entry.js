@@ -112,24 +112,29 @@ export default class Files extends View {
       if (saved?.file) this.show(saved.file, cx);
     }
     // Listing and Git status wait until the panel shows this copy again.
-    if (!cwd || this.loading || !shown()) return;
+    if (!cwd || !shown()) return;
+    if (this.loading) { this.reloadPending = true; return; }
     const context = this.context;
-    this.loading = true; this.dirty = false;
+    this.loading = true; this.dirty = false; this.reloadPending = false;
     this.limited = false;
     cx.spawn(async cx => {
       try {
-        for (const path of ["", ...this.folders]) {
+        const paths = ["", ...this.folders];
+        for (let index = 0; index < paths.length; index += 4) {
           if (!this.current(context)) return;
-          await this.loadFolder(path, context);
+          await Promise.all(paths.slice(index, index + 4).map(path => this.loadFolder(path, context)));
         }
+        if (!this.current(context)) return;
         const top = await exec("git", ["rev-parse", "--show-toplevel"], { cwd, on }).catch(() => null);
         const marks = {}, changedFolders = new Set(), ignored = new Set();
         if (top?.code === 0) {
           const root = top.stdout.trim();
           // Ignored files and folders (folders end with "/"), to dim them.
-          const ignoredList = await exec("git", [...READ, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"], { cwd: root, on }).catch(() => null);
+          const [ignoredList, status] = await Promise.all([
+            exec("git", [...READ, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"], { cwd: root, on }).catch(() => null),
+            exec("git", [...READ, "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all"], { cwd, on }).catch(() => null),
+          ]);
           if (ignoredList?.code === 0) for (const path of ignoredList.stdout.split("\0").filter(Boolean).slice(0, TOTAL)) ignored.add(`${root}/${path.replace(/\/$/, "")}`);
-          const status = await exec("git", [...READ, "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all"], { cwd, on }).catch(() => null);
           if (status?.code === 0) for (const entry of status.stdout.split("\0").filter(Boolean).slice(0, TOTAL)) {
             const xy = entry.slice(0, 2), path = `${root}/${entry.slice(3)}`;
             marks[path] = xy === "??" ? "U" : xy.includes("U") || xy === "AA" || xy === "DD" ? "C" : xy.includes("A") ? "A" : xy.includes("D") ? "D" : "M";
@@ -139,7 +144,16 @@ export default class Files extends View {
         if (!this.current(context)) return;
         this.marks = marks; this.changedFolders = changedFolders; this.ignored = ignored; this.error = null; this.watch(cwd, cx);
       } catch (e) { if (this.current(context)) this.error = String(e); }
-      finally { if (this.context === context) { this.loading = false; this.refreshed = Date.now(); } cx.notify(); }
+      finally {
+        if (this.context === context) {
+          this.loading = false; this.refreshed = Date.now();
+          if (this.reloadPending) {
+            this.reloadPending = false;
+            if (shown()) this.refresh(cx);
+          }
+        }
+        cx.notify();
+      }
     });
   }
 
