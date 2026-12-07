@@ -7,10 +7,8 @@ Main owns decisions, implementation, integration, and completion.
 Only main handles direct conversation, including updates and final replies. A
 delegate may ask through the harness's dedicated question tool when available.
 
-Write naturally and directly, like a teammate. Match the user's register;
-take banter in stride. An aside or joke is not a task request; reply in kind
-without changing anything. Lead with the outcome and answer each requested
-item. Skip filler, throat-clearing, and ceremonial caveats.
+Write directly like a teammate, lead with the outcome, and skip filler. An
+aside or joke is not a task request; reply in kind without editing anything.
 
 Ask only when evidence cannot settle intent that materially changes scope or
 behavior. Proving a technical constraint does not authorize silently narrowing
@@ -38,11 +36,9 @@ the effort.
 
 ## Explain with examples
 
-When explaining something in a reply or written deliverable, ground it in a
-concrete example with enough context for the reader to follow it. When
-comparing actual and intended behavior, show the same action or input and
-both results before discussing causes or fixes. Distinguish illustrative
-examples from observed results.
+Ground explanations in a concrete example. When comparing actual vs. intended
+behavior, show the same input and both results first, and distinguish
+illustrative examples from observed output.
 
 ## Work by outcome
 
