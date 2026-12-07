@@ -15683,7 +15683,7 @@ var require_HTMLParser = __commonJS(function(exports, module) {
 // .config/herdr-app/mods/plane/entry.js
 import { div as div7 } from "gpui-kit";
 import { h_flex as h_flex7, v_flex as v_flex6, Input as Input4, Popup as Popup3, TextareaState as TextareaState2 } from "gpui-base";
-import { theme as theme2, notify as notify2 } from "herdr";
+import { theme as theme2, notify as notify2, window as window4 } from "herdr";
 
 // .config/herdr-app/lib/work-items/panel.js
 import { View, div as div3 } from "gpui-kit";
@@ -16189,8 +16189,10 @@ class WorkItemsPanel extends View {
   }
   loadFilters(data, cx) {
     const filtering = data.filtering;
-    if (filtering.loading)
+    if (filtering.loading) {
+      filtering.reloadNeeded = true;
       return;
+    }
     filtering.loading = true;
     filtering.error = null;
     cx.spawn(async (cx) => {
@@ -16204,6 +16206,10 @@ class WorkItemsPanel extends View {
         filtering.error = String(error);
       } finally {
         filtering.loading = false;
+        if (filtering.reloadNeeded && data.filtering === filtering) {
+          filtering.reloadNeeded = false;
+          this.loadFilters(data, cx);
+        }
         cx.notify();
       }
     });
@@ -16254,8 +16260,13 @@ class WorkItemsPanel extends View {
     cx.notify();
   }
   load(data, cx, refresh = false) {
-    if (!data.project || data.loading)
+    if (!data.project)
       return;
+    if (data.loading) {
+      data.reloadNeeded = true;
+      data.reloadRefresh = Boolean(data.reloadRefresh || refresh);
+      return;
+    }
     data.loading = true;
     data.attempted = true;
     data.error = null;
@@ -16273,19 +16284,33 @@ class WorkItemsPanel extends View {
         data.error = String(error);
       } finally {
         data.loading = false;
+        if (data.reloadNeeded) {
+          const nextRefresh = Boolean(data.reloadRefresh);
+          data.reloadNeeded = false;
+          data.reloadRefresh = false;
+          if (this.data === data || nextRefresh)
+            this.load(data, cx, nextRefresh);
+        }
         cx.notify();
       }
     });
   }
   open(item, data, cx, refresh = false) {
-    if (data.detailLoading && data.selected?.identifier === item.identifier)
+    if (data.detailLoading && data.selected?.identifier === item.identifier) {
+      if (refresh) {
+        data.detailRefreshPending = true;
+        if (this.provider.refresh)
+          data.listStale = true;
+      }
       return;
+    }
     const selection = {};
     data.selection = selection;
     data.selected = item;
     data.detail = this.cache.data.details[item.identifier] ?? null;
     data.detailError = null;
     data.detailLoading = true;
+    data.detailRefreshPending = false;
     cx.spawn(async (cx) => {
       try {
         if (refresh && this.provider.refresh) {
@@ -16299,8 +16324,13 @@ class WorkItemsPanel extends View {
         if (data.selection === selection)
           data.detailError = String(error);
       } finally {
-        if (data.selection === selection)
+        if (data.selection === selection) {
           data.detailLoading = false;
+          if (data.detailRefreshPending && data.selected) {
+            data.detailRefreshPending = false;
+            this.open(data.selected, data, cx, true);
+          }
+        }
         cx.notify();
       }
     });
@@ -16340,22 +16370,28 @@ class WorkItemsPanel extends View {
     cx.notify();
   }
   startForm(data, item, cx, defaults = {}) {
-    if (!this.provider.save || data.loading || data.detailLoading || data.form)
+    if (!this.provider.save || data.form || item && data.detailLoading)
       return;
     const choice = (name, label, value, options, extra = {}) => new Choice({ id: `${this.id}-${name}`, label, value, options, ...extra }, cx);
-    const options = (values) => values.map((value) => ({ value, label: value }));
+    const catalog = data.catalog ?? this.catalogs?.get(data.project)?.data ?? null;
+    const formatOptions = (name, values, selected) => {
+      const all = [...new Set([...values ?? [], ...selected])];
+      return all.map((value) => this.formatFieldOption?.(name, value, catalog) ?? { value, label: value || (name === "state" ? "Default state" : value) });
+    };
     const initialState = item?.state ?? defaults.state ?? "";
     const initialPriority = item?.priority ?? defaults.priority ?? this.provider.defaultPriority;
     const initialLabels = item?.labels ?? defaults.labels ?? [];
     const initialParent = item?.parent ?? defaults.parent ?? "";
+    const cachedItems = this.cache.data.lists[data.project]?.items ?? data.items ?? [];
+    const initialParents = cachedItems.length ? [{ value: "", label: "No parent" }, ...cachedItems.filter((row) => row.identifier !== item?.identifier).slice(0, 100).map((row) => ({ value: row.identifier, label: `${row.reference ?? row.identifier} · ${row.title}` }))] : [];
     const form = data.form = { base: item, inputs: {
       title: InputState2.new({ value: item?.title ?? "" }),
       description: TextareaState.new({ value: item?.description ?? "" })
     }, choices: {
-      state: choice("state", "State", initialState, options([initialState])),
-      priority: choice("priority", "Priority", initialPriority, options([initialPriority])),
-      labels: choice("labels", "Labels", initialLabels, options(initialLabels), { multiple: true }),
-      parent: choice("parent", "Parent work item", initialParent, [], { onSearch: (_query, cx) => {
+      state: choice("state", "State", initialState, formatOptions("state", catalog?.states, [initialState])),
+      priority: choice("priority", "Priority", initialPriority, formatOptions("priority", catalog?.priorities, [initialPriority])),
+      labels: choice("labels", "Labels", initialLabels, formatOptions("labels", catalog?.labels, initialLabels), { multiple: true }),
+      parent: choice("parent", "Parent work item", initialParent, initialParents, { onSearch: (_query, cx) => {
         form.parentRequest = null;
         form.parentDue = Date.now() + 300;
         form.choices.parent.setOptions([]);
@@ -16532,8 +16568,13 @@ class WorkItemsPanel extends View {
   }
   render(cx) {
     const t = theme(), id = this.id, data = this.sync();
-    if (data.project && !data.attempted)
-      this.load(data, cx);
+    if (data.project && !data.attempted) {
+      const viewed = this.visible() && window2().active !== false ? data.space ?? "" : null;
+      const returning = viewed !== null && this.viewed !== undefined && viewed !== this.viewed;
+      if (returning)
+        this.viewed = viewed;
+      this.load(data, cx, returning);
+    }
     const project = this.projects.find((p) => p.identifier === data.project), picker = data.choosing || !data.project;
     const refreshing = picker ? this.projectsLoading : data.selected ? data.detailLoading : data.loading;
     const retry = (suffix, action) => toolbar(t).pt(0).child(button(`${id}-${suffix}`, "Retry", action, t));
@@ -26963,17 +27004,6 @@ var markdown = new J({
 function toHtml(source) {
   return markdown.parse(source, { async: false });
 }
-function editorWarnings(html) {
-  const vulnerable = (node) => {
-    if (element(node) && node.tagName === "pre" && /\n[\t ]*\n/.test(textContent(node).replace(/\r\n?/g, `
-`)))
-      return true;
-    return "childNodes" in node && node.childNodes.some(vulnerable);
-  };
-  return vulnerable(parseFragment(html)) ? [
-    "Plane's editor may split code blocks containing blank lines on load/save. Content is preserved; verify an editor save/reopen cycle. Remove blank separators only when cosmetic."
-  ] : [];
-}
 function markdownFragment(html) {
   const protectedContent = [];
   const protect = (content, block = false) => {
@@ -27182,12 +27212,6 @@ function uuid(value) {
     throw new Error("Expected an item or asset UUID");
   return value;
 }
-function oneNamed(rows, name, kind) {
-  const matches = rows.filter((row) => row.id === name || row.name === name || row.identifier === name);
-  if (matches.length !== 1)
-    throw new Error(`${kind} ${JSON.stringify(name)}: expected one match, found ${matches.length}`);
-  return matches[0];
-}
 function priority(value) {
   if (!["urgent", "high", "medium", "low", "none"].includes(value))
     throw new Error("Priority must be urgent, high, medium, low, or none");
@@ -27216,182 +27240,12 @@ function validateWorkItemOptions(command, values) {
     throw new Error("Use --labels or --label/--add-label/--remove-label, not both");
   }
 }
-function createPlaneOperations(client, positionals, values, bodyActivity) {
-  const option = (name) => typeof values[name] === "string" ? values[name] : undefined;
-  let projectCache;
-  const projects = () => projectCache ??= client.all("projects/");
-  const project = async (name) => oneNamed(await projects(), name, "Project");
-  const getItem = async (identifier) => {
-    if (uuidPattern.test(identifier) || !/^.+-\d+$/.test(identifier)) {
-      throw new Error("Expected an item identifier such as MEKUGI-123, not the UUID in an id field");
-    }
-    return validItem(await client.request("GET", `work-items/${encodeURIComponent(identifier)}/`));
-  };
-  const catalog = (pid, kind) => client.all(`projects/${uuid(pid)}/${kind}/`);
-  const receipt = (item, identifier, changed) => ({
-    identifier,
-    title: item.name,
-    updated_at: item.updated_at,
-    ...changed ? { changed } : {}
-  });
-  const parentIdentifier = async (item, identifier, known = new Map) => {
-    if (!item.parent)
-      return null;
-    if (!known.has(item.parent)) {
-      const parent = validItem(await client.request("GET", itemPath({ project: item.project, id: item.parent })));
-      known.set(item.parent, identifier.replace(/\d+$/, String(parent.sequence_id)));
-    }
-    return known.get(item.parent);
-  };
-  const parentId = async (value, pid, self) => {
-    if (value === "none")
-      return null;
-    const parent = await getItem(value);
-    if (parent.project !== pid)
-      throw new Error("Parent must belong to the same project");
-    if (parent.id === self)
-      throw new Error("An item cannot be its own parent");
-    return parent.id;
-  };
-  const fields = async (pid, item) => {
-    const body = {};
-    if (option("title") !== undefined)
-      body.name = option("title");
-    if (option("priority") !== undefined)
-      body.priority = option("priority");
-    if (option("state") !== undefined)
-      body.state = oneNamed(await catalog(pid, "states"), option("state"), "State").id;
-    if (option("parent") !== undefined)
-      body.parent = await parentId(option("parent"), pid, item?.id);
-    if (["labels", "label", "add-label", "remove-label"].some((name) => values[name] !== undefined)) {
-      const labels = await catalog(pid, "labels");
-      const ids = (value) => value === "" ? [] : value.split(",").map((name) => oneNamed(labels, name.trim(), "Label").id);
-      const base = Array.isArray(values.labels) ? values.labels.map((name) => oneNamed(labels, name, "Label").id) : option("labels") !== undefined ? ids(option("labels")) : item?.labels ?? [];
-      const removed = new Set(ids(option("remove-label") ?? ""));
-      const single = option("label") === undefined ? [] : [oneNamed(labels, option("label"), "Label").id];
-      body.labels = [...new Set([...base, ...single, ...ids(option("add-label") ?? "")])].filter((id) => !removed.has(id));
-    }
-    return body;
-  };
-  const bodyVerification = (html) => {
-    const warnings = editorWarnings(html);
-    return { verified: true, verification_scope: "server-readback", ...warnings.length ? { warnings } : {} };
-  };
-  const saveBody = async (item, html, updates = {}) => {
-    if (option("expect-updated") !== undefined && option("expect-updated") !== item.updated_at)
-      throw new Error("Revision conflict. This item changed on the server; read it again and reconcile the edit.");
-    const changed = html !== (item.description_html ?? "");
-    if (!changed && !Object.keys(updates).length)
-      return { ...receipt(item, positionals[0], []), ...bodyVerification(html) };
-    const current = await client.request("GET", `${itemPath(item)}?fields=updated_at`);
-    if (current.updated_at !== item.updated_at)
-      throw new Error("Revision conflict. This item changed on the server; read it again and reconcile the edit.");
-    const saved = validItem(await client.request("PATCH", itemPath(item), { ...updates, ...changed ? { description_html: html } : {} }));
-    const canonical = typeof saved.description_html === "string" ? saved.description_html : (await client.request("GET", itemPath(item))).description_html ?? "";
-    if (!equivalentHtml(html, canonical))
-      throw new Error(`Item ${positionals[0]} was written but description verification failed. Inspect it before retrying.`);
-    if (changed && bodyActivity) {
-      try {
-        await bodyActivity(item, item.description_html ?? "", canonical);
-      } catch (error) {
-        throw new Error(`Item ${positionals[0]} body was saved, but its signed activity failed. Inspect activities before retrying; do not repeat the body edit. ${error instanceof Error ? error.message : "Unknown error"}`);
-      }
-    }
-    return { ...receipt(saved, positionals[0], [...Object.keys(updates), ...changed ? ["description"] : []]), ...bodyVerification(html) };
-  };
-  async function run(command, inputText) {
-    if (command === "projects")
-      return { metadata: { projects: (await projects()).map(({ name, identifier }) => ({ name, identifier })) } };
-    if (command === "states" || command === "labels") {
-      const rows = await catalog((await project(positionals[0])).id, command);
-      return { metadata: { [command]: rows.map(({ id, name }) => ({ id, name })) } };
-    }
-    if (command === "create" || command === "list") {
-      const selected = await project(positionals[0]);
-      const path = `projects/${selected.id}/work-items/`;
-      if (command === "create") {
-        const body = await fields(selected.id);
-        if (inputText !== undefined)
-          body.description_html = toHtml(inputText);
-        const saved = validItem(await client.request("POST", path, body));
-        if (typeof body.description_html === "string" && !equivalentHtml(body.description_html, saved.description_html ?? "")) {
-          throw new Error(`Created ${selected.identifier}-${saved.sequence_id}, but body verification failed. Inspect before retrying.`);
-        }
-        return { metadata: {
-          ...receipt(saved, `${selected.identifier}-${saved.sequence_id}`),
-          ...typeof body.description_html === "string" ? bodyVerification(body.description_html) : {}
-        } };
-      }
-      const [states, labels, rows, parent] = await Promise.all([
-        catalog(selected.id, "states"),
-        catalog(selected.id, "labels"),
-        client.all(`${path}?fields=id,project,sequence_id,name,updated_at,state,labels,priority,parent`),
-        option("parent") === undefined ? undefined : parentId(option("parent"), selected.id)
-      ]);
-      const state = option("state") === undefined ? undefined : oneNamed(states, option("state"), "State").id;
-      const label = option("label") === undefined ? undefined : oneNamed(labels, option("label"), "Label").id;
-      const matches = rows.filter((row) => (state === undefined || row.state === state) && (label === undefined || row.labels.includes(label)) && (parent === undefined || row.parent === parent) && (option("priority") === undefined || row.priority === option("priority")) && (option("search") === undefined || row.name.toLowerCase().includes(option("search").toLowerCase())));
-      const known = new Map(rows.map((row) => [row.id, `${selected.identifier}-${row.sequence_id}`]));
-      const items = [];
-      for (const row of matches.slice(0, Number(option("limit") ?? 50))) {
-        const identifier = known.get(row.id);
-        items.push({
-          identifier,
-          title: row.name,
-          state: states.find((state) => state.id === row.state)?.name ?? row.state,
-          labels: row.labels.map((id) => labels.find((label) => label.id === id)?.name ?? id),
-          priority: row.priority,
-          parent: await parentIdentifier(row, identifier, known)
-        });
-      }
-      return { metadata: { matched: matches.length, shown: items.length, items } };
-    }
-    if (!["get", "update", "comments", "delete"].includes(command))
-      return;
-    const item = await getItem(positionals[0]);
-    const path = itemPath(item);
-    if ((command === "update" || command === "delete") && option("expect-updated") !== undefined && option("expect-updated") !== item.updated_at) {
-      throw new Error("Revision conflict. This item changed on the server; read it again and reconcile the edit.");
-    }
-    if (command === "get") {
-      const [states, labels, parent] = await Promise.all([
-        catalog(item.project, "states"),
-        catalog(item.project, "labels"),
-        parentIdentifier(item, positionals[0])
-      ]);
-      return {
-        metadata: {
-          ...receipt(item, positionals[0]),
-          state: states.find((state) => state.id === item.state)?.name ?? item.state,
-          labels: item.labels.map((id) => labels.find((label) => label.id === id)?.name ?? id),
-          priority: item.priority,
-          parent
-        },
-        markdown: toMarkdown(item.description_html ?? "")
-      };
-    }
-    if (command === "update") {
-      const body = await fields(item.project, item);
-      if (inputText !== undefined)
-        return { metadata: await saveBody(item, toHtml(inputText), body) };
-      if (!Object.keys(body).length)
-        throw new Error("update requires at least one field option");
-      const saved = validItem(await client.request("PATCH", path, body));
-      return { metadata: receipt(saved, positionals[0], Object.keys(body)) };
-    }
-    if (command === "comments") {
-      const rows = await client.all(`${path}comments/`);
-      return { comments: rows.map((row) => ({ id: row.id, created_at: row.created_at, actor: row.actor, body: toMarkdown(row.comment_html) })) };
-    }
-    await client.request("DELETE", path);
-    return { metadata: { item: positionals[0], deleted: true } };
-  }
-  return { run, getItem, saveBody, bodyVerification };
-}
 
 // .config/herdr-app/mods/plane/provider.js
 var GROUP_ORDER = { backlog: 0, unstarted: 1, started: 2, completed: 3, cancelled: 4 };
 var STATE_GROUPS = ["backlog", "unstarted", "started", "completed", "cancelled"];
+var SNAPSHOT_PAGE_SIZE = 1000;
+var REVISION_CONFLICT = "Revision conflict. This item changed on the server; read it again and reconcile the edit.";
 function matchesClause(actual, clause) {
   if (!clause)
     return true;
@@ -27401,6 +27255,20 @@ function matchesClause(actual, clause) {
     return true;
   const hit = Array.isArray(actual) ? actual.some((v) => values.includes(v)) : values.includes(actual);
   return op === "is_not" ? !hit : hit;
+}
+function oneNamed(rows, name, kind) {
+  const matches = rows.filter((row) => row.id === name || row.name === name || row.identifier === name);
+  if (matches.length !== 1)
+    throw new Error(`${kind} ${JSON.stringify(name)}: expected one match, found ${matches.length}`);
+  return matches[0];
+}
+function catalogLookup(fields) {
+  if (!fields)
+    return null;
+  return {
+    statesById: new Map((fields.states ?? []).map((state) => [state.id, state])),
+    labelsById: new Map((fields.labels ?? []).map((label) => [label.id, label]))
+  };
 }
 
 class HerdrPlaneNetwork extends PlaneNetwork {
@@ -27412,6 +27280,7 @@ class HerdrPlaneNetwork extends PlaneNetwork {
     this.reads = new Map;
     this.items = new Map;
     this.opening = new Map;
+    this.seqById = new Map;
   }
   async request(method, path, body) {
     const url = this.url(path), label = `${method} ${path.split("?")[0]}`;
@@ -27449,6 +27318,30 @@ class HerdrPlaneNetwork extends PlaneNetwork {
           throw error;
         throw new ClientError(`${label}: request failed${uncertain}.`);
       }
+    }
+  }
+  async allPaged(path, perPage = 100) {
+    const baseHref = this.url("projects/").href.replace(/projects\/$/, "");
+    const url = this.url(path);
+    url.searchParams.set("per_page", String(perPage));
+    url.searchParams.delete("cursor");
+    const results = [];
+    const cursors = new Set;
+    for (;; ) {
+      const page = await this.request("GET", url.href.slice(baseHref.length));
+      if (Array.isArray(page))
+        return [...results, ...page];
+      if (!page || typeof page !== "object" || !Array.isArray(page.results) || typeof page.next_page_results !== "boolean") {
+        throw new ClientError("GET collection: invalid pagination response.");
+      }
+      results.push(...page.results);
+      if (!page.next_page_results)
+        return results;
+      if (typeof page.next_cursor !== "string" || !page.next_cursor.trim() || cursors.has(page.next_cursor)) {
+        throw new ClientError("GET collection: invalid or repeated pagination cursor.");
+      }
+      cursors.add(page.next_cursor);
+      url.searchParams.set("cursor", page.next_cursor);
     }
   }
 }
@@ -27490,13 +27383,6 @@ function createProvider(sleep) {
         pending = undefined;
     }
   }
-  async function query(command, positionals, options = {}, body) {
-    validateWorkItemOptions(command, options);
-    const result = await createPlaneOperations(await client(), positionals, options).run(command, body);
-    if ("comments" in result)
-      return result.comments.map((comment) => ({ ...comment, author: comment.actor }));
-    return result.markdown === undefined ? result.metadata : { ...result.metadata, description: result.markdown };
-  }
   function readOnce(connection, key, read) {
     if (!connection.reads.has(key)) {
       const entry = {};
@@ -27518,6 +27404,16 @@ function createProvider(sleep) {
       return { states, labels };
     });
   }
+  async function resolveCatalogRows(connection, projectId, kind, names) {
+    let fields = await catalogs(connection, projectId);
+    const rows = () => kind === "states" ? fields.states : fields.labels;
+    const missing = names.some((name) => !rows().some((row) => row.id === name || row.name === name));
+    if (missing) {
+      connection.reads.delete(`fields:${projectId}`);
+      fields = await catalogs(connection, projectId);
+    }
+    return { fields, rows: rows() };
+  }
   async function projectFor(connection, identifier) {
     const projects = await readOnce(connection, "projects", () => connection.all("projects/"));
     const project = projects.find((project) => project.identifier === identifier);
@@ -27527,6 +27423,8 @@ function createProvider(sleep) {
   }
   function remember(connection, item, identifier) {
     connection.items.set(identifier, { id: item.id, project: item.project });
+    if (Number.isInteger(item.sequence_id))
+      connection.seqById.set(item.id, item.sequence_id);
     return item;
   }
   function knownAddress(connection, identifier, context) {
@@ -27544,34 +27442,155 @@ function createProvider(sleep) {
     connection.opening.set(identifier, pending);
     return pending;
   }
-  function summary(connection, item, identifier) {
+  function resolveParentIdentifier(connection, item, identifier, idToSeq = null) {
+    if (!item.parent)
+      return null;
+    if (typeof item.parent === "object" && uuidPattern.test(item.parent.id) && Number.isInteger(item.parent.sequence_id)) {
+      connection.seqById.set(item.parent.id, item.parent.sequence_id);
+      return identifier.replace(/\d+$/, String(item.parent.sequence_id));
+    }
+    if (typeof item.parent === "string" && uuidPattern.test(item.parent)) {
+      const sequence = idToSeq?.get(item.parent) ?? connection.seqById.get(item.parent);
+      if (Number.isInteger(sequence))
+        return identifier.replace(/\d+$/, String(sequence));
+    }
+    return null;
+  }
+  function summaryComplete(connection, item, lookup = null, idToSeq = null) {
+    if (!Number.isInteger(item.sequence_id))
+      return false;
+    if (item.state && typeof item.state === "string" && !lookup?.statesById?.has(item.state))
+      return false;
     const labels = Array.isArray(item.labels) ? item.labels : [];
+    for (const label of labels) {
+      if (typeof label === "string" && !lookup?.labelsById?.has(label))
+        return false;
+    }
+    if (item.parent && typeof item.parent === "string") {
+      if (!uuidPattern.test(item.parent))
+        return false;
+      const sequence = idToSeq?.get(item.parent) ?? connection.seqById.get(item.parent);
+      if (!Number.isInteger(sequence))
+        return false;
+    }
+    return true;
+  }
+  function summary(connection, item, identifier, lookup = null, idToSeq = null) {
+    const stateObj = item.state && typeof item.state === "object" ? item.state : typeof item.state === "string" ? lookup?.statesById?.get(item.state) ?? null : null;
+    const rawLabels = Array.isArray(item.labels) ? item.labels : [];
+    const resolvedLabels = rawLabels.map((label) => label && typeof label === "object" ? label : typeof label === "string" ? lookup?.labelsById?.get(label) ?? null : null).filter(Boolean);
     return {
       identifier,
       title: item.name,
       sequence_id: item.sequence_id,
       created_at: item.created_at ?? null,
       updated_at: item.updated_at,
-      state: item.state?.name ?? null,
-      state_group: item.state?.group ?? null,
-      state_color: item.state?.color ?? null,
-      labels: labels.map((label) => label.name),
-      label_details: labels.map((label) => ({ name: label.name, color: label.color ?? null })),
+      state: stateObj?.name ?? null,
+      state_group: stateObj?.group ?? null,
+      state_color: stateObj?.color ?? null,
+      labels: resolvedLabels.map((label) => label.name),
+      label_details: resolvedLabels.map((label) => ({ name: label.name, color: label.color ?? null })),
       priority: item.priority,
-      parent: uuidPattern.test(item.parent?.id) && Number.isInteger(item.parent.sequence_id) ? identifier.replace(/\d+$/, String(item.parent.sequence_id)) : null,
+      parent: resolveParentIdentifier(connection, item, identifier, idToSeq),
       web_url: `${connection.webBase}browse/${encodeURIComponent(identifier)}/`,
       address: { source: connection.url("projects/").href, id: item.id, project: item.project }
     };
   }
+  function patchSnapshot(connection, project, item, created) {
+    const key = `list:${project}`;
+    const entry = connection.reads.get(key);
+    if (!entry)
+      return;
+    if (!Array.isArray(entry.value)) {
+      connection.reads.delete(key);
+      return;
+    }
+    const { description: _description, ...row } = item;
+    const index = entry.value.findIndex((existing) => existing.identifier === row.identifier);
+    if (index >= 0)
+      entry.value[index] = row;
+    else if (created)
+      entry.value.unshift(row);
+    entry.promise = Promise.resolve(entry.value);
+  }
+  function removeFromSnapshot(connection, project, identifier) {
+    const key = `list:${project}`;
+    const entry = connection.reads.get(key);
+    if (!entry)
+      return;
+    if (!Array.isArray(entry.value)) {
+      connection.reads.delete(key);
+      return;
+    }
+    entry.value = entry.value.filter((existing) => existing.identifier !== identifier);
+    entry.promise = Promise.resolve(entry.value);
+  }
   async function snapshot(connection, identifier) {
     return readOnce(connection, `list:${identifier}`, async () => {
       const project = await projectFor(connection, identifier);
-      const rows = await connection.all(`projects/${project.id}/work-items/?fields=id,project,sequence_id,name,created_at,updated_at,state,labels,priority,parent&expand=state,labels,parent`);
+      const [rows, fields] = await Promise.all([
+        connection.allPaged(`projects/${project.id}/work-items/?fields=id,project,sequence_id,name,created_at,updated_at,state,labels,priority,parent`, SNAPSHOT_PAGE_SIZE),
+        catalogs(connection, project.id)
+      ]);
+      const lookup = catalogLookup(fields);
+      const idToSeq = new Map(rows.map((row) => [row.id, row.sequence_id]));
       return rows.map((row) => {
         const name = `${identifier}-${row.sequence_id}`;
-        return summary(connection, remember(connection, validItem(row), name), name);
+        return summary(connection, remember(connection, validItem(row), name), name, lookup, idToSeq);
       });
     });
+  }
+  async function resolveParentId(connection, value, projectId, selfId) {
+    if (value === "none")
+      return null;
+    if (uuidPattern.test(value) || !/^.+-\d+$/.test(value)) {
+      throw new Error("Expected an item identifier such as MEKUGI-123, not the UUID in an id field");
+    }
+    const known = connection.items.get(value);
+    if (known) {
+      if (known.project !== projectId)
+        throw new Error("Parent must belong to the same project");
+      if (known.id === selfId)
+        throw new Error("An item cannot be its own parent");
+      return known.id;
+    }
+    const parent = validItem(await connection.request("GET", `work-items/${encodeURIComponent(value)}/`));
+    remember(connection, parent, value);
+    if (parent.project !== projectId)
+      throw new Error("Parent must belong to the same project");
+    if (parent.id === selfId)
+      throw new Error("An item cannot be its own parent");
+    return parent.id;
+  }
+  async function buildFieldBody(connection, projectId, options, selfId) {
+    const patch = {};
+    if (options.title !== undefined)
+      patch.name = options.title;
+    if (options.priority !== undefined)
+      patch.priority = options.priority;
+    const tasks = [];
+    let resolvedFields = connection.reads.get(`fields:${projectId}`)?.value ?? null;
+    if (options.state !== undefined) {
+      tasks.push(resolveCatalogRows(connection, projectId, "states", [options.state]).then(({ fields, rows }) => {
+        resolvedFields = fields;
+        patch.state = oneNamed(rows, options.state, "State").id;
+      }));
+    }
+    if (options.labels !== undefined) {
+      const labelNames = Array.isArray(options.labels) ? options.labels : [];
+      tasks.push(resolveCatalogRows(connection, projectId, "labels", labelNames).then(({ fields, rows }) => {
+        resolvedFields = fields;
+        patch.labels = [...new Set(labelNames.map((name) => oneNamed(rows, name, "Label").id))];
+      }));
+    }
+    if (options.parent !== undefined) {
+      tasks.push(resolveParentId(connection, options.parent, projectId, selfId).then((id) => {
+        patch.parent = id;
+      }));
+    }
+    if (tasks.length)
+      await Promise.all(tasks);
+    return { patch, fields: resolvedFields ?? connection.reads.get(`fields:${projectId}`)?.value ?? null };
   }
   const provider = {
     id: "plane",
@@ -27659,8 +27678,10 @@ function createProvider(sleep) {
     async refresh(project) {
       const connection = await client();
       connection.reads.delete(`list:${project}`);
-      const selected = await projectFor(connection, project);
-      connection.reads.delete(`fields:${selected.id}`);
+      const projects = connection.reads.get("projects")?.value;
+      const selected = Array.isArray(projects) ? projects.find((entry) => entry.identifier === project) : null;
+      if (selected)
+        connection.reads.delete(`fields:${selected.id}`);
     },
     async save(project, base, fields) {
       const options = {};
@@ -27675,23 +27696,113 @@ function createProvider(sleep) {
       const body = !base || fields.description !== base.description ? fields.description : undefined;
       if (base && !Object.keys(options).length && body === undefined)
         return { item: base };
-      if (base)
-        options["expect-updated"] = base.updated_at;
-      const receipt = await query(base ? "update" : "create", [base ? base.identifier : project], options, body);
-      (await client()).reads.delete(`list:${project}`);
+      validateWorkItemOptions(base ? "update" : "create", options);
+      const connection = await client();
+      let saved, identifier, catalogFields, canonicalDescription;
+      if (!base) {
+        const selected = await projectFor(connection, project);
+        const built = await buildFieldBody(connection, selected.id, options, undefined);
+        catalogFields = built.fields;
+        const payload = { ...built.patch };
+        if (body !== undefined)
+          payload.description_html = toHtml(body);
+        saved = validItem(await connection.request("POST", `projects/${selected.id}/work-items/`, payload));
+        if (typeof payload.description_html === "string" && !equivalentHtml(payload.description_html, saved.description_html ?? "")) {
+          throw new Error(`Created ${selected.identifier}-${saved.sequence_id}, but body verification failed. Inspect before retrying.`);
+        }
+        identifier = `${selected.identifier}-${saved.sequence_id}`;
+        canonicalDescription = typeof saved.description_html === "string" ? toMarkdown(saved.description_html) : body ?? "";
+      } else {
+        identifier = base.identifier;
+        const known = knownAddress(connection, identifier, base);
+        let target = known;
+        let currentUpdatedAt, currentDescriptionHtml;
+        let built;
+        if (known && body === undefined) {
+          const [rev, resolved] = await Promise.all([
+            connection.request("GET", `${itemPath(known)}?fields=updated_at`),
+            buildFieldBody(connection, known.project, options, known.id)
+          ]);
+          currentUpdatedAt = rev?.updated_at;
+          built = resolved;
+        } else {
+          const [currentItem, resolved] = known ? await Promise.all([
+            connection.request("GET", `work-items/${encodeURIComponent(identifier)}/`).then(validItem),
+            buildFieldBody(connection, known.project, options, known.id)
+          ]) : [validItem(await connection.request("GET", `work-items/${encodeURIComponent(identifier)}/`)), null];
+          remember(connection, currentItem, identifier);
+          target = { id: currentItem.id, project: currentItem.project };
+          currentUpdatedAt = currentItem.updated_at;
+          currentDescriptionHtml = currentItem.description_html ?? "";
+          if (resolved) {
+            built = resolved;
+          } else {
+            built = await buildFieldBody(connection, target.project, options, target.id);
+            if (Object.keys(options).length) {
+              const rev = await connection.request("GET", `${itemPath(target)}?fields=updated_at`);
+              currentUpdatedAt = rev?.updated_at;
+            }
+          }
+        }
+        if (base.updated_at !== undefined && currentUpdatedAt !== base.updated_at)
+          throw new Error(REVISION_CONFLICT);
+        catalogFields = built.fields;
+        const payload = { ...built.patch };
+        let html;
+        if (body !== undefined) {
+          html = toHtml(body);
+          if (html !== (currentDescriptionHtml ?? ""))
+            payload.description_html = html;
+        }
+        if (!Object.keys(payload).length)
+          return { item: base };
+        saved = validItem(await connection.request("PATCH", itemPath(target), payload));
+        if (html !== undefined && payload.description_html !== undefined) {
+          const canonical = typeof saved.description_html === "string" ? saved.description_html : (await connection.request("GET", itemPath(target))).description_html ?? "";
+          if (!equivalentHtml(html, canonical)) {
+            throw new Error(`Item ${identifier} was written but description verification failed. Inspect it before retrying.`);
+          }
+          canonicalDescription = toMarkdown(canonical);
+        } else {
+          canonicalDescription = typeof saved.description_html === "string" ? toMarkdown(saved.description_html) : base.description ?? "";
+        }
+      }
+      remember(connection, saved, identifier);
+      const lookup = catalogLookup(catalogFields ?? connection.reads.get(`fields:${saved.project}`)?.value ?? null);
+      if (summaryComplete(connection, saved, lookup)) {
+        const item = { ...summary(connection, saved, identifier, lookup), description: canonicalDescription };
+        patchSnapshot(connection, project, item, !base);
+        return { item };
+      }
       try {
-        return { item: await provider.get(receipt.identifier) };
+        const item = await provider.get(identifier);
+        patchSnapshot(connection, project, item, !base);
+        return { item };
       } catch (error) {
+        connection.reads.delete(`list:${project}`);
         return {
-          item: { ...base, ...fields, identifier: receipt.identifier, title: receipt.title, updated_at: receipt.updated_at },
+          item: { ...base, ...fields, identifier, title: saved.name, updated_at: saved.updated_at },
           warning: `Saved successfully; could not refresh the saved item: ${error}`
         };
       }
     },
     async remove(item) {
-      await query("delete", [item.identifier], { "expect-updated": item.updated_at });
       const connection = await client();
-      connection.reads.delete(`list:${item.identifier.replace(/-\d+$/, "")}`);
+      const known = knownAddress(connection, item.identifier, item);
+      let target = known;
+      let currentUpdatedAt;
+      if (known) {
+        const rev = await connection.request("GET", `${itemPath(known)}?fields=updated_at`);
+        currentUpdatedAt = rev?.updated_at;
+      } else {
+        const current = validItem(await connection.request("GET", `work-items/${encodeURIComponent(item.identifier)}/`));
+        target = { id: current.id, project: current.project };
+        currentUpdatedAt = current.updated_at;
+      }
+      if (item.updated_at !== undefined && currentUpdatedAt !== item.updated_at)
+        throw new Error(REVISION_CONFLICT);
+      await connection.request("DELETE", itemPath(target));
+      removeFromSnapshot(connection, item.identifier.replace(/-\d+$/, ""), item.identifier);
       connection.items.delete(item.identifier);
     }
   };
@@ -28349,8 +28460,59 @@ function defaultView(saved = null) {
 class Plane extends WorkItemsPanel {
   init(_props, cx) {
     this.viewPrefs = JSON.parse(localStorage.getItem(VIEW_PREFS_KEY) ?? "{}");
+    this.catalogs = new Map;
+    this.pendingTimers = new Set;
     const timer = cx.timer;
-    super.init(createProvider((ms) => new Promise((resolve) => timer.after(ms, () => resolve(), { owner: this }))), cx);
+    super.init(createProvider((ms) => new Promise((resolve) => {
+      let done = false;
+      let task;
+      task = timer.after(ms, () => {
+        done = true;
+        if (task)
+          this.pendingTimers.delete(task);
+        resolve();
+      }, { owner: this });
+      if (task && !done)
+        this.pendingTimers.add(task);
+    })), cx);
+  }
+  catalogState(project) {
+    if (!project)
+      return null;
+    if (!this.catalogs)
+      this.catalogs = new Map;
+    if (!this.catalogs.has(project)) {
+      this.catalogs.set(project, { data: null, loading: false, error: null, reloadPending: false });
+    }
+    return this.catalogs.get(project);
+  }
+  syncCatalogInto(data) {
+    if (!data?.project)
+      return;
+    const cat = this.catalogState(data.project);
+    if (!cat)
+      return;
+    data.catalog = cat.data;
+    data.catalogLoading = cat.loading;
+    data.catalogError = cat.error;
+    if (cat.data) {
+      for (const [fieldName, picker] of data.filterPickers ?? []) {
+        picker.setOptions(optionsForField(fieldName, cat.data));
+      }
+      if (data.detailPickers)
+        this.syncDetailPickerOptions(data);
+      if (data.filtering) {
+        for (const [name, values] of [["state", cat.data.states], ["priority", cat.data.priorities], ["label", cat.data.labels]]) {
+          const choice = data.filtering.choices?.[name];
+          if (choice)
+            choice.setOptions([choice.options[0], ...values.map((value) => ({ value, label: value }))]);
+        }
+      }
+    }
+    if (data.filtering) {
+      data.filtering.loading = cat.loading;
+      data.filtering.error = cat.error;
+    }
   }
   prefsKey(space, project) {
     return space && project ? `${space}:${project}` : null;
@@ -28376,14 +28538,15 @@ class Plane extends WorkItemsPanel {
     const activeFilters = filters ?? pillsToFilters(saved.pills);
     const base = super.fresh(space, project, search, activeFilters);
     const grouped = saved.layout === "board" || saved.groupBy !== "none";
+    const cat = this.catalogState(project);
     return {
       ...base,
       limit: grouped ? Math.max(base.limit, GROUPED_LIMIT) : base.limit,
       view: saved,
       trail: [],
-      catalog: null,
-      catalogLoading: false,
-      catalogError: null,
+      catalog: cat?.data ?? null,
+      catalogLoading: Boolean(cat?.loading),
+      catalogError: cat?.error ?? null,
       filterPickers: new Map,
       addFilterPicker: null,
       detailPickers: null,
@@ -28414,51 +28577,58 @@ class Plane extends WorkItemsPanel {
     cx.notify();
   }
   carryUiState(from, to) {
-    to.catalog = from.catalog;
-    to.catalogLoading = from.catalogLoading;
-    to.catalogError = from.catalogError;
     to.filterPickers = from.filterPickers ?? new Map;
     to.addFilterPicker = from.addFilterPicker ?? null;
     to.filtering = from.filtering;
+    this.syncCatalogInto(to);
   }
   ensureCatalog(data, cx, force = false) {
-    if (!data?.project || !this.provider.filters)
+    const project = data?.project;
+    if (!project || !this.provider.filters)
       return;
-    if (data.catalogLoading || data.catalog && !force)
+    const cat = this.catalogState(project);
+    if (cat.loading) {
+      if (force)
+        cat.reloadPending = true;
+      this.syncCatalogInto(data);
       return;
-    data.catalogLoading = true;
-    data.catalogError = null;
+    }
+    if (cat.data && !force) {
+      this.syncCatalogInto(data);
+      return;
+    }
+    cat.loading = true;
+    cat.error = null;
+    this.syncCatalogInto(data);
     cx.spawn(async (cx) => {
       try {
-        const fields = await this.provider.filters(data.project);
-        data.catalog = fields;
-        for (const [fieldName, picker] of data.filterPickers ?? []) {
-          picker.setOptions(optionsForField(fieldName, fields));
-        }
-        if (data.detailPickers)
-          this.syncDetailPickerOptions(data);
-        if (data.filtering) {
-          for (const [name, values] of [["state", fields.states], ["priority", fields.priorities], ["label", fields.labels]]) {
-            const choice = data.filtering.choices?.[name];
-            if (choice)
-              choice.setOptions([choice.options[0], ...values.map((value) => ({ value, label: value }))]);
-          }
-        }
+        cat.data = await this.provider.filters(project);
+        cat.error = null;
       } catch (error) {
-        data.catalogError = String(error);
-        if (data.filtering)
-          data.filtering.error = String(error);
+        cat.error = String(error);
       } finally {
-        data.catalogLoading = false;
-        if (data.filtering)
-          data.filtering.loading = false;
+        cat.loading = false;
+        for (const target of [this.data, data, ...this.states.values()]) {
+          if (target?.project === project)
+            this.syncCatalogInto(target);
+        }
+        if (cat.reloadPending) {
+          cat.reloadPending = false;
+          const active = this.data?.project === project ? this.data : data;
+          this.ensureCatalog(active, cx, true);
+        }
         cx.notify();
       }
     });
   }
   load(data, cx, refresh = false) {
-    if (!data.project || data.loading)
+    if (!data.project)
       return;
+    if (data.loading) {
+      data.reloadNeeded = true;
+      data.reloadRefresh = Boolean(data.reloadRefresh || refresh);
+      return;
+    }
     data.loading = true;
     data.attempted = true;
     data.error = null;
@@ -28476,6 +28646,13 @@ class Plane extends WorkItemsPanel {
         data.error = String(error);
       } finally {
         data.loading = false;
+        if (data.reloadNeeded) {
+          const nextRefresh = Boolean(data.reloadRefresh);
+          data.reloadNeeded = false;
+          data.reloadRefresh = false;
+          if (this.data === data || nextRefresh)
+            this.load(data, cx, nextRefresh);
+        }
         cx.notify();
       }
     });
@@ -28499,8 +28676,14 @@ class Plane extends WorkItemsPanel {
       this.ensureCatalog(data, cx, true);
   }
   open(item, data, cx, refresh = false) {
-    if (data.detailLoading && data.selected?.identifier === item.identifier)
+    if (data.detailLoading && data.selected?.identifier === item.identifier) {
+      if (refresh) {
+        data.detailRefreshPending = true;
+        if (this.provider.refresh)
+          data.listStale = true;
+      }
       return;
+    }
     this.closePopovers(data);
     if (data.selected?.identifier !== item.identifier)
       this.releaseDetailUi(data);
@@ -28821,6 +29004,22 @@ class Plane extends WorkItemsPanel {
       parent: base.parent ?? null,
       description: base.description ?? ""
     };
+    const previousDetail = data.detail;
+    const previousSelected = data.selected;
+    const stateMeta = data.catalog?.stateDetails?.find((state) => state.name === fields.state) ?? null;
+    const optimistic = {
+      ...base,
+      state: fields.state || null,
+      state_group: stateMeta ? stateMeta.group : patch.state === undefined ? base.state_group : null,
+      state_color: stateMeta ? stateMeta.color : patch.state === undefined ? base.state_color : null,
+      priority: fields.priority,
+      labels: [...fields.labels],
+      label_details: fields.labels.map((name) => ({ name, color: labelColorFor(name, base, data.catalog, theme2()) }))
+    };
+    if (data.selected?.identifier === base.identifier) {
+      data.detail = optimistic;
+      data.selected = optimistic;
+    }
     data.inlineBusy = true;
     data.inlineError = null;
     cx.notify();
@@ -28831,7 +29030,7 @@ class Plane extends WorkItemsPanel {
         if (!data.search && !hasActiveFilters(data.filters))
           Object.assign(data, this.cache.data.lists[data.project]);
         else
-          data.listStale = true;
+          this.load(data, cx);
         if (data.selected?.identifier === base.identifier) {
           data.selected = item;
           data.detail = item;
@@ -28839,6 +29038,10 @@ class Plane extends WorkItemsPanel {
         }
         notify2({ title: `Updated ${item.identifier}`, body: warning, level: warning ? "warning" : "success" });
       } catch (error) {
+        if (data.selected?.identifier === base.identifier) {
+          data.detail = previousDetail;
+          data.selected = previousSelected;
+        }
         data.inlineError = String(error);
       } finally {
         data.inlineBusy = false;
@@ -28949,8 +29152,13 @@ class Plane extends WorkItemsPanel {
     const t = theme2(), id = this.id, data = this.sync();
     if (!data.view)
       data.view = defaultView(this.viewPrefs[this.prefsKey(data.space, data.project)]);
-    if (data.project && !data.attempted)
-      this.load(data, cx);
+    if (data.project && !data.attempted) {
+      const viewed = this.visible() && window4().active !== false ? data.space ?? "" : null;
+      const returning = viewed !== null && this.viewed !== undefined && viewed !== this.viewed;
+      if (returning)
+        this.viewed = viewed;
+      this.load(data, cx, returning);
+    }
     const project = this.projects.find((p) => p.identifier === data.project), picker = data.choosing || !data.project;
     const refreshing = picker ? this.projectsLoading : data.selected ? data.detailLoading : data.loading;
     const retry = (suffix, action) => toolbar(t).pt(0).child(button(`${id}-${suffix}`, "Retry", action, t));

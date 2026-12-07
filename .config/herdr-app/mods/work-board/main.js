@@ -487,9 +487,11 @@ class WorkBoard extends View {
     const context = this.context, key = task.file;
     if (!this.current(context) || context.pending.has(key) || !context.dir)
       return;
+    const previousDismissed = task.dismissed;
     context.pending.add(key);
     context.revision++;
     this.actionError = null;
+    this.tasks = this.tasks.map((item) => item.file === task.file ? { ...item, dismissed } : item);
     cx.notify();
     const marker = `${context.dir}/dismissed/${task.file}.json`;
     cx.spawn(async (cx) => {
@@ -497,11 +499,11 @@ class WorkBoard extends View {
         const result = await exec(dismissed ? "touch" : "rm", dismissed ? [marker] : ["-f", marker], { on: context.on, timeout: 1e4 });
         if (result.code !== 0)
           throw new Error(result.stderr || `Command exited ${result.code}`);
-        if (this.current(context))
-          this.tasks = this.tasks.map((t) => t.file === task.file ? { ...t, dismissed } : t);
       } catch (e) {
-        if (this.current(context))
+        if (this.current(context)) {
+          this.tasks = this.tasks.map((item) => item.file === task.file ? { ...item, dismissed: previousDismissed } : item);
           this.actionError = `Cannot ${dismissed ? "dismiss" : "restore"} ${task.title}: ${e}`;
+        }
       } finally {
         context.pending.delete(key);
         if (this.current(context))
