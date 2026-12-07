@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "42612b5feeb36cd71f138293d25133a26d6a72aa",
+  "sourceCommit": "93a757ed7991154015294dd79410aa96fd48c732",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3789,7 +3789,7 @@
     {
       "path": ".skills-mgr/skills/repo-init/SKILL.md",
       "kind": "file",
-      "sha256": "e28d65b1dcc7d5c39a7bc7a4c5dad41ddc1b3aab8648b513e3afe96e77d81e63",
+      "sha256": "3921452897839000dbc98faa9a4408e5487d533de8b75f0dcfdb17782912a1d8",
       "executable": false
     },
     {
