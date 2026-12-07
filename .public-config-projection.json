@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "be3c54bdab6e6a1ecacf048a6b34af2001d084fd",
+  "sourceCommit": "c9893f67abbedf725e3a845c72ff98a3af280ab3",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3807,25 +3807,25 @@
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/cli.md",
       "kind": "file",
-      "sha256": "4741f83119c28af22ca101d9c15cac4cdfada829a221a63e4499166d8c7848cb",
+      "sha256": "7e40816518abc2788cb7e631fe8ba3194f50ad51d7148ad450228c5bae53889f",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/ffi.md",
       "kind": "file",
-      "sha256": "ad852360605af4e6a0624ade09461df44f3f992b6ac1db2095b9d484ae2be857",
+      "sha256": "17612da0e33973f08c5129a1450bb533b04e55b969e6804f53881305f7693c4a",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/limitations.md",
       "kind": "file",
-      "sha256": "ca52f480c367dbe2c10add1bbb0527ff85ecc1367f412daf403ae2f8314fc33a",
+      "sha256": "ca74bf599be12d10b244898280c480ffe715ea4b4148baf320c86e63d2a8016c",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/SKILL.md",
       "kind": "file",
-      "sha256": "b0e01d5f06c3ed7dffaa44e7546fbf0d4f5d9cc2542c36573a068411f1d4464a",
+      "sha256": "fab6e824af6927f0118c679a5d4b5864da497d3235288d3244bb6a17b516a7d6",
       "executable": false
     },
     {

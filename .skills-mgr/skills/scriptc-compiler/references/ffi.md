@@ -1,6 +1,6 @@
 # scriptc native FFI
 
-Contract: scriptc 0.5.0. Source: [version-tagged FFI documentation](https://github.com/vercel-labs/scriptc/blob/v0.5.0/docs/content/docs/ffi.mdx).
+Contract: scriptc 0.5.1. Source: [version-tagged FFI documentation](https://github.com/vercel-labs/scriptc/blob/v0.5.1/docs/content/docs/ffi.mdx).
 
 Outbound FFI is a link-time C ABI. A JSON manifest names a signature-only TypeScript `declare function`, a C `symbol`, and archives/objects to link. No runtime `dlopen`. The binding applies only to a direct call of that exact declaration.
 
