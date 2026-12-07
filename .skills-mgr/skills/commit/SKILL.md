@@ -7,10 +7,27 @@ disable-model-invocation: false
 
 ## What to do
 
-- Make each commit one coherent, independently valid change;
-  split unrelated changes and keep enabling refactors separate from behavior changes.
+- Treat commit history as clean logical changes, never an attempt log. Make each commit one
+  coherent, independently valid change; split unrelated changes and keep enabling refactors
+  separate from behavior changes.
 - Commit at the boundaries the user named. Keep intermediate steps uncommitted until a boundary is
   complete, and drop a failed attempt together with its revert from unpublished history.
+- Do not add another fix commit that fixes a previously made commit. Fold corrections into their
+  unpublished target commits, including pending `fixup!`/`amend!` markers, before completion; use
+  a separate commit only for a distinct change, such as fixing a pre-existing bug. When the target
+  commit is already pushed (published), ask the user before adding a follow-up fix commit or
+  rewriting published history.
+- Rewriting published or shared history requires explicit authorization. A commit is published
+  when any remote branch contains it, not only the current upstream, because work can be pushed
+  to a different branch than the one tracked. Before a rewrite, fetch and check every
+  remote-tracking branch (`git branch -r --contains <oldest rewritten commit>`), and start the
+  rewrite above the newest published commit unless the user authorizes rewriting it.
+- When a commit-msg hook rejects `fixup!`/`amend!` subjects, commit the correction under its final
+  message and fold it with a scripted rebase todo line `fixup -C <correction>` placed after the
+  target, since `--autosquash` needs those subjects to find the target.
+- When rewriting a commit at a rebase `edit` stop, commit it yourself before
+  `git rebase --continue`, because the sequencer commits staged changes without running the
+  pre-commit hook.
 - Commit generated code and artifacts separately from handwritten changes so crafted commits are
   easy to review.
 - Keep unrelated working-tree and staged changes out of the commit. Ask before tracking files
@@ -18,19 +35,6 @@ disable-model-invocation: false
 - Reuse environment facts, recent inspection, and validation while they remain current for the
   relevant scope. Inspect only missing or invalidated information needed for the next action,
   not a routine status, branch, index, diff, or history checklist.
-- Fold corrections into their unpublished target commits, including pending `fixup!`/`amend!`
-  markers, before completion. Use a separate commit for a distinct change or a published target.
-  Rewriting published or shared history requires explicit authorization. A commit is published
-  when any remote branch contains it, not only the current upstream, because work can be pushed
-  to a different branch than the one tracked. Before a rewrite, fetch and check every
-  remote-tracking branch (`git branch -r --contains <oldest rewritten commit>`), and start the
-  rewrite above the newest published commit.
-- When a commit-msg hook rejects `fixup!`/`amend!` subjects, commit the correction under its final
-  message and fold it with a scripted rebase todo line `fixup -C <correction>` placed after the
-  target, since `--autosquash` needs those subjects to find the target.
-- When rewriting a commit at a rebase `edit` stop, commit it yourself before
-  `git rebase --continue`, because the sequencer commits staged changes without running the
-  pre-commit hook.
 - Keep configured signing. Report signing failures as blockers rather than bypassing signing.
   Successful commit output confirms completion unless hooks or unexpected results require more.
 - Push only when requested, to the current branch's existing upstream. Tags, new remote branches,
