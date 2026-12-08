@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "7d56fdfc80f5e8cf1244dd490b9582099c5a6f58",
+  "sourceCommit": "f09ffdae76a046a6f069b816e0ac7337e242ef63",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -2963,13 +2963,13 @@
     {
       "path": ".config/mise/config.toml",
       "kind": "file",
-      "sha256": "e2e8eeb7de4b346963ce047d0b462d8b2435afe1e34a580d6d786b1f8fbc51a7",
+      "sha256": "6b8a6a477e4cce090a0eafd341b3c6e3dc7e39aaa72bfc0e9fc8844ce4f31c5f",
       "executable": false
     },
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "263f3852d88fa36438f4d3fa58d02696b83fd87da25c7c2d66c09cb575426efe",
+      "sha256": "5c465252fbd9647af4e257b620ebdef79a82d818ba9875fa7318c321f493aa8c",
       "executable": false
     },
     {
@@ -4154,7 +4154,7 @@
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "884095f97b21cc0a0534aaf136189a3e4bdd19123c78e41d6f58181e4d304d67",
+      "sha256": "1d1309f43c974c7f730dc3702501ad6a64633c2a14450c35e770523153de8d6f",
       "executable": false
     },
     {
