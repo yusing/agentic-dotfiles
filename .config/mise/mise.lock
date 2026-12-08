@@ -245,27 +245,27 @@ url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/785001672"
 provenance = "github-attestations"
 
 [[tools."github:yusing/skills-mgr"]]
-version = "0.4.2"
+version = "0.4.3"
 backend = "github:yusing/skills-mgr"
 specifiers = ["latest"]
 
 [tools."github:yusing/skills-mgr"."platforms.linux-arm64"]
-checksum = "sha256:4391c34c99af499c1fdaa674d1eff11fa897a106578a7c640f14e7721c73643b"
+checksum = "sha256:1f6e2cff593adbf4355cb8fed1bb77607056f99c3831c4b39eca74ee557ceaac"
 checksum_source = "mise-versions"
-url = "https://github.com/yusing/skills-mgr/releases/download/v0.4.2/skills-mgr-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/yusing/skills-mgr/releases/assets/766386276"
+url = "https://github.com/yusing/skills-mgr/releases/download/v0.4.3/skills-mgr-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/yusing/skills-mgr/releases/assets/848813373"
 
 [tools."github:yusing/skills-mgr"."platforms.linux-x64"]
-checksum = "sha256:b58453427a586b85c02c6e5bfea795efe17b64864f158a15a26884a540fac932"
+checksum = "sha256:76925e7e3715adea3e995450a25ec4a31574a012dca550bef9712ab052f4a682"
 checksum_source = "mise-versions"
-url = "https://github.com/yusing/skills-mgr/releases/download/v0.4.2/skills-mgr-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/yusing/skills-mgr/releases/assets/766386271"
+url = "https://github.com/yusing/skills-mgr/releases/download/v0.4.3/skills-mgr-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/yusing/skills-mgr/releases/assets/848813377"
 
 [tools."github:yusing/skills-mgr"."platforms.macos-arm64"]
-checksum = "sha256:e5be2a6cf3f9c0764dc034ee26f20c89b7bb79a453d570d8341d1e393814d162"
+checksum = "sha256:455ca8c7d77f7a3c7c66f23d58c2a826efb2ee7af44c9771831ec104f7da826e"
 checksum_source = "mise-versions"
-url = "https://github.com/yusing/skills-mgr/releases/download/v0.4.2/skills-mgr-darwin-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/yusing/skills-mgr/releases/assets/766386269"
+url = "https://github.com/yusing/skills-mgr/releases/download/v0.4.3/skills-mgr-darwin-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/yusing/skills-mgr/releases/assets/848813375"
 
 [[tools."go:github.com/icholy/gomajor"]]
 version = "0.15.0"
