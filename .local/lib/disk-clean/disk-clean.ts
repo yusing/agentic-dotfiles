@@ -4,16 +4,17 @@ import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { cleanAppleContainerImages } from "./apple-container";
 import { cleanDockerCache } from "./docker-cache";
-import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, cleanRustWorkingSessions, discoverManagedRustTargets, discoverRustTargets, sweepLegacyCargoTarget } from "./rust-cache";
+import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, cleanRustWorkingSessions, cleanStaleIncremental, discoverManagedRustTargets, discoverRustTargets, formatBytes, sweepLegacyCargoTarget } from "./rust-cache";
 import { cleanRetiredGoArchives, retiredGoCache } from "./go-cache";
 import { cleanCacheScratch } from "./scratch-cache";
 
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const help = `disk-clean [--dry-run] [--retired-go goX.Y.Z]
 Remove obsolete tool versions, garbage-collect npm's cache, prune unused Docker
 images and build cache (default host and running Colima profiles; unreachable
 hosts skipped), prune unused Apple container images, and clean dead/orphan Rust targets, idle in-tree Cargo
-targets, abandoned Rust working sessions, legacy Cargo artifacts, and stale test scratch.
+targets, abandoned Rust working sessions, stale Rust incremental caches, legacy Cargo artifacts,
+and stale test scratch.
 --dry-run previews without changing caches or tools.
 --retired-go runs only Go archive cleanup for that older compiler release.
 Use only after retiring that release; keep its builds and cache consumers stopped.
@@ -144,6 +145,8 @@ function main(): number {
       for (const target of targets) {
         const result = cleanRustWorkingSessions(target, dryRun);
         console.log(`Rust target ${target}: ${result.removed} abandoned sessions ${dryRun ? "eligible" : "removed"}, ${result.locked} locked/indeterminate sessions retained.`);
+        const stale = cleanStaleIncremental(target, dryRun);
+        console.log(`Rust target ${target}: ${stale.removed} stale incremental caches ${dryRun ? "eligible" : "removed"} (${formatBytes(stale.bytes)}), ${stale.busy} busy profiles retained.`);
       }
     } catch (error) {
       failures++;

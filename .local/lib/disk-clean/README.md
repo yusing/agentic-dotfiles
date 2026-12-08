@@ -38,6 +38,13 @@ exclusive lock until removal finishes. Finalized caches, locked sessions, symlin
 foreign owners, and mounted children are retained. Missing or indeterminate locks
 are never treated as permission to delete.
 
+Rust gives each feature set, flag set and checkout of a crate its own
+`incremental/<crate>-<id>/` directory and never collects the ones it stops using.
+For each crate, `disk-clean` keeps the two most recently used directories and any
+used within a day, and removes the rest only while holding all of the profile's
+Cargo locks, which Cargo holds for a whole build. A busy profile is skipped. A
+wrongly removed directory costs one non-incremental rebuild of that crate variant.
+
 On Linux, `disk-clean` also removes stale unreferenced `~/.cache/mekugi-*` test
 scratch directories (`mekugi-session-storage.*`, `mekugi-core-tests.*`,
 `mekugi-native-acceptance.*`, `mekugi-protocol-tests.*`, `mekugi-native-test-tmp*`)
@@ -75,7 +82,7 @@ modules stay intact. Using the retired release again requires rebuilding its cac
 Symlinked, foreign-owned and mounted paths are retained. Counts report allocated
 bytes, which can differ from physical space reclaimed.
 
-Active managed Rust targets, shared sccache, other compiler caches, and downloaded
+Active managed Rust targets (apart from stale incremental caches), shared sccache, other compiler caches, and downloaded
 dependency caches are retained. The helper also preserves installed Rust toolchains,
 Docker and Apple container containers and volumes, session history, and recovery data. It does not perform
 privileged system-log or package cleanup.

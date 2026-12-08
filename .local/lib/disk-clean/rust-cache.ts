@@ -314,6 +314,74 @@ export function cleanRustWorkingSessions(target: string, dryRun: boolean): { rem
   return { removed, locked };
 }
 
+// Cargo holds every present profile lock for a whole build, and rustc only
+// writes incremental state while Cargo runs it, so holding them excludes writers.
+function lockProfile(profile: string, uid: number, device: number): number[] | undefined {
+  const names = profileLocks.filter(name => lstatSync(join(profile, name), { throwIfNoEntry: false }));
+  if (!names.includes(".cargo-lock")) return;
+  const locks: number[] = [];
+  for (const name of names) {
+    const fd = lockFile(join(profile, name), uid, device);
+    if (fd === undefined) {
+      for (const held of locks) closeSync(held);
+      return;
+    }
+    locks.push(fd);
+  }
+  return locks;
+}
+
+function newestMtime(path: string): number {
+  return readdirSync(path).reduce((newest, name) => {
+    const st = lstatSync(join(path, name), { throwIfNoEntry: false });
+    return Math.max(newest, st?.mtimeMs ?? 0);
+  }, lstatSync(path).mtimeMs);
+}
+
+// Every feature set, flag set and checkout gets its own `<crate>-<id>` directory,
+// and rustc only collects sessions inside the one it is using. Keep the newest
+// two per crate and anything used within a day; the cost of a mistake is one
+// non-incremental rebuild of that variant.
+export function cleanStaleIncremental(target: string, dryRun: boolean): { removed: number; bytes: number; busy: number } {
+  if (realpathSync(target) !== resolve(target) || !cargoTarget(target)) throw new Error(`Refusing non-Cargo target: ${target}`);
+  const uid = process.getuid!();
+  const keep = 2;
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const result = { removed: 0, bytes: 0, busy: 0 };
+  const first = directories(target);
+  for (const profile of [...first, ...first.flatMap(directories)]) {
+    const incremental = join(profile, "incremental");
+    const st = lstatSync(incremental, { throwIfNoEntry: false });
+    if (!st?.isDirectory() || st.uid !== uid) continue;
+    const locks = lockProfile(profile, uid, st.dev);
+    if (!locks) { result.busy++; continue; }
+    try {
+      const crates = new Map<string, { path: string; lastUse: number }[]>();
+      for (const path of directories(incremental)) {
+        const name = /^(\w+)-[a-z0-9]+$/.exec(basename(path))?.[1];
+        if (!name) continue;
+        const variants = crates.get(name) ?? [];
+        variants.push({ path, lastUse: newestMtime(path) });
+        crates.set(name, variants);
+      }
+      for (const variants of crates.values()) {
+        variants.sort((a, b) => b.lastUse - a.lastUse);
+        for (const { path, lastUse } of variants.slice(keep)) {
+          if (lastUse >= cutoff) continue;
+          const size = inspectRemovableTarget(path, uid, st.dev, cutoff);
+          if (size === null) continue;
+          if (intersectsMounts(target, path, readFileSync("/proc/self/mountinfo", "utf8"))) continue;
+          if (!dryRun) rmSync(path, { recursive: true });
+          console.log(`${dryRun ? "Would remove" : "Removed"} stale Rust incremental cache: ${path} (${formatBytes(size)})`);
+          result.removed++;
+          result.bytes += size;
+        }
+      }
+    } finally { for (const fd of locks) closeSync(fd); }
+  }
+  return result;
+}
+
 export function cleanOrphanWorktrees(root: string, dryRun: boolean): void {
   if (!lstatSync(root, { throwIfNoEntry: false }) || realpathSync(root) !== root) return;
   const uid = process.getuid!();

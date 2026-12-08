@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+Remove stale Rust incremental caches from active targets: per crate, keep the two
+most recently used `incremental/<crate>-<id>/` directories and any used within a
+day, and remove older ones only while holding the profile's Cargo locks. Busy
+profiles, fresh, symlinked, foreign-owned and mounted entries are retained.
+
 ## cargo-worktree 1.0.3
 
 Skip stale duplicate third-party fingerprint hashes older than 24 hours relative
