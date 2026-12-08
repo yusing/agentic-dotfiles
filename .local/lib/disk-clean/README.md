@@ -40,7 +40,8 @@ are never treated as permission to delete.
 
 Rust gives each feature set, flag set and checkout of a crate its own
 `incremental/<crate>-<id>/` directory and never collects the ones it stops using.
-For each crate, `disk-clean` keeps the two most recently used directories and any
+For each crate, `disk-clean` keeps the four most recently used directories (one per
+build, check, test build and test check) and any
 used within a day, and removes the rest only while holding all of the profile's
 Cargo locks, which Cargo holds for a whole build. A busy profile, or one without a
 `.cargo-lock`, is skipped. A

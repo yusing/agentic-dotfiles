@@ -8,7 +8,7 @@ import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, 
 import { cleanRetiredGoArchives, retiredGoCache } from "./go-cache";
 import { cleanCacheScratch } from "./scratch-cache";
 
-const VERSION = "1.5.0";
+const VERSION = "1.5.1";
 const help = `disk-clean [--dry-run] [--retired-go goX.Y.Z]
 Remove obsolete tool versions, garbage-collect npm's cache, prune unused Docker
 images and build cache (default host and running Colima profiles; unreachable

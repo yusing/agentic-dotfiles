@@ -340,12 +340,13 @@ function newestMtime(path: string): number {
 
 // Every feature set, flag set and checkout gets its own `<crate>-<id>` directory,
 // and rustc only collects sessions inside the one it is using. Keep the newest
-// two per crate and anything used within a day; the cost of a mistake is one
-// non-incremental rebuild of that variant.
+// four per crate (a library is built, checked, test-built and test-checked) and
+// anything used within a day; the cost of a mistake is one non-incremental
+// rebuild of that variant.
 export function cleanStaleIncremental(target: string, dryRun: boolean): { removed: number; bytes: number; busy: number } {
   if (realpathSync(target) !== resolve(target) || !cargoTarget(target)) throw new Error(`Refusing non-Cargo target: ${target}`);
   const uid = process.getuid!();
-  const keep = 2;
+  const keep = 4;
   const cutoff = Date.now() - 24 * 60 * 60 * 1000;
   const result = { removed: 0, bytes: 0, busy: 0 };
   const first = directories(target);

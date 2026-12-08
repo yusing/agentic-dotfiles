@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "8f150640e3d3620d6870141b68e6376c7c8aa43a",
+  "sourceCommit": "6f3eadaa0c4249047d82e029e9479269934f3206",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3327,13 +3327,13 @@
     {
       "path": ".local/lib/disk-clean/CHANGELOG.md",
       "kind": "file",
-      "sha256": "3a32b3ab4dfb75ffac2a45f49155d6283254abe02ff115ae8656ad64a9293f41",
+      "sha256": "fbba2ad82a2854d8317b7c6c1cb8e1fcc1f8c0d910ced921c778a0e01b2e2d8e",
       "executable": false
     },
     {
       "path": ".local/lib/disk-clean/disk-clean.ts",
       "kind": "file",
-      "sha256": "6123bc736e02601f113494ebe371b8b38ba4924c913e15f5f53d661a6e3e87a6",
+      "sha256": "1ac220fff53507da058a65ef603678bc13480c2cd628e57dbfafa72bb5f46bbe",
       "executable": false
     },
     {
@@ -3351,13 +3351,13 @@
     {
       "path": ".local/lib/disk-clean/README.md",
       "kind": "file",
-      "sha256": "6c1e5e63604ee1e8668d609d74948c59d0746f9f10b631792ea1d1bbdac8d0a1",
+      "sha256": "fbec6a674edd3b8e3465422a079af369d327aa3ad30148187c6d7f3900acf71d",
       "executable": false
     },
     {
       "path": ".local/lib/disk-clean/rust-cache.ts",
       "kind": "file",
-      "sha256": "42d8f2129e47f7f7313e0bdbddb8b47f803a16d059350b496f2d8adfe43f2864",
+      "sha256": "36f90c244cfe5435746b9ffbcdd0521e3e3f4bdd036f9c89cccc18c11e7207b8",
       "executable": false
     },
     {

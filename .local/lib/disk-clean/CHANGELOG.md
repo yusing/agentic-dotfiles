@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+Keep the four most recently used incremental caches per crate instead of two, so
+a crate's build, check, test build and test check each keep theirs and a mode
+used less than daily does not recompile from scratch.
+
 ## 1.5.0
 
 Remove stale Rust incremental caches from active targets: per crate, keep the two
