@@ -2,7 +2,10 @@
   "$schema": "https://antigravity.google/schemas/v1/settings.json",
   "agentMode": "",
   "colorScheme": "dark",
-  "model": "Gemini 4 Neon (High)",
+  "model": "Orchestrator (Neon)",
+  "orchestrator": {
+    "planner": "Gemini 4 Neon (High)"
+  },
   "permissions": {
     "allow": [
       "read_file($HOME/.codex/AGENTS.md)",
@@ -13,6 +16,7 @@
       "read_file($HOME/.codex/GITHUB.md)",
       "read_file($HOME/.codex/IMPLEMENTATION.md)",
       "read_file($HOME/.codex/INSTRUCTION-AUTHORING.md)",
+      "read_file($HOME/.codex/KAGAMI.md)",
       "read_file($HOME/.codex/MAIN.md)",
       "read_file($HOME/.codex/MODEL-ROUTING.md)",
       "read_file($HOME/.codex/REFACTOR.md)",
@@ -20,6 +24,7 @@
       "read_file($HOME/.codex/SUBAGENT.md)",
       "read_file($HOME/.codex/TASK-FILE.md)",
       "read_file($HOME/.codex/TESTING.md)",
+      "read_file($HOME/.codex/XERJ.md)",
       "read_file($HOME/.gemini/AGENTS.md)",
       "read_file($HOME/.gemini/DELEGATION.md)",
       "read_file($HOME/.gemini/MAIN.md)",
