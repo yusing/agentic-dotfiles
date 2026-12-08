@@ -47,7 +47,9 @@ Instruction-file triggers:
 - `IMPLEMENTATION.md`: choosing, implementing, or inspecting code/operational changes (skip for
   pure lookup, diagnosis, settled support tests, and mechanical wording edits).
   - `REFACTOR.md`: additionally, writing, restructuring, or removing code, features, or tests.
-- `TASK-FILE.md`: main, for project work including docs and reviews; not answer-only exchanges.
+- `TASK-FILE.md`: main, before starting project work with several steps or deliverables, or likely
+  to outlive the context; also when resuming a task that has a task file. Skip single-step edits,
+  lookups, and answers.
 - `KANTEI.md`: run Kantei after substantial changes, whether pushing directly or via a PR; also use
   it for requested or question-specific change review.
 - `TESTING.md`: writing tests or fixtures, or selecting validation; projects own runner details.

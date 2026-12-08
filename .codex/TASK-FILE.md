@@ -1,7 +1,6 @@
 # Task file
 
-Main keeps a task file for project work, including documentation and reviews;
-answer-only exchanges need none. Write it at
+Main keeps a task file for the project task that loaded this document, at
 `${XDG_STATE_HOME:-$HOME/.local/state}/agent-work/<client>-<session>.json`:
 
 - Codex: `codex-$CODEX_SESSION_ID.json`.

@@ -60,8 +60,8 @@ fold shows every line in full. The file's modification time is the task's update
 agent's main session writes the file; delegates report to it. Agents publish
 updates explicitly: terminal activity and session closure do not change status.
 The shared `TASK-FILE.md` guidance tells Codex, Claude, and Antigravity CLI
-main agents to keep these files for project work; question-only sessions write
-none.
+main agents to keep these files for multi-step project work; short tasks and
+question-only sessions write none.
 
 When a task needs a user decision, the agent marks it `blocked`, puts the
 question and recommendation in its note, and asks in chat. It appears under

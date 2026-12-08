@@ -68,8 +68,9 @@ Instruction-file triggers:
     only; skip on non-GPT models even in a Codex/Mekugi session).
   - `REFACTOR.md`: additionally, when writing, restructuring, or removing code, including removing a
     feature and its tests.
-- `TASK-FILE.md`: Codex main, for project work including documentation and reviews; not
-  answer-only exchanges.
+- `TASK-FILE.md`: main, before starting project work with several steps or
+  deliverables, or likely to outlive the context; also when resuming a task
+  that has a task file. Skip single-step edits, lookups, and answers.
 - `KANTEI.md`: run Kantei after substantial changes, whether pushing
   directly or via a PR; also use it for requested or question-specific change
   review.

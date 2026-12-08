@@ -88,7 +88,7 @@ maintenance records.
 
 Antigravity loads its own standing guidance from `.gemini/AGENTS.md`. It routes
 only the main agent to `.gemini/MAIN.md`, a symlink to the shared main guidance,
-and to `.codex/TASK-FILE.md` for project work.
+and to `.codex/TASK-FILE.md` for multi-step project work.
 The generator embeds `.gemini/SUBAGENT.md` in the named subagent prompts, not
 in the standing instructions or session hook. `.gemini/DELEGATION.md` owns
 native subagent invocation. CLI settings live in

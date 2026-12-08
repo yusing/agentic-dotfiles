@@ -45,8 +45,8 @@ deliverables.
 If you are the main agent for this conversation, read `~/.gemini/MAIN.md` at
 startup. Do not load it when carrying out a delegated task.
 
-The main agent uses the task file as the only tracker for project work. Do not
-use Antigravity CLI's built-in task/todo tool.
+When project work needs tracking, the main agent uses the task file as the only
+tracker. Do not use Antigravity CLI's built-in task/todo tool.
 
 Use project facts and the skills inventory from SessionStart. If missing, run
 `$HOME/.codex/hooks/bin/check_project` and `skills-mgr list` as needed. Acquire
@@ -71,8 +71,9 @@ Instruction-file triggers:
   edits).
   - `REFACTOR.md`: additionally, writing, restructuring, or removing code,
     features, or tests.
-- `TASK-FILE.md`: main only, for project work including docs and reviews; not
-  answer-only exchanges.
+- `TASK-FILE.md`: main only, before starting project work with several steps
+  or deliverables, or likely to outlive the context; also when resuming a task
+  that has a task file. Skip single-step edits, lookups, and answers.
 - `KANTEI.md`: run Kantei after substantial changes, whether pushing directly or
   via a PR; also use it for requested or question-specific change review.
 - `TESTING.md`: writing tests or fixtures, or selecting validation; projects own
