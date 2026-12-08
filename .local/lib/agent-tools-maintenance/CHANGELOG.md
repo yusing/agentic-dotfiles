@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0
+
+Track stable `herdr-core` releases (and newer local `hc` installations) to
+keep the managed `hc` skill verified and updated without restarting the
+running core.
+
 ## 2.0.0
 
 Rename the worker to `agent-tools-maintenance` and track stable Plane releases

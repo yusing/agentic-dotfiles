@@ -5,9 +5,9 @@ import { homedir, hostname, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
-import { openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
+import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.0.0";
+export const VERSION = "2.1.0";
 const roots = [".agents/skills", ".claude/skills"];
 const claudeProfile = "gemini-web";
 const disappeared = /does not contain skill|0 matching skills|remote skill name .+ does not match SKILL\.md name|remote skill .+ (?:is missing|has invalid) SKILL\.md|repository not found|repository .+ not found|\b(?:404|410)\b/i;
@@ -427,6 +427,62 @@ async function updateScriptc(cwd: string, env: NodeJS.ProcessEnv): Promise<boole
 	return true;
 }
 
+async function updateHerdrCore(cwd: string, env: NodeJS.ProcessEnv): Promise<boolean> {
+	const owner = ".skills-mgr/skills/hc";
+	const skill = `${owner}/SKILL.md`;
+	if (!await Bun.file(join(cwd, skill)).exists()) return false;
+	const stable = /^\d+\.\d+\.\d+$/;
+	const baseline = (body: string) => body.match(/^Verified against herdr-core (\d+\.\d+\.\d+)\.$/m)?.[1];
+	const committedSkill = await run(cwd, env, ["git", "show", `HEAD:${skill}`]);
+	if (committedSkill.status) throw new Error(`Cannot read committed hc skill: ${committedSkill.stderr}`);
+	const previous = baseline(committedSkill.stdout);
+	if (!previous) throw new Error("Missing herdr-core baseline in hc skill.");
+
+	const releasesBase = (env.HERDR_RELEASES_URL || "https://releases.herdr.dev").replace(/\/+$/, "");
+	const manifestUrl = `${releasesBase}/core/latest.json`;
+	let manifest: { version?: unknown; notes?: unknown };
+	try {
+		const response = await fetch(manifestUrl, { signal: AbortSignal.timeout(15_000) });
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+		manifest = await response.json() as { version?: unknown; notes?: unknown };
+	} catch (error) {
+		throw new Error(`herdr-core release lookup failed: ${(error as Error).message}`);
+	}
+	const latest = typeof manifest?.version === "string" ? manifest.version.trim() : "";
+	if (!stable.test(latest)) throw new Error("herdr-core latest did not resolve to a stable release.");
+
+	let installed: string | undefined;
+	if (Bun.which("hc", { PATH: env.PATH })) {
+		const local = await run(cwd, env, ["hc", "--version"]);
+		if (!local.status) {
+			const version = local.stdout.trim().match(/^hc (\d+\.\d+\.\d+)\b/)?.[1];
+			if (version && stable.test(version)) installed = version;
+		}
+	}
+	const target = installed && Bun.semver.order(installed, latest) > 0 ? installed : latest;
+	if (Bun.semver.order(target, previous) <= 0) return false;
+
+	const dirty = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", owner]);
+	if (dirty.status) throw new Error(dirty.stderr);
+	if (dirty.stdout) throw new Error("Managed hc skill has local changes; preserving them.");
+	const notes = typeof manifest.notes === "string" && manifest.notes.trim()
+		? `\nRelease notes: ${manifest.notes.trim()}` : "";
+	const result = await dispatchAgent(cwd, env, `herdr-core skill maintenance (${previous} -> ${target})`,
+		`${herdrCoreUpdatePrompt}\nPrevious verified herdr-core version: ${previous}\nTarget herdr-core release: ${target}\nRelease manifest URL: ${manifestUrl}\nInstalled local hc version: ${installed ?? "not installed"}${notes}\n`);
+	if (result.status || !result.completed) {
+		throw new Error(`herdr-core skill update failed (exit ${result.status}, completed=${result.completed}). ${result.stderr}`);
+	}
+	const committed = await run(cwd, env, ["git", "show", `HEAD:${skill}`]);
+	const pending = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", owner]);
+	if (committed.status || baseline(committed.stdout) !== target || pending.status || pending.stdout) {
+		throw new Error(`herdr-core skill maintenance did not commit the verified baseline for ${target}.`);
+	}
+	const checked = await run(cwd, env, ["skills-mgr", "check", "hc"]);
+	if (checked.status) throw new Error(`Updated hc skill resource check failed: ${checked.stderr || checked.stdout}`);
+	console.log(`herdr-core ${target} skill maintenance committed and checked.`);
+	return true;
+}
+
 async function reviewPlane(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
 	const skill = ".skills-mgr/skills/plane/SKILL.md";
 	const owned = [skill, ".local/lib/plane", ".config/herdr-app/mods/plane"];
@@ -518,6 +574,11 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 			failed = true;
 			console.error(`scriptc maintenance unresolved: ${(error as Error).message}`);
 		}
+		let hcReady = false;
+		try { hcReady = await updateHerdrCore(cwd, env); } catch (error) {
+			failed = true;
+			console.error(`herdr-core maintenance unresolved: ${(error as Error).message}`);
+		}
 		try { await reviewPlane(cwd, env); } catch (error) {
 			failed = true;
 			console.error(`Plane maintenance unresolved: ${(error as Error).message}`);
@@ -578,6 +639,7 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 			const managedNames = [
 				...(managedReady ? ["openai-docs"] : []),
 				...(scriptcReady ? ["scriptc-compiler"] : []),
+				...(hcReady ? ["hc"] : []),
 			];
 			await commitPlaceholders(cwd, env, new Set([...names, ...updatedNames, ...managedNames]), protectedDirectories);
 		}

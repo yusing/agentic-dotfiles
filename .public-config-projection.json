@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "6f3eadaa0c4249047d82e029e9479269934f3206",
+  "sourceCommit": "e128b2aa066e0efc55187750f8c86d699bf187c8",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3100,7 +3100,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "24cdf5ecc9d407a7e37ea3df30b32e77fefebd9dd84f813ba0c0be8d87ea5858",
+      "sha256": "2515401da4af08d5379caf4732630d40835549d7bb5eedce019d0a717773bf2e",
       "executable": false
     },
     {
@@ -3255,19 +3255,19 @@
     {
       "path": ".local/lib/agent-tools-maintenance/agent-tools-maintenance.ts",
       "kind": "file",
-      "sha256": "5f7de1602a3181ca95cf251c1fc547d1764a5f63abf16e9026b202a27016cd64",
+      "sha256": "10b2428edda2bd261414a67d31343bdceef58394de30192de685835705e3480d",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/CHANGELOG.md",
       "kind": "file",
-      "sha256": "b27fb4c65ad6814571c29315f609c36d4811b20726d3f2875d26f6e80dd9c870",
+      "sha256": "2da3ac28efbf76404145c45fccd136bef6bdb86b46e626e4a33f03f693fd12b5",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/repair-prompt.ts",
       "kind": "file",
-      "sha256": "06c6e4498e3eab3b9f6157a0d32adefaefd396efafa5a7caf16a4641a0de774c",
+      "sha256": "98615d85be4c0743a157bdd3c8aa96cfdd95e55d49125744febc0e9d661cbb92",
       "executable": false
     },
     {
@@ -3429,13 +3429,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "16d77eef8430b6c22f62fc64d935a169700ccadd07fa69435241e2944ec5b161",
+      "sha256": "4e640470718a09c0d694326e22c6f6fe15b7755e4b5753a83e5bf62959c0ab2f",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "8a1b716ce0cab84e537024cf1af7a185a4790179a72a8561ab27b6f792291ab1",
+      "sha256": "06688d4d573ccd0a52109b1933e28e6b637ac13809042eadaf9f48fc1c9820b3",
       "executable": true
     },
     {
@@ -3537,7 +3537,7 @@
     {
       "path": ".skills-mgr/.skills-mgr.json",
       "kind": "file",
-      "sha256": "91e33d27e0cfb092726d322890ec2377ec0541608a72224b13dd8c7e592cc4e1",
+      "sha256": "73cfc0041aadab1841b4e6d6070ef67fae6aa5f22d9ad531a1a079484d1ea856",
       "executable": false
     },
     {
@@ -3712,6 +3712,12 @@
       "path": ".skills-mgr/skills/golang-best-practices/SKILL.md",
       "kind": "file",
       "sha256": "f5a1ea19e8963904812050be54b12debe8574ee904c14018789704e2ae72a157",
+      "executable": false
+    },
+    {
+      "path": ".skills-mgr/skills/hc/SKILL.md",
+      "kind": "file",
+      "sha256": "aa42d6b11d96a582c1283d2c4e1bfb08deb76b7b1cded83485ee3c082b66a756",
       "executable": false
     },
     {
@@ -4136,7 +4142,7 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "bef199f91eb9e0e99555f740cdab3ae3fb00fc2d80511b92fe1d6ab2b4d52471",
+      "sha256": "0f0e12fc8262a69b4ab9cfd8fef93f59e926c1998bcbd4d39b52b7eab206f96f",
       "executable": false
     },
     {

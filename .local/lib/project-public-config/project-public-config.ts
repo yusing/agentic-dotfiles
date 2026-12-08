@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.66";
+export const VERSION = "1.3.67";
 
 type TreeEntry = {
 	mode: string;
@@ -325,6 +325,7 @@ const PROJECTED_SKILL_NAMES = [
 	"go-json-v2",
 	"go-microoptimizations",
 	"golang-best-practices",
+	"hc",
 	"human-flavoured-writing",
 	"instruction-audit",
 	"juststore-rendering-optimizer",

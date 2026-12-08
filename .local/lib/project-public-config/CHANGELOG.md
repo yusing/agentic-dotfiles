@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.67
+
+Project the `hc` skill for cross-session and cross-harness Herdr terminal
+orchestration.
+
 ## 1.3.66
 
 Project the `repo-init` skill and remove stale `deliver-vertical-slice` and

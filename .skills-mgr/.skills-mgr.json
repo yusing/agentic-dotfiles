@@ -106,6 +106,9 @@
         "locator": "https://github.com/longbridge/gpui-kit"
       }
     },
+    "hc": {
+      "enabled": "[ -n \"${HC_TERMINAL_ID:-}\" ] || command -v hc || command -v herdr-core"
+    },
     "human-flavoured-writing": {
       "enabled": true
     },

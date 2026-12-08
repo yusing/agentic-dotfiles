@@ -286,6 +286,14 @@ notes, runs the named setup upgrade, and rebuilds the helpers before committing.
 Local edits to the pin, mise files or skill defer the upgrade. The worker checks
 the resulting pins, installed compiler and skill resources.
 
+When the managed `hc` skill is present, the worker checks
+`https://releases.herdr.dev/core/latest.json` (and local `hc --version` when
+installed) for a newer stable `herdr-core` release. A newer release dispatches
+verification and updates for `.skills-mgr/skills/hc/SKILL.md` against the
+target release's `--skill` and `--help` output without restarting the running
+core. Local edits defer the update, and the worker checks the committed
+baseline and served skill.
+
 When the managed Plane skill is present, the worker checks GitHub for a newer
 stable Plane release. A new release triggers a compatibility review of the
 local Plane helper, fixtures and skill. The agent commits the reviewed release
