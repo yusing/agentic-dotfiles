@@ -42,7 +42,8 @@ Rust gives each feature set, flag set and checkout of a crate its own
 `incremental/<crate>-<id>/` directory and never collects the ones it stops using.
 For each crate, `disk-clean` keeps the two most recently used directories and any
 used within a day, and removes the rest only while holding all of the profile's
-Cargo locks, which Cargo holds for a whole build. A busy profile is skipped. A
+Cargo locks, which Cargo holds for a whole build. A busy profile, or one without a
+`.cargo-lock`, is skipped. A
 wrongly removed directory costs one non-incremental rebuild of that crate variant.
 
 On Linux, `disk-clean` also removes stale unreferenced `~/.cache/mekugi-*` test

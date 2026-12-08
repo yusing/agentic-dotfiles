@@ -146,7 +146,7 @@ function main(): number {
         const result = cleanRustWorkingSessions(target, dryRun);
         console.log(`Rust target ${target}: ${result.removed} abandoned sessions ${dryRun ? "eligible" : "removed"}, ${result.locked} locked/indeterminate sessions retained.`);
         const stale = cleanStaleIncremental(target, dryRun);
-        console.log(`Rust target ${target}: ${stale.removed} stale incremental caches ${dryRun ? "eligible" : "removed"} (${formatBytes(stale.bytes)}), ${stale.busy} busy profiles retained.`);
+        console.log(`Rust target ${target}: ${stale.removed} stale incremental caches ${dryRun ? "eligible" : "removed"} (${formatBytes(stale.bytes)}), ${stale.busy} busy/indeterminate profiles retained.`);
       }
     } catch (error) {
       failures++;

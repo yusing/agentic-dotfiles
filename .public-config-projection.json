@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "f27acf23df60c5906ebbc3786b78bc8823d4be0b",
+  "sourceCommit": "8f150640e3d3620d6870141b68e6376c7c8aa43a",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3333,7 +3333,7 @@
     {
       "path": ".local/lib/disk-clean/disk-clean.ts",
       "kind": "file",
-      "sha256": "8773a30e4df2fa9c5a9c041dcfbbb42ab5addbc11e4acc9433a338e14e036744",
+      "sha256": "6123bc736e02601f113494ebe371b8b38ba4924c913e15f5f53d661a6e3e87a6",
       "executable": false
     },
     {
@@ -3351,7 +3351,7 @@
     {
       "path": ".local/lib/disk-clean/README.md",
       "kind": "file",
-      "sha256": "5763cf3fc29db200c7850b7849738cbacf2f3454ea8c0464d223b0f00c026c9f",
+      "sha256": "6c1e5e63604ee1e8668d609d74948c59d0746f9f10b631792ea1d1bbdac8d0a1",
       "executable": false
     },
     {
