@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.1
+
+Accept a `HOME` that reaches the configuration repository through a symlink.
+The repository check now compares Git's top level with the resolved `HOME`
+instead of refusing to run.
+
 ## 2.2.0
 
 Remove the Devin CLI fallback backend and stop scrubbing Devin session

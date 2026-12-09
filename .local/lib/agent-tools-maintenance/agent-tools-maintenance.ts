@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.2.0";
+export const VERSION = "2.2.1";
 const roots = [".agents/skills", ".claude/skills"];
 const claudeProfile = "gemini-web";
 const disappeared = /does not contain skill|0 matching skills|remote skill name .+ does not match SKILL\.md name|remote skill .+ (?:is missing|has invalid) SKILL\.md|repository not found|repository .+ not found|\b(?:404|410)\b/i;
@@ -536,7 +536,8 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 	};
 	try {
 		const gitState = await run(cwd, env, ["git", "rev-parse", "--show-toplevel"]);
-		if (gitState.status || gitState.stdout.trim() !== cwd) throw new Error("Agent tools maintenance must run in the home configuration repository.");
+		// Git reports the resolved top level; HOME may reach it through a symlink.
+		if (gitState.status || gitState.stdout.trim() !== await realpath(cwd)) throw new Error("Agent tools maintenance must run in the home configuration repository.");
 		for (const state of ["MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD"]) {
 			const path = await run(cwd, env, ["git", "rev-parse", "--git-path", state]);
 			try { await access(resolve(cwd, path.stdout.trim())); } catch (error) {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "4070013ce84fe711bf1fc285d94608f3b1bb8777",
+  "sourceCommit": "6537d0bb466596334cd96e347c30657869d24de2",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3085,13 +3085,13 @@
     {
       "path": ".local/lib/agent-tools-maintenance/agent-tools-maintenance.ts",
       "kind": "file",
-      "sha256": "6c63bd83763723dbdbd4d05985d48c305eca1ab958c05deb42b056d597d53340",
+      "sha256": "78fdab4f7ae45ab89ba89c890a04f0f0aaad32ad8ad384a57ac8c0ef0cf445ee",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/CHANGELOG.md",
       "kind": "file",
-      "sha256": "2c6956da3357ad573c9486e438b935212aa81ef8451f5f0b778b6d8d0b6ed918",
+      "sha256": "bb1e9ed4089ed1a5fd35469cee54d86b58b50cbce3e914c23b1b5e130a742c47",
       "executable": false
     },
     {
