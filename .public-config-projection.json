@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "f09ffdae76a046a6f069b816e0ac7337e242ef63",
+  "sourceCommit": "47f3c83d93f5b38e7448caffb7fad44f6c11b7a8",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -23,7 +23,7 @@
     {
       "path": ".cargo/config.toml",
       "kind": "file",
-      "sha256": "7e88c2ce32702db866813b4b4865141f894d5da8e4bfb322d5af4e0f46f0f2d4",
+      "sha256": "0b79437dd51cde4bed4f469da9173ebe533c5352d22c3bc703a769ee25d5b2ed",
       "executable": false
     },
     {
@@ -3189,13 +3189,13 @@
     {
       "path": ".local/bin/cargo-sccache",
       "kind": "file",
-      "sha256": "b80afb166673ae17bf1e6d1d6f52db7bd964b89f8d5997cc47cf99388b0091c0",
+      "sha256": "ad12fd60dc37a0c307b3ba77ea33736a80b9a5ac86f370d959e2c83072695397",
       "executable": true
     },
     {
       "path": ".local/bin/cargo-sccache.changelog.md",
       "kind": "file",
-      "sha256": "bbd7a68ce3d493160d7450529ffb0369a4d1381d79eab3002d53c3a124b78a45",
+      "sha256": "5f3a42a4722e75f2483bae19592bb5a695746cc16579c84bd4ab40f60110b1a3",
       "executable": false
     },
     {

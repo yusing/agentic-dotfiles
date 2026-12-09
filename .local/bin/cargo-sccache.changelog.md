@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+Normalize Git checkout paths (including linked worktrees) to `/checkout` via
+`--remap-path-prefix` and per-invocation `SCCACHE_BASEDIRS`, and remap `OUT_DIR`
+for workspace crates, so workspace libraries reuse sccache entries across
+worktrees without static per-repo basedir configuration.
+
 ## 1.2.0
 
 Generalize generated `OUT_DIR` path remapping from `serde` and `serde_core` to

@@ -1,5 +1,5 @@
 #!/bin/sh
-# version: 1.2.0
+# version: 1.3.0
 # Leave explicit mode selections (and sccache debugging) alone.
 watcher=${0%/*}/cargo-sccache-watch
 if [ -x "$watcher" ] && [ -z "${SCCACHE_CLIENT_SIDE+x}${SCCACHE_LOG+x}" ]; then
@@ -16,20 +16,48 @@ if [ -x "$watcher" ] && [ -z "${SCCACHE_CLIENT_SIDE+x}${SCCACHE_LOG+x}" ]; then
         if [ -f "$state/client-side" ]; then export SCCACHE_CLIENT_SIDE=1; fi
     fi
 fi
-# Registry and git crates that include generated files from OUT_DIR would
-# otherwise embed checkout-specific target paths into .rmeta, breaking
-# downstream sccache hits across worktrees.
+# Remap generated OUT_DIR paths for registry/git dependencies and checkout paths
+# for Git workspace crates so .rmeta/.rlib outputs and sccache keys match across
+# linked worktrees.
 if [ -n "${CARGO_PKG_NAME-}" ] && [ -n "${CARGO_PKG_VERSION-}" ]; then
-    case ${OUT_DIR-} in
-        /*)
-            cargo_home=${CARGO_HOME:-$HOME/.cargo}
-            package="$CARGO_PKG_NAME-$CARGO_PKG_VERSION"
-            case ${CARGO_MANIFEST_DIR-} in
-                "$cargo_home/registry/src/index.crates.io-1949cf8c6b5b557f/$package"|"$cargo_home/git/checkouts/"*/*)
+    cargo_home=${CARGO_HOME:-$HOME/.cargo}
+    package="$CARGO_PKG_NAME-$CARGO_PKG_VERSION"
+    case ${CARGO_MANIFEST_DIR-} in
+        "$cargo_home/registry/src/index.crates.io-1949cf8c6b5b557f/$package"|"$cargo_home/git/checkouts/"*/*)
+            case ${OUT_DIR-} in
+                /*)
                     compiler=$1; shift
                     set -- "$compiler" --remap-path-prefix "$OUT_DIR=/cargo-generated/$package" "$@"
                     ;;
             esac ;;
+        "$cargo_home/registry/"*|"$cargo_home/git/"*) ;;
+        /*)
+            checkout=''
+            dir=$CARGO_MANIFEST_DIR
+            while [ -n "$dir" ] && [ "$dir" != "/" ] && [ "$dir" != "$HOME" ] && [ "$dir" != "/tmp" ]; do
+                if [ -f "$dir/.git" ] || [ -f "$dir/.git/HEAD" ]; then
+                    checkout=$dir
+                    break
+                fi
+                next=${dir%/*}
+                [ "$next" != "$dir" ] || break
+                dir=$next
+            done
+            if [ -n "$checkout" ]; then
+                compiler=$1; shift
+                basedirs=$checkout
+                case ${OUT_DIR-} in
+                    /*)
+                        # Later --remap-path-prefix wins in rustc, so OUT_DIR follows checkout.
+                        set -- "$compiler" "--remap-path-prefix=$checkout=/checkout" "--remap-path-prefix=$OUT_DIR=/cargo-generated/$package" "$@"
+                        basedirs="$basedirs:$OUT_DIR"
+                        ;;
+                    *)
+                        set -- "$compiler" "--remap-path-prefix=$checkout=/checkout" "$@"
+                        ;;
+                esac
+                export SCCACHE_BASEDIRS="${SCCACHE_BASEDIRS:+$SCCACHE_BASEDIRS:}$basedirs"
+            fi ;;
     esac
 fi
 exec sccache "$@"
