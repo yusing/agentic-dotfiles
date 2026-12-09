@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+Find the `cargo` proxy beside the resolved `rustup` binary when the `rustup` on
+`PATH` is a symlink without sibling proxies, as with Homebrew on macOS.
+
 ## 1.1.1
 
 Keep the wrapper's default target path out of compiler cache keys.

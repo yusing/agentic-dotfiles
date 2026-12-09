@@ -1,11 +1,16 @@
 #!/bin/sh
-# version: 1.1.1
+# version: 1.1.2
 # Give each Cargo workspace checkout its own target directory.
 
 cargo="$HOME/.cargo/bin/cargo"
 if [ ! -x "$cargo" ]; then
     rustup=$(command -v rustup) || { echo 'cargo: rustup not found' >&2; exit 127; }
     cargo="${rustup%/*}/cargo"
+    if [ ! -x "$cargo" ]; then
+        # Homebrew links only rustup into its prefix; the proxies sit beside the real binary.
+        rustup=$(realpath "$rustup") || exit 1
+        cargo="${rustup%/*}/cargo"
+    fi
 fi
 
 workspace_manifest() {
