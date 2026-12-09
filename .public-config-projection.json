@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a6ef02b1fc75494812483272ca825475219eb8eb",
+  "sourceCommit": "2c0ce662dbe23b451e2caf41754ee5910b602634",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -234,13 +234,13 @@
     {
       "path": ".codex/hooks/check_project.changelog.md",
       "kind": "file",
-      "sha256": "f55ed47056b9e1ef8e259985ed8a92e93de8e81e50bb94175a38a119cfb54332",
+      "sha256": "de524ac488310f65690677c2785d43f4fc8033cb185965f36c1fd5ec1c267ce0",
       "executable": false
     },
     {
       "path": ".codex/hooks/check_project.ts",
       "kind": "file",
-      "sha256": "8d05ef08919d3c2af4d18ca9f1f0206bf178e79022d048821669694edada607b",
+      "sha256": "9499b44ac8f8cf1204a041735a0e3c93f321be4538c3e2a333f33ab97e1dd861",
       "executable": false
     },
     {
@@ -384,13 +384,13 @@
     {
       "path": ".codex/hooks/xerj_index.changelog.md",
       "kind": "file",
-      "sha256": "7a88ad2ba1290e5f1bea3dfc91bd29d07b1480092c5017cb89f7a8fbe4f0273b",
+      "sha256": "80437c3f45a4ed2ff32827ee59e66a37810661c4a94c6fe124d9427d89812caa",
       "executable": false
     },
     {
       "path": ".codex/hooks/xerj_index.ts",
       "kind": "file",
-      "sha256": "6b01f42d168ccf093168d765c46f3b1a0dd793819b74dc43fff4209a8854e742",
+      "sha256": "552477f495f5b3fd625758ccfb9badfd6afbbefd6d87249dc8fd1a44a87cb199",
       "executable": false
     },
     {

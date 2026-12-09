@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+Include an actionable tool hint (`xerj_search`, `xerj_def`, `xerj_references`) alongside
+the injected local XERJ prefix so agents use the live index instead of falling
+back exclusively to raw shell search.
+
 ## 1.1.0
 
 Keep indexer diagnostics and surface the log on session entry. Stop indexing a

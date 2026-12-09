@@ -2,7 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { at, handleVersion, programArgs, runCommand } from "./lib/hook_runtime.ts";
 
-export const VERSION = "1.3.0";
+export const VERSION = "1.4.0";
 
 function languageFor(ext: string): string | undefined {
   switch (ext) {
@@ -243,7 +243,15 @@ function detectVcs(directory: string): VcsDetection {
   }
 }
 
-function detectTaskRunner(directory: string, vcs: string, vcsAncestor: string): string {
+type TaskRunnerDetection = {
+  runner: string;
+  directory: string;
+};
+
+const MAX_RECIPES = 20;
+const JUST_KEYWORDS = new Set(["set", "alias", "export", "import", "mod"]);
+
+function detectTaskRunner(directory: string, vcs: string, vcsAncestor: string): TaskRunnerDetection {
   let runnerDirectory = directory;
   while (true) {
     let taskRunner = "none";
@@ -268,11 +276,49 @@ function detectTaskRunner(directory: string, vcs: string, vcsAncestor: string): 
       taskRunner = "task";
     }
     if (taskRunner !== "none" || vcs === "none" || runnerDirectory === vcsAncestor) {
-      return taskRunner;
+      return { runner: taskRunner, directory: runnerDirectory };
     }
     const parent = path.dirname(runnerDirectory);
     runnerDirectory = parent.length > 0 ? parent : "/";
   }
+}
+
+function detectRecipes(runner: string, directory: string): string[] {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  const add = (name: string): void => {
+    if (name.length === 0 || name.startsWith("_") || seen.has(name) || names.length >= MAX_RECIPES) {
+      return;
+    }
+    seen.add(name);
+    names.push(name);
+  };
+  try {
+    if (runner === "shadowtree") {
+      const text = fs.readFileSync(path.join(directory, ".shadowtree.toml"), "utf8");
+      const re = /^\[recipes\.([A-Za-z0-9][A-Za-z0-9_-]*)\]\s*$/gm;
+      let match: RegExpExecArray | null;
+      while ((match = re.exec(text)) !== null) {
+        add(match[1] ?? "");
+      }
+    } else if (runner === "just") {
+      const candidate = ["justfile", "Justfile"].map((n) => path.join(directory, n)).find(isFile);
+      if (candidate !== undefined) {
+        const text = fs.readFileSync(candidate, "utf8");
+        const re = /^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:=\n]*)?:(?:[^=]|$)/gm;
+        let match: RegExpExecArray | null;
+        while ((match = re.exec(text)) !== null) {
+          const name = match[1] ?? "";
+          if (!JUST_KEYWORDS.has(name)) {
+            add(name);
+          }
+        }
+      }
+    }
+  } catch {
+    return [];
+  }
+  return names;
 }
 
 function walkFiles(directory: string): string[] {
@@ -473,7 +519,9 @@ function main(): number {
   const detected = detectVcs(directory);
   const kind = detected.kind;
   const ancestor = detected.ancestor;
-  const taskRunner = detectTaskRunner(directory, kind, ancestor);
+  const taskRunnerInfo = detectTaskRunner(directory, kind, ancestor);
+  const taskRunner = taskRunnerInfo.runner;
+  const recipes = detectRecipes(taskRunner, taskRunnerInfo.directory);
   const languages = detectLanguages(listFiles(directory, kind));
   const version = goVersion(directory);
   let reportVcs = true;
@@ -490,7 +538,11 @@ function main(): number {
       lines.push(...submoduleLines(submodules));
     }
   }
-  lines.push(`task_runner: ${taskRunner}`, `languages: ${languages}`);
+  lines.push("task_runner: " + taskRunner);
+  if (recipes.length > 0) {
+    lines.push("recipes: " + recipes.join(", "));
+  }
+  lines.push("languages: " + languages);
   if (version !== null) {
     lines.push(`go_version: ${version}`);
   }

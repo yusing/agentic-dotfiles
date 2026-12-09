@@ -5,7 +5,7 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { tryWithLockedFile } from "./lib/locked_state.ts";
 import { digest } from "./lib/session_scope.ts";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const LOCAL_NODE = "http://localhost:9200";
 
 // Detach the workers from the hook's pipes and, where available, process group.
@@ -168,7 +168,7 @@ function main(): number {
   ], { cwd: home });
   if (start.status !== 0) return 0;
 
-  let context = `Local XERJ prefix for Git checkout ${JSON.stringify(root)}: ${prefix}. The index may still be building.`;
+  let context = "Local XERJ prefix for Git checkout " + JSON.stringify(root) + ": " + prefix + ". Use xerj_search, xerj_def, or xerj_references with this prefix for fast symbol/code lookup (index may still be building).";
   if (diagnostics) context += ` Indexer diagnostics: ${JSON.stringify(log)}.`;
   if (antigravity) {
     writeJson({ injectSteps: [{ systemMessage: { systemMessage: context } }] });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+Parse and emit a compact `recipes:` line (up to 20 public recipes) directly from
+`.shadowtree.toml` or `justfile`/`Justfile` in-process so agents see exact recipe
+names at session start without running a discovery command or guessing flags.
+
 ## 1.3.0
 
 Read `go_version` from `go.work` when the directory has no `go.mod`, so Go
