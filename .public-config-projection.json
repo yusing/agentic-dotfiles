@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "01757aba2490d1eaad5ae0a15904fc2218b7239c",
+  "sourceCommit": "d68fae84bf73c8a4f17122bb9f09c8c8a3962ee0",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -390,7 +390,7 @@
     {
       "path": ".codex/hooks/xerj_index.ts",
       "kind": "file",
-      "sha256": "ce1a2c54207ed51bd42ab89f60863f6dc6e905defd9df84e75aa12afaa98a37b",
+      "sha256": "c6546b39f6b0af8018cf25de2387700ffdede789a3dbffdf69b66cb17b316908",
       "executable": false
     },
     {
