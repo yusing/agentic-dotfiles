@@ -189,9 +189,6 @@
   "soft_wrap": "editor_width",
   "tab_size": 2,
   "agent_servers": {
-    "grok-build": {
-      "type": "registry"
-    },
     "codex-acp": {
       "default_config_options": {
         "reasoning_effort": "medium",

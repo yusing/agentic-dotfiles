@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.0
+
+- Remove the `devin` client and Devin CLI role generation with Devin CLI support.
+
 ## 2.5.0
 
 - Restore native Antigravity custom subagent profiles.

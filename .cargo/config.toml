@@ -7,7 +7,12 @@ rustc-wrapper = ".local/bin/cargo-sccache"
 incremental = false
 
 [target.'cfg(all(target_os = "linux", target_env = "gnu"))']
-rustflags = ["-C", "link-arg=-fuse-ld=mold"]
+# The only pkg-config on PATH is Homebrew's, so -sys crates (such as libgit2-sys)
+# link Homebrew libraries; the rpath lets those binaries run without LD_LIBRARY_PATH.
+rustflags = [
+    "-C", "link-arg=-fuse-ld=mold",
+    "-C", "link-arg=-Wl,-rpath,/home/linuxbrew/.linuxbrew/lib",
+]
 
 [env]
 SCCACHE_DIR = { value = ".cache/rust/sccache", relative = true }

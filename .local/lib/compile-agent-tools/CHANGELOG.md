@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+Stop building the Grok hook adapter, the Grok skills path guard, and the
+Devin todo Work pane sync hook, which were removed with Grok and Devin CLI
+support. Hooks now build only from `.codex/hooks/`.
+
 ## 1.1.8
 
 Build the maintenance worker under its new `agent-tools-maintenance` name.

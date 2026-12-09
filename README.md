@@ -4,14 +4,14 @@ My development setup for working with coding agents across the terminal, editor,
 and shell.
 
 It brings together shared instructions, reusable skills, specialized agent roles,
-client configuration for Codex, Claude Code, and Grok, plus the shell and tool
+client configuration for Codex and Claude Code, plus the shell and tool
 settings that support the workflow. Use the repository as a starting point: adopt
 the pieces that fit how you work and change the rest to suit your machine and
 preferences.
 
 ## Highlights
 
-- Shared working principles across Codex, Claude Code, and Grok
+- Shared working principles across Codex and Claude Code
 - Specialized explorer, support worker, and council agent roles
 - Reusable skills for planning, implementation, review, and documentation
 - Hooks that keep agent behavior consistent across a coding session
@@ -26,7 +26,6 @@ preferences.
 | The shared agent workflow | [`.codex/AGENTS.md`](.codex/AGENTS.md) |
 | Codex | [`.codex/config.toml`](.codex/config.toml), [agents](.codex/agents/), [hook registration](.codex/hooks.json), and [hook implementations](.codex/hooks/) |
 | Claude Code | [`.claude/settings.json`](.claude/settings.json), [instructions](.claude/CLAUDE.md), and [agents](.claude/agents/) |
-| Grok | [`.grok/config.toml`](.grok/config.toml), [instructions](.grok/AGENTS.md), and [hooks](.grok/hooks/) |
 | Reusable agent skills | [skill configuration](.skills-mgr/.skills-mgr.json) and [shared skill sources](.skills-mgr/skills/) |
 | Fish | [`.config/fish/config.fish`](.config/fish/config.fish) |
 | Zsh | [`.zshrc`](.zshrc) and [`.zsh/fish-mirror.zsh`](.zsh/fish-mirror.zsh) |
@@ -132,10 +131,9 @@ Bazelisk are excluded. macOS uses its system netcat and WebKit framework.
 PostgreSQL 18 comes from Homebrew with a separate Brew data directory. Setup
 does not migrate or delete existing databases. Switching package sources
 requires a separate database migration.
-Mosh, Claude Code, Grok, Antigravity, and Devin CLI use their declared vendor installers.
+Mosh, Claude Code, and Antigravity use their declared vendor installers.
 Install Mekugi separately. Setup does not install standalone Codex.
 Antigravity CLI installs as `agy` and prompts for Google sign-in on first run.
-Devin CLI installs as `devin`; run `devin auth login` on first use.
 
 ### Native installation
 
@@ -167,12 +165,12 @@ and downloads Playwright's Chromium browser during setup; add `chromium` for
 Linux Chromium system libraries (included in `dev` and `full`) or `webkit` for
 WebKitGTK. When `agent-core` is selected, setup also syncs `skills-mgr` and
 installs the local `xerj` user service (`~/.local/share/xerj/data`). Codex,
-Claude, Antigravity, and Devin hooks index Git checkouts in the background.
+Claude, and Antigravity hooks index Git checkouts in the background.
 XERJ watches for edits even after the session exits. The home checkout is
 refreshed on session entry because its index journal is inside the checkout.
 XERJ skips hidden paths; use source search for dotfiles.
 Setup also starts a read-only MCP endpoint at `http://127.0.0.1:9330/mcp`
-for Codex/Mekugi and registers it at user scope in Claude Code, Devin CLI,
+for Codex/Mekugi and registers it at user scope in Claude Code
 and Antigravity CLI when installed. Indexing stays in the hooks; setup does
 not install any reference corpora.
 Unselected native packages, Mise tools, vendors, and Fish login shell setup
@@ -201,16 +199,15 @@ described above.
 Start with the instruction stack before copying client settings:
 
 - [`.codex/AGENTS.md`](.codex/AGENTS.md) defines the shared working principles used
-  by Codex, Claude Code, and Grok.
+  by Codex and Claude Code.
 - [`AGENTS.md`](AGENTS.md) is this checkout's repository-level agent file, not the
   shared client workflow.
 - [`.codex/MAIN.md`](.codex/MAIN.md) covers coordination and delegation;
   [`.codex/KANTEI.md`](.codex/KANTEI.md) covers Kantei review after
   substantial changes, whether pushed directly or through a PR;
-  [`.codex/IMPLEMENTATION.md`](.codex/IMPLEMENTATION.md) covers implementation craft,
-  [`.codex/REFACTOR.md`](.codex/REFACTOR.md) covers code hygiene and removal of superseded code,
-  [`.codex/TESTING.md`](.codex/TESTING.md) covers validation and regression evidence,
-  and [`.codex/DOCS.md`](.codex/DOCS.md) covers reader-document purpose and consistency.
+  [`.codex/IMPLEMENTATION.md`](.codex/IMPLEMENTATION.md) covers implementation craft and
+  removal of superseded code, and
+  [`.codex/TESTING.md`](.codex/TESTING.md) covers validation and regression evidence.
 - [`.codex/hooks.json`](.codex/hooks.json) activates lifecycle-specific policies
   implemented under [`.codex/hooks/`](.codex/hooks/).
 
@@ -245,8 +242,8 @@ instructions and conditions. Local sources live under
 `compile-agent-tools` builds
 [agent-tools-maintenance](.local/lib/agent-tools-maintenance/agent-tools-maintenance.ts). It
 requires Git, `skills-mgr`, and at least one configured agent backend: Codex
-via Mekugi, Claude Code with a `gemini-web` profile at
-`~/.claude/gemini-web.settings.json`, or Devin CLI (`devin`), plus the normal
+via Mekugi or Claude Code with a `gemini-web` profile at
+`~/.claude/gemini-web.settings.json`, plus the normal
 commit-hook dependencies. It can launch paid model sessions with full local
 repair and commit permissions. For hourly maintenance across multiple machines,
 pin one leader host with `--leader <host>`. With `mise` and the worker on the
@@ -264,7 +261,7 @@ The worker uses skills-mgr's refresh runner and three-hour remote cache
 lifetime, then synchronizes placeholders and checks every globally registered
 remote patch, including conditionally enabled skills. Unavailable upstream
 manifests and stale patches start serial headless sessions using the first
-available backend in order (`codex` -> `claude` with `gemini-web` -> `devin`),
+available backend in order (`codex` -> `claude` with `gemini-web`),
 falling back to the next backend if a run fails without modifying repository
 state. A repair agent verifies the cause, preserves local customizations and
 activation conditions, validates its handling, and commits its authored
@@ -441,7 +438,6 @@ usage counters read local Codex and Claude sign-ins.
 ├── CONTEXT-*.md           # Ownership maps for instructions, hooks, and shell
 ├── .codex/                # Codex settings, base instructions, agents, hooks, and skills
 ├── .claude/               # Claude Code settings, instructions, and agents
-├── .grok/                 # Grok settings and Codex-hook adapters
 ├── .skills-mgr/           # Skill registry and shared skill sources
 ├── .config/fish/          # Primary shell configuration
 ├── .zshrc                 # Zsh-specific configuration

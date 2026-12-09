@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.15.0
+
+Remove the Devin CLI and Grok CLI vendor installs from the `agent-clis` group,
+the Devin XERJ MCP registration, the Grok-specific `HOME` isolation for its
+installer and updater, the Devin `setup` wizard skip, and `~/.grok/bin` from
+setup's `PATH`.
+
 ## 2.14.2
 
 Keep GNU Unifont in the APT Chromium package set only. The Arch Chromium

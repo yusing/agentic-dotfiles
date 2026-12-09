@@ -575,8 +575,7 @@ def rates_from_openrouter(item: dict[str, Any]) -> Rates:
 
 
 def model_slug(model: str) -> str:
-    slug = model.strip().lower().split("/")[-1]
-    return slug.removeprefix("grok:")
+    return model.strip().lower().split("/")[-1]
 
 
 def match_openrouter_model(model: str, catalog: list[dict[str, Any]]) -> dict[str, Any] | None:

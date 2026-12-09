@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6
+
+Stop selecting Grok and Devin CLI configuration for home-path expansion,
+which were removed with Grok and Devin support.
+
 ## 1.0.5
 
 Expand portable home paths in Devin CLI configuration during setup and

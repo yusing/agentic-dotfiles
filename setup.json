@@ -5,7 +5,7 @@
     "shell": "Interactive shells (fish, zsh + plugins), prompt, and terminal TUI utilities",
     "clipboard": "Host clipboard utilities (xclip, wl-clipboard, pngpaste)",
     "agent-core": "Agent runtime infrastructure (skills-mgr, xerj, scriptc, ctx7, git-agent, shadowtree)",
-    "agent-clis": "Coding agent CLIs (Claude Code, Devin, Grok, Antigravity, Kilocode)",
+    "agent-clis": "Coding agent CLIs (Claude Code, Antigravity, Kilocode)",
     "lint": "Headless code quality, formatting, security scanning, and task runners",
     "dev-tui": "Interactive developer tools and local CI/network helpers",
     "build": "Native C/C++ build prerequisites and libraries",
@@ -303,16 +303,8 @@
       "update": ["update"],
       "groups": ["agent-clis"]
     },
-    "devin": {
-      "label": "Devin CLI",
-      "path": ".local/bin/devin",
-      "url": "https://cli.devin.ai/install.sh",
-      "shell": "bash",
-      "groups": ["agent-clis"]
-    },
     "mosh": {"label": "Mosh fork", "path": ".local/opt/mosh/bin/mosh", "url": "https://raw.githubusercontent.com/yusing/mosh/master/install-mosh.sh", "shell": "sh", "env": {"CPPFLAGS": "-I/home/linuxbrew/.linuxbrew/opt/zlib/include -I/opt/homebrew/opt/zlib/include -I/usr/local/opt/zlib/include", "LDFLAGS": "-L/home/linuxbrew/.linuxbrew/opt/zlib/lib -L/opt/homebrew/opt/zlib/lib -L/usr/local/opt/zlib/lib -Wl,-rpath,/home/linuxbrew/.linuxbrew/lib -L/home/linuxbrew/.linuxbrew/opt/openssl@3/lib -L/opt/homebrew/opt/openssl@3/lib -L/usr/local/opt/openssl@3/lib -Wl,-rpath,/home/linuxbrew/.linuxbrew/opt/openssl@3/lib"}, "groups": ["mosh"]},
-    "claude": {"label": "Claude Code", "path": ".local/bin/claude", "url": "https://claude.ai/install.sh", "shell": "bash", "update": ["update"], "groups": ["agent-clis"]},
-    "grok": {"label": "Grok CLI", "path": ".grok/bin/grok", "url": "https://x.ai/cli/install.sh", "shell": "bash", "update": ["update"], "groups": ["agent-clis"]}
+    "claude": {"label": "Claude Code", "path": ".local/bin/claude", "url": "https://claude.ai/install.sh", "shell": "bash", "update": ["update"], "groups": ["agent-clis"]}
   },
   "legacy": {
     "wrk": {"packages": {"apt": ["wrk"], "pacman": ["wrk"]}},
@@ -418,7 +410,6 @@
     "agent-browser": {"bun": "agent-browser", "files": [{"path": ".local/bin/agent-browser", "command": "agent-browser"}, {"path": ".bun/bin/agent-browser", "command": "agent-browser"}]},
     "ccstatusline": {"bun": "ccstatusline", "files": [{"path": ".local/bin/ccstatusline", "command": "ccstatusline"}, {"path": ".bun/bin/ccstatusline", "command": "ccstatusline"}]},
     "ctx7": {"bun": "ctx7", "files": [{"path": ".local/bin/ctx7", "command": "ctx7"}, {"path": ".bun/bin/ctx7", "command": "ctx7"}]},
-    "hunk": {"bun": "hunkdiff", "files": [{"path": ".local/bin/hunk", "command": "hunk"}, {"path": ".bun/bin/hunk", "command": "hunk"}, {"path": ".bun/bin/hunkdiff", "command": "hunk"}]},
     "kilocode": {"bun": "@kilocode/cli", "files": [{"path": ".local/bin/kilocode", "command": "kilocode"}, {"path": ".bun/bin/kilocode", "command": "kilocode"}, {"path": ".local/bin/kilo", "command": "kilo"}, {"path": ".bun/bin/kilo", "command": "kilo"}]},
     "markdownlint": {"packages": {"brew": ["markdownlint-cli"], "pacman": ["markdownlint-cli"]}, "bun": "markdownlint-cli", "files": [{"path": ".local/bin/markdownlint", "command": "markdownlint"}, {"path": ".bun/bin/markdownlint", "command": "markdownlint"}]},
     "oxfmt": {"bun": "oxfmt", "files": [{"path": ".local/bin/oxfmt", "command": "oxfmt"}, {"path": ".bun/bin/oxfmt", "command": "oxfmt"}]},

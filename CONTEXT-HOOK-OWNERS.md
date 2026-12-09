@@ -37,7 +37,6 @@
   `.codex/hooks/bin/skills_mgr_inventory` command adds the `--- skills-mgr injected ---` heading
   for Claude, and its `--subagent-start` option emits the `SubagentStart` additional-context
   envelope; it is not the command currently registered by Codex.
-  `CONTEXT-GROK-HOOK-PORT.md` records Grok's missing subagent-start delivery.
 - Git checkout indexing: `.codex/hooks/bin/xerj_index` starts local XERJ
   indexing in the background and supplies the checkout's prefix without
   waiting for results. Prefixes and journals are isolated by checkout path,
@@ -48,12 +47,11 @@
   If the journal is inside the checkout, as in the home repository, the hook
   reconciles once per invocation because XERJ refuses to watch that layout.
   Codex and Claude register it on SessionStart and SubagentStart. Antigravity
-  uses the first workspace on SessionStart; Devin runs it on SessionStart and
-  PostCompaction. Grok and KiloCode do not register it.
+  uses the first workspace on SessionStart. KiloCode does not register it.
 - Tool guards: `.codex/hooks/bin/subagent_exec_guard` implements the container and
   orchestration command boundary for spawned agents, keyed on the event's `agent_type`.
-  It has no Codex registration. Claude registers it through Bash-capable role frontmatter,
-  and Grok through its explicit port configuration. These matcher strings alone do not prove
+  It has no Codex registration. Claude registers it through Bash-capable role frontmatter.
+  These matcher strings alone do not prove
   coverage of every client tool or command wrapper. Check the client's hook-name mapping when
   a tool surface changes.
 - Subagent command boundary: Codex re-applies the parent turn's permission profile and
@@ -69,9 +67,7 @@
   are reported with their purpose and passing evidence in the assigned result format.
   `.codex/TESTING.md` owns validation requirements; `.codex/IMPLEMENTATION.md` owns
   implementation craft.
-- Go quality is disabled: no registrations remain in `.codex/hooks.json`,
-  `.claude/settings.json`, or `.grok/hooks/codex-port.json`. The
-  `.codex/hooks/bin/go_quality` implementation and
-  Grok adapter support remain available for re-enabling.
-- Command compression uses standing guidance in `.codex/AGENTS.md` and `.claude/CLAUDE.md`.
-  Neither client registers an `rtk` rewrite hook.
+- Go quality is disabled: no registrations remain in `.codex/hooks.json` or
+  `.claude/settings.json`. The `.codex/hooks/bin/go_quality` implementation
+  remains available for re-enabling.
+- Neither Codex nor Claude registers an `rtk` rewrite hook.

@@ -6,9 +6,9 @@ disable-model-invocation: false
 
 # Authoring skill
 
-Use for skill maintenance in any project. Design/consumer guidance lives in your client's
-`INSTRUCTION-AUTHORING.md` and `SKILL-AUTHORING.md`: under `$HOME/.claude/instructions/` for
-Claude Code, otherwise under `$HOME/.codex/`.
+Use for skill maintenance in any project. Instruction design and consumer checks live in your
+client's `INSTRUCTION-AUTHORING.md`: under `$HOME/.claude/instructions/` for Claude Code,
+otherwise under `$HOME/.codex/`.
 Global availability of this authoring skill does not make the edited skill global.
 
 ## Owners
@@ -27,12 +27,18 @@ remote patch, complete-manifest SHA256, and body health; `resolved` identifies w
 ## Content and registration
 
 Keep directory/frontmatter `name` in lower-case kebab-case. Frontmatter owns `name`, `description`,
-and `disable-model-invocation`; true means user-invoked, omitted from list but available via get/run.
-A disabled managed name may fall back to Claude/plugin or Grok native content: check the served
-owner instead of assuming it is your copy.
+and `disable-model-invocation`. Write `description` in third person stating both what the skill
+does and when to use it, short enough to distinguish it from neighbors and survive client
+truncation. Set `disable-model-invocation: true` for user-invoked skills (costs no context, omitted
+from list, available via get/run, cannot be depended on by another skill; put shared reference in a
+plain file). A disabled managed name may fall back to Claude/plugin or Grok native content: check
+the served owner instead of assuming it is your copy.
 
-Put optional references/scripts under the skill root and use relative links. Consumers read
-`skills-mgr get <name>/<path>` or run `skills-mgr run <name>/<script>`.
+Put optional references/scripts under the skill root, one level deep from `SKILL.md` (chained
+references may only be previewed), and use relative links stating when each reference matters.
+Consumers read `skills-mgr get <name>/<path>` or run `skills-mgr run <name>/<script>`. Separate
+mandatory constraints from adaptable defaults, and account for every consuming client (Codex,
+Claude, Grok, Antigravity, Devin).
 
 For selection, use `skills-mgr set <name> true` or a condition; `-g` selects shared scope, as does
 running from home. `set <name> inherit` removes an override, not inherited availability. Registry

@@ -12,21 +12,12 @@ nothing to the current task.
 
 ## Intent
 
-User instructions, project specs, and tracker items set requirements (my latest
+My instructions, project specs, and tracker items set requirements (my latest
 words win any conflict); existing code, configs, tests, and fixtures are
 replaceable means. Cite requirement sources in briefs and task records, and
 propose scope changes instead of editing requirements unilaterally.
 
-Shorthand: "here" means this thread and checkout with no delegation, branch, or
-worktree; "tmp worktree" means isolated edits in `./.worktrees`, then integrate
-and clean up; "settle" or "make implementation ready" means record decisions
-without implementing; `cont <hash>: <delta>` continues that commit.
-
-Main and subagents may spawn a subagent in a configured role when it helps the
-assignment. Carry work across context resets, reuse settled approvals and
-refusals, and when blocked report the blocker and finish independent work. For
-public-facing software, target product requirements and contracts rather than
-this machine's local setup.
+"settle" means record decisions without implementing.
 
 ## Context and delivery
 
@@ -65,12 +56,9 @@ Instruction-file triggers:
 
 - `INSTRUCTION-AUTHORING.md`: authoring or auditing instructions and their
   consumers.
-- `SKILL-AUTHORING.md`: additionally, authoring or auditing skills.
 - `IMPLEMENTATION.md`: choosing or implementing code/operational changes (skip
   for pure lookup, diagnosis, settled support tests, and mechanical wording
   edits).
-  - `REFACTOR.md`: additionally, writing, restructuring, or removing code,
-    features, or tests.
 - `TASK-FILE.md`: main only, before starting project work with several steps
   or deliverables, or likely to outlive the context; also when resuming a task
   that has a task file. Skip single-step edits, lookups, and answers.
@@ -78,7 +66,6 @@ Instruction-file triggers:
   via a PR; also use it for requested or question-specific change review.
 - `TESTING.md`: writing tests or fixtures, or selecting validation; projects own
   runner details.
-- `DOCS.md`: writing, integrating, or reviewing reader documents.
 - `GITHUB.md`: monitoring CI or PR findings, preparing GitHub text, or opening,
   reviewing, addressing feedback on, clearing, publishing, or merging PRs.
 - `FRONTEND.md`: building, restyling, or reviewing a web UI.
@@ -95,11 +82,6 @@ Instruction-file triggers:
 
 ## Skills, tools, and safety
 
-`rtk` is installed; apply it to noisy producers, and use raw execution for exact
-output, redirection, or changed argument semantics. Trust SessionStart context
-(`<project>`, Git state, OS, and installed tools) without re-probing unless
-something changed or failed.
-
 Skill descriptions own applicability: use enabled skills when matched or
 invoked, reading matching references from the inventory in the same shell call
 as the body. Honor pinned dependency versions; otherwise verify the latest
@@ -109,7 +91,10 @@ Never target HOME, `~`, `/`, or a workspace root with a recursive operation: my
 home directory is a Git repo, so a mistaken recursive path destroys
 unrecoverable config. Give a recursive `rm` its target as a literal absolute
 path, not a variable, glob, or relative path, so the command shows exactly what
-it deletes. Create every worktree in `./.worktrees`, never under
-`$TMPDIR` or `/tmp` (dependencies and build artifacts can exhaust memory-backed
-storage). Before removing a worktree or branch, check with `git cherry` whether
-its patches are upstream, since merge ancestry misses cherry-picks and rebases.
+it deletes.
+
+Avoid bloating $TMPDIR, dependencies and build artifacts can exhaust memory-backed
+storage.
+
+Before removing a worktree or branch, check with `git cherry` whether its
+patches are upstream, since merge ancestry misses cherry-picks and rebases.

@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.1.0";
+export const VERSION = "2.2.0";
 const roots = [".agents/skills", ".claude/skills"];
 const claudeProfile = "gemini-web";
 const disappeared = /does not contain skill|0 matching skills|remote skill name .+ does not match SKILL\.md name|remote skill .+ (?:is missing|has invalid) SKILL\.md|repository not found|repository .+ not found|\b(?:404|410)\b/i;
@@ -17,8 +17,7 @@ let stopped = false;
 
 type AgentBackend =
 	| { kind: "codex"; label: string }
-	| { kind: "claude"; label: string; settingsPath: string }
-	| { kind: "devin"; label: string };
+	| { kind: "claude"; label: string; settingsPath: string };
 
 function normalizeHost(name: string): string {
 	return name.trim().replace(/\.+$/, "").toLowerCase();
@@ -35,7 +34,7 @@ function matchesLeader(current: string, leader: string): boolean {
 function schedulerEnvironment(): NodeJS.ProcessEnv {
 	const env: NodeJS.ProcessEnv = { ...process.env, SKILLS_MGR_NO_REFRESH: "1", GIT_TERMINAL_PROMPT: "0" };
 	for (const key of Object.keys(env)) {
-		if (key.startsWith("MEKUGI_") || /^(CODEX_THREAD_ID|CODEX_SESSION_ID|CODEX_TOOL_CALL_ID|CODEX_ROLLOUT_TRACE_ROOT|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|DEVIN_SESSION_ID|DEVIN_TRACEPARENT|DEVIN_PROJECT_DIR)$/.test(key)) delete env[key];
+		if (key.startsWith("MEKUGI_") || /^(CODEX_THREAD_ID|CODEX_SESSION_ID|CODEX_TOOL_CALL_ID|CODEX_ROLLOUT_TRACE_ROOT|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT)$/.test(key)) delete env[key];
 	}
 	if (process.env.MEKUGI_EXEC_TRACK) {
 		delete env.BASH_ENV;
@@ -117,7 +116,6 @@ async function availableAgents(env: NodeJS.ProcessEnv): Promise<AgentBackend[]> 
 	if (Bun.which("claude", { PATH: env.PATH }) && await hasClaudeProfile(settingsPath)) {
 		backends.push({ kind: "claude", label: `claude (${claudeProfile})`, settingsPath });
 	}
-	if (Bun.which("devin", { PATH: env.PATH })) backends.push({ kind: "devin", label: "devin" });
 	return backends;
 }
 
@@ -141,24 +139,18 @@ async function runAgent(cwd: string, env: NodeJS.ProcessEnv, backend: AgentBacke
 	if (backend.kind === "codex") {
 		return run(cwd, env, ["mekugi", "codex", "headless", "--yolo", "-m", "gpt-6.1-terra"], { stdin: prompt, mekugiHeadless: true });
 	}
-	if (backend.kind === "claude") {
-		const result = await run(
-			cwd, claudeEnvironment(env),
-			["claude", "-p", "--dangerously-skip-permissions", "--no-session-persistence", "--output-format", "json", "--settings", backend.settingsPath],
-			{ stdin: prompt },
-		);
-		if (result.status) return { ...result, completed: false };
-		const parsed = parseClaudeResult(result.stdout);
-		if (parsed.completed) {
-			if (parsed.answer) console.log(parsed.answer);
-			return { ...result, completed: true };
-		}
-		return { ...result, completed: false, stderr: [result.stderr.trim(), parsed.error].filter(Boolean).join("\n") };
+	const result = await run(
+		cwd, claudeEnvironment(env),
+		["claude", "-p", "--dangerously-skip-permissions", "--no-session-persistence", "--output-format", "json", "--settings", backend.settingsPath],
+		{ stdin: prompt },
+	);
+	if (result.status) return { ...result, completed: false };
+	const parsed = parseClaudeResult(result.stdout);
+	if (parsed.completed) {
+		if (parsed.answer) console.log(parsed.answer);
+		return { ...result, completed: true };
 	}
-	const result = await run(cwd, env, ["devin", "-p", "--permission-mode", "dangerous", "--respect-workspace-trust=false", "--", prompt]);
-	const completed = result.status === 0;
-	if (completed && result.stdout.trim()) console.log(result.stdout.trim());
-	return { ...result, completed };
+	return { ...result, completed: false, stderr: [result.stderr.trim(), parsed.error].filter(Boolean).join("\n") };
 }
 
 async function repoSnapshot(cwd: string, env: NodeJS.ProcessEnv): Promise<string> {
@@ -173,7 +165,7 @@ async function dispatchAgent(cwd: string, env: NodeJS.ProcessEnv, taskLabel: str
 	if (!backends.length) {
 		return {
 			status: 1, stdout: "", completed: false,
-			stderr: `No maintenance agent backend available (checked codex/mekugi, claude with ${claudeProfile} profile, devin).`,
+			stderr: `No maintenance agent backend available (checked codex/mekugi, claude with ${claudeProfile} profile).`,
 		};
 	}
 	const before = await repoSnapshot(cwd, env);

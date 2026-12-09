@@ -71,7 +71,6 @@ export function ownerColor(owner, t) {
   const key = (owner || "").toLowerCase();
   if (key === "claude") return t.ansi3 || "#f59e0b";
   if (key === "codex") return t.ansi2 || "#22c55e";
-  if (key === "devin") return t.ansi4 || "#3b82f6";
   return t.ansi5 || t.muted || "#a855f7";
 }
 

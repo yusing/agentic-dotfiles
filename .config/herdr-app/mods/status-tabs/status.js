@@ -4,7 +4,7 @@ export class StatusItems {
     this.machine = machine;
     this.metricsBatch = true;
     this.items = [
-      ...["codex", "grok", "claude"].map(name => ({ name, interval: 180000, timeout: 10 })),
+      ...["codex", "claude"].map(name => ({ name, interval: 180000, timeout: 10 })),
       ...["cpu", "ram", "net"].map(name => ({ name, interval: 5000, timeout: 2 })),
     ].map(item => ({ ...item, next: 0, pending: false, value: "" }));
   }

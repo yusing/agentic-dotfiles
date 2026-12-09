@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+Stop publishing Grok and Devin CLI configuration, hooks, instructions, roles,
+the Devin todo sync hook, and the Grok hook-port context map, which were removed
+with Grok and Devin support. Drop the Grok and Devin config filters and the
+Zed `grok-build` agent server from the projection.
+
+## 1.3.68
+
+Drop `.config/hunk/config.toml` from the projected public configuration files.
+
 ## 1.3.67
 
 Project the `hc` skill for cross-session and cross-harness Herdr terminal

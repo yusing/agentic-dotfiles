@@ -218,7 +218,6 @@ if [[ -o interactive ]]; then
     _zfm_command_exists fzf && eval "$(fzf --zsh 2>/dev/null)" 2>/dev/null
     _zfm_command_exists zoxide && eval "$(zoxide init zsh)"
     _zfm_command_exists codex && eval "$(codex completion zsh)"
-    _zfm_command_exists grok && eval "$(grok completions zsh)"
     _zfm_command_exists gh && eval "$(gh completion --shell zsh)"
     _zfm_command_exists shadowtree && eval "$(shadowtree completion zsh)"
     if (( $+functions[compdef] )); then
@@ -369,8 +368,6 @@ _zfm_path_prepend "$HOME/.opencode/bin"
 
 export PNPM_HOME="$HOME/.local/share/pnpm"
 path=("$PNPM_HOME/bin" ${path:#$PNPM_HOME/bin})
-
-_zfm_path_prepend "$HOME/.grok/bin"
 
 if [[ -o interactive ]] && (( $+functions[compdef] )); then
     _claude_wrapper() {

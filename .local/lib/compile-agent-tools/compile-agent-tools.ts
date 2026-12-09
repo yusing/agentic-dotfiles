@@ -17,7 +17,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.1.8";
+const VERSION = "1.2.0";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml"]);
 
 class BuildFailure {
@@ -163,16 +163,13 @@ function main(): void {
   if (!toolHome) throw new Error("compile-agent-tools: HOME must be set");
 
   const codexHooks = join(toolHome, ".codex", "hooks");
-  const grokHooks = join(toolHome, ".grok", "hooks");
   const localBin = join(toolHome, ".local", "bin");
   const localLib = join(toolHome, ".local", "lib");
   const cacheBase = process.env.XDG_CACHE_HOME || join(toolHome, ".cache");
   const bunConfig = join(toolHome, ".bunfig.toml");
   const cacheRoot = join(cacheBase, "compile-agent-tools");
   const codexBin = join(codexHooks, "bin");
-  const grokBin = join(grokHooks, "bin");
   mkdirSync(codexBin, { recursive: true });
-  mkdirSync(grokBin, { recursive: true });
   mkdirSync(cacheRoot, { recursive: true });
 
   const scriptc = commandPath("scriptc");
@@ -191,15 +188,13 @@ function main(): void {
   const sharedHookDigest = digestInputs("shared-hook-inputs", [sharedHookInputs]);
   const sharedUsesFfi = usesFfi([sharedHookInputs]);
 
-  function compileHook(source: string, outputDirectory: string, extraInputs: string[] = []): void {
-    const name = basename(source, ".ts");
-    const output = join(outputDirectory, name);
-    const ffi = sharedUsesFfi || usesFfi([source, ...extraInputs])
-      ? flockManifest
-      : "";
+  function compileHook(name: string): void {
+    const source = join(codexHooks, `${name}.ts`);
+    const output = join(codexBin, name);
+    const ffi = sharedUsesFfi || usesFfi([source]) ? flockManifest : "";
     const digest = digestInputs(
       `scriptc=${scriptcIdentity} shared=${sharedHookDigest} ffi=${ffi} flags=--no-keep-llvm`,
-      [source, ...extraInputs],
+      [source],
     );
     const state = join(cacheRoot, `${name}.digest`);
     if (isExecutable(output) && storedDigest(state) === digest) return;
@@ -268,15 +263,9 @@ function main(): void {
     "go_quality",
     "ledger_stop_gate",
     "capture_result_gate",
-    "devin_work_sync",
   ]) {
-    compileHook(join(codexHooks, `${name}.ts`), codexBin);
+    compileHook(name);
   }
-  compileHook(join(grokHooks, "adapt_codex_hook.ts"), grokBin, [
-    join(codexHooks, "go_quality.ts"),
-    join(codexHooks, "subagent_exec_guard.ts"),
-  ]);
-  compileHook(join(grokHooks, "skills_path_guard.ts"), grokBin);
 
   if (existsSync(join(localLib, "rewrite-home-paths", "package.json"))) {
     compileHelper(join(localLib, "rewrite-home-paths", "rewrite-home-paths.ts"), "bun", true);

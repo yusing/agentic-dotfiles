@@ -5,7 +5,7 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { tryWithLockedFile } from "./lib/locked_state.ts";
 import { digest } from "./lib/session_scope.ts";
 
-const VERSION = "1.4.0";
+const VERSION = "2.0.0";
 const LOCAL_NODE = "http://localhost:9200";
 const WATCH_IDLE_TIMEOUT = "30m";
 
@@ -183,11 +183,10 @@ function main(): number {
   const event = readEvent();
   if (!isRecord(event)) return 0;
   const antigravity = process.argv.includes("--antigravity");
-  const devin = process.argv.includes("--devin");
   const workspaces = event.workspacePaths;
   const cwd = antigravity
     ? (Array.isArray(workspaces) ? asString(workspaces[0]) : undefined)
-    : (asString(event.cwd) ?? (devin ? process.env.DEVIN_PROJECT_DIR ?? process.cwd() : undefined));
+    : asString(event.cwd);
   const home = process.env.HOME;
   if (!cwd || !path.isAbsolute(cwd) || !home) return 0;
 

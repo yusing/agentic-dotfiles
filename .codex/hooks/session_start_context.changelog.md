@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0
+
+Remove the `--devin` context command with Devin CLI support.
+
 ## 1.5.0
 
 Add `--active-ledger <client>` to inject unfinished session task files on

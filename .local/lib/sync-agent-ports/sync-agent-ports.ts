@@ -2,7 +2,7 @@ import { parse } from "smol-toml";
 import { chmodSync, closeSync, existsSync, fsyncSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-export const VERSION = "2.5.0";
+export const VERSION = "3.0.0";
 const READ_TOOLS = "Read, Grep, Glob, Bash, Write, TodoWrite";
 const CLAUDE_METADATA: Record<string, { color: string; tools: string }> = {
   "council-investigator": { color: "yellow", tools: READ_TOOLS },
@@ -28,12 +28,6 @@ const KILO_METADATA: Record<string, { color: string; model: string; variant?: st
   explorer: { model: "kilo/openai/gpt-6.1-terra", variant: "xhigh", color: "#EC4899", permission: READ_PERMISSION },
   investigator: { model: "kilo/openai/gpt-6.2-sol", variant: "high", color: "#06B6D4", permission: READ_PERMISSION },
 };
-const DEVIN_METADATA: Record<string, { model: string }> = {
-  "council-investigator": { model: "gpt-6-2-astra-high" },
-  "council-member": { model: "claude-fable-5-2-high" },
-  explorer: { model: "swe-2-high" },
-  investigator: { model: "gpt-6-2-sol-high" },
-};
 
 export function adaptText(text: string): string {
   text = text
@@ -49,13 +43,12 @@ export function adaptText(text: string): string {
   return text.trim();
 }
 
-export type Client = "claude" | "kilo" | "agy" | "devin";
+export type Client = "claude" | "kilo" | "agy";
 
 const PORTS = {
   claude: { label: "Claude", directory: ".claude/agents" },
   kilo: { label: "Kilo", directory: ".config/kilo/agent" },
   agy: { label: "Antigravity", directory: ".gemini/config/agents" },
-  devin: { label: "Devin", directory: ".config/devin/agents" },
 };
 
 export function renderDisabled(): string {
@@ -69,7 +62,7 @@ export function renderRole(
   options: { guard?: string; subagent?: string } = {},
 ): string {
   const metadata = CLAUDE_METADATA[role];
-  if (!metadata || (client === "kilo" && !KILO_METADATA[role]) || (client === "devin" && !DEVIN_METADATA[role])) {
+  if (!metadata || (client === "kilo" && !KILO_METADATA[role])) {
     throw new Error(`${role}: missing ${PORTS[client].label} metadata`);
   }
   if (config.name !== role) {
@@ -118,17 +111,6 @@ export function renderRole(
       fields.push("mainAgent: false", "subagent: true", "tools:",
         ...tools.map(tool => `  - ${tool}`));
       body = `${options.subagent.trim()}\n\n${body}`;
-    } else if (client === "devin") {
-      if (!options.subagent?.trim()) {
-        throw new Error("Devin requires nonempty subagent guidance");
-      }
-      const devin = DEVIN_METADATA[role];
-      fields.push(`model: ${devin.model}`);
-      const tools = hasShell
-        ? ["read", "grep", "glob", "exec", "get_output", "write_to_process", "kill_shell", "write", "todo_write"]
-        : ["read", "write", "todo_write"];
-      fields.push("allowed-tools:", ...tools.map(tool => `  - ${tool}`));
-      body = `${options.subagent.trim()}\n\n${body}`;
     } else {
       fields.push(`color: ${metadata.color}`, `tools: ${metadata.tools}`);
       if (hasShell) {
@@ -154,9 +136,7 @@ function expectedPorts(home: string, client: Client): Map<string, string> {
   const source = join(home, ".codex/agents");
   const roles = roleNames(source, ".toml");
   const output = join(home, PORTS[client].directory);
-  const known = Object.keys(
-    client === "kilo" ? KILO_METADATA : client === "devin" ? DEVIN_METADATA : CLAUDE_METADATA,
-  ).sort();
+  const known = Object.keys(client === "kilo" ? KILO_METADATA : CLAUDE_METADATA).sort();
   const missing = known.filter(role => !roles.includes(role));
   const extra = roles.filter(role => !known.includes(role));
   if (missing.length || extra.length) {
@@ -164,11 +144,7 @@ function expectedPorts(home: string, client: Client): Map<string, string> {
   }
   const options = {
     guard: join(home, ".codex/hooks/bin/subagent_exec_guard"),
-    subagent: client === "agy"
-      ? readFileSync(join(home, ".gemini/SUBAGENT.md"), "utf8")
-      : client === "devin"
-        ? readFileSync(join(home, ".config/devin/SUBAGENT.md"), "utf8")
-        : undefined,
+    subagent: client === "agy" ? readFileSync(join(home, ".gemini/SUBAGENT.md"), "utf8") : undefined,
   };
   const ports = new Map(roles.map(role => {
     const config = parse(readFileSync(join(source, `${role}.toml`), "utf8"));
@@ -238,7 +214,7 @@ export function syncPorts(home: string, client: Client, check: boolean): number 
 }
 
 if (import.meta.main) {
-  const usage = "Usage: sync-agent-ports <claude|kilo|agy|devin> [--check]";
+  const usage = "Usage: sync-agent-ports <claude|kilo|agy> [--check]";
   try {
     const [client, ...flags] = process.argv.slice(2);
     if (!flags.length && client === "--version") {
@@ -246,7 +222,7 @@ if (import.meta.main) {
     } else if (!flags.length && (client === "-h" || client === "--help")) {
       console.log(usage);
     } else {
-      if ((client !== "claude" && client !== "kilo" && client !== "agy" && client !== "devin") ||
+      if ((client !== "claude" && client !== "kilo" && client !== "agy") ||
           flags.length > 1 || (flags.length === 1 && flags[0] !== "--check")) {
         throw new Error(usage);
       }

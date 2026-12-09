@@ -21,7 +21,6 @@ from session_usage import (
     meter_session,
     per_token,
     render,
-    resolve_rates,
     status_text,
     uncached_input,
 )
@@ -239,22 +238,6 @@ class SessionUsageTest(unittest.TestCase):
         agents, _, notes = meter_session(root, self.home, fetcher=fetch)
         self.assertTrue(any("openrouter:openai/gpt-6-astra" in note for note in notes))
         self.assertAlmostEqual(agents[0].usd or 0, 0.011525)
-
-    def test_grok_prefix_pricing(self) -> None:
-        item = {"id": "x-ai/grok-4.6", "pricing": {"prompt": "0.000002"}}
-        for model in ("grok:grok-4.6", "grok-4.6", "x-ai/grok-4.6", " GROK:GROK-4.6 "):
-            with self.subTest(model=model):
-                queries = []
-
-                def fetch(query):
-                    queries.append(query)
-                    return [item] if query == "grok-4.6" else []
-
-                rates = resolve_rates(model, fetch, {})
-                self.assertIsNotNone(rates)
-                self.assertEqual(rates.model_id, "x-ai/grok-4.6")
-                self.assertEqual(queries, ["grok-4.6"])
-        self.assertIsNone(match_openrouter_model("grok:grok-4.6:free", [item]))
 
     def test_cache_writes_preserved_in_all_usage_sources(self) -> None:
         usage = {

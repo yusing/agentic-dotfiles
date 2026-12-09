@@ -18,13 +18,6 @@
   (referencing their owner); rewording alone does not. Prove explicit size,
   latency, or resource targets empirically through the consumer; report any
   unmeasured target.
-
-## Execution
-
-- Run focused affected checks while changes are still moving, then the affected
-  regression suite once settled. Resolve compilation failures before expensive
-  checks, and add race or stress checks when the contract warrants them.
 - Skip redundant runs that supply the same coverage (such as a task-runner
-  wrapper plus its identical underlying command). After a failure, rerun failed
-  checks and any checks whose covered behavior changed; unchanged passing
-  results remain valid evidence.
+  wrapper plus its identical underlying command), and reuse unchanged passing
+  results after targeted reruns.

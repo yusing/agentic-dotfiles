@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "4f9f98aaada11c8623ff1996be4fb3a049aa7c6a",
+  "sourceCommit": "d49208ca2de644df6fd6f840328ed4f8df7180da",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -23,7 +23,7 @@
     {
       "path": ".cargo/config.toml",
       "kind": "file",
-      "sha256": "0b79437dd51cde4bed4f469da9173ebe533c5352d22c3bc703a769ee25d5b2ed",
+      "sha256": "9ae34ddfcc386af5f67118e9933c47b86f14b9e38e3c2a92b704d48e3d989806",
       "executable": false
     },
     {
@@ -53,19 +53,14 @@
     {
       "path": ".claude/CLAUDE.md",
       "kind": "file",
-      "sha256": "a73b9613492bf976f3dfc03070574e7372f82f8f2c311d79eb55e709e797741c",
+      "sha256": "26c8670b00e61b679c754d2a09ebb04f4b72cb45e0e3791521eb72d57ba35e09",
       "executable": false
     },
     {
       "path": ".claude/instructions/DELEGATION.md",
       "kind": "file",
-      "sha256": "875681ecb9290aa2b2361bfac621518b6b201a155120c4d899139b239bbcc82a",
+      "sha256": "b609cc5d925b23690e745347578e878244d4814fb00c17c58dea31131b5e907c",
       "executable": false
-    },
-    {
-      "path": ".claude/instructions/DOCS.md",
-      "kind": "symlink",
-      "target": "../../.codex/DOCS.md"
     },
     {
       "path": ".claude/instructions/FRONTEND.md",
@@ -85,7 +80,7 @@
     {
       "path": ".claude/instructions/INSTRUCTION-AUTHORING.md",
       "kind": "file",
-      "sha256": "f65e855bbc906e999735b0614eef3ad0572d2d152781326a5ba079a18ca98da4",
+      "sha256": "c6f72ae7fbd0c2f44da1c0128fdbe52c51a3543b58667f11eb4d92ee49b6a358",
       "executable": false
     },
     {
@@ -107,17 +102,6 @@
       "path": ".claude/instructions/MODEL-ROUTING.md",
       "kind": "file",
       "sha256": "0dacdc3c51a44e1189d09c2a281a6f9a23562cad1af8287954dcf8b04f8d27f5",
-      "executable": false
-    },
-    {
-      "path": ".claude/instructions/REFACTOR.md",
-      "kind": "symlink",
-      "target": "../../.codex/REFACTOR.md"
-    },
-    {
-      "path": ".claude/instructions/SKILL-AUTHORING.md",
-      "kind": "file",
-      "sha256": "871069c8549bfbd0902539f02ba849cdc820f9c63567fd625ac5e4d00481c5b4",
       "executable": false
     },
     {
@@ -150,7 +134,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "75bd84a5d81a133eb15b59c3492d1c4735879688714235e91eef4bfc626e6bab",
+      "sha256": "6d4690f0778aa8210812c15c9e1adf41954ac07058b604280162a33b4e25dee2",
       "executable": false
     },
     {
@@ -187,12 +171,6 @@
       "path": ".codex/DELEGATION.md",
       "kind": "file",
       "sha256": "e45b1194558539175197476b53c29d9066f56b0bcf1c194e50c097c0fd229f53",
-      "executable": false
-    },
-    {
-      "path": ".codex/DOCS.md",
-      "kind": "file",
-      "sha256": "908f0c42e25b8e40352ff58f2ebbf3e9ad88d0326a1a1e9ec774eb899ca0faa5",
       "executable": false
     },
     {
@@ -241,18 +219,6 @@
       "path": ".codex/hooks/check_project.ts",
       "kind": "file",
       "sha256": "9499b44ac8f8cf1204a041735a0e3c93f321be4538c3e2a333f33ab97e1dd861",
-      "executable": false
-    },
-    {
-      "path": ".codex/hooks/devin_work_sync.changelog.md",
-      "kind": "file",
-      "sha256": "05085fedcf5ad81e4219cfc2e8ed02908ab6541f5a31ded78bdf3acdb4d5fcc5",
-      "executable": false
-    },
-    {
-      "path": ".codex/hooks/devin_work_sync.ts",
-      "kind": "file",
-      "sha256": "8b3a229286c074a7cfacc786fb08b26307d955a9820081450358a7547c7a7287",
       "executable": false
     },
     {
@@ -348,13 +314,13 @@
     {
       "path": ".codex/hooks/session_start_context.changelog.md",
       "kind": "file",
-      "sha256": "49302de2ece295b80d24710a9f72bd141936ee19986b327f038ed324f7cff6e1",
+      "sha256": "ba7025137533129a27316fc4ddfadc2e5ed8249e35af09fc99e9bd43018cc722",
       "executable": false
     },
     {
       "path": ".codex/hooks/session_start_context.ts",
       "kind": "file",
-      "sha256": "3516786d38c2464698d8490297c2ad8fbc67c4d366cf6fd0824acf97f9d6d7cf",
+      "sha256": "1dfdf32f28a4a321a1ca68631d8d785baf30d732ec0b83ed568be80831cd4bc7",
       "executable": false
     },
     {
@@ -384,25 +350,25 @@
     {
       "path": ".codex/hooks/xerj_index.changelog.md",
       "kind": "file",
-      "sha256": "80437c3f45a4ed2ff32827ee59e66a37810661c4a94c6fe124d9427d89812caa",
+      "sha256": "c959ac4dd9937de48250f44e30745398b1ef920e457c525decbdc300856e18e3",
       "executable": false
     },
     {
       "path": ".codex/hooks/xerj_index.ts",
       "kind": "file",
-      "sha256": "c6546b39f6b0af8018cf25de2387700ffdede789a3dbffdf69b66cb17b316908",
+      "sha256": "06948a0236528ad51787e4d43a5a1183b52cf30af8821f3d6134515049c22c6a",
       "executable": false
     },
     {
       "path": ".codex/IMPLEMENTATION.md",
       "kind": "file",
-      "sha256": "db98b8cd2deb99bcf3956e62c41d43d0806102bd9a482d50e5ac39692c6ade27",
+      "sha256": "3673f5ea02d6f30921320f58505dc670ce1afbac9a66e4bf99f8d5ef13849c4b",
       "executable": false
     },
     {
       "path": ".codex/INSTRUCTION-AUTHORING.md",
       "kind": "file",
-      "sha256": "46b63918e22fa379d7d81d235f7a3631ecf6729126b03a8631f0c787f933ce8d",
+      "sha256": "fbe8915d8eaf9dd82187e788a17791c9c88c90bdd7cac9627a82d513e935821e",
       "executable": false
     },
     {
@@ -420,25 +386,13 @@
     {
       "path": ".codex/MAIN.md",
       "kind": "file",
-      "sha256": "74456566dec4461566b3ee3c09d1f9284b3dafad8d216e0c950139a7f54d18ad",
+      "sha256": "ec4ff2982d577f1780a0273aa550fe2e25a07be54ccf0e8ce17144456949cee7",
       "executable": false
     },
     {
       "path": ".codex/MODEL-ROUTING.md",
       "kind": "file",
       "sha256": "24ed0e571dfa0567d43d2f807bafbce5fa850733bf7f7bd79b8439ffa4a193dc",
-      "executable": false
-    },
-    {
-      "path": ".codex/REFACTOR.md",
-      "kind": "file",
-      "sha256": "886da7a3b55fa83ab1fa1b645fe950494771641657a9a8850670022b65bbc78d",
-      "executable": false
-    },
-    {
-      "path": ".codex/SKILL-AUTHORING.md",
-      "kind": "file",
-      "sha256": "4751a342f7deffbe2d532f551a8a61aed209af53539e6e917522f5de2197cde7",
       "executable": false
     },
     {
@@ -462,13 +416,13 @@
     {
       "path": ".codex/skills/session-usage/scripts/session_usage_test.py",
       "kind": "file",
-      "sha256": "d32a2a762d8b9b97bdb1370bf8801aa9394493368fdcbf5cefe8aa2c572f925d",
+      "sha256": "5c568b7c28df466f6bcd3c6e23cb3f1bcf2104b8fc65cf21d6c88cf081dd697e",
       "executable": false
     },
     {
       "path": ".codex/skills/session-usage/scripts/session_usage.py",
       "kind": "file",
-      "sha256": "9aab33d62e9b33a57e4dbffa1082a4aa9ff3563b505b373ed2f4b6939433f092",
+      "sha256": "2547afcb8ee0cb139234e2eb0e99db63bf5246d5567d207123f31f931fde37ff",
       "executable": false
     },
     {
@@ -492,7 +446,7 @@
     {
       "path": ".codex/TESTING.md",
       "kind": "file",
-      "sha256": "1b941417cdade99d83d815eb2dfd16376b1102e32d5205747d01e42bfc57eb8a",
+      "sha256": "03c804f0a41268719f3b0f7e88f37022cab3e660313457368d411d6f2b1af536",
       "executable": false
     },
     {
@@ -511,59 +465,6 @@
       "path": ".config/ccstatusline/settings.json",
       "kind": "file",
       "sha256": "a36618d89f9a14b8e5daa82cc0da02597546b7b575e52b5eaf131eb2520c722c",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/AGENTS.md",
-      "kind": "file",
-      "sha256": "b14e3f77a5d3541bb8dbe4467779190651e7922cc5e6840160aded803ee162e4",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/agents/council-investigator.md",
-      "kind": "file",
-      "sha256": "086255a799dd05bfcbad957c5ce1a26928c58c00f1a2fdc5540e05f1f9ac2fe7",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/agents/council-member.md",
-      "kind": "file",
-      "sha256": "ab0e7496d02cbf6e796541d9df6817596119c6bdb00b2f1c17904f1c279f4222",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/agents/explorer.md",
-      "kind": "file",
-      "sha256": "d8179f4029a8901bc7ee74b389e397c86e66c317d6500edf1a92cd862a8e729f",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/agents/investigator.md",
-      "kind": "file",
-      "sha256": "a9bb733042560547ff91207ffd8111e2edb6b5c0b9632935ef4d964cf25f751c",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/config.json",
-      "kind": "file",
-      "sha256": "4d3fb40ec041b85e3ecf6ff80efdf2e135b2c54c79f3430bdfb7b64ab2365e06",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/DELEGATION.md",
-      "kind": "file",
-      "sha256": "b321733d77684a79398bb85099ec445b93b140e0bb93fe563dd8cc46ca3bc38a",
-      "executable": false
-    },
-    {
-      "path": ".config/devin/MAIN.md",
-      "kind": "symlink",
-      "target": "../../.codex/MAIN.md"
-    },
-    {
-      "path": ".config/devin/SUBAGENT.md",
-      "kind": "file",
-      "sha256": "ab80530150eda670bf7397cb901df0e8f099c55196f9d2ad6937c969a7ff27c5",
       "executable": false
     },
     {
@@ -635,7 +536,7 @@
     {
       "path": ".config/fish/config.fish",
       "kind": "file",
-      "sha256": "a945d2b2fc66e7a0e7a23bbdbb1b0f9391b7df030573ba669eed6e26f6b6308d",
+      "sha256": "78ab4d25f26f5cb43a6b63c739770667e59d6ebad065bbd1b631535b2de8674f",
       "executable": false
     },
     {
@@ -2765,7 +2666,7 @@
     {
       "path": ".config/herdr-app/mods/status-tabs/status.js",
       "kind": "file",
-      "sha256": "4f12499b4caa2c59923b2e1dc0739ede7dd5db5c66737cc23c1fa4c9903f5aab",
+      "sha256": "8fa67a578478e844b2354b5bf9ce14f23ad226855ebdddd61db666a2e6cb4d6c",
       "executable": false
     },
     {
@@ -2783,7 +2684,7 @@
     {
       "path": ".config/herdr-app/mods/work-board/main.js",
       "kind": "file",
-      "sha256": "37429e2fd8c6dfbcbdcf6d98b0cca0b0316e459f9c3bc572c9016bb40e3aaf7b",
+      "sha256": "457c49685fe2a4a069253dd0dcd54842cdbf0909238df7f8ed42d5a170204788",
       "executable": false
     },
     {
@@ -2807,7 +2708,7 @@
     {
       "path": ".config/herdr-app/mods/work-board/visuals.js",
       "kind": "file",
-      "sha256": "10644d0bf1950aeb9e35b804b056542405f43c3e9438ae5111593a7445b95f19",
+      "sha256": "99c6ac6e676cdfbd965fe14654879c89cd2a71d800a0c6e8254ac5fdf1e85925",
       "executable": false
     },
     {
@@ -2825,25 +2726,19 @@
     {
       "path": ".config/herdr-app/status.changelog.md",
       "kind": "file",
-      "sha256": "83013547fe641a3506bb97ba9f619c3c3a1d1b50888d998a503826da91b62e6c",
+      "sha256": "e6b7d2a0704d4faf02af21bb77cd56a0011b7f074cdbf9adb8d80c207646bb03",
       "executable": false
     },
     {
       "path": ".config/herdr-app/status.sh",
       "kind": "file",
-      "sha256": "b0744222aadd6dcccc5acf74697dfd6748c12bc0892c261639a347be02b64a32",
+      "sha256": "70ef63316dbe3bfb4eb4622586e5ccd6596fa17db4f8391e6bcedee35b894ebe",
       "executable": true
     },
     {
       "path": ".config/herdr-app/themes/ghostty.json",
       "kind": "file",
       "sha256": "4dc1500965fbee35affdb9363bad21ac3d23d3582c4f44006069c822e17f3f47",
-      "executable": false
-    },
-    {
-      "path": ".config/hunk/config.toml",
-      "kind": "file",
-      "sha256": "0522864ce2c8ed71e17edcc8a52296aea853ee6a0d8ed301503e125a574ba0f3",
       "executable": false
     },
     {
@@ -2915,7 +2810,7 @@
     {
       "path": ".config/lazygit/config.yml",
       "kind": "file",
-      "sha256": "5ce741546dd85fa7529ce91279de67d4e72acac0fe3bc012637a355587f49ae5",
+      "sha256": "0934c4bcb75c6cf5d6c35dc7d94acbffec545dada109cd846816c40982985b3d",
       "executable": false
     },
     {
@@ -2969,7 +2864,7 @@
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "fb12fb173fd3a87976432479819a1bc676133c7496759323496a9e883388c5dc",
+      "sha256": "04934a93bd65419f9adba8b765c167f6565a6352de7d0be366adf0bd299d38ad",
       "executable": false
     },
     {
@@ -3005,7 +2900,7 @@
     {
       "path": ".config/zed/settings.json",
       "kind": "file",
-      "sha256": "1562c9a4b66238b1d0e688b1b59f9bb73a27f31b5885595662dd1e2f3f08ccb2",
+      "sha256": "e529416a8a3c3946da690d1f096d8509cddd930cd57c4fd3a3cab1b894f85a6d",
       "executable": false
     },
     {
@@ -3017,13 +2912,13 @@
     {
       "path": ".gemini/AGENTS.md",
       "kind": "file",
-      "sha256": "4261e3bdb134d718f88a1228bbe346187ea0b8b4ade1fef5994f8e5434f9a4c0",
+      "sha256": "7866a6fa05368efc743d86113a62dfd27f5e70d7ab6f4dde4c7bd28086eed7e3",
       "executable": false
     },
     {
       "path": ".gemini/antigravity-cli/settings.json",
       "kind": "file",
-      "sha256": "4ddc273a5caa6c5328c8028d238a1cb9391aaf5ad16aa47e1b4a64305ecc9436",
+      "sha256": "2888f48810266efd4a93f157ff6bb4ee430fe52f86ab182782cd8c814a3e7c65",
       "executable": false
     },
     {
@@ -3076,7 +2971,7 @@
     {
       "path": ".gitattributes",
       "kind": "file",
-      "sha256": "1ff30da6d521984be2e328830c8e262757d3c8b7db06bd6ea91f7684b0ed13c3",
+      "sha256": "d951235968523fdca122ea254e490b196e45f45c05e5898dc2f6a0ddfede5cd2",
       "executable": false
     },
     {
@@ -3100,7 +2995,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "2515401da4af08d5379caf4732630d40835549d7bb5eedce019d0a717773bf2e",
+      "sha256": "6d19c74cd86155ff78ee1f17c22ec2b13e21737ddf7efbca8f2bfb10b41bfb24",
       "executable": false
     },
     {
@@ -3114,71 +3009,6 @@
       "kind": "file",
       "sha256": "197f01d46cc61d40acaaba2e7872557a6e11ccdc0a173964dd669fe2823a692a",
       "executable": false
-    },
-    {
-      "path": ".grok/AGENTS.md",
-      "kind": "file",
-      "sha256": "67f3607ac28487af853265ef8aa71f051e6ce75ce12b9dfac11bb2502a63b251",
-      "executable": false
-    },
-    {
-      "path": ".grok/config.toml",
-      "kind": "file",
-      "sha256": "872e8a536521ec534c9078ea8ed49544a89582dde0949b315f876ddd92f8b5c5",
-      "executable": false
-    },
-    {
-      "path": ".grok/hooks/adapt_codex_hook.changelog.md",
-      "kind": "file",
-      "sha256": "7ace061f7fa618a2a29a3011a6c9802c5e564a1ff009940d21695723ef7c2bac",
-      "executable": false
-    },
-    {
-      "path": ".grok/hooks/adapt_codex_hook.ts",
-      "kind": "file",
-      "sha256": "023bcb743305583e0438fd6e2d6ba0206111f29d4b8fd63d903ce0c50f972c82",
-      "executable": false
-    },
-    {
-      "path": ".grok/hooks/background_hook.changelog.md",
-      "kind": "file",
-      "sha256": "a47e4af449f4edfa3ee829e526a2fd7baf9355b1c6ca86ecd43809f8d13e411f",
-      "executable": false
-    },
-    {
-      "path": ".grok/hooks/background_hook.sh",
-      "kind": "file",
-      "sha256": "151af2b86e67d59af8bb29c7713796c5b564230381bda10626dacb5427a6f343",
-      "executable": true
-    },
-    {
-      "path": ".grok/hooks/codex-port.json",
-      "kind": "file",
-      "sha256": "6285953b4b062a4e506fa54fc4038bb5cd417a3d3219597d5904659d8c886940",
-      "executable": false
-    },
-    {
-      "path": ".grok/hooks/skills_path_guard.changelog.md",
-      "kind": "file",
-      "sha256": "100c37adde40a913b03016e5ab15d6b5f1980646280fc1d25b1a1627700590b9",
-      "executable": false
-    },
-    {
-      "path": ".grok/hooks/skills_path_guard.ts",
-      "kind": "file",
-      "sha256": "ebc1cc6f2f36c13575ee09633f2886214a4f76bbb7f56a5ee87fd6819f07f1cc",
-      "executable": false
-    },
-    {
-      "path": ".grok/hooks/skills-path-guard.json",
-      "kind": "file",
-      "sha256": "587524186a929dd13f515bb1c095bda33066207ad0ef14379d1fdbcbb43459cb",
-      "executable": false
-    },
-    {
-      "path": ".grok/rules/AGENTS.md",
-      "kind": "symlink",
-      "target": "../../.codex/AGENTS.md"
     },
     {
       "path": ".local/bin/cargo",
@@ -3255,13 +3085,13 @@
     {
       "path": ".local/lib/agent-tools-maintenance/agent-tools-maintenance.ts",
       "kind": "file",
-      "sha256": "10b2428edda2bd261414a67d31343bdceef58394de30192de685835705e3480d",
+      "sha256": "6c63bd83763723dbdbd4d05985d48c305eca1ab958c05deb42b056d597d53340",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/CHANGELOG.md",
       "kind": "file",
-      "sha256": "2da3ac28efbf76404145c45fccd136bef6bdb86b46e626e4a33f03f693fd12b5",
+      "sha256": "2c6956da3357ad573c9486e438b935212aa81ef8451f5f0b778b6d8d0b6ed918",
       "executable": false
     },
     {
@@ -3309,13 +3139,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "a7920d4df534d9964d7151c64a2c58f15d95e57197ab1a2e3e50d684e976f651",
+      "sha256": "a3ad1842a136031f8e2ed2a028316801ec30437db6bda9b9c2ffe529c4081d56",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "d2cc6f2503a2190e3613d42689356081b62175c8915473f2852be1330bdb9e91",
+      "sha256": "fd411dfa91b25245e50247c0a74a6144f1c4628916a6f4ab0f5e91eca3519d2c",
       "executable": false
     },
     {
@@ -3429,13 +3259,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "4e640470718a09c0d694326e22c6f6fe15b7755e4b5753a83e5bf62959c0ab2f",
+      "sha256": "ba5a32ff96b752f6ae5f3f201140771e0dcb3ab373967635ff2b71237dbf250e",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "06688d4d573ccd0a52109b1933e28e6b637ac13809042eadaf9f48fc1c9820b3",
+      "sha256": "90f967bd1f9980ff02f3418ecaf63790e30606626f839aaa0cedd425db096b85",
       "executable": true
     },
     {
@@ -3447,7 +3277,7 @@
     {
       "path": ".local/lib/rewrite-home-paths/CHANGELOG.md",
       "kind": "file",
-      "sha256": "900b2b4c4ba03953bac37ba378e4ebe170be7a941ba7ea81e5ae91fe32364caa",
+      "sha256": "f20fdeb901a108686542fd700dc42abf133c2c7dbecbfe799c14977758ef2eaf",
       "executable": false
     },
     {
@@ -3465,7 +3295,7 @@
     {
       "path": ".local/lib/rewrite-home-paths/rewrite-home-paths.ts",
       "kind": "file",
-      "sha256": "0f87bb1793adf2b829d770f017100d5ba5a6eda33cbeff9f4c5badf0dbde8c41",
+      "sha256": "2de7bb4c3643ebe709b6faeb6604bd9ded1ec772824e1e1ec9445d8f9d463e18",
       "executable": false
     },
     {
@@ -3495,7 +3325,7 @@
     {
       "path": ".local/lib/sync-agent-ports/CHANGELOG.md",
       "kind": "file",
-      "sha256": "22d2ec80bdf6dd8f93a9db2f7378bbbb4884a7c8c151f92cc7a65949fb697543",
+      "sha256": "17c0d7d73fd7331c4ab9fbaa9e21def5be739bfcebecf89d541356bcfb5996d2",
       "executable": false
     },
     {
@@ -3507,7 +3337,7 @@
     {
       "path": ".local/lib/sync-agent-ports/sync-agent-ports.ts",
       "kind": "file",
-      "sha256": "2a50db4d29fe866887f7f42d4cdadc543d05c86466c80f5a3c980da42d09e6fa",
+      "sha256": "eb5c967e2798e36196ef97d1ecd8b4d4d082980ec87ac134dc2a8931e7c835a7",
       "executable": false
     },
     {
@@ -3579,7 +3409,7 @@
     {
       "path": ".skills-mgr/skills/authoring-skill/SKILL.md",
       "kind": "file",
-      "sha256": "a8f9feddb45f86ca621b0f2b9644dd8cd53f06824697969d0d1d7073a5c4a228",
+      "sha256": "bf5481700c981622ebf3674ec909a713f63748e060db39f148263d9e00915ed5",
       "executable": false
     },
     {
@@ -4053,7 +3883,7 @@
     {
       "path": ".zsh/fish-mirror.zsh",
       "kind": "file",
-      "sha256": "eedfcd912d197f378c14cbbbc1466fef0d184afb4f14dd20551a859deafb8e50",
+      "sha256": "c0f76a65899d3886cbfaf6688542c189300583d19e99151c31760f0634cbfddf",
       "executable": false
     },
     {
@@ -4071,7 +3901,7 @@
     {
       "path": "AGENTS.md",
       "kind": "file",
-      "sha256": "d01aebc4f3ac814796db7d1eb111831f404882b9453f150c593b37a8c6e2c3b2",
+      "sha256": "88f82ce2e9db991aea044dd00f4469f6d17b755ee078fb335f2f40a44485b6ce",
       "executable": false
     },
     {
@@ -4082,7 +3912,7 @@
     {
       "path": "CONTEXT-CLAUDE-AGENT-PORT.md",
       "kind": "file",
-      "sha256": "54c6d38a90be79477b98edaea4cc0d4fc4bd3f97f69c93cc41c91fd95711b2c6",
+      "sha256": "cc47a56aab0526df01c479881f954d0535cd399220ba78b7f7ffaa1b275ee7e0",
       "executable": false
     },
     {
@@ -4092,15 +3922,9 @@
       "executable": false
     },
     {
-      "path": "CONTEXT-GROK-HOOK-PORT.md",
-      "kind": "file",
-      "sha256": "b63f21bc300dcad61cc4b877bb3772bbb3becccf239de0880c97268e824a51dc",
-      "executable": false
-    },
-    {
       "path": "CONTEXT-HELPER-HOOKS.md",
       "kind": "file",
-      "sha256": "ecc8fcd9edcb2bbfdbf26db1313558a57caef71d2038f0d7987a3be8bb10d3b5",
+      "sha256": "0021b65f05c94f0691a5af52986707193cc79424a4e5ea8b57ac32ebca711050",
       "executable": false
     },
     {
@@ -4112,13 +3936,13 @@
     {
       "path": "CONTEXT-HOOK-OWNERS.md",
       "kind": "file",
-      "sha256": "7c86d551b50ce4f44996c6b493b7d3ef82841a46984588ff4c37a220f693aabf",
+      "sha256": "d6720a88d4a89b2870ccfe9bd0a584ec22e6b89a2b8c3ab98cd22464043df532",
       "executable": false
     },
     {
       "path": "CONTEXT-INSTRUCTION-SURFACES.md",
       "kind": "file",
-      "sha256": "d54bb0d397be258dbf1700e4affe0cfba106f50588b82eebeaebb2b9bced69ef",
+      "sha256": "5d1d03ad1744db2d255b06fba216d2fa653ef7dcf1f8664445fdbaf9e8277fce",
       "executable": false
     },
     {
@@ -4142,25 +3966,25 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "b48085e0ba7a6f300a8d98532da12d55cbb404572880ad6d68c2d1e422fd37e3",
+      "sha256": "12787c011730a94b3d2aebddaafa686c8d94f3c12ecb8fcc9791ab21c5aa5d2e",
       "executable": false
     },
     {
       "path": "setup.changelog.md",
       "kind": "file",
-      "sha256": "f30226e04f2dbc086730fb5f1c9770d2e8eeb2fe5e83829eefa57ba7818f6d2f",
+      "sha256": "3836ffd3609aa816bd8e825c2414d63d061f46ea491836e0f6df68edb1689f65",
       "executable": false
     },
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "1d1309f43c974c7f730dc3702501ad6a64633c2a14450c35e770523153de8d6f",
+      "sha256": "2a7d69a3fee367dc1a58f70a0a9f39cf6e44d67546d3fedebf7eb4524b0cd730",
       "executable": false
     },
     {
       "path": "setup.sh",
       "kind": "file",
-      "sha256": "1e380e0643c7fa09aa832ce71d893bba553312cbb3ad21b12ac417b54b53004b",
+      "sha256": "3b30de49c21a74fd9fe82e95dba60cceea10cd9ee69acd223327c470fc0b932f",
       "executable": true
     }
   ]

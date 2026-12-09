@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+Remove the `--devin` mode and its `DEVIN_PROJECT_DIR` workspace fallback with
+Devin CLI support.
+
 ## 1.2.0
 
 Include an actionable tool hint (`xerj_search`, `xerj_def`, `xerj_references`) alongside

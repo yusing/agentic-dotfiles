@@ -43,21 +43,12 @@ machine, reusing executables when their source and build inputs are unchanged.
 the compiler engine from `.local/lib/compile-agent-tools/compile-agent-tools.ts`.
 
 Helper and hook source lives beside its changelog. The runnable form is the compiled
-binary under `.codex/hooks/bin/` or `.grok/hooks/bin/` for hooks, and the helper's
+binary under `.codex/hooks/bin/` for hooks, and the helper's
 path under `.local/bin/` for helpers.
 
 
-`.grok/hooks/bin/adapt_codex_hook` is a user-owned hook command: it adapts
-the Grok envelope and runs TypeScript Codex policy in-process so startup
-stays inside the 10ms budget. Spawn remains for commands that have no
-imported policy.
-
-A hook's build inputs are its own source, the shared `.codex/hooks/lib/` files, and
-the extra inputs passed to its `compileHook` call. Every Codex policy the adapter
-imports must be one of those extra inputs. The list decides both the rebuild digest
-and whether the `flock` FFI is linked, so an omitted policy leaves a stale adapter
-or one that fails at runtime with `flock is not defined`. `.grok/hooks/smoke_test.py`
-checks the imports against the list.
+A hook's build inputs are its own source and the shared `.codex/hooks/lib/` files.
+They decide both the rebuild digest and whether the `flock` FFI is linked.
 
 Tests are not helpers or hooks.
 

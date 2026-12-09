@@ -10,7 +10,6 @@
     "allow": [
       "read_file($HOME/.codex/AGENTS.md)",
       "read_file($HOME/.codex/DELEGATION.md)",
-      "read_file($HOME/.codex/DOCS.md)",
       "read_file($HOME/.codex/KANTEI.md)",
       "read_file($HOME/.codex/FRONTEND.md)",
       "read_file($HOME/.codex/GITHUB.md)",
@@ -19,8 +18,6 @@
       "read_file($HOME/.codex/KAGAMI.md)",
       "read_file($HOME/.codex/MAIN.md)",
       "read_file($HOME/.codex/MODEL-ROUTING.md)",
-      "read_file($HOME/.codex/REFACTOR.md)",
-      "read_file($HOME/.codex/SKILL-AUTHORING.md)",
       "read_file($HOME/.codex/SUBAGENT.md)",
       "read_file($HOME/.codex/TASK-FILE.md)",
       "read_file($HOME/.codex/TESTING.md)",

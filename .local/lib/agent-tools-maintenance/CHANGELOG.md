@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0
+
+Remove the Devin CLI fallback backend and stop scrubbing Devin session
+variables. Maintenance falls back from Codex (`mekugi`) to Claude Code with
+the `gemini-web` profile only.
+
 ## 2.1.0
 
 Track stable `herdr-core` releases (and newer local `hc` installations) to

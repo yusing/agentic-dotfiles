@@ -100,7 +100,7 @@ url = "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27
 url_api = "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/814303027"
 
 [[tools."github:docker/sbx-releases"]]
-version = "0.55.0"
+version = "0.55.2"
 backend = "github:docker/sbx-releases"
 specifiers = ["latest"]
 
@@ -108,22 +108,22 @@ specifiers = ["latest"]
 matching_regex = '^DockerSandboxes-(linux-(amd64|arm64)|darwin)\.tar\.gz$'
 
 [tools."github:docker/sbx-releases"."platforms.linux-arm64"]
-checksum = "sha256:ac105f946256bc9cf3ae321962c403e120ae3d1840468d504f26d522961cd1ae"
+checksum = "sha256:1a442066968d6c9c8dfe93934fc0c51acc098d2d8cbbd2e635237b5270d312af"
 checksum_source = "mise-versions"
-url = "https://github.com/docker/sbx-releases/releases/download/v0.55.0/DockerSandboxes-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/813253924"
+url = "https://github.com/docker/sbx-releases/releases/download/v0.55.2/DockerSandboxes-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/850760773"
 
 [tools."github:docker/sbx-releases"."platforms.linux-x64"]
-checksum = "sha256:82ba500e0da1c139bcef077f16a31840e04b19a0e29e32de50b0fc8e55fcec04"
+checksum = "sha256:aee3d107789227ad57377ee80c512008dcd79448e74ab126bdff7d9b5e233f49"
 checksum_source = "mise-versions"
-url = "https://github.com/docker/sbx-releases/releases/download/v0.55.0/DockerSandboxes-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/813253457"
+url = "https://github.com/docker/sbx-releases/releases/download/v0.55.2/DockerSandboxes-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/850760508"
 
 [tools."github:docker/sbx-releases"."platforms.macos-arm64"]
-checksum = "sha256:36fb820b732aed2d1c462e3e1b8480c61a20579ea6eca62cd64d71eb8b0472f6"
+checksum = "sha256:02a74b2c4996fdce4e7e1311088a95ced885b61d705fa658c649158b23e003f4"
 checksum_source = "mise-versions"
-url = "https://github.com/docker/sbx-releases/releases/download/v0.55.0/DockerSandboxes-darwin.tar.gz"
-url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/813252736"
+url = "https://github.com/docker/sbx-releases/releases/download/v0.55.2/DockerSandboxes-darwin.tar.gz"
+url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/850759971"
 
 [[tools."github:lightpanda-io/browser"]]
 version = "1.0.0"
@@ -164,6 +164,7 @@ url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/84
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
 checksum = "sha256:ede3580d418813dfe00a10ac46d0e2b2f0a81cd336572b45c8a95d1d59334258"
+checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kagami/releases/download/v0.10.0/kagami-v0.10.0-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/849871686"
 
@@ -186,6 +187,7 @@ url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/84
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-x64"]
 checksum = "sha256:5686c962bd1ceaa07ab26002a3c9042855aa14c8e44d788c10b910ab21e505a7"
+checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.4/kantei-v0.7.4-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/849861085"
 
@@ -316,7 +318,7 @@ backend = "npm:ccstatusline"
 specifiers = ["latest"]
 
 [[tools."npm:ctx7"]]
-version = "0.13.1"
+version = "0.13.2"
 backend = "npm:ctx7"
 specifiers = ["latest"]
 
@@ -341,12 +343,12 @@ backend = "npm:scriptc"
 specifiers = ["0.5.1"]
 
 [[tools."npm:vercel"]]
-version = "68.7.0"
+version = "68.9.0"
 backend = "npm:vercel"
 specifiers = ["latest"]
 
 [[tools."npm:vite"]]
-version = "8.4.1"
+version = "8.4.2"
 backend = "npm:vite"
 specifiers = ["latest"]
 

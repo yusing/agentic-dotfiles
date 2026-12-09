@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.14.2
+# version: 2.15.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -66,7 +66,7 @@ run_root() {
 # PATH and OS
 # ---------------------------------------------------------------------------
 
-export PATH="${MISE_SHIMS}:${LOCAL_BIN}:${HOME}/.grok/bin:${HOME}/.bun/bin:${PATH}"
+export PATH="${MISE_SHIMS}:${LOCAL_BIN}:${HOME}/.bun/bin:${PATH}"
 export DEBIAN_FRONTEND=noninteractive
 export NONINTERACTIVE=1
 export HOMEBREW_NO_ASK=1
@@ -1354,7 +1354,7 @@ install_mise() {
     mise_cmd self-update -y
   fi
   [ -x "$MISE_BIN" ] || die "mise is not available at $MISE_BIN"
-  export PATH="${MISE_SHIMS}:${LOCAL_BIN}:${HOME}/.grok/bin:${HOME}/.bun/bin:${PATH}"
+  export PATH="${MISE_SHIMS}:${LOCAL_BIN}:${HOME}/.bun/bin:${PATH}"
 }
 
 # JSON owns tool membership and platform restrictions; TOML is generated output.
@@ -1993,17 +1993,6 @@ installed_pm_package() {
 # Additional tools
 # ---------------------------------------------------------------------------
 
-run_in_grok_home() {
-  local installer_home status=0
-  mkdir -p "$HOME/.grok"
-  installer_home="$(mktemp -d "${TMPDIR:-/tmp}/setup-grok-home.XXXXXX")"
-  ln -s "$HOME/.grok" "$installer_home/.grok"
-  env HOME="$installer_home" PATH="$installer_home/.grok/bin:$PATH" "$@" || status=$?
-  rm -f "$installer_home/.grok"
-  rm -rf "$installer_home"
-  return "$status"
-}
-
 install_vendor() {
   local name="$1" path url shell label item records installer_home status
   local remote version cmd current build_pattern='\[build ([0-9a-f]{7,40})\]$'
@@ -2045,13 +2034,7 @@ install_vendor() {
       fi
     fi
     info "installing/updating $label"
-    if [ "$url" = https://cli.devin.ai/install.sh ]; then
-      # Upstream install.sh ends with an interactive `devin setup` wizard that
-      # exits non-zero without a TTY after installation succeeds.
-      curl -fsSL "$url" \
-        | sed -E 's#^("\$VERSION_DIR/bin/\$COMPILED_BIN_NAME"|"\$TARGET_BIN") setup$#: #' \
-        | env ${environment[@]+"${environment[@]}"} "$shell" || return
-    elif [ "$url" = https://antigravity.google/cli/install.sh ]; then
+    if [ "$url" = https://antigravity.google/cli/install.sh ]; then
       # Upstream install.sh always runs `agy install` without --skip-path,
       # appending PATH lines to existing shell profiles under $HOME.
       installer_home="$(mktemp -d "${TMPDIR:-/tmp}/setup-agy-home.XXXXXX")"
@@ -2061,22 +2044,12 @@ install_vendor() {
           "$shell" -s -- --dir "${path%/*}" || status=$?
       rm -rf "$installer_home"
       [ "$status" -eq 0 ] || return "$status"
-    elif [ "$url" = https://x.ai/cli/install.sh ]; then
-      # Upstream install.sh overwrites ~/.config/fish/completions/grok.fish and
-      # edits shell profiles under $HOME; symlink ~/.grok into a temp HOME.
-      curl -fsSL "$url" \
-        | run_in_grok_home ${environment[@]+"${environment[@]}"} "$shell" || return
     else
       curl -fsSL "$url" | env ${environment[@]+"${environment[@]}"} "$shell" || return
     fi
   elif [ "$UPGRADE" -eq 1 ]; then
     info "updating $label"
-    if [ "$url" = https://x.ai/cli/install.sh ]; then
-      # `grok update` regenerates ~/.config/fish/completions/grok.fish under $HOME.
-      run_in_grok_home "$path" "${updates[@]}" || return
-    else
-      "$path" "${updates[@]}" || return
-    fi
+    "$path" "${updates[@]}" || return
   fi
   [ -x "$path" ] || die "$label is unavailable at $path"
 
@@ -2274,18 +2247,10 @@ PY
 
 configure_xerj_clients() {
   local url="http://${XERJ_MCP_BIND}/mcp" servers
-  local devin_config="${XDG_CONFIG_HOME:-$HOME/.config}/devin/mcp_config.json"
   if have claude &&
      ! claude mcp get xerj </dev/null >/dev/null 2>&1 &&
      ! claude mcp add --scope user --transport http xerj "$url" </dev/null; then
     warn "could not register XERJ MCP with Claude Code"
-  fi
-  # Devin's effective server list can include imports from other clients.
-  if have devin &&
-     { [ ! -f "$devin_config" ] ||
-       jq -e '(.mcpServers // {}) | has("xerj") | not' "$devin_config" >/dev/null; } &&
-     ! devin mcp add --scope user --transport http --process-model in-process xerj "$url" </dev/null; then
-    warn "could not register XERJ MCP with Devin"
   fi
   if have agy; then
     if ! servers="$(agy mcp list </dev/null)"; then

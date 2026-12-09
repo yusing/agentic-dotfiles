@@ -49,35 +49,15 @@ wording.
 Check the running Claude client's hook delivery and trust behavior when those boundaries matter;
 the generated files and local tests establish configuration, not a live permission guarantee.
 
-## Grok reads the same role files
-
-Grok resolves its subagent types from these same files, which `grok inspect --json` reports with
-`"source": {"type": "project", "path": ".../.claude/agents/<name>.md"}` for every role. There is
-therefore no `.grok/agents/` directory and no third copy of any role: this port is the role
-surface for both clients, and a native Grok role file would shadow the Claude one and split
-ownership. `[compat.claude] agents = false` in `.grok/config.toml` disables only Claude's named
-instruction files such as `~/.claude/CLAUDE.md`, and `rules = false` disables `.claude/rules/`;
-`grok inspect` still lists every role here with both cells off, and it is the check that discovery
-still happens.
-
-Grok drops what it has no field for. `model` and `effort` are Claude names, so a Grok subagent
-runs on the session model at the session reasoning effort. The frontmatter `Bash` matcher still
-reaches Grok, which matches `Bash` and `run_terminal_command` under one matcher name, but the
-guard fails open there for the reason `CONTEXT-GROK-HOOK-PORT.md` records, so under Grok the
-command boundary rests on the role body alone.
-
 
 ## Settings hooks
 
-`.claude/settings.json` registers its own hooks. Grok does not load any of them:
-`[compat.claude] hooks = false` in `.grok/config.toml`, and Grok's copies live in
-`.grok/hooks/codex-port.json`.
+`.claude/settings.json` registers its own hooks.
 
 `go_quality` has no active registration; its implementation remains available
 for re-enabling.
 
-Command compression is instructed by `.claude/CLAUDE.md`, with shared guidance in
-`.codex/AGENTS.md` for Codex. Neither client registers an `rtk` rewrite hook.
+Neither client registers an `rtk` rewrite hook.
 
 ## Session start
 

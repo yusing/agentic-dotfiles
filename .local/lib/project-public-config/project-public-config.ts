@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.3.67";
+export const VERSION = "1.4.0";
 
 type TreeEntry = {
 	mode: string;
@@ -104,7 +104,6 @@ const EXACT_PATHS = new Set([
 	"CONTEXT-CLAUDE-AGENT-PORT.md",
 	"CONTEXT-KILO-AGENT-PORT.md",
 	"CONTEXT-CODEX-LIFECYCLE.md",
-	"CONTEXT-GROK-HOOK-PORT.md",
 	"CONTEXT-HELPER-HOOKS.md",
 	"CONTEXT-HOOK-ARCHITECTURE.md",
 	"CONTEXT-HOOK-OWNERS.md",
@@ -129,17 +128,14 @@ const EXACT_PATHS = new Set([
 	".zprofile",
 	".zshrc",
 	".claude/CLAUDE.md",
-	".claude/instructions/DOCS.md",
 	".claude/instructions/KANTEI.md",
 	".claude/instructions/GITHUB.md",
 	".claude/instructions/IMPLEMENTATION.md",
 	".claude/instructions/INSTRUCTION-AUTHORING.md",
 	".claude/instructions/MAIN.md",
 	".claude/instructions/MODEL-ROUTING.md",
-	".claude/instructions/REFACTOR.md",
 	".claude/instructions/DELEGATION.md",
 	".claude/instructions/FRONTEND.md",
-	".claude/instructions/SKILL-AUTHORING.md",
 	".claude/instructions/SUBAGENT.md",
 	".claude/instructions/TASK-FILE.md",
 	".claude/instructions/TESTING.md",
@@ -148,16 +144,13 @@ const EXACT_PATHS = new Set([
 	".claude/settings.json",
 	".codex/AGENTS.md",
 	".codex/DELEGATION.md",
-	".codex/DOCS.md",
 	".codex/KANTEI.md",
 	".codex/GITHUB.md",
 	".codex/GPT-GUARDRAILS.md",
 	".codex/IMPLEMENTATION.md",
 	".codex/INSTRUCTION-AUTHORING.md",
-	".codex/SKILL-AUTHORING.md",
 	".codex/MAIN.md",
 	".codex/MODEL-ROUTING.md",
-	".codex/REFACTOR.md",
 	".codex/FRONTEND.md",
 	".codex/SUBAGENT.md",
 	".codex/TASK-FILE.md",
@@ -170,8 +163,6 @@ const EXACT_PATHS = new Set([
 	".codex/hooks/capture_result_gate.changelog.md",
 	".codex/hooks/check_project.ts",
 	".codex/hooks/check_project.changelog.md",
-	".codex/hooks/devin_work_sync.ts",
-	".codex/hooks/devin_work_sync.changelog.md",
 	".codex/hooks/go_quality.ts",
 	".codex/hooks/go_quality.changelog.md",
 	".codex/hooks/ledger_stop_gate.ts",
@@ -197,13 +188,7 @@ const EXACT_PATHS = new Set([
 	".codex/hooks/lib/shell_command.changelog.md",
 	".config/atuin/config.toml",
 	".config/ccstatusline/settings.json",
-	".config/devin/AGENTS.md",
-	".config/devin/DELEGATION.md",
-	".config/devin/MAIN.md",
-	".config/devin/SUBAGENT.md",
-	".config/devin/config.json",
 	// ".config/fish/completions/bun.fish", // bun installed
-	// ".config/fish/completions/grok.fish", // grok installed
 	".config/fish/completions/claude.fish",
 	".config/fish/completions/codex.fish",
 	".config/fish/completions/gh.fish",
@@ -225,7 +210,6 @@ const EXACT_PATHS = new Set([
 	".config/gopls/config.json",
 	".config/kaku/kaku.lua",
 	".config/wezterm/wezterm.lua",
-	".config/hunk/config.toml",
 	".config/lazygit/config.yml",
 	".config/micro/bindings.json",
 	".config/micro/settings.json",
@@ -242,17 +226,6 @@ const EXACT_PATHS = new Set([
 	".gemini/SUBAGENT.md",
 	".gemini/antigravity-cli/settings.json",
 	".gemini/config/hooks.json",
-	".grok/AGENTS.md",
-	".grok/rules/AGENTS.md",
-	".grok/config.toml",
-	".grok/hooks/adapt_codex_hook.ts",
-	".grok/hooks/adapt_codex_hook.changelog.md",
-	".grok/hooks/background_hook.sh",
-	".grok/hooks/background_hook.changelog.md",
-	".grok/hooks/codex-port.json",
-	".grok/hooks/skills-path-guard.json",
-	".grok/hooks/skills_path_guard.ts",
-	".grok/hooks/skills_path_guard.changelog.md",
 	".local/bin/cargo",
 	".local/bin/cargo.changelog.md",
 	".local/lib/cargo-sccache/cargo-sccache-watch.ts",
@@ -345,7 +318,6 @@ const PROJECTED_SKILL_NAMES = [
 const TREE_PREFIXES = [
 	".claude/agents",
 	".codex/agents",
-	".config/devin/agents",
 	HERDR_APP_PATH,
 	".config/kilo/agent",
 	".config/mise/locks",
@@ -402,7 +374,7 @@ so do not treat edits made only in this repository as authoritative.
 ## Context index
 
 - Instruction surfaces: load \`CONTEXT-INSTRUCTION-SURFACES.md\` when locating static prompts,
-  skills, or native Codex, Claude, Grok, and Kilo roles.
+  skills, or native Codex, Claude, and Kilo roles.
 - Hook architecture: load \`CONTEXT-HOOK-ARCHITECTURE.md\` when inspecting hook registration or
   event coverage.
 - Hook owners: load \`CONTEXT-HOOK-OWNERS.md\` when locating an included hook or shared hook
@@ -410,8 +382,7 @@ so do not treat edits made only in this repository as authoritative.
 - Helper and hook implementations: load \`CONTEXT-HELPER-HOOKS.md\` when adding, changing,
   compiling, versioning, or reviewing a user-owned helper or hook.
 - Codex lifecycle: load \`CONTEXT-CODEX-LIFECYCLE.md\` when work crosses Codex lifecycle events.
-- Grok port: load \`CONTEXT-GROK-HOOK-PORT.md\` for the Grok Codex-hook adapter.
-- Claude port: load \`CONTEXT-CLAUDE-AGENT-PORT.md\` for Claude roles also consumed by Grok.
+- Claude port: load \`CONTEXT-CLAUDE-AGENT-PORT.md\` for Claude roles.
 - Kilo port: load \`CONTEXT-KILO-AGENT-PORT.md\` for Kilo agent profiles.
 - Shell configuration: load \`CONTEXT-SHELL.md\` before changing Bash, Zsh, or Fish behavior.
 `;
@@ -563,24 +534,6 @@ function projectClaudeSettings(text: string): string {
 	return encodeJson(output);
 }
 
-function projectDevinConfig(text: string): string {
-	const source = objectValue(JSON.parse(text), ".config/devin/config.json");
-	delete source.devin;
-	if (source.permissions !== undefined) {
-		const permissions = objectValue(source.permissions, ".config/devin/config.json permissions");
-		if (Array.isArray(permissions.allow)) {
-			permissions.allow = permissions.allow.filter(
-				item => typeof item === "string"
-					&& item !== "Exec(plane)"
-					&& !PRIVATE_LINE_TOKENS.some(token => item.includes(token)),
-			);
-		}
-		source.permissions = permissions;
-	}
-	if (source.hooks !== undefined) source.hooks = removeGeneratedHooks(source.hooks);
-	return encodeJson(source);
-}
-
 function projectZedSettings(text: string): string {
 	const source = objectValue(Bun.JSONC.parse(text), ".config/zed/settings.json");
 	for (const key of ["language_models", "ssh_connections", "edit_predictions", "proxy", "server_url"]) delete source[key];
@@ -591,7 +544,7 @@ function projectZedSettings(text: string): string {
 
 	const servers = objectValue(source.agent_servers ?? {}, "Zed agent servers");
 	source.agent_servers = Object.fromEntries(
-		Object.entries(servers).filter(([name]) => ["claude-acp", "codex-acp", "grok-build"].includes(name)),
+		Object.entries(servers).filter(([name]) => ["claude-acp", "codex-acp"].includes(name)),
 	);
 
 	const lsp = objectValue(source.lsp ?? {}, "Zed LSP settings");
@@ -669,13 +622,6 @@ function projectCodexConfig(text: string): string {
 		"tui",
 	]);
 	return projectToml(text, topLevel, section => sections.has(section) || section.startsWith("tui.presets."));
-}
-
-function projectGrokConfig(text: string): string {
-	const sections = ["cli", "compat.claude", "disabled_mcp_tools", "features", "harness", "mcp_servers.context7", "models", "telemetry", "ui"];
-	return projectToml(text, new Set(["disabled_mcp_servers"]), section =>
-		sections.some(allowed => section === allowed || section.startsWith(`${allowed}.`)),
-	);
 }
 
 function fishCodeOutsideQuotes(line: string, initialQuote: "'" | '"' | undefined): { code: string; quote: "'" | '"' | undefined } {
@@ -883,9 +829,7 @@ function transformText(path: string, content: Buffer, privateHomes: string[]): B
 	}
 	let projected = text;
 	if (path === ".codex/config.toml") projected = projectCodexConfig(projected);
-	else if (path === ".grok/config.toml") projected = projectGrokConfig(projected);
 	else if (path === ".claude/settings.json") projected = projectClaudeSettings(projected);
-	else if (path === ".config/devin/config.json") projected = projectDevinConfig(projected);
 	else if (path === ".skills-mgr/.skills-mgr.json") {
 		const registry = objectValue(JSON.parse(projected), path);
 		if (registry.skills !== undefined) {
@@ -1010,7 +954,7 @@ function missingPublicReferences(projection: Map<string, ProjectedEntry>): Set<s
 	const ownerName = /^[A-Za-z0-9_-]+\.md$/;
 	const missing = new Set<string>();
 	for (const [path, entry] of projection) {
-		if (entry.kind !== "file" || !path.endsWith(".md")) continue;
+		if (entry.kind !== "file" || !path.endsWith(".md") || path === "CHANGELOG.md" || path.endsWith("/CHANGELOG.md") || path.endsWith(".changelog.md")) continue;
 		const ownerDirectory = /^\.codex\/[^/]+\.md$/.test(path) ? ".codex"
 			: (path === ".claude/CLAUDE.md" || /^\.claude\/instructions\/[^/]+\.md$/.test(path)) ? ".claude/instructions" : undefined;
 		for (const match of entry.content.toString("utf8").matchAll(/`([^`\n]+)`/g)) {
