@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.15.0
+# version: 2.15.1
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -158,7 +158,7 @@ load_brew_prefix_env() {
         if [ "$command" = c++ ]; then driver=clang++; fi
         if [ -x "$prefix/bin/$driver" ] && [ ! -e "$LOCAL_BIN/$command" ] &&
           [ ! -L "$LOCAL_BIN/$command" ]; then
-          ln -sT "$prefix/bin/$driver" "$LOCAL_BIN/$command"
+          ln -s "$prefix/bin/$driver" "$LOCAL_BIN/$command"
         fi
       done
     fi

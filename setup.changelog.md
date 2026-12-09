@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.15.1
+
+Link `cc` and `c++` to the Brew LLVM drivers with plain `ln -s` instead of
+GNU-only `ln -sT`. The surrounding guard already rejects any existing
+destination, so behavior is unchanged and the step also runs with BSD `ln`.
+
 ## 2.15.0
 
 Remove the Devin CLI and Grok CLI vendor installs from the `agent-clis` group,
