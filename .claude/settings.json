@@ -304,6 +304,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/ledger_stop_gate --client claude",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

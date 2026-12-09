@@ -1,8 +1,8 @@
 import * as fs from "fs";
-import { handleVersion, isRecord, readEvent, runMain, writeJson } from "./lib/hook_runtime.ts";
+import { at, handleVersion, isRecord, programArgs, readEvent, runMain, writeJson } from "./lib/hook_runtime.ts";
 import { eventSessionId, sessionTaskFiles, taskDirectory } from "./lib/session_scope.ts";
 
-export const VERSION = "3.4.0";
+export const VERSION = "3.5.0";
 // Task files live outside repositories, where the Herdr Work pane's watcher
 // reads them. Agents address theirs with $CODEX_SESSION_ID, the root session id
 // that hooks receive as session_id; extra tasks in one session add -2, -3, ...
@@ -12,8 +12,8 @@ const STATUSES = ["pending", "active", "blocked", "done"];
 
 export { taskDirectory };
 
-export function taskFiles(event: Record<string, unknown>): string[] {
-  return sessionTaskFiles("codex", eventSessionId(event));
+export function taskFiles(event: Record<string, unknown>, client = "codex"): string[] {
+  return sessionTaskFiles(client, eventSessionId(event));
 }
 
 function entryLabel(entry: unknown, index: number): string {
@@ -166,19 +166,44 @@ function checkTask(file: string): Check {
   return {};
 }
 
-export function responseFor(event: unknown): Record<string, unknown> | undefined {
+export function responseFor(event: unknown, client = "codex"): Record<string, unknown> | undefined {
   if (!isRecord(event)) {
     return undefined;
   }
-  const checks = taskFiles(event).map(checkTask);
+  const checks = taskFiles(event, client).map(checkTask);
   return checks.find((check) => check.malformed)?.malformed ?? checks.find((check) => check.resume)?.resume;
+}
+
+function parseClient(): string | undefined {
+  const args = programArgs();
+  let client = "codex";
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = at(args, index) ?? "";
+    if (arg === "--client") {
+      const value = at(args, index + 1);
+      if (value === undefined || value.trim().length === 0) {
+        process.stderr.write("ledger_stop_gate: --client requires a value\n");
+        return undefined;
+      }
+      client = value.trim();
+      index += 1;
+      continue;
+    }
+    process.stderr.write("ledger_stop_gate: unknown option: " + arg + "\n");
+    return undefined;
+  }
+  return client;
 }
 
 function main(): number {
   if (handleVersion(VERSION)) {
     return 0;
   }
-  const response = responseFor(readEvent());
+  const client = parseClient();
+  if (client === undefined) {
+    return 2;
+  }
+  const response = responseFor(readEvent(), client);
   if (response !== undefined) {
     writeJson(response);
   }

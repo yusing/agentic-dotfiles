@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.5.0
+
+Accept `--client <name>` (default `codex`) so other harnesses such as Claude
+Code can share the same Stop gate against `<client>-<session_id>[-n].json`
+task files while remaining a no-op when no ledger exists for the session.
+
 ## 3.4.0
 
 Allow the optional string-array `constraints` field on task files, and reject

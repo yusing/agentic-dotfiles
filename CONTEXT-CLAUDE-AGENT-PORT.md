@@ -106,4 +106,8 @@ clearing, and compaction. `SubagentStart` wraps `.claude/instructions/SUBAGENT.m
 `additionalContext` envelope with `jq`. Because the hooks deliver both documents,
 `.claude/CLAUDE.md` has no routing line for either.
 
+`Stop` registers `.codex/hooks/bin/ledger_stop_gate --client claude` so multi-step Claude
+sessions with an active `claude-<session_id>[-n].json` ledger cannot stop with unfinished or
+malformed lines, while sessions without a task file pass with zero work.
+
 The shared hook is covered by the existing `.codex/hooks/*` allowlist entry.

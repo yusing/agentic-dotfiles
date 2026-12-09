@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "2086d8aaca07a65d8be4e06c18d6e1ac179860c5",
+  "sourceCommit": "a6ef02b1fc75494812483272ca825475219eb8eb",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -144,7 +144,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "4fa20598211426792e2c5a77d3a02d638656d59266d025f0283b575ea8ca002c",
+      "sha256": "da7defea91935c337332252dc1950874ffe8644f175c8835291fdb461db16ec8",
       "executable": false
     },
     {
@@ -270,13 +270,13 @@
     {
       "path": ".codex/hooks/ledger_stop_gate.changelog.md",
       "kind": "file",
-      "sha256": "ecadbdecdb728633e92865915242feaa20f183c60d66db5c7bd0462d591e1f06",
+      "sha256": "3f147c3e27a57f9dced697a7b185bef6b8737108616f87d1a83d1a0d9709aef5",
       "executable": false
     },
     {
       "path": ".codex/hooks/ledger_stop_gate.ts",
       "kind": "file",
-      "sha256": "7d5de05c4c59e8a210d48a16badfdfc80ebe0036292dea90bec98e282faaad1d",
+      "sha256": "982a3d2091e9461af13d53711e2464a92edc8ebb0e50fd9e35d203d2ba62af8e",
       "executable": false
     },
     {
@@ -4082,7 +4082,7 @@
     {
       "path": "CONTEXT-CLAUDE-AGENT-PORT.md",
       "kind": "file",
-      "sha256": "5dd6a6e8ffcef0eb39d348de1de4dc10556748c080fda4f5112df1d1deae784a",
+      "sha256": "54c6d38a90be79477b98edaea4cc0d4fc4bd3f97f69c93cc41c91fd95711b2c6",
       "executable": false
     },
     {
