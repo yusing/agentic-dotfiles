@@ -5,7 +5,7 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { tryWithLockedFile } from "./lib/locked_state.ts";
 import { digest } from "./lib/session_scope.ts";
 
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const LOCAL_NODE = "http://localhost:9200";
 
 // Detach the workers from the hook's pipes and, where available, process group.
@@ -56,6 +56,34 @@ stop_watcher
 exit 0
 `;
 
+const DIAGNOSTIC_ERROR_RE = /(?:\bfailed\b|\berror:|could not remove|flood stage|write block)/i;
+const WEDGED_JOURNAL_RE = /(?:group claimed twice|Function not implemented \(os error 38\))/;
+
+function readLogTail(logPath: string, maxBytes = 8192): string {
+  if (!fs.existsSync(logPath)) return "";
+  try {
+    const stat = fs.statSync(logPath);
+    if (stat.size === 0) return "";
+    const len = Math.min(stat.size, maxBytes);
+    const fd = fs.openSync(logPath, "r");
+    try {
+      const buf = Buffer.alloc(len);
+      fs.readSync(fd, buf, 0, len, stat.size - len);
+      return buf.toString("utf8");
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return "";
+  }
+}
+
+function hasIndexDiagnostics(logPath: string): boolean {
+  const tail = readLogTail(logPath);
+  if (!tail) return false;
+  return tail.split("\n").some((line) => DIAGNOSTIC_ERROR_RE.test(line));
+}
+
 function checkoutPrefix(root: string): string {
   return `repo${digest(root).slice(0, 20)}`;
 }
@@ -84,6 +112,7 @@ function removeWorktreeIndex(root: string, state: string): number {
   }
   if (removed) {
     fs.unlinkSync(path.join(state, "worktree-root"));
+    fs.rmSync(path.join(state, "index.log"), { force: true });
     return 0;
   }
   fs.appendFileSync(path.join(state, "index.log"),
@@ -117,6 +146,17 @@ function indexCheckout(stateRoot: string, root: string, linked: string): number 
   // still serialize native index operations.
   return tryWithLockedFile(path.join(state, ".lifecycle.lock"), () => {
     if (!fs.existsSync(path.join(root, ".git"))) return 0;
+    const logPath = path.join(state, "index.log");
+    if (WEDGED_JOURNAL_RE.test(readLogTail(logPath))) {
+      runCommand([
+        "xerj", "autoindex", "remove", "--prefix", checkoutPrefix(root),
+        "--state-dir", state, "--url", LOCAL_NODE,
+        "--uncataloged", "--yes", "--disable-feedback",
+      ]);
+      fs.rmSync(path.join(state, "journal.ndjson"), { force: true });
+      fs.rmSync(path.join(state, "sync-snapshots"), { recursive: true, force: true });
+      fs.rmSync(logPath, { force: true });
+    }
     const args = ["--prefix", checkoutPrefix(root), "--state-dir", state,
       "--url", LOCAL_NODE, "--no-graph", "--workers", "2", "--pdf-workers", "1",
       "--quiet", "--yes", "--disable-feedback"];
@@ -161,7 +201,7 @@ function main(): number {
   const prefix = checkoutPrefix(root);
   const stateRoot = path.join(fs.realpathSync(home), ".xerj", "agent-autoindex");
   const log = path.join(stateRoot, prefix, "index.log");
-  const diagnostics = fs.existsSync(log) && fs.statSync(log).size > 0;
+  const diagnostics = hasIndexDiagnostics(log);
   const sweep = event.hook_event_name === "SubagentStart" ? "no" : "yes";
   const start = runCommand([
     "sh", "-c", START_INDEX, "sh", process.argv[1] ?? "", stateRoot, sweep, root, linked,
