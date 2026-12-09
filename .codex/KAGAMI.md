@@ -9,12 +9,12 @@ duplicate logic, and find dead code or broken Markdown references.
 - **Impact (`blast-radius`):** Run before modifying or removing a shared
   symbol, signature, or cross-language boundary to find callers, callees,
   cross-language bridges, and referencing docs:
-  `kagami blast-radius <code-file> <Symbol>` (`<Symbol>` is required for
-  non-Markdown files; accepts `Type.Method` or `Type::method`) or
-  `kagami blast-radius <doc.md> [heading]` (heading is optional for Markdown
-  files and accepts `#slug` or heading text). Add `--direction callers`,
-  `--depth <n>`, `--no-tests`, `--no-docs`, `--no-cross-lang`, or
-  `--include-env`.
+  `kagami blast-radius <rel-file> [Symbol]` (`[Symbol]` is optional — omitting
+  it runs file-level blast radius across all defined symbols for code files or
+  `<doc>` for Markdown; accepts `Type.Method`, `Type::method`, or for Markdown
+  `#slug` / heading text). Add `--direction callers`, `--depth <n>`,
+  `--no-tests`, `--no-docs`, `--no-cross-lang`, `--include-env`, or
+  `--limit <n>`.
 - **Duplicate logic (`similar`):** Run before adding a non-trivial helper or
   after refactoring to avoid reimplementing existing code or duplicated docs:
   `kagami similar --path <path-or-glob>` (indexes the full repo and reports
@@ -31,8 +31,10 @@ duplicate logic, and find dead code or broken Markdown references.
 
 ## Usage rules
 
-- Scope queries to affected paths with repeatable `--path <path-or-glob>`
-  (literal paths containing glob metacharacters such as `[id]` routes match
+- Scope queries to affected paths with repeatable/multi-value `--path <path-or-glob>...`
+  (accepts both `--path a --path b` and `--path a b c`; for `blast-radius`,
+  place `--path` before `blast-radius` or after `<rel-file> [Symbol]`;
+  literal paths containing glob metacharacters such as `[id]` routes match
   literally when present; `dead` and `similar` index the full repo before
   filtering, while `blast-radius` scopes indexing to `--path`). Use
   `--format json` when filtering output programmatically (Markdown locations
