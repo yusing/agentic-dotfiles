@@ -128,9 +128,6 @@ if type -q brew
     test -n "$llvm_prefix"; and test -d "$llvm_prefix/bin"; and fish_add_path --move --prepend $llvm_prefix/bin
 end
 
-if type -q mise
-    mise activate fish | source
-end
 if test -r $HOME/.local/share/dotfiles-setup/brew-paths
     while read -l brew_path
         if test -d $brew_path
@@ -141,6 +138,11 @@ end
 # Keep the Cargo launcher ahead of Homebrew's rustup proxies.
 fish_add_path --path --move "$HOME/.local/bin"
 fish_add_path --path --append "$HOME/.cargo/bin"
+# Activate Mise after PATH setup: its hook keeps the activation-time order and moves later
+# additions, such as the GNU tool directories, behind /usr/bin and /bin.
+if type -q mise
+    mise activate fish | source
+end
 
 # Claude Code's Bash tool runs this bash instead of detecting zsh.
 set -gx CLAUDE_CODE_SHELL (which bash)

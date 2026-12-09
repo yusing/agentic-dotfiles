@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "6537d0bb466596334cd96e347c30657869d24de2",
+  "sourceCommit": "b5e8cb363b99900660235ee9e3c41f786ae155e6",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -536,7 +536,7 @@
     {
       "path": ".config/fish/config.fish",
       "kind": "file",
-      "sha256": "78ab4d25f26f5cb43a6b63c739770667e59d6ebad065bbd1b631535b2de8674f",
+      "sha256": "cce2474a56f58e83b1382703d7e6fcd7161004824446c5d8e9bd29c72730dcf8",
       "executable": false
     },
     {
