@@ -309,9 +309,7 @@ automatic placeholder commits. Concurrent maintenance invocations skip
 while a cycle is running; errors go to the scheduler's normal output rather than new log files.
 
 The [playwright-cli skill](https://github.com/microsoft/playwright-cli) covers
-browser automation via `playwright-cli`. Claude Code uses the official
-`playwright` plugin's MCP server instead, so the skill's selection hides it from
-sessions where `CLAUDECODE` is set.
+browser automation via `playwright-cli` across all configured agents.
 
 ## Adapting the Shell Setup
 

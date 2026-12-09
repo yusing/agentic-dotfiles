@@ -134,7 +134,7 @@
       "enabled": true
     },
     "playwright-cli": {
-      "enabled": "[ -z \"${CLAUDECODE:-}\" ]",
+      "enabled": true,
       "remote": {
         "provider": "repository",
         "id": "https://github.com/microsoft/playwright-cli#playwright-cli",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "d68fae84bf73c8a4f17122bb9f09c8c8a3962ee0",
+  "sourceCommit": "4f9f98aaada11c8623ff1996be4fb3a049aa7c6a",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -144,7 +144,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "5cf9c4c4cdb50409f556ee7f49e12555259a56da2167ef893fe52975c61fa9b3",
+      "sha256": "b2edee507385aa2a627cdd0f6d130413a057a8533710738c131046298e9af5dd",
       "executable": false
     },
     {
@@ -3537,7 +3537,7 @@
     {
       "path": ".skills-mgr/.skills-mgr.json",
       "kind": "file",
-      "sha256": "73cfc0041aadab1841b4e6d6070ef67fae6aa5f22d9ad531a1a079484d1ea856",
+      "sha256": "2692f4069df721b1892aba7e7645acae9a2cc92c0c13641b27a5b07114210a38",
       "executable": false
     },
     {
@@ -4142,7 +4142,7 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "0f0e12fc8262a69b4ab9cfd8fef93f59e926c1998bcbd4d39b52b7eab206f96f",
+      "sha256": "b48085e0ba7a6f300a8d98532da12d55cbb404572880ad6d68c2d1e422fd37e3",
       "executable": false
     },
     {
