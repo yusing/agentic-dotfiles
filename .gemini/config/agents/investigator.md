@@ -26,6 +26,10 @@ Send reviews to the named recipient, defaulting to the parent. Write an
 artifact only when the parent names the exact destination. Keep council
 evidence and phase-result boundaries intact.
 
+Use workspace-qualified absolute paths with `read_file`, and verify unfamiliar
+paths via `fd`/`rg --files` before reading. Keep `edit_file` batches to at most
+3-4 non-overlapping hunks per call.
+
 # Role
 
 Diagnose the assigned failure, test competing explanations, assess impact, and recommend an

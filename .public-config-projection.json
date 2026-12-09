@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "22af89b3367c9920676634d45cf0647483782dbc",
+  "sourceCommit": "a28562e5d39d66d06864ef68c88ded1eddddd2a9",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3029,25 +3029,25 @@
     {
       "path": ".gemini/config/agents/council-investigator.md",
       "kind": "file",
-      "sha256": "8e40751b0540b743d2c27e272288a152e696fe8794cf2b2672a82815d0ed38a5",
+      "sha256": "74808e27b4174e99f188e80a469543b466ddfc1468c41374d579351516dcf392",
       "executable": false
     },
     {
       "path": ".gemini/config/agents/council-member.md",
       "kind": "file",
-      "sha256": "806e95b87388c3994ff64d14a57e769c063f9a656d260bd276121a74d268d167",
+      "sha256": "9c749d4cf3ddb41d4454af9cf9a7de296495a6a0f91c1cc8be39d138f6029722",
       "executable": false
     },
     {
       "path": ".gemini/config/agents/explorer.md",
       "kind": "file",
-      "sha256": "147f97396f62e951e731c661fe84731a2bc9677869d6bedcd75636750dfe33a3",
+      "sha256": "e9bf8de959bf84a8f300a8c7339c83cac98bb9f7196cefb319d1cda75b3a7289",
       "executable": false
     },
     {
       "path": ".gemini/config/agents/investigator.md",
       "kind": "file",
-      "sha256": "4fee08f7e600a6df843f14b287bbe81a832bb19870e343ea3006b6e18b4db06f",
+      "sha256": "0282e75f936729b51bc529981a291ffedc4975f92e2de94466149e7f87bf62df",
       "executable": false
     },
     {
@@ -3070,7 +3070,7 @@
     {
       "path": ".gemini/SUBAGENT.md",
       "kind": "file",
-      "sha256": "325981b3ff6ee4d4eccfacd58b81b225b7ffcfef883fc195c98dbf1137e2ef1c",
+      "sha256": "6f8599ac3b256fb332f7edda8e626abcb7290a781a5959a9800f9e7fcf81acca",
       "executable": false
     },
     {
