@@ -9,10 +9,12 @@ duplicate logic, and find dead code or broken Markdown references.
 - **Impact (`blast-radius`):** Run before modifying or removing a shared
   symbol, signature, or cross-language boundary to find callers, callees,
   cross-language bridges, and referencing docs:
-  `kagami blast-radius <rel-file> [Symbol]` (`Type.Method` or `Type::method`;
-  for Markdown files, `[Symbol]` is optional and accepts `#slug` or heading
-  text; add `--direction callers`, `--depth <n>`, `--no-tests`, `--no-docs`,
-  `--no-cross-lang`, or `--include-env`).
+  `kagami blast-radius <code-file> <Symbol>` (`<Symbol>` is required for
+  non-Markdown files; accepts `Type.Method` or `Type::method`) or
+  `kagami blast-radius <doc.md> [heading]` (heading is optional for Markdown
+  files and accepts `#slug` or heading text). Add `--direction callers`,
+  `--depth <n>`, `--no-tests`, `--no-docs`, `--no-cross-lang`, or
+  `--include-env`.
 - **Duplicate logic (`similar`):** Run before adding a non-trivial helper or
   after refactoring to avoid reimplementing existing code or duplicated docs:
   `kagami similar --path <path-or-glob>` (indexes the full repo and reports

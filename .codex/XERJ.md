@@ -8,7 +8,8 @@ For indexed code, use the hook's prefix and query the read-only MCP directly:
 `xerj_def` for a known symbol, `xerj_search` for ranked passages, or
 `xerj_references` for exact identifier mentions (not a call graph). Keep the
 result limit and word budget small. Batch independent passage queries with
-`xerj_batch_search`.
+`xerj_batch_search`. If your client defers MCP tools (e.g. Claude Code's
+`ToolSearch`), load the `xerj_*` tools before falling back to `rg`.
 
 Use `xerj_map` if the prefix is unknown, to investigate coverage or freshness,
 or before writing query DSL. Don't lead with a map call when the hook already
