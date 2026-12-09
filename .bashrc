@@ -39,3 +39,7 @@ export NVM_DIR="$HOME/.nvm"
 command -v shadowtree >/dev/null 2>&1 && eval "$(shadowtree completion bash)"
 
 eval "$(oh-my-posh init bash --config catppuccin_macchiato)"
+# Keep Antigravity CLI run_command logs free of ANSI/control bytes so truncated outputs stay readable as UTF-8.
+if [ -r "/proc/$PPID/comm" ] && [ "$(cat "/proc/$PPID/comm" 2>/dev/null)" = "agy" ]; then
+  export NO_COLOR=1 CLICOLOR=0
+fi

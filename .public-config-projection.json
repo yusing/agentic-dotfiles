@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "47f3c83d93f5b38e7448caffb7fad44f6c11b7a8",
+  "sourceCommit": "2086d8aaca07a65d8be4e06c18d6e1ac179860c5",
   "outputs": [
     {
       "path": ".bash_profile",
       "kind": "file",
-      "sha256": "38594b74230fe8ad0e2c809ccdd66a32acdc1249e5b178b7366fa6b0c2d5da9d",
+      "sha256": "a682fc06fd228b72982f85e4a38bc254be9aded5f218a0601b71517ed33edee1",
       "executable": false
     },
     {
       "path": ".bashrc",
       "kind": "file",
-      "sha256": "390da7bb79831f4a59d263af701ace909d8aae79b47ff665e3b31c1ac358a2a6",
+      "sha256": "2aa820dad15eca4068d349be96ab3181f46113daf1bf5f108d0b385519d44656",
       "executable": false
     },
     {
@@ -4059,7 +4059,7 @@
     {
       "path": ".zshenv",
       "kind": "file",
-      "sha256": "28ff0aa3d8a5215cc3d84a6da2c881418983eecbc6f4a4b6adfb99243e93a186",
+      "sha256": "ab9de6ad8f72886ceb3ef8df097518c4ae03bf82579a369b5378a63b6eabbee9",
       "executable": false
     },
     {

@@ -25,3 +25,7 @@ unset brew_path
 
 # Keep the Cargo launcher ahead of Homebrew's rustup proxies.
 export PATH="$HOME/.local/bin:$PATH"
+# Keep Antigravity CLI run_command logs free of ANSI/control bytes so truncated outputs stay readable as UTF-8.
+if [[ -r "/proc/$PPID/comm" && "$(<"/proc/$PPID/comm")" == "agy" ]]; then
+  export NO_COLOR=1 CLICOLOR=0
+fi
