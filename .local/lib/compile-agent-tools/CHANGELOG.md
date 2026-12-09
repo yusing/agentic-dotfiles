@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+Build the `claude-warmup` Claude 5-hour session warmup helper with scriptc.
+
 ## 1.2.0
 
 Stop building the Grok hook adapter, the Grok skills path guard, and the

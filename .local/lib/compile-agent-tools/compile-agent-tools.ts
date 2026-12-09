@@ -17,7 +17,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml"]);
 
 class BuildFailure {
@@ -272,6 +272,7 @@ function main(): void {
   }
   for (const [directory, name] of [
     ["herdr-ai-usage", "herdr-ai-usage"],
+    ["claude-warmup", "claude-warmup"],
     ["agent-work", "agent-work-watch"],
     ["tmp-clean", "tmp_clean"],
     ["disk-clean", "disk-clean"],
