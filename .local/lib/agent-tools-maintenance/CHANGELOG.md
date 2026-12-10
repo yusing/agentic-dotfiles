@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.2
+
+Spawn fewer Git processes per run without changing behavior. One
+`git rev-parse` call now reports the repository top level and every
+in-progress operation path, and one `git cat-file --batch` call reads the
+committed placeholder markers that remote placeholder commits compare against.
+
 ## 2.2.1
 
 Accept a `HOME` that reaches the configuration repository through a symlink.

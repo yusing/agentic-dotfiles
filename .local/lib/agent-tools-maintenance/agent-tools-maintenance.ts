@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.2.1";
+export const VERSION = "2.2.2";
 const roots = [".agents/skills", ".claude/skills"];
 const claudeProfile = "gemini-web";
 const disappeared = /does not contain skill|0 matching skills|remote skill name .+ does not match SKILL\.md name|remote skill .+ (?:is missing|has invalid) SKILL\.md|repository not found|repository .+ not found|\b(?:404|410)\b/i;
@@ -55,7 +55,8 @@ function claudeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 	return next;
 }
 
-async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?: { stdin?: string; mekugiHeadless?: boolean }) {
+// `bytes` keeps the whole stdout as latin1, one character per byte, for length-prefixed output.
+async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?: { stdin?: string; mekugiHeadless?: boolean; bytes?: boolean }) {
 	if (stopped) throw new Error("maintenance interrupted");
 	const child = spawn(args[0], args.slice(1), { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
 	active = child;
@@ -65,7 +66,7 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 	});
 	let completed = false;
 	const answers = new Map<string, string>();
-	const collect = async (stream: Readable, headless = false) => {
+	const collect = async (stream: Readable, headless = false, bytes = false) => {
 		let output = "";
 		if (headless) {
 			for await (const line of createInterface({ input: stream })) {
@@ -82,12 +83,13 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 					}
 				} catch { /* Other host output. */ }
 			}
-		} else for await (const chunk of stream.setEncoding("utf8")) output = (output + chunk).slice(-128 * 1024);
+		} else if (bytes) for await (const chunk of stream.setEncoding("latin1")) output += chunk;
+		else for await (const chunk of stream.setEncoding("utf8")) output = (output + chunk).slice(-128 * 1024);
 		return output;
 	};
 	child.stdin!.on("error", () => {}); // A rejected launch can close stdin before reading the prompt.
 	child.stdin!.end(options?.stdin);
-	const [status, stdout, stderr] = await Promise.all([done, collect(child.stdout!, options?.mekugiHeadless), collect(child.stderr!)]);
+	const [status, stdout, stderr] = await Promise.all([done, collect(child.stdout!, options?.mekugiHeadless, options?.bytes), collect(child.stderr!)]);
 	active = undefined;
 	return { status, stdout, stderr, completed };
 }
@@ -278,19 +280,49 @@ async function commitBaseInstructions(cwd: string, env: NodeJS.ProcessEnv): Prom
 	console.log(`Committed ${paths.length} base instruction snapshot change(s).`);
 }
 
+// Reads HEAD blobs in one `git cat-file --batch`; absent or non-blob entries are omitted.
+async function headBlobs(cwd: string, env: NodeJS.ProcessEnv, paths: string[]): Promise<Map<string, string>> {
+	const blobs = new Map<string, string>();
+	const queries = paths.filter(path => !path.includes("\n")); // The batch protocol is line-based.
+	if (!queries.length) return blobs;
+	const result = await run(cwd, env, ["git", "cat-file", "--batch"], { stdin: queries.map(path => `HEAD:${path}\n`).join(""), bytes: true });
+	if (result.status) return blobs; // Like an unreadable HEAD: no committed marker.
+	let offset = 0;
+	for (const path of queries) {
+		const end = result.stdout.indexOf("\n", offset);
+		if (end < 0) break;
+		const header = result.stdout.slice(offset, end).match(/^[0-9a-f]+ (\S+) (\d+)$/);
+		offset = end + 1;
+		if (!header) continue; // "<object> missing" or "ambiguous" carries no content.
+		const size = Number(header[2]);
+		if (header[1] === "blob") blobs.set(path, result.stdout.slice(offset, offset + size));
+		offset += size + 1;
+	}
+	return blobs;
+}
+
 async function commitPlaceholders(cwd: string, env: NodeJS.ProcessEnv, names: Set<string>, protectedDirectories: Set<string>): Promise<void> {
 	const git = (...args: string[]) => run(cwd, env, ["git", ...args]);
+	const canonical = "skills-mgr remote placeholder\n";
 	const rows = await placeholderChanges(cwd, env);
-	const selected: typeof rows = [];
-	for (const row of rows) {
+	const candidates = rows.filter(row => {
 		const directory = dirname(row.path);
-		if (!names.has(directory.split("/").at(-1)!) || protectedDirectories.has(directory)) continue;
+		if (!names.has(directory.split("/").at(-1)!) || protectedDirectories.has(directory)) return false;
 		// Preserve deliberately staged placeholder edits, including the paired marker.
-		if (rows.some(other => dirname(other.path) === directory && ![" ", "?"].includes(other.status[0]))) continue;
-		const marker = `${directory}/.skills-mgr-placeholder`;
-		const current = await readOptional(join(cwd, marker));
-		const previous = await git("show", `HEAD:${marker}`);
-		if (current ? current !== "skills-mgr remote placeholder\n" : previous.stdout !== "skills-mgr remote placeholder\n") continue;
+		return !rows.some(other => dirname(other.path) === directory && ![" ", "?"].includes(other.status[0]));
+	});
+	const markers = new Map<string, string>();
+	for (const row of candidates) {
+		const marker = `${dirname(row.path)}/.skills-mgr-placeholder`;
+		if (!markers.has(marker)) markers.set(marker, await readOptional(join(cwd, marker)));
+	}
+	// The committed marker decides only when the working-tree marker is empty or gone.
+	const committed = await headBlobs(cwd, env, [...markers].filter(([, current]) => !current).map(([marker]) => marker));
+	const selected: typeof rows = [];
+	for (const row of candidates) {
+		const marker = `${dirname(row.path)}/.skills-mgr-placeholder`;
+		const current = markers.get(marker)!;
+		if (current ? current !== canonical : committed.get(marker) !== canonical) continue;
 		if (row.path.endsWith("/SKILL.md")) {
 			const body = await readOptional(join(cwd, row.path));
 			const parts = body.split(/^---\r?$/m);
@@ -535,12 +567,16 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 		return protectedDirectories;
 	};
 	try {
-		const gitState = await run(cwd, env, ["git", "rev-parse", "--show-toplevel"]);
+		const states = ["MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD"];
+		// One call reports the top level, then each state's path, one per line.
+		const gitState = await run(cwd, env, ["git", "rev-parse", "--show-toplevel", ...states.flatMap(state => ["--git-path", state])]);
+		const [top, ...statePaths] = gitState.stdout.trim().split("\n").map(line => line.trim());
 		// Git reports the resolved top level; HOME may reach it through a symlink.
-		if (gitState.status || gitState.stdout.trim() !== await realpath(cwd)) throw new Error("Agent tools maintenance must run in the home configuration repository.");
-		for (const state of ["MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD"]) {
-			const path = await run(cwd, env, ["git", "rev-parse", "--git-path", state]);
-			try { await access(resolve(cwd, path.stdout.trim())); } catch (error) {
+		if (gitState.status || statePaths.length !== states.length || top !== await realpath(cwd)) {
+			throw new Error("Agent tools maintenance must run in the home configuration repository.");
+		}
+		for (const [i, state] of states.entries()) {
+			try { await access(resolve(cwd, statePaths[i])); } catch (error) {
 				if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
 				throw error;
 			}
