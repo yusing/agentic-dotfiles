@@ -7,7 +7,7 @@ description: scriptc compiler documentation. Use when compiling with scriptc, or
 
 scriptc compiles TypeScript and JavaScript to native code. Native-only programs
 embed no JavaScript engine; Node islands load Node.js in-process for selected
-modules. This contract targets scriptc 0.5.1 with TypeScript 7.1, `es2025`,
+modules. This contract targets scriptc 0.5.2 with TypeScript 7.1, `es2025`,
 scriptc's ambient declarations, and the nearest `tsconfig.json`. Unsupported
 operations produce `SC` diagnostics. `SC6012` and `SC6015` identify cases that can
 build but throw when reached.
@@ -15,8 +15,9 @@ build but throw when reached.
 Use matching compiler and runtime packs. The
 [0.4.16 release](https://github.com/vercel-labs/scriptc/releases/tag/v0.4.16)
 fixed incompatible packs shipped for 0.4.15 (`SC3003`). See the
-[0.5.1 release](https://github.com/vercel-labs/scriptc/releases/tag/v0.5.1)
-for the current release notes.
+[0.5.2 release](https://github.com/vercel-labs/scriptc/releases/tag/v0.5.2)
+for the current release notes. It fixes linking large programs with closures
+that capture HTTP requests or responses.
 
 Published docs: [scriptc.dev](https://scriptc.dev/docs). References link the version-tagged sources because the website can describe newer releases. Load a reference only for details outside this body. Check the installed `--version`, `--help`, and `coverage` / `build` on the actual entry file before relying on a capability.
 
@@ -68,7 +69,7 @@ flags, bigint stats, child-process stdio, and streams. Recent releases expanded
 The 0.5.1 release adds DSA key support, WebAssembly SIMD translation, and
 experimental IR input through `@scriptc/experimental`. It also improves Node
 and TypeScript parity, including optional options and stdin chunks. See the
-[tagged IR format](https://github.com/vercel-labs/scriptc/blob/v0.5.1/docs/content/docs/ir-format.mdx).
+[tagged IR format](https://github.com/vercel-labs/scriptc/blob/v0.5.2/docs/content/docs/ir-format.mdx).
 Bun globals and built-in modules such as `bun:ffi` are not Node
 APIs. Use `--node-islands=off` and run the resulting binary when evaluating
 a native-only migration.

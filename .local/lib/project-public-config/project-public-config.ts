@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.1";
+export const VERSION = "1.4.3";
 
 type TreeEntry = {
 	mode: string;
@@ -46,6 +46,7 @@ type OutputManifest = {
 type Options = {
 	destination?: string;
 	check: boolean;
+	fingerprint: boolean;
 	staged: boolean;
 	newMissingOnly: boolean;
 	revision: string;
@@ -89,7 +90,6 @@ const TEXT_PATHS_WITHOUT_STANDARD_EXTENSIONS = new Set([
 	".zshrc",
 	".config/ghostty/config",
 	".config/skhd/skhdrc",
-	".config/kaku/kaku.lua",
 	".config/wezterm/wezterm.lua",
 ]);
 
@@ -208,7 +208,6 @@ const EXACT_PATHS = new Set([
 	".config/gh/config.yml",
 	".config/ghostty/config",
 	".config/gopls/config.json",
-	".config/kaku/kaku.lua",
 	".config/wezterm/wezterm.lua",
 	".config/lazygit/config.yml",
 	".config/micro/bindings.json",
@@ -357,7 +356,6 @@ const PRIVATE_LINE_TOKENS = [
 	"inshellisense",
 	"install_my_ca",
 	"masterpassword",
-	"/.config/kaku/",
 	".pve",
 ];
 
@@ -388,7 +386,7 @@ so do not treat edits made only in this repository as authoritative.
 `;
 
 function usage(): never {
-	console.error("usage: project-public-config [--source <repo>] [--revision <commit>] <destination> | --check [--staged [--new-missing-only]] [--source <repo>]");
+	console.error("usage: project-public-config [--source <repo>] [--revision <commit>] <destination> | --check [--staged [--new-missing-only]] [--source <repo>] | --fingerprint [--source <repo>] [--revision <commit>]");
 	process.exit(2);
 }
 
@@ -397,12 +395,14 @@ function parseArgs(argv: string[]): Options {
 	let revision = "HEAD";
 	let destination: string | undefined;
 	let check = false;
+	let fingerprint = false;
 	let staged = false;
 	let newMissingOnly = false;
 
 	for (let index = 0; index < argv.length; index++) {
 		const argument = argv[index];
 		if (argument === "--check") { check = true; continue; }
+		if (argument === "--fingerprint") { fingerprint = true; continue; }
 		if (argument === "--staged") { staged = true; continue; }
 		if (argument === "--new-missing-only") { newMissingOnly = true; continue; }
 		if (argument === "--source" || argument === "--revision") {
@@ -417,10 +417,12 @@ function parseArgs(argv: string[]): Options {
 		destination = argument;
 	}
 
-	if ((newMissingOnly && !staged) || (check && destination) || (!check && !destination) || (staged && (!check || revision !== "HEAD"))) usage();
+	if (Number(!!destination) + Number(check) + Number(fingerprint) !== 1
+		|| (newMissingOnly && !staged) || (staged && (!check || revision !== "HEAD"))) usage();
 	return {
 		destination: destination ? resolve(destination) : undefined,
 		check,
+		fingerprint,
 		staged,
 		newMissingOnly,
 		revision,
@@ -1303,6 +1305,13 @@ async function main(): Promise<void> {
 	console.error(`Resolving ${options.revision} in ${options.source}`);
 	const commit = options.staged ? "index" : git(options.source, ["rev-parse", "--verify", `${options.revision}^{commit}`]).toString("utf8").trim();
 	const projection = buildProjection(options.source, commit, options.staged);
+	if (options.fingerprint) {
+		// Historical references can be stale under the current inclusion policy.
+		// This read-only comparison never writes files or relaxes publication checks.
+		validateProjection(projection, missingPublicReferences(projection));
+		process.stdout.write(sha256(Buffer.from(encodeJson(outputManifest("", projection)))) + "\n");
+		return;
+	}
 	let previousMissing = new Set<string>();
 	if (options.newMissingOnly) {
 		const head = Bun.spawnSync(["git", "-C", options.source, "rev-parse", "--verify", "--quiet", "HEAD"]);

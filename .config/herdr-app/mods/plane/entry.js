@@ -1,5 +1,5 @@
 import { div } from "gpui-kit";
-import { h_flex, v_flex, Input, Popup, TextareaState } from "gpui-base";
+import { h_flex, v_flex, Input, InputState, Popup, TextareaState } from "gpui-base";
 import { theme, notify, window } from "herdr";
 import { WorkItemsPanel } from "../../lib/work-items/panel.js";
 import { hasActiveFilters } from "../../lib/work-items/cache.js";
@@ -9,7 +9,7 @@ import {
   FILTER_FIELDS, SearchablePicker, filterFieldMeta, filtersToPills, optionsForField, pillsToFilters, renderFilterPill,
 } from "./filters.js";
 import {
-  groupItems, labelColorFor, labelDot, planeIcon, priorityIcon, priorityLabel, resolvedType, sortItems, stateIcon, typeIcon,
+  formatPriority, groupItems, labelColorFor, labelDot, planeIcon, priorityIcon, priorityLabel, resolvedType, sortItems, stateIcon, typeIcon,
 } from "./visuals.js";
 import { renderBoardView, renderDetailView, renderDisplayPopover, renderListView } from "./views.js";
 
@@ -137,7 +137,7 @@ export default class Plane extends WorkItemsPanel {
 
   applySearch(cx) {
     const data = this.data, search = this.search.value().trim();
-    if (data?.form || data?.selected || data?.deleting) return;
+    if (data?.form || data?.selected || data?.deleting || data?.archive || data?.typesOpen) return;
     this.searchDue = null;
     if (!data || data.search === search) return;
     const next = this.fresh(data.space, data.project, search, data.filters, data.view);
@@ -258,6 +258,112 @@ export default class Plane extends WorkItemsPanel {
   loadComments(item, data, cx, selection = data.selection) {
     this.ensureCommentInput(data);
     super.loadComments(item, data, cx, selection);
+  }
+
+  editType(data, type, cx) {
+    this.closeTypeEditor(data);
+    data.typeEditor = {
+      type, name: InputState.new({ value: type?.name ?? "" }), description: InputState.new({ value: type?.description ?? "" }),
+      color: InputState.new({ value: type?.color ?? "", placeholder: "#3366ff" }), default: Boolean(type?.default),
+    };
+    cx.notify();
+  }
+
+  closeTypeEditor(data) {
+    const editor = data.typeEditor;
+    if (!editor) return;
+    for (const field of [editor.name, editor.description, editor.color]) field.release();
+    data.typeEditor = null;
+  }
+
+  saveType(data, remove, cx) {
+    const editor = data.typeEditor;
+    if (!editor || editor.busy) return;
+    const changes = remove ? null : { name: editor.name.value(), description: editor.description.value(),
+      color: editor.color.value().trim(), default: editor.default };
+    editor.busy = true;
+    editor.error = null;
+    cx.spawn(async cx => {
+      try {
+        await this.provider.modifyType(data.project, editor.type, changes);
+        if (data.typeEditor === editor) this.closeTypeEditor(data);
+        this.ensureCatalog(data, cx, true);
+        this.load(data, cx);
+      } catch (error) { editor.error = String(error); }
+      finally { editor.busy = false; cx.notify(); }
+    });
+    cx.notify();
+  }
+
+  typeSettings(data, cx, t) {
+    const id = this.id, editor = data.typeEditor;
+    const view = v_flex().id(`${id}-types`).flex_1().min_h(0).overflow_y_scrollbar().px(metrics.inset).gap(8);
+    if (!editor) return view.child(h_flex().items_center().justify_between()
+      .child(text("Project work item types", t, "label"))
+      .child(button(`${id}-type-new`, "New type", (_e, cx) => this.editType(data, null, cx), t)))
+      .when(Boolean(data.catalogError), el => el.child(message(data.catalogError, t, { error: true }))
+        .child(button(`${id}-types-retry`, "Retry", (_e, cx) => this.ensureCatalog(data, cx, true), t)))
+      .when(data.catalogLoading, el => el.child(skeleton(t)))
+      .children((data.catalog?.typeDetails ?? []).map(type => button(`${id}-type-${type.id}`,
+        h_flex().gap(8).items_center().child(typeIcon(type.name, null, data.catalog, t, 14)).child(type.name)
+          .when(type.default, el => el.child(text("Default", t, "meta"))),
+        (_e, cx) => this.editType(data, type, cx), t, { variant: "ghost" })));
+    return view.child(text(editor.type ? "Edit work item type" : "New work item type", t, "label"))
+      .children(["name", "description", "color"].map(key => v_flex().gap(4)
+        .child(text(key[0].toUpperCase() + key.slice(1), t, "meta"))
+        .child(field(t).child(Input.new(editor[key]).id(`${id}-type-${key}`).accessibility_label(key).flex_1()))))
+      .child(button(`${id}-type-default`, editor.default ? "Default type ✓" : "Set as default", (_e, cx) => {
+        editor.default = !editor.default; cx.notify();
+      }, t, { disabled: editor.type?.default || editor.busy, selected: editor.default }))
+      .when(Boolean(editor.error), el => el.child(message(editor.error, t, { error: true })))
+      .child(h_flex().gap(6)
+        .child(button(`${id}-type-cancel`, "Cancel", (_e, cx) => { this.closeTypeEditor(data); cx.notify(); }, t, { disabled: editor.busy }))
+        .child(button(`${id}-type-save`, "Save", (_e, cx) => this.saveType(data, false, cx), t, { disabled: editor.busy, variant: "primary" }))
+        .when(editor.type && !editor.type.default, el => el.child(button(`${id}-type-remove`, editor.confirmRemove ? "Confirm removal" : "Remove type", (_e, cx) => {
+          if (editor.confirmRemove) this.saveType(data, true, cx);
+          else { editor.confirmRemove = true; cx.notify(); }
+        }, t, { disabled: editor.busy, variant: "danger" }))));
+  }
+
+  showArchive(data, cx) {
+    const archive = data.archive = { loading: true };
+    cx.spawn(async cx => {
+      try { archive.rows = await this.provider.archivedItems(data.project); }
+      catch (error) { archive.error = String(error); }
+      finally { archive.loading = false; cx.notify(); }
+    });
+    cx.notify();
+  }
+
+  setArchived(data, item, archived, cx) {
+    if (data.archiveBusy) return;
+    data.archiveBusy = true;
+    cx.spawn(async cx => {
+      try {
+        await this.provider.setArchived(data.project, item, archived);
+        this.cache.remove(data.project, item.identifier);
+        if (archived && data.selected?.identifier === item.identifier) {
+          data.trail = [];
+          this.back(data, cx);
+        }
+        if (data.archive?.rows) data.archive.rows = data.archive.rows.filter(row => row.id !== item.id);
+        this.load(data, cx);
+        notify({ title: `${archived ? "Archived" : "Restored"} ${item.identifier}`, level: "success" });
+      } catch (error) { notify({ title: archived ? "Archive failed" : "Restore failed", body: String(error), level: "error" }); }
+      finally { data.archiveBusy = false; cx.notify(); }
+    });
+    cx.notify();
+  }
+
+  loadHistory(data, cx) {
+    const item = data.selected;
+    const state = data.history = { loading: true };
+    cx.spawn(async cx => {
+      try { state.rows = await this.provider.bodyHistory(item.identifier, item); }
+      catch (error) { state.error = String(error); }
+      finally { state.loading = false; cx.notify(); }
+    });
+    cx.notify();
   }
 
   openRelated(item, data, cx) {
@@ -512,7 +618,7 @@ export default class Plane extends WorkItemsPanel {
         data.detailPickers.priority = new SearchablePicker({
           id: `${this.id}-inline-priority`,
           placeholder: "Change priority…",
-          value: item.priority ?? "none",
+          value: formatPriority(item.priority),
           options: optionsForField("priority", data.catalog),
           onChange: (value, cx) => this.quickUpdate(data, { priority: value }, cx),
         }, cx);
@@ -537,7 +643,7 @@ export default class Plane extends WorkItemsPanel {
     if (picker && !picker.open) {
       if (kind === "state") picker.setValue(item.state ?? "");
       else if (kind === "type") picker.setValue(currentType);
-      else if (kind === "priority") picker.setValue(item.priority ?? "none");
+      else if (kind === "priority") picker.setValue(formatPriority(item.priority));
       else if (kind === "labels") picker.setValue(item.labels ?? []);
       picker.setOptions(kind === "type" ? this.inlineTypeOptions(data.catalog) : optionsForField(kind === "labels" ? "label" : kind, data.catalog));
     }
@@ -682,6 +788,7 @@ export default class Plane extends WorkItemsPanel {
     if (!data) return;
     for (const picker of Object.values(data.detailPickers ?? {})) picker.release();
     data.detailPickers = null;
+    data.history = null;
     data.commentInput?.release();
     data.commentInput = null;
     data.inlineError = null;
@@ -691,6 +798,7 @@ export default class Plane extends WorkItemsPanel {
   releasePlaneUi(data) {
     if (!data) return;
     this.releaseDetailUi(data);
+    this.closeTypeEditor(data);
     for (const picker of data.filterPickers?.values() ?? []) picker.release();
     data.filterPickers?.clear();
     data.addFilterPicker?.release();
@@ -767,7 +875,7 @@ export default class Plane extends WorkItemsPanel {
     const refreshing = picker ? this.projectsLoading : data.selected ? data.detailLoading : data.loading;
     const retry = (suffix, action) => toolbar(t).pt(0).child(button(`${id}-${suffix}`, "Retry", action, t));
     const detail = !picker && Boolean(data.selected);
-    const listing = !picker && !data.form && !data.selected;
+    const listing = !picker && !data.form && !data.selected && !data.archive && !data.typesOpen;
     const filtered = hasActiveFilters(data.filters);
     const activeFilterCount = data.view.pills.filter(p => p.values.length > 0).length;
 
@@ -788,12 +896,17 @@ export default class Plane extends WorkItemsPanel {
       .when(!data.form && !data.deleting, el => el.child(header(t).pl(metrics.gutter)
         .when(detail, el => el.child(button(`${id}-back`, h_flex().gap(4).items_center().child(icon("back", 11)).child(backLabel),
           (_e, cx) => this.back(data, cx), t, { variant: "ghost" }).px(6).text_size(11.5).text_color(t.dim)))
-        .when(!detail, el => el.child(button(`${id}-project`, h_flex().min_w(0).gap(4).items_center()
+        .when(!picker && (data.archive || data.typesOpen), el => el.child(button(`${id}-archive-back`, "‹ Work items", (_e, cx) => { data.archive = null; data.typesOpen = false; this.closeTypeEditor(data); cx.notify(); }, t, { variant: "ghost", disabled: data.typeEditor?.busy })))
+        .when(!detail && !data.archive && !data.typesOpen, el => el.child(button(`${id}-project`, h_flex().min_w(0).gap(4).items_center()
           .child(div().min_w(0).truncate().child(project?.name ?? data.project ?? "Choose project")).child(icon(picker ? "right" : "down", 11)), (_e, cx) => {
           data.choosing = !picker; if (!this.projects.length && !this.projectsLoading) this.loadProjects(cx); cx.notify();
         }, t, { variant: "ghost" }).px(6).flex_shrink(1).min_w(0).text_size(11.5).text_color(t.dim).accessibility_label(`${this.provider.title} project`)))
         .child(div().flex_1().min_w(0))
         .when(listing, el => el
+          .child(button(`${id}-types-open`, "Types", (_e, cx) => {
+            data.typesOpen = true; this.ensureCatalog(data, cx); cx.notify();
+          }, t, { compact: true, variant: "ghost" }))
+          .child(button(`${id}-archived`, "Archived", (_e, cx) => this.showArchive(data, cx), t, { compact: true, variant: "ghost" }))
           .child(iconButton(`${id}-view-list`, planeIcon("rows", 14), "List view",
             (_e, cx) => this.setLayout(data, "list", cx), t, { selected: data.view.layout === "list" }))
           .child(iconButton(`${id}-view-board`, planeIcon("columns", 14), "Board view",
@@ -821,9 +934,20 @@ export default class Plane extends WorkItemsPanel {
           .when(Boolean(item.web_url), el => el.child(iconButton(`${id}-open-web`, planeIcon("external-link", 13), "Open in Plane web",
             (_e, cx) => cx.open_url?.(item.web_url), t)))
           .when(Boolean(data.detail) && !data.detailLoading && Boolean(this.provider.save), el => el
+            .child(button(`${id}-archive`, "Archive", (_e, cx) => this.setArchived(data, item, true, cx), t, { compact: true, disabled: data.archiveBusy }))
             .child(iconButton(`${id}-edit`, icon("edit"), "Edit", (_e, cx) => this.startForm(data, data.detail, cx), t))
             .child(iconButton(`${id}-delete`, icon("trash"), "Delete", (_e, cx) => { data.deleting = { item: data.detail }; cx.notify(); }, t, { variant: "danger" }))))
         .when(refreshing, el => el.child(h_flex().id(`${id}-refreshing`).size(metrics.control).flex_none().items_center().justify_center().child(icon("spinner"))))))
+      .when(!picker && data.typesOpen, el => el.child(this.typeSettings(data, cx, t)))
+      .when(!picker && Boolean(data.archive), el => el.child(v_flex().id(`${id}-archive-list`).min_h(0).flex_1().overflow_y_scrollbar().px(metrics.inset).gap(6)
+        .child(text("Archived work items", t, "label"))
+        .when(data.archive.loading, view => view.child(skeleton(t)))
+        .when(Boolean(data.archive.error), view => view.child(message(data.archive.error, t, { error: true }))
+          .child(retry("archive-retry", (_e, cx) => this.showArchive(data, cx))))
+        .when(data.archive.rows?.length === 0, view => view.child(message("No archived work items", t)))
+        .children((data.archive.rows ?? []).map(row => h_flex().gap(8).items_center()
+          .child(text(row.identifier, t, "meta")).child(div().flex_1().min_w(0).child(row.title))
+          .child(button(`${id}-restore-${row.id}`, "Restore", (_e, cx) => this.setArchived(data, row, false, cx), t, { compact: true, disabled: data.archiveBusy }))))))
       .when(Boolean(data.form), el => el.child(this.formView(data, t)))
       .when(picker && !data.form, el => el.child(v_flex().id(`${id}-projects`).flex_1().min_h(0).overflow_y_scrollbar().px(metrics.gutter).pb(metrics.gutter)
         .when(this.projectsLoading && !this.projects.length, el => el.child(skeleton(t).px(metrics.gutter)))
@@ -847,6 +971,7 @@ export default class Plane extends WorkItemsPanel {
           openInlinePicker: (kind, open, cx) => this.openInlinePicker(data, kind, open, cx),
           removeInlineLabel: (name, cx) => this.removeInlineLabel(data, name, cx),
           retryCatalog: cx => this.ensureCatalog(data, cx, true),
+          loadHistory: cx => this.loadHistory(data, cx),
           retryDetail: cx => this.open(data.selected, data, cx),
           retryComments: cx => this.loadComments(data.selected, data, cx),
           cancelDelete: cx => { data.deleting = null; cx.notify(); },

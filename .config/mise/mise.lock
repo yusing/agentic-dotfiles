@@ -2,6 +2,29 @@
 
 lockfile_version = 5
 
+[[tools."aqua:ast-grep/ast-grep"]]
+version = "0.51.3"
+backend = "aqua:ast-grep/ast-grep"
+specifiers = ["latest"]
+
+[tools."aqua:ast-grep/ast-grep"."platforms.linux-arm64"]
+checksum = "sha256:5b44fd68e78744934b359b07badce347d4197ed50b341d50f1f99d056ecedb08"
+checksum_source = "mise-versions"
+url = "https://github.com/ast-grep/ast-grep/releases/download/0.51.3/app-aarch64-unknown-linux-gnu.zip"
+url_api = "https://api.github.com/repos/ast-grep/ast-grep/releases/assets/753397190"
+
+[tools."aqua:ast-grep/ast-grep"."platforms.linux-x64"]
+checksum = "sha256:22803eb0c5bf83164fb7fd76d4721d355ecf0c8466ef47342c1ec7d80897ca47"
+checksum_source = "mise-versions"
+url = "https://github.com/ast-grep/ast-grep/releases/download/0.51.3/app-x86_64-unknown-linux-gnu.zip"
+url_api = "https://api.github.com/repos/ast-grep/ast-grep/releases/assets/753396224"
+
+[tools."aqua:ast-grep/ast-grep"."platforms.macos-arm64"]
+checksum = "sha256:7954eab1e2803d1485f263377be7f359db6d3915312b5d773cd575eb009330b1"
+checksum_source = "mise-versions"
+url = "https://github.com/ast-grep/ast-grep/releases/download/0.51.3/app-aarch64-apple-darwin.zip"
+url_api = "https://api.github.com/repos/ast-grep/ast-grep/releases/assets/753396910"
+
 [[tools."aqua:awslabs/git-secrets"]]
 version = "1.3.0"
 backend = "aqua:awslabs/git-secrets"
@@ -100,7 +123,7 @@ url = "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27
 url_api = "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/814303027"
 
 [[tools."github:docker/sbx-releases"]]
-version = "0.55.2"
+version = "0.56.0"
 backend = "github:docker/sbx-releases"
 specifiers = ["latest"]
 
@@ -108,22 +131,22 @@ specifiers = ["latest"]
 matching_regex = '^DockerSandboxes-(linux-(amd64|arm64)|darwin)\.tar\.gz$'
 
 [tools."github:docker/sbx-releases"."platforms.linux-arm64"]
-checksum = "sha256:1a442066968d6c9c8dfe93934fc0c51acc098d2d8cbbd2e635237b5270d312af"
+checksum = "sha256:a4d4bd73f543b4e1a31804f3c48569c51311aebeec94eb72096d98fc68ff6985"
 checksum_source = "mise-versions"
-url = "https://github.com/docker/sbx-releases/releases/download/v0.55.2/DockerSandboxes-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/850760773"
+url = "https://github.com/docker/sbx-releases/releases/download/v0.56.0/DockerSandboxes-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/855284927"
 
 [tools."github:docker/sbx-releases"."platforms.linux-x64"]
-checksum = "sha256:aee3d107789227ad57377ee80c512008dcd79448e74ab126bdff7d9b5e233f49"
+checksum = "sha256:4fae2e0517af832b9a202ca1d26fa59292ee58be312559cc9b2225e29b455ed8"
 checksum_source = "mise-versions"
-url = "https://github.com/docker/sbx-releases/releases/download/v0.55.2/DockerSandboxes-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/850760508"
+url = "https://github.com/docker/sbx-releases/releases/download/v0.56.0/DockerSandboxes-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/855284677"
 
 [tools."github:docker/sbx-releases"."platforms.macos-arm64"]
-checksum = "sha256:02a74b2c4996fdce4e7e1311088a95ced885b61d705fa658c649158b23e003f4"
+checksum = "sha256:a120cb9284fa08b0151bf1b25fe6ef9badeed3e43f3051c28e3516e79bf2fba4"
 checksum_source = "mise-versions"
-url = "https://github.com/docker/sbx-releases/releases/download/v0.55.2/DockerSandboxes-darwin.tar.gz"
-url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/850759971"
+url = "https://github.com/docker/sbx-releases/releases/download/v0.56.0/DockerSandboxes-darwin.tar.gz"
+url_api = "https://api.github.com/repos/docker/sbx-releases/releases/assets/855283877"
 
 [[tools."github:lightpanda-io/browser"]]
 version = "1.0.0"
@@ -152,50 +175,49 @@ url = "https://github.com/lightpanda-io/browser/releases/download/1.0.0/lightpan
 url_api = "https://api.github.com/repos/lightpanda-io/browser/releases/assets/605336160"
 
 [[tools."github:mekugi-harness/kagami"]]
-version = "0.10.0"
+version = "0.11.0"
 backend = "github:mekugi-harness/kagami"
 specifiers = ["latest"]
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-arm64"]
-checksum = "sha256:a6d6525eba1e8fef33bf2d1b500fb36941fe30f5c34431f55f81ca44279d2da3"
+checksum = "sha256:3c84b976e150bdb14fab40b00bff8ed45f3f1d73beed074a3d8a2ff3f7d07f2a"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.10.0/kagami-v0.10.0-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/849871692"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.11.0/kagami-v0.11.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/858585479"
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
-checksum = "sha256:ede3580d418813dfe00a10ac46d0e2b2f0a81cd336572b45c8a95d1d59334258"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.10.0/kagami-v0.10.0-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/849871686"
+checksum = "sha256:e2c9ec4154a02bf940f92bb54fc8f32a885fa866c87e73acfbe4cfaa7e727865"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.11.0/kagami-v0.11.0-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/858585477"
 
 [tools."github:mekugi-harness/kagami"."platforms.macos-arm64"]
-checksum = "sha256:cb0e35f41aaf1e854591c8664f0e35d3ff9db57aed9bec3716a2bce3cc1921be"
+checksum = "sha256:b3574584f11d33b20720da44533355eea44c07a95937a51391e60dead48a8355"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.10.0/kagami-v0.10.0-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/849871688"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.11.0/kagami-v0.11.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/858585475"
 
 [[tools."github:mekugi-harness/kantei"]]
-version = "0.7.4"
+version = "0.7.6"
 backend = "github:mekugi-harness/kantei"
 specifiers = ["latest"]
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-arm64"]
-checksum = "sha256:b41eef599e413231db66be4007af94b19cd77f4162341b8c638f8a7a5b66392b"
+checksum = "sha256:b528e8b1832b4f7b39450ce1442a1e4e04067837d3fa2b3a0a425613711ea67a"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.4/kantei-v0.7.4-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/849861082"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.6/kantei-v0.7.6-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/859560441"
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-x64"]
-checksum = "sha256:5686c962bd1ceaa07ab26002a3c9042855aa14c8e44d788c10b910ab21e505a7"
+checksum = "sha256:d448dcda4d3fb206e83d9f0ebba403b704b87368e8b2d850c93d66605a4e9248"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.4/kantei-v0.7.4-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/849861085"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.6/kantei-v0.7.6-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/859560438"
 
 [tools."github:mekugi-harness/kantei"."platforms.macos-arm64"]
-checksum = "sha256:20084444482a9d2e2d05e441d20c9af135d934cb05a2440b2e8bd5e6026a3c0b"
+checksum = "sha256:de69c0f434eb52df977c057d291c70af6e6f64df45b76b89515d8928791e207a"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.4/kantei-v0.7.4-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/849861089"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.6/kantei-v0.7.6-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/859560447"
 
 [[tools."github:tonistiigi/binfmt"]]
 version = "10.2.3-68"
@@ -318,7 +340,7 @@ backend = "npm:ccstatusline"
 specifiers = ["latest"]
 
 [[tools."npm:ctx7"]]
-version = "0.13.2"
+version = "0.13.3"
 backend = "npm:ctx7"
 specifiers = ["latest"]
 
@@ -338,9 +360,9 @@ backend = "npm:pyright"
 specifiers = ["latest"]
 
 [[tools."npm:scriptc"]]
-version = "0.5.1"
+version = "0.5.2"
 backend = "npm:scriptc"
-specifiers = ["0.5.1"]
+specifiers = ["0.5.2"]
 
 [[tools."npm:vercel"]]
 version = "68.9.0"
@@ -353,21 +375,21 @@ backend = "npm:vite"
 specifiers = ["latest"]
 
 [[tools.python]]
-version = "3.14.10"
+version = "3.14.11"
 backend = "core:python"
 specifiers = ["3.14"]
 
 [tools.python."platforms.linux-arm64"]
-checksum = "sha256:c621a9b25eeca6cd6f5d0d7c5b555c3a5d6035703986b0e14625cc181e83a34c"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10+20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:21f1164afe6e7c5908b46d4b0759bb6dc7d7bb89fb8f1e5bbcdddfd9cd3adb35"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.14.11+20261208-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.linux-x64"]
-checksum = "sha256:5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:93d340a59969c47302e6f8e2a4fd8014d01f83996062dc3c3881a6f57ed86d3e"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.14.11+20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.macos-arm64"]
-checksum = "sha256:3106ec6408d5b9ebbb759ca09a1206e5191223d571af57de5fb34fe8c30fa703"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "sha256:a69f847675d178c7569555ba9d5972eacbc35c537a9dae8cfe659aace7bff657"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.14.11+20261208-aarch64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"

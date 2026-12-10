@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+Keep Cargo's nested workspace compiler (including Clippy) ahead of
+path-remapping flags. Preserve caller flag precedence and compiler-cache
+remapping for ordinary Rust builds.
+
 ## 1.3.0
 
 Normalize Git checkout paths (including linked worktrees) to `/checkout` via

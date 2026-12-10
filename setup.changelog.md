@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.16.0
+
+Remove the `mosh` group, the Mosh fork vendor install and source-revision upgrade
+check, its `dev` profile and `legacy` entries, and the Mosh fork setup help
+notes.
+
 ## 2.15.2
 
 Wake the Python dependency lock supervisor as soon as setup is interrupted or

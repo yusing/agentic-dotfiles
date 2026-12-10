@@ -1,12 +1,32 @@
 import { exec, home, readTextFile, window } from "herdr";
 import { ClientError, PlaneNetwork } from "../../../../.local/lib/plane/network";
-import { itemPath, uuid, uuidPattern, validItem, validateWorkItemOptions } from "../../../../.local/lib/plane/work-items";
+import { itemPath, priority as parsePriority, uuid, uuidPattern, validItem, validateWorkItemOptions } from "../../../../.local/lib/plane/work-items";
 import { equivalentHtml, toHtml, toMarkdown } from "../../../../.local/lib/plane/content";
 
 const GROUP_ORDER = { backlog: 0, unstarted: 1, started: 2, completed: 3, cancelled: 4 };
 const STATE_GROUPS = ["backlog", "unstarted", "started", "completed", "cancelled"];
 const SNAPSHOT_PAGE_SIZE = 1000;
 const REVISION_CONFLICT = "Revision conflict. This item changed on the server; read it again and reconcile the edit.";
+
+const ALL_PRIORITIES = Array.from({ length: 101 }, (_, idx) => ((100 - idx) / 10).toFixed(1));
+
+function formatPriority(value) {
+  const num = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(num)) return "0.0";
+  return Math.min(10, Math.max(0, Math.round(num * 10) / 10)).toFixed(1);
+}
+
+function matchesPriorityClause(actual, clause) {
+  if (!clause) return true;
+  const op = typeof clause === "object" && !Array.isArray(clause) && clause.op === "is_not" ? "is_not" : "is";
+  const rawValues = typeof clause === "string" || typeof clause === "number" ? [clause]
+    : Array.isArray(clause) ? clause
+      : Array.isArray(clause.values) ? clause.values : [];
+  if (!rawValues.length) return true;
+  const values = rawValues.map(formatPriority);
+  const hit = values.includes(formatPriority(actual));
+  return op === "is_not" ? !hit : hit;
+}
 
 function matchesClause(actual, clause) {
   if (!clause) return true;
@@ -238,6 +258,7 @@ export function createProvider(sleep) {
       .filter(Boolean);
     return { identifier, title: item.name, sequence_id: item.sequence_id,
       created_at: item.created_at ?? null, updated_at: item.updated_at,
+      creation_attribution: item.creation_attribution, body_edit_attribution: item.body_edit_attribution,
       state: stateObj?.name ?? null,
       state_group: stateObj?.group ?? null,
       state_color: stateObj?.color ?? null,
@@ -246,7 +267,7 @@ export function createProvider(sleep) {
       type_color: typeObj?.logo_props?.color ?? typeObj?.color ?? null,
       labels: resolvedLabels.map(label => label.name),
       label_details: resolvedLabels.map(label => ({ name: label.name, color: label.color ?? null })),
-      priority: item.priority,
+      priority: formatPriority(item.priority),
       parent: resolveParentIdentifier(connection, item, identifier, idToSeq),
       web_url: `${connection.webBase}browse/${encodeURIComponent(identifier)}/`,
       address: { source: connection.url("projects/").href, id: item.id, project: item.project } };
@@ -316,7 +337,7 @@ export function createProvider(sleep) {
   async function buildFieldBody(connection, projectId, options, selfId) {
     const patch = {};
     if (options.title !== undefined) patch.name = options.title;
-    if (options.priority !== undefined) patch.priority = options.priority;
+    if (options.priority !== undefined) patch.priority = parsePriority(String(options.priority));
     const tasks = [];
     let resolvedFields = connection.reads.get(`fields:${projectId}`)?.value ?? null;
     if (options.state !== undefined) {
@@ -350,7 +371,7 @@ export function createProvider(sleep) {
   }
 
   const provider = {
-    id: "plane", title: "Plane", itemsLabel: "Work items", defaultPriority: "medium",
+    id: "plane", title: "Plane", itemsLabel: "Work items", defaultPriority: "5.0",
     automaticRefresh: false, supportsTypes: true,
     async projects() {
       const connection = await client();
@@ -381,7 +402,7 @@ export function createProvider(sleep) {
         && matchesClause(item.state_group, filters.state_group)
         && matchesClause(item.state, filters.state)
         && matchesClause(item.type, filters.type)
-        && matchesClause(item.priority, filters.priority)
+        && matchesPriorityClause(item.priority, filters.priority)
         && matchesClause(item.labels, filters.label));
       return { items: matches.slice(0, limit), matched: matches.length };
     },
@@ -391,11 +412,59 @@ export function createProvider(sleep) {
       const lookup = catalogLookup(connection.reads.get(`fields:${item.project}`)?.value ?? null);
       return { ...summary(connection, item, identifier, lookup), description: toMarkdown(item.description_html ?? "") };
     },
+    async modifyType(project, type, changes) {
+      const connection = await client(), selected = await projectFor(connection, project);
+      const path = `projects/${selected.id}/work-item-types/${type ? uuid(type.id) + "/" : ""}`;
+      if (changes === null) {
+        if (!type || type.default) throw new Error("Set another default before removing this type.");
+        await connection.request("DELETE", path);
+      } else {
+        const patch = {};
+        if (!changes.name.trim()) throw new Error("Type name is required.");
+        if (!type || changes.name.trim() !== type.name) patch.name = changes.name.trim();
+        if (changes.description !== (type?.description ?? "")) patch.description = changes.description;
+        if (changes.color !== (type?.color ?? "")) {
+          if (changes.color && !/^#[0-9a-f]{6}$/i.test(changes.color)) throw new Error("Enter a hex color such as #3366ff.");
+          const props = { ...type?.logo_props };
+          if (changes.color) props.color = changes.color;
+          else delete props.color;
+          patch.logo_props = props;
+        }
+        if (changes.default && !type?.default) patch.is_default = true;
+        if (Object.keys(patch).length) await connection.request(type ? "PATCH" : "POST", path, patch);
+      }
+      connection.reads.delete(`fields:${selected.id}`);
+      connection.reads.delete(`list:${project}`);
+    },
+    async archivedItems(project) {
+      const connection = await client(), selected = await projectFor(connection, project);
+      const rows = await connection.allPaged(`projects/${selected.id}/archived-work-items/?fields=id,sequence_id,name,archived_at`);
+      return rows.map(row => ({ id: row.id, project: selected.id, title: row.name,
+        identifier: `${project}-${row.sequence_id}`, archived_at: row.archived_at }));
+    },
+    async setArchived(project, item, archived) {
+      const connection = await client(), selected = await projectFor(connection, project);
+      const target = archived ? knownAddress(connection, item.identifier, item) ?? await readItem(connection, item.identifier) : item;
+      if (target.project !== selected.id) throw new Error("Work item belongs to another project.");
+      await connection.request(archived ? "POST" : "DELETE", `projects/${selected.id}/work-items/${uuid(target.id)}/archive/`);
+      connection.reads.delete(`list:${project}`);
+    },
+    async bodyHistory(identifier, context) {
+      const connection = await client(), item = knownAddress(connection, identifier, context) ?? await readItem(connection, identifier);
+      const rows = await connection.allPaged(`${itemPath(item)}activities/?fields=id,field,diff,actor,signature,created_at&expand=actor&order_by=-created_at`);
+      return rows.filter(row => row.field === "description" && row.diff).map(row => ({
+        id: row.id, diff: row.diff, attribution: {
+          actor_id: row.actor?.id ?? (typeof row.actor === "string" ? row.actor : null),
+          display_name: row.actor?.display_name, signature: row.signature, at: row.created_at,
+        },
+      }));
+    },
     async comments(identifier, context) {
       const connection = await client(), item = knownAddress(connection, identifier, context) ?? await readItem(connection, identifier);
       const rows = await connection.all(`${itemPath(item)}comments/?expand=actor`);
       return rows.map(row => ({ id: row.id, created_at: row.created_at,
         author: row.actor?.display_name?.trim() || [row.actor?.first_name, row.actor?.last_name].filter(Boolean).join(" ").trim() || "Unknown author",
+        creation_attribution: row.creation_attribution, edit_attribution: row.edit_attribution,
         body: toMarkdown(row.comment_html) }));
     },
     async comment(item, markdown) {
@@ -407,6 +476,7 @@ export function createProvider(sleep) {
       const saved = await connection.request("POST", `${itemPath(target)}comments/`, { comment_html: html });
       return { id: saved.id, created_at: saved.created_at,
         author: saved.actor?.display_name?.trim() || [saved.actor?.first_name, saved.actor?.last_name].filter(Boolean).join(" ").trim() || "You",
+        creation_attribution: saved.creation_attribution, edit_attribution: saved.edit_attribution,
         body: toMarkdown(saved.comment_html ?? html) };
     },
     fields: async project => {
@@ -427,12 +497,13 @@ export function createProvider(sleep) {
         stateGroups: STATE_GROUPS,
         types: types.map(type => type.name),
         typeDetails: types.map(type => ({
-          id: type.id, name: type.name, color: type.logo_props?.color ?? type.color ?? null,
+          id: type.id, name: type.name, description: type.description ?? "", logo_props: type.logo_props,
+          color: type.logo_props?.color ?? type.color ?? null,
           default: Boolean(type.is_default), level: type.level ?? 0,
         })),
         labels: fields.labels.map(label => label.name),
         labelDetails: fields.labels.map(label => ({ name: label.name, color: label.color ?? null })),
-        priorities: ["urgent", "high", "medium", "low", "none"],
+        priorities: ALL_PRIORITIES,
       };
     },
     filters: project => provider.fields(project),
@@ -448,10 +519,12 @@ export function createProvider(sleep) {
       for (const name of ["title", "state", "type", "priority", "labels", "parent"]) {
         if (fields[name] === undefined) continue;
         const previous = base && (name === "state" ? base.state ?? "" : name === "type" ? base.type ?? base.type_id ?? "" : name === "labels" ? base.labels ?? [] : name === "parent" ? base.parent ?? null : base[name]);
-        if (base && JSON.stringify(fields[name]) === JSON.stringify(previous)) continue;
+        const nextVal = name === "priority" ? formatPriority(fields[name]) : fields[name];
+        const prevVal = base && name === "priority" ? formatPriority(previous) : previous;
+        if (base && JSON.stringify(nextVal) === JSON.stringify(prevVal)) continue;
         if (!base && (fields[name] === "" || fields[name] === null || name === "labels" && !fields.labels.length)) continue;
         options[name] = name === "parent" ? fields.parent ?? "none"
-          : name === "type" ? (fields.type || "none") : fields[name];
+          : name === "type" ? (fields.type || "none") : nextVal;
       }
       const body = !base || fields.description !== base.description ? fields.description : undefined;
       if (base && !Object.keys(options).length && body === undefined) return { item: base };

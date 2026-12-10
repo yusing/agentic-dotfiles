@@ -19,14 +19,14 @@ body and resources through skills-mgr. A disabled skill still needs its upstream
 handled, since global remote references remain a download list.
 
 Work only on this skill and references made stale by its repair. Preserve all pre-existing
-working-tree and index changes. Commit only your authored repair changes after focused checks;
-leave generated placeholder-only updates to the maintenance worker. Do not push or contact
-other people. You are authorized to make the necessary local repair and commit it.
+working-tree and index changes. Commit only your authored repair changes after focused checks.
+Do not push or contact other people. You are authorized to make the necessary local repair and
+commit it.
 
 Maintain .skills-mgr/MAINTENANCE.md yourself in the same repair commit. Keep one rolling log,
 newest first, with at most 100 dated level-two entries. Each entry identifies you as the author,
 the skill, verified cause, actual handling, and validation. Never record a successful repair
-that did not happen. Do not add entries for placeholder-only commits or no-change investigations.
+that did not happen. Do not add entries for no-change investigations.
 If repair remains unresolved, report the evidence and blocker in your final response.
 `;
 
@@ -58,8 +58,8 @@ and validation. Record only completed updates.
 
 You are authorized to update and commit this skill and supporting references made stale by
 the update. Preserve all pre-existing working-tree and index changes. Include only your
-authored changes; leave generated placeholders to the maintenance worker. Do not push or
-contact other people. Report the actual result and any unresolved blocker.
+authored changes. Do not push or contact other people. Report the actual result and any
+unresolved blocker.
 `;
 
 export const scriptcUpdatePrompt = String.raw`Maintain the pinned scriptc compiler and its managed scriptc-compiler skill.
@@ -85,8 +85,8 @@ from a temporary TypeScript project; do not change activation for the check.
 Commit the verified release pin, generated mise files, skill and necessary
 compatibility changes. When the local rolling .skills-mgr/MAINTENANCE.md is
 tracked, record the verified release delta and validation there. Preserve all
-pre-existing changes and leave generated placeholders to the worker. You are
-authorized to upgrade and commit these changes locally. Do not push or contact
+pre-existing changes. You are authorized to upgrade and commit these changes
+locally. Do not push or contact
 other people. Report blockers and do not claim completion if validation fails.
 `;
 
@@ -141,6 +141,6 @@ directories, never the user's running core.
 Commit the verified .skills-mgr/skills/hc/ changes locally. When the local
 rolling .skills-mgr/MAINTENANCE.md is tracked, record the verified release
 delta and checks there, including when only the verified baseline advances.
-Leave generated placeholders to the maintenance worker and preserve all
-pre-existing changes. Leave the baseline unchanged on failure. Do not push.
+Preserve all pre-existing changes. Leave the baseline unchanged on failure. Do
+not push.
 Report any unresolved blocker.`;

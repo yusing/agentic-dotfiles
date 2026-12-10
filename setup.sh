@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.15.2
+# version: 2.16.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -2013,7 +2013,6 @@ installed_pm_package() {
 
 install_vendor() {
   local name="$1" path url shell label item records installer_home status
-  local remote version cmd current build_pattern='\[build ([0-9a-f]{7,40})\]$'
   local updates=() environment=()
   path="${HOME}/$(setup_config vendor-field "$name" path)"
   url="$(setup_config vendor-field "$name" url)"
@@ -2024,33 +2023,6 @@ install_vendor() {
   records="$(setup_config vendor-env "$name")"
   while IFS= read -r item; do [ -z "$item" ] || environment+=("$item"); done <<<"$records"
   if [ ! -x "$path" ] || { [ "$UPGRADE" -eq 1 ] && [ "${#updates[@]}" -eq 0 ]; }; then
-    # This installer builds a shallow checkout of the fork's default branch.
-    # Compare embedded revisions, not the unchanged Mosh release version.
-    if [ -x "$path" ] && [ "$url" = https://raw.githubusercontent.com/yusing/mosh/master/install-mosh.sh ]; then
-      info "checking $label for source updates"
-      remote="$(git ls-remote --exit-code https://github.com/yusing/mosh.git HEAD)" || {
-        warn "could not check $label revision; existing installation was preserved"
-        return 1
-      }
-      remote="${remote%%[[:space:]]*}"
-      [[ "$remote" =~ ^[0-9a-f]{40}$ ]] || {
-        warn "invalid upstream revision for $label; existing installation was preserved"
-        return 1
-      }
-      current=1
-      for cmd in mosh mosh-client mosh-server; do
-        version="$("${path%/*}/$cmd" --version 2>/dev/null)" || { current=0; break; }
-        version="${version%%$'\n'*}"
-        if ! [[ "$version" =~ $build_pattern ]] || [[ "$remote" != "${BASH_REMATCH[1]}"* ]]; then
-          current=0
-          break
-        fi
-      done
-      if [ "$current" -eq 1 ]; then
-        info "$label is up to date ($remote); skipping build"
-        return 0
-      fi
-    fi
     info "installing/updating $label"
     if [ "$url" = https://antigravity.google/cli/install.sh ]; then
       # Upstream install.sh always runs `agy install` without --skip-path,
@@ -2380,7 +2352,7 @@ Mise declarations also live in setup.json; .config/mise/config.toml is generated
 --tools selects a comma-separated list of profiles or tool groups (default: full).
   Built-in profiles:
     full   - everything declared in setup.json
-    dev    - interactive workstation (core, shell, clipboard, agents, lint, dev-tui, build/c/go/rust/lean/js/python, browser, mosh)
+    dev    - interactive workstation (core, shell, clipboard, agents, lint, dev-tui, build/c/go/rust/lean/js/python, browser)
     agent  - headless agent sandbox (core, agent-core, lint; combine with langs e.g. --tools=agent,rust)
     agents - agent-core + agent-clis
     core   - minimal non-interactive base (git, curl, bash, search, JSON/YAML, rtk)
@@ -2404,9 +2376,7 @@ may also update required dependencies.
 --upgrade TOOL... re-resolves only the named mise tools (identifier or command
 name, such as git-agent) and installs the lock after a completed setup. It skips
 native packages, vendors, checkout, helper compilation, and verification.
-Image paste uses the installed Mosh fork. Setup retires old push services and
-backs up their remaining files.
-Full upgrades skip rebuilding Mosh when its installed build matches the fork.
+Setup retires old clipboard push services and backs up their remaining files.
 A mise tool may declare a native package for the operating systems outside its
 os list. When that declaration aligns a Homebrew formula, the formula stays on
 the locked mise version.

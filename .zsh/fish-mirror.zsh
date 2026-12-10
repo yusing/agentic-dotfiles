@@ -71,8 +71,6 @@ if _zfm_command_exists toe && _zfm_command_exists tput; then
         elif [[ -n ${ALACRITTY_WINDOW_ID+x} || -n ${ALACRITTY_SOCKET+x} \
                 || $_zfm_term_program == *alacritty* ]]; then
             _zfm_term_family=alacritty
-        elif [[ $_zfm_term_program == *kaku* ]]; then
-            _zfm_term_family=kaku
         elif [[ $_zfm_term_program == *xtermjs* || $_zfm_term_program == *xterm.js* \
                 || $_zfm_term_program == *vscode* ]]; then
             _zfm_term_family=xterm
@@ -89,9 +87,6 @@ if _zfm_command_exists toe && _zfm_command_exists tput; then
                     ;;
                 alacritty)
                     [[ $_zfm_term == alacritty || $_zfm_term == alacritty-* ]] || continue
-                    ;;
-                kaku)
-                    [[ $_zfm_term == kaku || $_zfm_term == kaku-* ]] || continue
                     ;;
                 xterm)
                     [[ $_zfm_term == xterm || $_zfm_term == xterm-* ]] || continue
@@ -225,7 +220,6 @@ if [[ -o interactive ]]; then
     fi
     _zfm_command_exists fastfetch && fastfetch
 fi
-
 
 # Fish defines these as abbreviations, which expand only at an interactive prompt.
 if [[ -o interactive ]] && _zfm_command_exists eza; then

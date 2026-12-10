@@ -76,7 +76,6 @@ bindkey '^[[1;5C' forward-word
 bindkey '^I' menu-select
 bindkey -M menuselect '^I' menu-complete
 
-
 clipboard_copy() {
     local input
     # Read from stdin if piped, otherwise take arguments

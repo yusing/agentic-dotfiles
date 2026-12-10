@@ -11,14 +11,16 @@ if [ -z "${PLAYWRIGHT_CORE_PATH:-}" ] && [ -d "$HOME/.local/share/mise/installs/
   export PLAYWRIGHT_CORE_PATH="$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core"
 fi
 
-export PATH="$HOME/go/bin:$HOME/.bun/bin:$PATH"
-command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 if [ -r "$HOME/.local/share/dotfiles-setup/brew-paths" ]; then
   while IFS= read -r brew_path; do
     [ ! -d "$brew_path" ] || export PATH="$brew_path:$PATH"
   done <"$HOME/.local/share/dotfiles-setup/brew-paths"
 fi
 unset brew_bin brew_path
+
+# Keep Mise ahead of Homebrew keg-only/opt paths (matching config.fish).
+export PATH="$HOME/go/bin:$HOME/.bun/bin:$PATH"
+command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 
 # Keep the Cargo launcher ahead of Homebrew's rustup proxies.
 export PATH="$HOME/.local/bin:$PATH"

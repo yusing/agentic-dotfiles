@@ -37,35 +37,6 @@ The `CONTEXT-*.md` files are maps for the less obvious parts of the setup. They
 explain which files own agent instructions, hooks, lifecycle behavior, and shared
 shell behavior.
 
-## Image paste in remote sessions
-
-Run setup on both computers to install the [yusing/mosh fork](https://github.com/yusing/mosh),
-then connect from the computer holding the image:
-
-```sh
-mosh user@host
-```
-
-In Mekugi, press **Ctrl+^ followed by i** to attach a clipboard PNG over the
-existing encrypted Mosh connection. **Ctrl+^ followed by c** cancels capture or
-upload. Ordinary paste keys are unchanged. The client needs `wl-paste` on
-Wayland or `xclip` on X11; macOS uses its built-in `osascript`. Both ends must
-run the fork.
-
-Images can be up to 64 MiB. Mosh shows progress, keeps typing and screen updates
-responsive, and delivers one bracketed image-path paste after upload succeeds.
-Mekugi recognizes that path as an attachment; other applications need equivalent
-image-path attachment support. An interrupted upload resumes while the same
-client and server remain alive, but does not survive restarting either process.
-Incomplete files are removed on cancellation, failure, or server exit. Completed
-private image files remain in remote temporary storage for pending drafts and
-follow the host's normal temporary-file cleanup policy.
-
-Setup stops the old `clip-watch`, `clip-recv`, and `clip-xvfb` services and the
-macOS watcher, and moves remaining legacy launch files and helpers into
-`~/.local/share/dotfiles-setup/retired-clipboard/`. It leaves Tailscale operator and
-linger settings unchanged because other tools may use them.
-
 ## Install and upgrade
 
 Review [setup.json](setup.json) before running setup. It installs tools and
@@ -131,7 +102,7 @@ Bazelisk are excluded. macOS uses its system netcat and WebKit framework.
 PostgreSQL 18 comes from Homebrew with a separate Brew data directory. Setup
 does not migrate or delete existing databases. Switching package sources
 requires a separate database migration.
-Mosh, Claude Code, and Antigravity use their declared vendor installers.
+Claude Code and Antigravity use their declared vendor installers.
 Install Mekugi separately. Setup does not install standalone Codex.
 Antigravity CLI installs as `agy` and prompts for Google sign-in on first run.
 
@@ -158,9 +129,9 @@ comma-separated tool groups declared in [setup.json](setup.json). Specific
 groups always include `core` (minimal non-interactive Git, search, and CLI
 base). Use `agent` plus language groups (such as `--tools=agent,rust` or
 `--tools=agent,rust,browser`) in headless agent sandboxes to install hooks,
-`skills-mgr`, `xerj`, `scriptc`, and linters while skipping interactive
-shells (`shell`), host clipboards (`clipboard`), `mosh`, and vendor agent CLIs
-(`agent-clis`). The `browser` group installs `playwright-cli` and Lightpanda,
+`skills-mgr`, `xerj`, `ast-grep`, `scriptc`, and linters while skipping
+interactive shells (`shell`), host clipboards (`clipboard`), and vendor agent
+CLIs (`agent-clis`). The `browser` group installs `playwright-cli` and Lightpanda,
 and downloads Playwright's Chromium browser during setup; add `chromium` for
 Linux Chromium system libraries (included in `dev` and `full`) or `webkit` for
 WebKitGTK. When `agent-core` is selected, setup also syncs `skills-mgr` and
@@ -184,15 +155,15 @@ name and skip Brew, vendors, helpers, and final verification.
 Full setup configures the `sbx_cloud` SSH alias in your user SSH configuration
 when Docker Sandboxes is managed. If you upgrade only `sbx`, rerun
 `sbx --cloud setup ssh` to refresh the alias to use the new binary.
-Full upgrades skip the Mosh source build when its installed commands identify
-the fork's latest commit. Missing or unrecognized builds run the installer.
 
 ### Stale-tool cleanup
 
 Setup leaves superseded packages and old image installations in place. Validate
-their native replacements before retiring old copies manually. Legacy clipboard
-push services and helpers follow the [image-paste retirement](#image-paste-in-remote-sessions)
-described above.
+their native replacements before retiring old copies manually. Setup stops the
+old `clip-watch`, `clip-recv`, and `clip-xvfb` services and the macOS watcher,
+moves remaining legacy launch files and helpers into
+`~/.local/share/dotfiles-setup/retired-clipboard/`, and leaves Tailscale
+operator and linger settings unchanged because other tools may use them.
 
 ## Adapting the Agent Setup
 
@@ -299,10 +270,8 @@ write to live work items.
 
 Repair authors maintain one local newest-first, 100-entry rolling log at
 `.skills-mgr/MAINTENANCE.md`. The activity log stays outside the public projection.
-Generated remote and managed skill placeholder changes are
-committed separately without log entries. Manual placeholder edits are preserved when sync
-would overwrite them; unrelated staged changes and staged placeholder edits stay outside
-automatic placeholder commits. Concurrent maintenance invocations skip
+Generated client skill placeholders stay untracked and are refreshed on disk by
+`skills-mgr sync`. Concurrent maintenance invocations skip
 while a cycle is running; errors go to the scheduler's normal output rather than new log files.
 
 The [playwright-cli skill](https://github.com/microsoft/playwright-cli) covers
@@ -370,9 +339,7 @@ adopt one layer at a time and roll back anything that does not fit.
 ## Terminal presets
 
 On macOS, setup installs `font-cascadia-code-nf`, `font-cascadia-mono-nf`,
-`font-ibm-plex-sans`, and `font-jetbrains-mono-nerd-font`. The tracked [Kaku configuration](.config/kaku/kaku.lua)
-retains Kaku’s stock fonts and theme-dependent weights, adding JetBrainsMono Nerd
-Font Mono only as an icon fallback on macOS. Linux font settings are unchanged. Only Kaku's Lua configuration is tracked, not its session or private state. Native upgrades include
+`font-ibm-plex-sans`, and `font-jetbrains-mono-nerd-font`. Native upgrades include
 declared Homebrew font casks as well as formulae.
 
 The [WezTerm configuration](.config/wezterm/wezterm.lua) is a standalone port of

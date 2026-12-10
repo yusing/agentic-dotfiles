@@ -67,6 +67,12 @@ requires all references to resolve. Ordinary projection/check commands remain st
 Public instruction routes, README links, and symlink targets
 must resolve within the filtered output.
 
+The read-only `--fingerprint --revision <commit>` command compares resolved
+output using the current policy without materializing historical snapshots.
+It ignores missing documentation references for comparison only; ordinary
+projection and disclosure checks remain strict.
+
+
 Keep source-only Markdown guidance in complete paragraphs or sections between standalone
 `<!-- public-config:omit -->` and `<!-- /public-config:omit -->` lines. The helper removes
 those blocks before disclosure validation. Markers must be paired and cannot nest; malformed

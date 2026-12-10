@@ -20,6 +20,9 @@ kantei run --base origin/main --head HEAD --format markdown
   matter so the Falsifier does not flag intentional scope cutoffs.
 - Pass `--decision-log <path>` across multi-round PR updates to prevent round-to-round
   contradictions and enable the spiral circuit breaker.
+- Before running Kantei on a large bulk-removal or sweeping commit range, check
+  the changed file count and scope Kantei to non-removal commits or paths (or
+  skip it) so it does not trip the `MAX_SHARDS` preflight guard.
 - Keep default `--verify-repro auto` for change review (use `--verify-repro never` only for a
   quick local sanity pass).
 - `kantei` embeds `kagami` in memory on pinned git refs without touching the working tree or

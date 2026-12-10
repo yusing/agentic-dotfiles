@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.3
+
+Add a read-only `--fingerprint` of the resolved output under the current
+projection policy, excluding the source commit identity. Historical missing
+documentation references do not prevent comparison; normal projection,
+disclosure and symlink validation remain strict.
+
+## 1.4.2
+
+Drop `.config/kaku/kaku.lua` and the `/.config/kaku/` shell-filter token from
+the public projection after removing Kaku support.
+
 ## 1.4.1
 
 Read all projected blobs through one `git cat-file --batch` process instead of

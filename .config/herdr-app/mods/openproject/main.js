@@ -879,11 +879,14 @@ class WorkItemsPanel extends View {
     }, t, { disabled: form.busy })).child(button(`${this.id}-form-save`, form.busy ? "Saving…" : "Save", (_e, cx) => this.saveItem(data, cx), t, { variant: "primary", disabled: form.busy })));
   }
   metadata(item, t, reference = true) {
-    const priority = item.priority && item.priority !== "none" ? item.priority : null;
+    const rawPriority = item.priority;
+    const numPriority = rawPriority !== null && rawPriority !== undefined && rawPriority !== "" && !Number.isNaN(Number(rawPriority)) ? Number(rawPriority) : null;
+    const priority = numPriority !== null ? numPriority > 0 ? numPriority.toFixed(1) : null : rawPriority && rawPriority !== "none" ? String(rawPriority) : null;
+    const priorityTint = numPriority !== null ? numPriority >= 6.7 ? t.ansi1 : numPriority >= 3.4 ? t.ansi3 : null : ["urgent", "high"].includes(priority) ? t.ansi1 : priority === "medium" ? t.ansi3 : null;
     const parts = [
       reference ? [item.reference ?? item.identifier] : null,
       item.state ? [item.state] : null,
-      priority ? [priority, ["urgent", "high"].includes(priority) ? t.ansi1 : priority === "medium" ? t.ansi3 : null] : null,
+      priority ? [priority, priorityTint] : null,
       ...[item.type, item.assignee, ...item.labels ?? []].filter(Boolean).map((label) => [label])
     ].filter(Boolean);
     return h_flex3().min_w(0).gap(5).items_center().overflow_hidden().text_size(11.5).line_height("17px").text_color(t.dim).children(parts.flatMap(([label, color], index) => [

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+
+Stop committing generated `.agents/skills` and `.claude/skills` placeholders
+now that client placeholders are untracked in Git. `skills-mgr sync` still
+updates local on-disk placeholders during maintenance cycles.
+
 ## 2.2.2
 
 Spawn fewer Git processes per run without changing behavior. One

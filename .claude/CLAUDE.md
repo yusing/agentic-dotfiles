@@ -77,6 +77,10 @@ to load a built-in skill first, use the tool directly without it.
 Honor pinned dependency versions; otherwise verify the latest compatible stable release from
 registry or package-manager metadata.
 
+Devbox CLIs (`kantei`, `kagami`, `plane`, `uv`, `just`, `rg`) are preinstalled; call them directly
+instead of running defensive `command -v` or `which` probes. For one-off Python scripts needing
+third-party packages, use `uv run --with <pkg>` rather than probing `~/.cache/uv` with `PYTHONPATH`.
+
 ## Destructive actions and worktrees
 
 Never target HOME, `~`, `/`, or a workspace root with a recursive operation: my home directory is

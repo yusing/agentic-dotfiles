@@ -7,8 +7,7 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.2.2";
-const roots = [".agents/skills", ".claude/skills"];
+export const VERSION = "2.3.0";
 const claudeProfile = "gemini-web";
 const disappeared = /does not contain skill|0 matching skills|remote skill name .+ does not match SKILL\.md name|remote skill .+ (?:is missing|has invalid) SKILL\.md|repository not found|repository .+ not found|\b(?:404|410)\b/i;
 const stalePatch = /remote skill patch no longer applies/i;
@@ -55,8 +54,7 @@ function claudeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 	return next;
 }
 
-// `bytes` keeps the whole stdout as latin1, one character per byte, for length-prefixed output.
-async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?: { stdin?: string; mekugiHeadless?: boolean; bytes?: boolean }) {
+async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?: { stdin?: string; mekugiHeadless?: boolean }) {
 	if (stopped) throw new Error("maintenance interrupted");
 	const child = spawn(args[0], args.slice(1), { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
 	active = child;
@@ -66,7 +64,7 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 	});
 	let completed = false;
 	const answers = new Map<string, string>();
-	const collect = async (stream: Readable, headless = false, bytes = false) => {
+	const collect = async (stream: Readable, headless = false) => {
 		let output = "";
 		if (headless) {
 			for await (const line of createInterface({ input: stream })) {
@@ -83,13 +81,12 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 					}
 				} catch { /* Other host output. */ }
 			}
-		} else if (bytes) for await (const chunk of stream.setEncoding("latin1")) output += chunk;
-		else for await (const chunk of stream.setEncoding("utf8")) output = (output + chunk).slice(-128 * 1024);
+		} else for await (const chunk of stream.setEncoding("utf8")) output = (output + chunk).slice(-128 * 1024);
 		return output;
 	};
 	child.stdin!.on("error", () => {}); // A rejected launch can close stdin before reading the prompt.
 	child.stdin!.end(options?.stdin);
-	const [status, stdout, stderr] = await Promise.all([done, collect(child.stdout!, options?.mekugiHeadless, options?.bytes), collect(child.stderr!)]);
+	const [status, stdout, stderr] = await Promise.all([done, collect(child.stdout!, options?.mekugiHeadless), collect(child.stderr!)]);
 	active = undefined;
 	return { status, stdout, stderr, completed };
 }
@@ -215,13 +212,6 @@ function field(line: string, name: string): string {
 	return value?.startsWith('"') ? JSON.parse(value) : value ?? "";
 }
 
-async function placeholderChanges(cwd: string, env: NodeJS.ProcessEnv) {
-	const status = await run(cwd, env, ["git", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", "--", ...roots]);
-	if (status.status) throw new Error(status.stderr);
-	return status.stdout.split("\0").filter(Boolean).map(row => ({ status: row.slice(0, 2), path: row.slice(3) }))
-		.filter(row => /^\.[^/]+\/skills\/[^/]+\/(SKILL\.md|\.skills-mgr-placeholder)$/.test(row.path));
-}
-
 async function commitBaseInstructions(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
 	const owner = ".codex/base-instructions";
 	const git = async (...args: string[]) => {
@@ -280,71 +270,10 @@ async function commitBaseInstructions(cwd: string, env: NodeJS.ProcessEnv): Prom
 	console.log(`Committed ${paths.length} base instruction snapshot change(s).`);
 }
 
-// Reads HEAD blobs in one `git cat-file --batch`; absent or non-blob entries are omitted.
-async function headBlobs(cwd: string, env: NodeJS.ProcessEnv, paths: string[]): Promise<Map<string, string>> {
-	const blobs = new Map<string, string>();
-	const queries = paths.filter(path => !path.includes("\n")); // The batch protocol is line-based.
-	if (!queries.length) return blobs;
-	const result = await run(cwd, env, ["git", "cat-file", "--batch"], { stdin: queries.map(path => `HEAD:${path}\n`).join(""), bytes: true });
-	if (result.status) return blobs; // Like an unreadable HEAD: no committed marker.
-	let offset = 0;
-	for (const path of queries) {
-		const end = result.stdout.indexOf("\n", offset);
-		if (end < 0) break;
-		const header = result.stdout.slice(offset, end).match(/^[0-9a-f]+ (\S+) (\d+)$/);
-		offset = end + 1;
-		if (!header) continue; // "<object> missing" or "ambiguous" carries no content.
-		const size = Number(header[2]);
-		if (header[1] === "blob") blobs.set(path, result.stdout.slice(offset, offset + size));
-		offset += size + 1;
-	}
-	return blobs;
-}
-
-async function commitPlaceholders(cwd: string, env: NodeJS.ProcessEnv, names: Set<string>, protectedDirectories: Set<string>): Promise<void> {
-	const git = (...args: string[]) => run(cwd, env, ["git", ...args]);
-	const canonical = "skills-mgr remote placeholder\n";
-	const rows = await placeholderChanges(cwd, env);
-	const candidates = rows.filter(row => {
-		const directory = dirname(row.path);
-		if (!names.has(directory.split("/").at(-1)!) || protectedDirectories.has(directory)) return false;
-		// Preserve deliberately staged placeholder edits, including the paired marker.
-		return !rows.some(other => dirname(other.path) === directory && ![" ", "?"].includes(other.status[0]));
-	});
-	const markers = new Map<string, string>();
-	for (const row of candidates) {
-		const marker = `${dirname(row.path)}/.skills-mgr-placeholder`;
-		if (!markers.has(marker)) markers.set(marker, await readOptional(join(cwd, marker)));
-	}
-	// The committed marker decides only when the working-tree marker is empty or gone.
-	const committed = await headBlobs(cwd, env, [...markers].filter(([, current]) => !current).map(([marker]) => marker));
-	const selected: typeof rows = [];
-	for (const row of candidates) {
-		const marker = `${dirname(row.path)}/.skills-mgr-placeholder`;
-		const current = markers.get(marker)!;
-		if (current ? current !== canonical : committed.get(marker) !== canonical) continue;
-		if (row.path.endsWith("/SKILL.md")) {
-			const body = await readOptional(join(cwd, row.path));
-			const parts = body.split(/^---\r?$/m);
-			if (body && (parts.length !== 3 || parts[0] || parts[2].trim())) continue;
-		}
-		selected.push(row);
-	}
-	if (!selected.length) return;
-	const added = selected.filter(row => row.status === "??").map(row => row.path);
-	if (added.length) {
-		const result = await git("add", "--intent-to-add", "--", ...added);
-		if (result.status) throw new Error(result.stderr);
-	}
-	const result = await git("commit", "--only", "-m", "chore(skills): refresh remote placeholders", "--", ...selected.map(row => row.path));
-	if (result.status) throw new Error(result.stderr || result.stdout);
-	console.log(`Committed ${selected.length} remote placeholder file(s).`);
-}
-
-async function updateOpenaiDocs(cwd: string, env: NodeJS.ProcessEnv): Promise<boolean> {
+async function updateOpenaiDocs(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
 	const owner = ".skills-mgr/skills/openai-docs";
 	const marker = `${owner}/.upstream-tree`;
-	if (!await Bun.file(join(cwd, owner, "SKILL.md")).exists()) return false;
+	if (!await Bun.file(join(cwd, owner, "SKILL.md")).exists()) return;
 	const previous = (await readOptional(join(cwd, marker))).trim();
 	if (!/^[a-f0-9]{40}$/.test(previous)) throw new Error(`Missing or invalid upstream baseline: ${marker}`);
 	const dirty = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", owner]);
@@ -372,10 +301,9 @@ async function updateOpenaiDocs(cwd: string, env: NodeJS.ProcessEnv): Promise<bo
 	const checked = await run(cwd, env, ["skills-mgr", "check", "openai-docs"]);
 	if (checked.status) throw new Error(`Updated openai-docs resource check failed: ${checked.stderr || checked.stdout}`);
 	console.log(target === previous ? "Managed openai-docs is current and checked." : "Managed openai-docs upstream update committed and checked.");
-	return true;
 }
 
-async function updateScriptc(cwd: string, env: NodeJS.ProcessEnv): Promise<boolean> {
+async function updateScriptc(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
 	const name = "scriptc-compiler";
 	const owner = `.skills-mgr/skills/${name}`;
 	const tool = "npm:scriptc";
@@ -383,7 +311,7 @@ async function updateScriptc(cwd: string, env: NodeJS.ProcessEnv): Promise<boole
 	const lock = ".config/mise/mise.lock";
 	const references = ["references/cli.md", "references/ffi.md", "references/limitations.md"];
 	const owned = ["setup.json", config, lock, owner];
-	if (!await Bun.file(join(cwd, owner, "SKILL.md")).exists()) return false;
+	if (!await Bun.file(join(cwd, owner, "SKILL.md")).exists()) return;
 
 	async function requireClean(): Promise<void> {
 		const dirty = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", ...owned]);
@@ -448,13 +376,12 @@ async function updateScriptc(cwd: string, env: NodeJS.ProcessEnv): Promise<boole
 	console.log(needsUpdate
 		? `scriptc ${target} upgrade and skill maintenance committed and checked.`
 		: `scriptc ${target} and its skill are current and checked.`);
-	return true;
 }
 
-async function updateHerdrCore(cwd: string, env: NodeJS.ProcessEnv): Promise<boolean> {
+async function updateHerdrCore(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
 	const owner = ".skills-mgr/skills/hc";
 	const skill = `${owner}/SKILL.md`;
-	if (!await Bun.file(join(cwd, skill)).exists()) return false;
+	if (!await Bun.file(join(cwd, skill)).exists()) return;
 	const stable = /^\d+\.\d+\.\d+$/;
 	const baseline = (body: string) => body.match(/^Verified against herdr-core (\d+\.\d+\.\d+)\.$/m)?.[1];
 	const committedSkill = await run(cwd, env, ["git", "show", `HEAD:${skill}`]);
@@ -484,7 +411,7 @@ async function updateHerdrCore(cwd: string, env: NodeJS.ProcessEnv): Promise<boo
 		}
 	}
 	const target = installed && Bun.semver.order(installed, latest) > 0 ? installed : latest;
-	if (Bun.semver.order(target, previous) <= 0) return false;
+	if (Bun.semver.order(target, previous) <= 0) return;
 
 	const dirty = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", owner]);
 	if (dirty.status) throw new Error(dirty.stderr);
@@ -504,7 +431,6 @@ async function updateHerdrCore(cwd: string, env: NodeJS.ProcessEnv): Promise<boo
 	const checked = await run(cwd, env, ["skills-mgr", "check", "hc"]);
 	if (checked.status) throw new Error(`Updated hc skill resource check failed: ${checked.stderr || checked.stdout}`);
 	console.log(`herdr-core ${target} skill maintenance committed and checked.`);
-	return true;
 }
 
 async function reviewPlane(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
@@ -553,19 +479,6 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 	const cache = join(process.platform === "darwin" ? join(homedir(), "Library/Caches") : process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "skills-mgr");
 	const release = await lock(join(cache, "maintenance.lock"));
 	if (!release) { console.log("Agent tools maintenance already running."); return; }
-	const snapshots = new Map<string, string | null>();
-	const restore = async () => {
-		const protectedDirectories = new Set<string>();
-		for (const [path, original] of snapshots) {
-			const absolute = join(cwd, path);
-			const current = await Bun.file(absolute).exists() ? await readFile(absolute, "utf8") : null;
-			if (current === original) continue;
-			protectedDirectories.add(dirname(path));
-			if (original === null) await unlink(absolute);
-			else { await mkdir(dirname(absolute), { recursive: true }); await writeFile(absolute, original); }
-		}
-		return protectedDirectories;
-	};
 	try {
 		const states = ["MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD"];
 		// One call reports the top level, then each state's path, one per line.
@@ -587,24 +500,17 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 			failed = true;
 			console.error(`Base instruction refresh unresolved: ${(error as Error).message}`);
 		}
-		for (const { path } of await placeholderChanges(cwd, env)) {
-			const absolute = join(cwd, path);
-			snapshots.set(path, await Bun.file(absolute).exists() ? await readFile(absolute, "utf8") : null);
-		}
 		const registry = JSON.parse(await readFile(join(cwd, ".skills-mgr/.skills-mgr.json"), "utf8"));
 		const names = Object.entries(registry.skills).filter(([, selection]) => (selection as { remote?: unknown }).remote).map(([name]) => name);
-		let managedReady = false;
-		try { managedReady = await updateOpenaiDocs(cwd, env); } catch (error) {
+		try { await updateOpenaiDocs(cwd, env); } catch (error) {
 			failed = true;
 			console.error(`Managed upstream update unresolved: ${(error as Error).message}`);
 		}
-		let scriptcReady = false;
-		try { scriptcReady = await updateScriptc(cwd, env); } catch (error) {
+		try { await updateScriptc(cwd, env); } catch (error) {
 			failed = true;
 			console.error(`scriptc maintenance unresolved: ${(error as Error).message}`);
 		}
-		let hcReady = false;
-		try { hcReady = await updateHerdrCore(cwd, env); } catch (error) {
+		try { await updateHerdrCore(cwd, env); } catch (error) {
 			failed = true;
 			console.error(`herdr-core maintenance unresolved: ${(error as Error).message}`);
 		}
@@ -660,22 +566,10 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 			} else console.log(`Repair agent completed for ${name}.`);
 		}
 		const finalSync = failures.size ? await run(cwd, env, ["skills-mgr", "sync"]) : sync;
-		const protectedDirectories = await restore();
-		if (protectedDirectories.size) console.log(`Preserved manual edits in ${protectedDirectories.size} placeholder directory(s); those updates remain uncommitted.`);
-		if (!finalSync.status) {
-			const updated = JSON.parse(await readFile(join(cwd, ".skills-mgr/.skills-mgr.json"), "utf8"));
-			const updatedNames = Object.entries(updated.skills).filter(([, selection]) => (selection as { remote?: unknown }).remote).map(([name]) => name);
-			const managedNames = [
-				...(managedReady ? ["openai-docs"] : []),
-				...(scriptcReady ? ["scriptc-compiler"] : []),
-				...(hcReady ? ["hc"] : []),
-			];
-			await commitPlaceholders(cwd, env, new Set([...names, ...updatedNames, ...managedNames]), protectedDirectories);
-		}
 		if (failed || finalSync.status) throw new Error(finalSync.stderr || "Agent tools maintenance remains unresolved; see diagnostics above.");
 		console.log("Agent tools maintenance complete.");
 	} finally {
-		try { await restore(); } finally { await release(); }
+		await release();
 	}
 }
 

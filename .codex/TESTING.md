@@ -21,3 +21,8 @@
 - Skip redundant runs that supply the same coverage (such as a task-runner
   wrapper plus its identical underlying command), and reuse unchanged passing
   results after targeted reruns.
+- Default read-only review requests to static inspection; do not launch full
+  test suites during a review unless asked or targeted to reproduce a finding.
+- Serialize Cargo build and test runs per worktree by combining targeted
+  filters into one invocation instead of overlapping commands against the same
+  `target/` directory.

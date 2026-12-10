@@ -74,6 +74,10 @@ Honor pinned dependencies; otherwise verify the latest compatible stable release
 package-manager metadata. Extract fields or bounded bytes from binary, minified,
 or generated data and reuse unchanged scans.
 
+Devbox CLIs (`kantei`, `kagami`, `plane`, `uv`, `just`, `rg`) are preinstalled; call them directly
+instead of running defensive `command -v` or `which` probes. For one-off Python scripts needing
+third-party packages, use `uv run --with <pkg>` rather than probing `~/.cache/uv` with `PYTHONPATH`.
+
 Explicit reviews state scope beyond pending changes and distinguish source inspection from missing
 runtime/browser coverage.
 

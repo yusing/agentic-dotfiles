@@ -15682,7 +15682,7 @@ var require_HTMLParser = __commonJS(function(exports, module) {
 
 // .config/herdr-app/mods/plane/entry.js
 import { div as div7 } from "gpui-kit";
-import { h_flex as h_flex7, v_flex as v_flex6, Input as Input4, Popup as Popup3, TextareaState as TextareaState2 } from "gpui-base";
+import { h_flex as h_flex7, v_flex as v_flex6, Input as Input4, InputState as InputState4, Popup as Popup3, TextareaState as TextareaState2 } from "gpui-base";
 import { theme as theme2, notify as notify2, window as window4 } from "herdr";
 
 // .config/herdr-app/lib/work-items/panel.js
@@ -16564,11 +16564,14 @@ class WorkItemsPanel extends View {
     }, t, { disabled: form.busy })).child(button(`${this.id}-form-save`, form.busy ? "Saving…" : "Save", (_e, cx) => this.saveItem(data, cx), t, { variant: "primary", disabled: form.busy })));
   }
   metadata(item, t, reference = true) {
-    const priority = item.priority && item.priority !== "none" ? item.priority : null;
+    const rawPriority = item.priority;
+    const numPriority = rawPriority !== null && rawPriority !== undefined && rawPriority !== "" && !Number.isNaN(Number(rawPriority)) ? Number(rawPriority) : null;
+    const priority = numPriority !== null ? numPriority > 0 ? numPriority.toFixed(1) : null : rawPriority && rawPriority !== "none" ? String(rawPriority) : null;
+    const priorityTint = numPriority !== null ? numPriority >= 6.7 ? t.ansi1 : numPriority >= 3.4 ? t.ansi3 : null : ["urgent", "high"].includes(priority) ? t.ansi1 : priority === "medium" ? t.ansi3 : null;
     const parts = [
       reference ? [item.reference ?? item.identifier] : null,
       item.state ? [item.state] : null,
-      priority ? [priority, ["urgent", "high"].includes(priority) ? t.ansi1 : priority === "medium" ? t.ansi3 : null] : null,
+      priority ? [priority, priorityTint] : null,
       ...[item.type, item.assignee, ...item.labels ?? []].filter(Boolean).map((label) => [label])
     ].filter(Boolean);
     return h_flex3().min_w(0).gap(5).items_center().overflow_hidden().text_size(11.5).line_height("17px").text_color(t.dim).children(parts.flatMap(([label, color], index) => [
@@ -27247,9 +27250,14 @@ function uuid(value) {
   return value;
 }
 function priority(value) {
-  if (!["urgent", "high", "medium", "low", "none"].includes(value))
-    throw new Error("Priority must be urgent, high, medium, low, or none");
-  return value;
+  const trimmed = value.trim();
+  if (!/^\d+(?:\.\d)?$/.test(trimmed))
+    throw new Error("Priority must be a number from 0 to 10 in 0.1 steps");
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 10) {
+    throw new Error("Priority must be a number from 0 to 10 in 0.1 steps");
+  }
+  return Math.round(parsed * 10) / 10;
 }
 function itemPath(item) {
   return `projects/${uuid(item.project)}/work-items/${uuid(item.id)}/`;
@@ -27280,6 +27288,24 @@ var GROUP_ORDER = { backlog: 0, unstarted: 1, started: 2, completed: 3, cancelle
 var STATE_GROUPS = ["backlog", "unstarted", "started", "completed", "cancelled"];
 var SNAPSHOT_PAGE_SIZE = 1000;
 var REVISION_CONFLICT = "Revision conflict. This item changed on the server; read it again and reconcile the edit.";
+var ALL_PRIORITIES = Array.from({ length: 101 }, (_, idx) => ((100 - idx) / 10).toFixed(1));
+function formatPriority(value) {
+  const num = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(num))
+    return "0.0";
+  return Math.min(10, Math.max(0, Math.round(num * 10) / 10)).toFixed(1);
+}
+function matchesPriorityClause(actual, clause) {
+  if (!clause)
+    return true;
+  const op = typeof clause === "object" && !Array.isArray(clause) && clause.op === "is_not" ? "is_not" : "is";
+  const rawValues = typeof clause === "string" || typeof clause === "number" ? [clause] : Array.isArray(clause) ? clause : Array.isArray(clause.values) ? clause.values : [];
+  if (!rawValues.length)
+    return true;
+  const values = rawValues.map(formatPriority);
+  const hit = values.includes(formatPriority(actual));
+  return op === "is_not" ? !hit : hit;
+}
 function matchesClause(actual, clause) {
   if (!clause)
     return true;
@@ -27526,6 +27552,8 @@ function createProvider(sleep) {
       sequence_id: item.sequence_id,
       created_at: item.created_at ?? null,
       updated_at: item.updated_at,
+      creation_attribution: item.creation_attribution,
+      body_edit_attribution: item.body_edit_attribution,
       state: stateObj?.name ?? null,
       state_group: stateObj?.group ?? null,
       state_color: stateObj?.color ?? null,
@@ -27534,7 +27562,7 @@ function createProvider(sleep) {
       type_color: typeObj?.logo_props?.color ?? typeObj?.color ?? null,
       labels: resolvedLabels.map((label) => label.name),
       label_details: resolvedLabels.map((label) => ({ name: label.name, color: label.color ?? null })),
-      priority: item.priority,
+      priority: formatPriority(item.priority),
       parent: resolveParentIdentifier(connection, item, identifier, idToSeq),
       web_url: `${connection.webBase}browse/${encodeURIComponent(identifier)}/`,
       address: { source: connection.url("projects/").href, id: item.id, project: item.project }
@@ -27611,7 +27639,7 @@ function createProvider(sleep) {
     if (options.title !== undefined)
       patch.name = options.title;
     if (options.priority !== undefined)
-      patch.priority = options.priority;
+      patch.priority = priority(String(options.priority));
     const tasks = [];
     let resolvedFields = connection.reads.get(`fields:${projectId}`)?.value ?? null;
     if (options.state !== undefined) {
@@ -27650,7 +27678,7 @@ function createProvider(sleep) {
     id: "plane",
     title: "Plane",
     itemsLabel: "Work items",
-    defaultPriority: "medium",
+    defaultPriority: "5.0",
     automaticRefresh: false,
     supportsTypes: true,
     async projects() {
@@ -27678,7 +27706,7 @@ function createProvider(sleep) {
         }
       } else
         rows = ready ?? await snapshot(connection, project);
-      const matches = rows.filter((item) => (exact ? item.identifier.toLowerCase() === exact.toLowerCase() : !term || item.title.toLowerCase().includes(term) || item.identifier.toLowerCase().includes(term)) && matchesClause(item.state_group, filters.state_group) && matchesClause(item.state, filters.state) && matchesClause(item.type, filters.type) && matchesClause(item.priority, filters.priority) && matchesClause(item.labels, filters.label));
+      const matches = rows.filter((item) => (exact ? item.identifier.toLowerCase() === exact.toLowerCase() : !term || item.title.toLowerCase().includes(term) || item.identifier.toLowerCase().includes(term)) && matchesClause(item.state_group, filters.state_group) && matchesClause(item.state, filters.state) && matchesClause(item.type, filters.type) && matchesPriorityClause(item.priority, filters.priority) && matchesClause(item.labels, filters.label));
       return { items: matches.slice(0, limit), matched: matches.length };
     },
     async get(identifier, context) {
@@ -27688,6 +27716,72 @@ function createProvider(sleep) {
       const lookup = catalogLookup(connection.reads.get(`fields:${item.project}`)?.value ?? null);
       return { ...summary(connection, item, identifier, lookup), description: toMarkdown(item.description_html ?? "") };
     },
+    async modifyType(project, type, changes) {
+      const connection = await client(), selected = await projectFor(connection, project);
+      const path = `projects/${selected.id}/work-item-types/${type ? uuid(type.id) + "/" : ""}`;
+      if (changes === null) {
+        if (!type || type.default)
+          throw new Error("Set another default before removing this type.");
+        await connection.request("DELETE", path);
+      } else {
+        const patch = {};
+        if (!changes.name.trim())
+          throw new Error("Type name is required.");
+        if (!type || changes.name.trim() !== type.name)
+          patch.name = changes.name.trim();
+        if (changes.description !== (type?.description ?? ""))
+          patch.description = changes.description;
+        if (changes.color !== (type?.color ?? "")) {
+          if (changes.color && !/^#[0-9a-f]{6}$/i.test(changes.color))
+            throw new Error("Enter a hex color such as #3366ff.");
+          const props = { ...type?.logo_props };
+          if (changes.color)
+            props.color = changes.color;
+          else
+            delete props.color;
+          patch.logo_props = props;
+        }
+        if (changes.default && !type?.default)
+          patch.is_default = true;
+        if (Object.keys(patch).length)
+          await connection.request(type ? "PATCH" : "POST", path, patch);
+      }
+      connection.reads.delete(`fields:${selected.id}`);
+      connection.reads.delete(`list:${project}`);
+    },
+    async archivedItems(project) {
+      const connection = await client(), selected = await projectFor(connection, project);
+      const rows = await connection.allPaged(`projects/${selected.id}/archived-work-items/?fields=id,sequence_id,name,archived_at`);
+      return rows.map((row) => ({
+        id: row.id,
+        project: selected.id,
+        title: row.name,
+        identifier: `${project}-${row.sequence_id}`,
+        archived_at: row.archived_at
+      }));
+    },
+    async setArchived(project, item, archived) {
+      const connection = await client(), selected = await projectFor(connection, project);
+      const target = archived ? knownAddress(connection, item.identifier, item) ?? await readItem(connection, item.identifier) : item;
+      if (target.project !== selected.id)
+        throw new Error("Work item belongs to another project.");
+      await connection.request(archived ? "POST" : "DELETE", `projects/${selected.id}/work-items/${uuid(target.id)}/archive/`);
+      connection.reads.delete(`list:${project}`);
+    },
+    async bodyHistory(identifier, context) {
+      const connection = await client(), item = knownAddress(connection, identifier, context) ?? await readItem(connection, identifier);
+      const rows = await connection.allPaged(`${itemPath(item)}activities/?fields=id,field,diff,actor,signature,created_at&expand=actor&order_by=-created_at`);
+      return rows.filter((row) => row.field === "description" && row.diff).map((row) => ({
+        id: row.id,
+        diff: row.diff,
+        attribution: {
+          actor_id: row.actor?.id ?? (typeof row.actor === "string" ? row.actor : null),
+          display_name: row.actor?.display_name,
+          signature: row.signature,
+          at: row.created_at
+        }
+      }));
+    },
     async comments(identifier, context) {
       const connection = await client(), item = knownAddress(connection, identifier, context) ?? await readItem(connection, identifier);
       const rows = await connection.all(`${itemPath(item)}comments/?expand=actor`);
@@ -27695,6 +27789,8 @@ function createProvider(sleep) {
         id: row.id,
         created_at: row.created_at,
         author: row.actor?.display_name?.trim() || [row.actor?.first_name, row.actor?.last_name].filter(Boolean).join(" ").trim() || "Unknown author",
+        creation_attribution: row.creation_attribution,
+        edit_attribution: row.edit_attribution,
         body: toMarkdown(row.comment_html)
       }));
     },
@@ -27710,6 +27806,8 @@ function createProvider(sleep) {
         id: saved.id,
         created_at: saved.created_at,
         author: saved.actor?.display_name?.trim() || [saved.actor?.first_name, saved.actor?.last_name].filter(Boolean).join(" ").trim() || "You",
+        creation_attribution: saved.creation_attribution,
+        edit_attribution: saved.edit_attribution,
         body: toMarkdown(saved.comment_html ?? html)
       };
     },
@@ -27732,13 +27830,15 @@ function createProvider(sleep) {
         typeDetails: types.map((type) => ({
           id: type.id,
           name: type.name,
+          description: type.description ?? "",
+          logo_props: type.logo_props,
           color: type.logo_props?.color ?? type.color ?? null,
           default: Boolean(type.is_default),
           level: type.level ?? 0
         })),
         labels: fields.labels.map((label) => label.name),
         labelDetails: fields.labels.map((label) => ({ name: label.name, color: label.color ?? null })),
-        priorities: ["urgent", "high", "medium", "low", "none"]
+        priorities: ALL_PRIORITIES
       };
     },
     filters: (project) => provider.fields(project),
@@ -27756,11 +27856,13 @@ function createProvider(sleep) {
         if (fields[name] === undefined)
           continue;
         const previous = base && (name === "state" ? base.state ?? "" : name === "type" ? base.type ?? base.type_id ?? "" : name === "labels" ? base.labels ?? [] : name === "parent" ? base.parent ?? null : base[name]);
-        if (base && JSON.stringify(fields[name]) === JSON.stringify(previous))
+        const nextVal = name === "priority" ? formatPriority(fields[name]) : fields[name];
+        const prevVal = base && name === "priority" ? formatPriority(previous) : previous;
+        if (base && JSON.stringify(nextVal) === JSON.stringify(prevVal))
           continue;
         if (!base && (fields[name] === "" || fields[name] === null || name === "labels" && !fields.labels.length))
           continue;
-        options[name] = name === "parent" ? fields.parent ?? "none" : name === "type" ? fields.type || "none" : fields[name];
+        options[name] = name === "parent" ? fields.parent ?? "none" : name === "type" ? fields.type || "none" : nextVal;
       }
       const body = !base || fields.description !== base.description ? fields.description : undefined;
       if (base && !Object.keys(options).length && body === undefined)
@@ -27916,13 +28018,41 @@ var STATE_GROUPS2 = [
   { value: "completed", label: "Completed", color: "#46a758" },
   { value: "cancelled", label: "Canceled", color: "#9aa4bc" }
 ];
-var PRIORITIES = [
-  { value: "urgent", label: "Urgent", rank: 0 },
-  { value: "high", label: "High", rank: 1 },
-  { value: "medium", label: "Medium", rank: 2 },
-  { value: "low", label: "Low", rank: 3 },
-  { value: "none", label: "None", rank: 4 }
-];
+var PRIORITY_PRESETS = ["10.0", "7.5", "5.0", "2.5", "0.0"];
+function normalizePriority(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Math.min(10, Math.max(0, Math.round(value * 10) / 10));
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed !== "" && !Number.isNaN(Number(trimmed))) {
+      const parsed = Number(trimmed);
+      if (Number.isFinite(parsed))
+        return Math.min(10, Math.max(0, Math.round(parsed * 10) / 10));
+    }
+  }
+  return 0;
+}
+function formatPriority2(value) {
+  return normalizePriority(value).toFixed(1);
+}
+function priorityTone(value) {
+  const n = normalizePriority(value);
+  if (n <= 0)
+    return "none";
+  if (n <= 3.3)
+    return "low";
+  if (n <= 6.6)
+    return "medium";
+  if (n <= 8.9)
+    return "high";
+  return "urgent";
+}
+var PRIORITIES = Array.from({ length: 101 }, (_, idx) => {
+  const num = (100 - idx) / 10;
+  const value = num.toFixed(1);
+  return { value, label: value, num, tone: priorityTone(num), rank: 10 - num };
+});
 var GROUP_OPTIONS = [
   { value: "none", label: "None" },
   { value: "state", label: "State" },
@@ -27952,19 +28082,22 @@ function stateGroupLabel(group) {
   return stateGroupInfo(group)?.label ?? (group ? group[0].toUpperCase() + group.slice(1) : "No group");
 }
 function priorityInfo(priority) {
-  return PRIORITIES.find((p) => p.value === priority) ?? PRIORITIES[4];
+  const num = normalizePriority(priority);
+  const value = num.toFixed(1);
+  return { value, label: value, num, tone: priorityTone(num), rank: 10 - num };
 }
 function priorityLabel(priority) {
   return priorityInfo(priority).label;
 }
 function priorityColor(priority, t) {
-  if (priority === "urgent")
+  const tone = priorityTone(priority);
+  if (tone === "urgent")
     return t.ansi1 || "#ef4444";
-  if (priority === "high")
+  if (tone === "high")
     return "#f97316";
-  if (priority === "medium")
+  if (tone === "medium")
     return t.ansi3 || "#eab308";
-  if (priority === "low")
+  if (tone === "low")
     return t.ansi4 || "#3b82f6";
   return t.dim || "#6b7280";
 }
@@ -28023,7 +28156,7 @@ function typeIcon(name, item, catalog, t, size = 13) {
 }
 function priorityIcon(priority, t, size = 14) {
   const info = priorityInfo(priority);
-  return div4().flex_none().items_center().justify_center().text_color(priorityColor(info.value, t)).child(planeIcon(`priority-${info.value}`, size));
+  return div4().flex_none().items_center().justify_center().text_color(priorityColor(info.num, t)).child(planeIcon(`priority-${info.tone}`, size));
 }
 function labelColorFor(name, item, catalog, t) {
   const fromItem = item?.label_details?.find((l) => l.name === name)?.color;
@@ -28071,7 +28204,7 @@ function sortItems(items, orderBy = "updated_at", orderDir = "desc", catalog = n
   const typeRank = new Map((catalog?.types ?? []).map((name, idx) => [name, idx]));
   const score = (item) => {
     if (orderBy === "priority")
-      return priorityInfo(item.priority).rank;
+      return normalizePriority(item.priority);
     if (orderBy === "state")
       return stateRank.get(item.state) ?? 9999;
     if (orderBy === "type")
@@ -28096,17 +28229,23 @@ function groupItems(items, groupBy = "none", catalog = null, showEmpty = false) 
   if (groupBy === "none")
     return [{ key: "all", label: "All", items, defaults: {} }];
   if (groupBy === "priority") {
-    const buckets = new Map(PRIORITIES.map((p) => [p.value, []]));
+    const buckets = new Map;
+    if (showEmpty) {
+      for (const preset of PRIORITY_PRESETS)
+        buckets.set(preset, []);
+    }
     for (const item of items) {
-      const key = priorityInfo(item.priority).value;
+      const key = formatPriority2(item.priority);
+      if (!buckets.has(key))
+        buckets.set(key, []);
       buckets.get(key).push(item);
     }
-    return PRIORITIES.map((p) => ({
-      key: p.value,
-      label: p.label,
-      items: buckets.get(p.value),
-      prefix: (t) => priorityIcon(p.value, t, 14),
-      defaults: { priority: p.value }
+    return [...buckets.entries()].sort(([a], [b]) => Number(b) - Number(a)).map(([key, bucket]) => ({
+      key,
+      label: key,
+      items: bucket,
+      prefix: (t) => priorityIcon(key, t, 14),
+      defaults: { priority: key }
     })).filter((g) => showEmpty || g.items.length > 0);
   }
   if (groupBy === "state_group") {
@@ -28469,11 +28608,12 @@ function labelChip(name, item, catalog, t) {
   return h_flex6().h(18).max_w(84).px(5).gap(4).flex_none().items_center().rounded(4).bg(t.raised).border_1().border_color(t.border).child(labelDot(color, t, 6)).child(div6().min_w(0).truncate().text_size(10.5).text_color(t.muted).child(name));
 }
 function renderListRow(id, item, catalog, t) {
-  const priority = item.priority && item.priority !== "none" ? item.priority : null;
+  const priority = normalizePriority(item.priority) > 0 ? formatPriority2(item.priority) : null;
+  const tone = priority ? priorityTone(priority) : "none";
   const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   const updated = relativeTime(item.updated_at);
-  return v_flex5().id(`${id}-${item.identifier}`).h(ROW_HEIGHT).px(10).justify_center().gap(3).rounded(8).cursor_default().hover((s) => s.bg(t.hover)).child(h_flex6().min_w(0).gap(7).items_center().child(stateIcon(item.state, item, catalog, t, 14)).child(div6().flex_none().text_size(11.5).text_color(t.dim).child(item.reference ?? item.identifier)).child(div6().flex_1().min_w(0).truncate().text_size(13).font_medium().text_color(t.foreground).child(item.title)).when(Boolean(priority), (el) => el.child(priorityIcon(priority, t, 13)))).child(h_flex6().min_w(0).pl(21).gap(6).items_center().overflow_hidden().when(Boolean(item.state), (el) => el.child(div6().flex_none().text_size(11).text_color(t.dim).child(item.state))).when(Boolean(type), (el) => el.child(typeChip(type, item, catalog, t))).when(Boolean(priority), (el) => el.child(div6().flex_none().text_size(11).text_color(priority === "urgent" || priority === "high" ? priorityColor(priority, t) : t.dim).child(priorityLabel(priority)))).when(labels.length > 0, (el) => el.child(h_flex6().min_w(0).flex_shrink(1).gap(4).items_center().overflow_hidden().children(labels.slice(0, 2).map((label) => labelChip(label, item, catalog, t))).when(labels.length > 2, (s) => s.child(div6().flex_none().text_size(10.5).text_color(t.dim).child(`+${labels.length - 2}`))))).when(Boolean(item.parent), (el) => el.child(h_flex6().flex_none().gap(3).items_center().text_size(10.5).text_color(t.dim).child(planeIcon("layers", 11)).child(item.parent))).child(div6().flex_1().min_w(0)).when(Boolean(updated), (el) => el.child(div6().flex_none().text_size(10.5).text_color(t.dim).child(updated))));
+  return v_flex5().id(`${id}-${item.identifier}`).h(ROW_HEIGHT).px(10).justify_center().gap(3).rounded(8).cursor_default().hover((s) => s.bg(t.hover)).child(h_flex6().min_w(0).gap(7).items_center().child(stateIcon(item.state, item, catalog, t, 14)).child(div6().flex_none().text_size(11.5).text_color(t.dim).child(item.reference ?? item.identifier)).child(div6().flex_1().min_w(0).truncate().text_size(13).font_medium().text_color(t.foreground).child(item.title)).when(Boolean(priority), (el) => el.child(priorityIcon(priority, t, 13)))).child(h_flex6().min_w(0).pl(21).gap(6).items_center().overflow_hidden().when(Boolean(item.state), (el) => el.child(div6().flex_none().text_size(11).text_color(t.dim).child(item.state))).when(Boolean(type), (el) => el.child(typeChip(type, item, catalog, t))).when(Boolean(priority), (el) => el.child(div6().flex_none().text_size(11).text_color(tone === "urgent" || tone === "high" ? priorityColor(priority, t) : t.dim).child(priorityLabel(priority)))).when(labels.length > 0, (el) => el.child(h_flex6().min_w(0).flex_shrink(1).gap(4).items_center().overflow_hidden().children(labels.slice(0, 2).map((label) => labelChip(label, item, catalog, t))).when(labels.length > 2, (s) => s.child(div6().flex_none().text_size(10.5).text_color(t.dim).child(`+${labels.length - 2}`))))).when(Boolean(item.parent), (el) => el.child(h_flex6().flex_none().gap(3).items_center().text_size(10.5).text_color(t.dim).child(planeIcon("layers", 11)).child(item.parent))).child(div6().flex_1().min_w(0)).when(Boolean(updated), (el) => el.child(div6().flex_none().text_size(10.5).text_color(t.dim).child(updated))));
 }
 function renderGroupRow(id, entry, t) {
   const { group, collapsed } = entry;
@@ -28520,7 +28660,8 @@ function renderListView({ id, data, items, groups, groupBy, catalog, scroll, t, 
   })).child(Scrollbar4.vertical(listId).absolute().inset_0());
 }
 function renderBoardCard(id, item, catalog, t) {
-  const priority = item.priority && item.priority !== "none" ? item.priority : null;
+  const priority = normalizePriority(item.priority) > 0 ? formatPriority2(item.priority) : null;
+  const tone = priority ? priorityTone(priority) : "none";
   const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   return div6().pb(6).w_full().child(v_flex5().id(`${id}-card-${item.identifier}`).h(CARD_SLOT_HEIGHT - 6).w_full().p(10).gap(6).rounded(8).border_1().border_color(t.border).bg(t.background).cursor_default().hover((s) => s.bg(t.hover)).child(h_flex6().min_w(0).gap(6).items_center().flex_none().child(div6().flex_none().text_size(11).text_color(t.dim).child(item.reference ?? item.identifier)).child(div6().flex_1().min_w(0)).when(Boolean(item.parent), (el) => el.child(h_flex6().flex_none().gap(3).items_center().text_size(10.5).text_color(t.dim).child(planeIcon("layers", 10)).child(item.parent)))).child(div6().flex_1().min_h(0).overflow_hidden().text_size(12.5).font_medium().line_height("18px").text_color(t.foreground).child(item.title)).child(h_flex6().min_w(0).flex_none().gap(5).items_center().overflow_hidden().when(Boolean(item.state), (el) => el.child(chip(t, [
@@ -28531,7 +28672,7 @@ function renderBoardCard(id, item, catalog, t) {
     div6().max_w(72).truncate().child(type)
   ]).h(20).px(5))).when(Boolean(priority), (el) => el.child(chip(t, [
     priorityIcon(priority, t, 12),
-    div6().text_color(priority === "urgent" || priority === "high" ? priorityColor(priority, t) : t.foreground).child(priorityLabel(priority))
+    div6().text_color(tone === "urgent" || tone === "high" ? priorityColor(priority, t) : t.foreground).child(priorityLabel(priority))
   ]).h(20).px(5))).when(labels.length > 0, (el) => el.child(chip(t, [
     labelDot(labelColorFor(labels[0], item, catalog, t), t, 7),
     div6().max_w(56).truncate().text_color(t.muted).child(labels[0]),
@@ -28562,6 +28703,15 @@ function renderDisplayPopover({ id, view, t, onLayout, onGroupBy, onOrderBy, onT
     onToggleEmpty(cx);
   }).child(checkboxMark(view.showEmpty, t)).child(div6().text_size(12).text_color(t.foreground).child("Show empty groups"))));
 }
+function actionText(label, action) {
+  const signer = action?.signature;
+  return [
+    label,
+    action?.display_name || action?.actor_id || "Unknown account",
+    signer && [signer.harness, signer.model, signer.reasoning_effort, signer.session_id].filter(Boolean).join(" / "),
+    action?.at && new Date(action.at).toLocaleString()
+  ].filter(Boolean).join(" · ");
+}
 function renderDetailView({ id, data, item, catalog, subItems, pickers, commentInput, t, actions }) {
   const retry = (suffix, action) => h_flex6().flex_none().child(button(`${id}-${suffix}`, "Retry", action, t));
   const type = resolvedType(item, catalog);
@@ -28585,7 +28735,7 @@ function renderDetailView({ id, data, item, catalog, subItems, pickers, commentI
     cx.stop_propagation();
     actions.openInlinePicker("labels", !labelsOpen, cx);
   })).child(icon("plus", 11)).child(activeLabels.length ? "Add" : "Add labels"))).when(!canQuickEdit && !activeLabels.length, (el) => el.child(div6().text_size(12).text_color(t.dim).child("No labels")));
-  return v_flex5().flex_1().min_h(0).when(Boolean(data.deleting), (el) => el.child(card(t).m(metrics.gutter).child(text(`Permanently delete ${data.deleting.item.identifier}, “${data.deleting.item.title}”? This cannot be undone.`, t)).when(Boolean(data.deleting.error), (el) => el.child(message(data.deleting.error, t, { error: true }).p(0))).child(h_flex6().gap(metrics.gap).child(button(`${id}-delete-cancel`, "Cancel", (_e, cx) => actions.cancelDelete(cx), t, { variant: "ghost", disabled: data.deleting.busy })).child(button(`${id}-delete-confirm`, data.deleting.busy ? "Deleting…" : "Delete permanently", (_e, cx) => actions.confirmDelete(cx), t, { variant: "danger", disabled: data.deleting.busy }).bg(t.background))))).child(v_flex5().id(`${id}-detail`).flex_1().min_h(0).overflow_y_scrollbar().px(metrics.inset).pb(24).child(v_flex5().w_full().gap(16).max_w(760).child(v_flex5().id(`${id}-detail-header`).gap(6).pt(4).when(Boolean(item.parent), (el) => el.child(h_flex6().child(button(`${id}-parent-link`, h_flex6().gap(5).items_center().child(planeIcon("layers", 12)).child(`Parent: ${item.parent}`), (_e, cx) => actions.openIdentifier(item.parent, cx), t, { variant: "ghost", compact: true }).px(6).text_size(11.5).text_color(t.dim)))).child(h_flex6().gap(8).items_center().child(text(item.reference ?? item.identifier, t, "meta")).when(Boolean(updated), (el) => el.child(text(`· Updated ${updated}`, t, "meta"))).when(Boolean(created), (el) => el.child(text(`· Created ${created}`, t, "meta")))).child(text(item.title, t, "detail"))).child(card(t).id(`${id}-properties`).gap(8).when(Boolean(data.inlineError), (el) => el.child(message(data.inlineError, t, { error: true }).p(0))).child(h_flex6().gap(12).items_center().text_size(12.5).child(div6().w(68).flex_none().text_color(t.dim).child("State")).child(pickers?.state ? pickers.state.wrap(stateTrigger, t, {
+  return v_flex5().flex_1().min_h(0).when(Boolean(data.deleting), (el) => el.child(card(t).m(metrics.gutter).child(text(`Permanently delete ${data.deleting.item.identifier}, “${data.deleting.item.title}”? This cannot be undone.`, t)).when(Boolean(data.deleting.error), (el) => el.child(message(data.deleting.error, t, { error: true }).p(0))).child(h_flex6().gap(metrics.gap).child(button(`${id}-delete-cancel`, "Cancel", (_e, cx) => actions.cancelDelete(cx), t, { variant: "ghost", disabled: data.deleting.busy })).child(button(`${id}-delete-confirm`, data.deleting.busy ? "Deleting…" : "Delete permanently", (_e, cx) => actions.confirmDelete(cx), t, { variant: "danger", disabled: data.deleting.busy }).bg(t.background))))).child(v_flex5().id(`${id}-detail`).flex_1().min_h(0).overflow_y_scrollbar().px(metrics.inset).pb(24).child(v_flex5().w_full().gap(16).max_w(760).child(v_flex5().id(`${id}-detail-header`).gap(6).pt(4).when(Boolean(item.parent), (el) => el.child(h_flex6().child(button(`${id}-parent-link`, h_flex6().gap(5).items_center().child(planeIcon("layers", 12)).child(`Parent: ${item.parent}`), (_e, cx) => actions.openIdentifier(item.parent, cx), t, { variant: "ghost", compact: true }).px(6).text_size(11.5).text_color(t.dim)))).child(h_flex6().gap(8).items_center().child(text(item.reference ?? item.identifier, t, "meta")).when(Boolean(updated), (el) => el.child(text(`· Updated ${updated}`, t, "meta"))).when(!item.creation_attribution && Boolean(created), (el) => el.child(text(`· Created ${created}`, t, "meta")))).when(Boolean(item.creation_attribution), (el) => el.child(text(actionText("Created", item.creation_attribution), t, "meta"))).child(text(item.title, t, "detail"))).child(card(t).id(`${id}-properties`).gap(8).when(Boolean(data.inlineError), (el) => el.child(message(data.inlineError, t, { error: true }).p(0))).child(h_flex6().gap(12).items_center().text_size(12.5).child(div6().w(68).flex_none().text_color(t.dim).child("State")).child(pickers?.state ? pickers.state.wrap(stateTrigger, t, {
     loading: data.catalogLoading,
     error: data.catalogError,
     onRetry: (_e, cx) => actions.retryCatalog(cx)
@@ -28597,7 +28747,13 @@ function renderDetailView({ id, data, item, catalog, subItems, pickers, commentI
     loading: data.catalogLoading,
     error: data.catalogError,
     onRetry: (_e, cx) => actions.retryCatalog(cx)
-  }) : labelsField))).when(Boolean(item.parent), (el) => el.child(h_flex6().gap(12).items_center().text_size(12.5).child(div6().w(68).flex_none().text_color(t.dim).child("Parent")).child(button(`${id}-prop-parent`, h_flex6().gap(5).items_center().child(planeIcon("layers", 12)).child(item.parent), (_e, cx) => actions.openIdentifier(item.parent, cx), t, { variant: "ghost", compact: true }).px(6))))).when(data.detailLoading && !data.detail, (el) => el.child(skeleton(t).px(0))).when(Boolean(data.detailError), (el) => el.child(message(data.detailError, t, { error: true }).px(0)).child(retry("item-retry", (_e, cx) => actions.retryDetail(cx)))).when(Boolean(data.notice), (el) => el.child(message(data.notice, t).px(0))).when(Boolean(data.detail), (el) => el.child(v_flex5().id(`${id}-description`).gap(6).child(text("Description", t, "label")).child(TextView2.markdown(`${id}-description-${item.identifier}`, data.detail.description || "_No description_").selectable(true).w_full()))).when(subItems.length > 0, (el) => el.child(v_flex5().id(`${id}-sub-items`).gap(6).child(text(`Sub-work items · ${subItems.length}`, t, "label")).child(v_flex5().rounded(8).border_1().border_color(t.border).bg(t.raised).p(4).gap(2).children(subItems.map((child) => h_flex6().id(`${id}-sub-${child.identifier}`).h(32).px(8).gap(7).items_center().rounded(6).cursor_pointer().hover((s) => s.bg(t.hover)).on_mouse_down("left", (_e, cx) => actions.openSubItem(child, cx)).child(stateIcon(child.state, child, catalog, t, 13)).child(div6().flex_none().text_size(11.5).text_color(t.dim).child(child.identifier)).child(div6().flex_1().min_w(0).truncate().text_size(12.5).text_color(t.foreground).child(child.title)).when(Boolean(child.priority && child.priority !== "none"), (el) => el.child(priorityIcon(child.priority, t, 12)))))))).child(v_flex5().gap(10).pt(4).child(text(`Comments${data.comments?.length ? ` · ${data.comments.length}` : ""}`, t, "label")).when(data.commentsLoading && !data.comments?.length, (el) => el.child(skeleton(t).px(0))).when(Boolean(data.commentsError), (el) => el.child(message(data.commentsError, t, { error: true }).px(0)).child(retry("comments-retry", (_e, cx) => actions.retryComments(cx)))).when(!data.commentsLoading && !data.commentsError && !data.comments?.length, (el) => el.child(message("No comments", t).p(0))).children((data.comments ?? []).map((comment) => v_flex5().flex_none().gap(6).p(10).rounded(8).bg(t.raised).child(h_flex6().gap(8).items_center().child(avatar(comment.author || "?")).child(text([comment.author || "Unknown author", comment.created_at ? new Date(comment.created_at).toLocaleString() : ""].filter(Boolean).join(" · "), t, "meta"))).child(TextView2.markdown(`${id}-comment-${comment.id}`, comment.body).selectable(true).w_full()))).when(Boolean(commentInput), (el) => el.child(v_flex5().id(`${id}-comment-composer`).gap(8).pt(4).child(field(t, { height: 78 }).child(Textarea2.new(commentInput).id(`${id}-comment-input`).accessibility_label("Add a comment").size_full())).when(Boolean(data.commentError), (el) => el.child(message(data.commentError, t, { error: true }).p(0))).child(h_flex6().justify_end().child(button(`${id}-comment-submit`, data.commentBusy ? "Posting…" : "Comment", (_e, cx) => actions.submitComment(cx), t, { variant: "primary", disabled: Boolean(data.commentBusy) }))))))));
+  }) : labelsField))).when(Boolean(item.parent), (el) => el.child(h_flex6().gap(12).items_center().text_size(12.5).child(div6().w(68).flex_none().text_color(t.dim).child("Parent")).child(button(`${id}-prop-parent`, h_flex6().gap(5).items_center().child(planeIcon("layers", 12)).child(item.parent), (_e, cx) => actions.openIdentifier(item.parent, cx), t, { variant: "ghost", compact: true }).px(6))))).when(data.detailLoading && !data.detail, (el) => el.child(skeleton(t).px(0))).when(Boolean(data.detailError), (el) => el.child(message(data.detailError, t, { error: true }).px(0)).child(retry("item-retry", (_e, cx) => actions.retryDetail(cx)))).when(Boolean(data.notice), (el) => el.child(message(data.notice, t).px(0))).when(Boolean(data.detail), (el) => el.child(v_flex5().id(`${id}-description`).gap(6).child(text("Description", t, "label")).when(Boolean(item.body_edit_attribution), (el) => el.child(text(actionText("Last edited", item.body_edit_attribution), t, "meta"))).child(TextView2.markdown(`${id}-description-${item.identifier}`, data.detail.description || "_No description_").selectable(true).w_full()))).when(Boolean(data.detail), (el) => el.child(v_flex5().gap(6).child(button(`${id}-history`, data.history ? "Hide body history" : "Body history", (_e, cx) => {
+    if (data.history) {
+      data.history = null;
+      cx.notify();
+    } else
+      actions.loadHistory(cx);
+  }, t, { compact: true })).when(data.history?.loading, (view) => view.child(skeleton(t))).when(Boolean(data.history?.error), (view) => view.child(message(data.history.error, t, { error: true })).child(retry("history-retry", (_e, cx) => actions.loadHistory(cx)))).when(data.history?.rows?.length === 0, (view) => view.child(text("No body edits recorded", t, "meta"))).children((data.history?.rows ?? []).map((change) => card(t).child(text(actionText("Edited", change.attribution), t, "meta")).child(div6().font_family("monospace").text_size(12).child(change.diff)))))).when(subItems.length > 0, (el) => el.child(v_flex5().id(`${id}-sub-items`).gap(6).child(text(`Sub-work items · ${subItems.length}`, t, "label")).child(v_flex5().rounded(8).border_1().border_color(t.border).bg(t.raised).p(4).gap(2).children(subItems.map((child) => h_flex6().id(`${id}-sub-${child.identifier}`).h(32).px(8).gap(7).items_center().rounded(6).cursor_pointer().hover((s) => s.bg(t.hover)).on_mouse_down("left", (_e, cx) => actions.openSubItem(child, cx)).child(stateIcon(child.state, child, catalog, t, 13)).child(div6().flex_none().text_size(11.5).text_color(t.dim).child(child.identifier)).child(div6().flex_1().min_w(0).truncate().text_size(12.5).text_color(t.foreground).child(child.title)).when(normalizePriority(child.priority) > 0, (el) => el.child(priorityIcon(child.priority, t, 12)))))))).child(v_flex5().gap(10).pt(4).child(text(`Comments${data.comments?.length ? ` · ${data.comments.length}` : ""}`, t, "label")).when(data.commentsLoading && !data.comments?.length, (el) => el.child(skeleton(t).px(0))).when(Boolean(data.commentsError), (el) => el.child(message(data.commentsError, t, { error: true }).px(0)).child(retry("comments-retry", (_e, cx) => actions.retryComments(cx)))).when(!data.commentsLoading && !data.commentsError && !data.comments?.length, (el) => el.child(message("No comments", t).p(0))).children((data.comments ?? []).map((comment) => v_flex5().flex_none().gap(6).p(10).rounded(8).bg(t.raised).child(h_flex6().gap(8).items_center().child(avatar(comment.author || "?")).child(text(comment.creation_attribution ? actionText("Commented", comment.creation_attribution) : [comment.author || "Unknown author", comment.created_at ? new Date(comment.created_at).toLocaleString() : ""].filter(Boolean).join(" · "), t, "meta"))).when(Boolean(comment.edit_attribution), (el) => el.child(text(actionText("Last edited", comment.edit_attribution), t, "meta"))).child(TextView2.markdown(`${id}-comment-${comment.id}`, comment.body).selectable(true).w_full()))).when(Boolean(commentInput), (el) => el.child(v_flex5().id(`${id}-comment-composer`).gap(8).pt(4).child(field(t, { height: 78 }).child(Textarea2.new(commentInput).id(`${id}-comment-input`).accessibility_label("Add a comment").size_full())).when(Boolean(data.commentError), (el) => el.child(message(data.commentError, t, { error: true }).p(0))).child(h_flex6().justify_end().child(button(`${id}-comment-submit`, data.commentBusy ? "Posting…" : "Comment", (_e, cx) => actions.submitComment(cx), t, { variant: "primary", disabled: Boolean(data.commentBusy) }))))))));
 }
 
 // .config/herdr-app/mods/plane/entry.js
@@ -28724,7 +28880,7 @@ class Plane extends WorkItemsPanel {
   }
   applySearch(cx) {
     const data = this.data, search = this.search.value().trim();
-    if (data?.form || data?.selected || data?.deleting)
+    if (data?.form || data?.selected || data?.deleting || data?.archive || data?.typesOpen)
       return;
     this.searchDue = null;
     if (!data || data.search === search)
@@ -28853,6 +29009,127 @@ class Plane extends WorkItemsPanel {
   loadComments(item, data, cx, selection = data.selection) {
     this.ensureCommentInput(data);
     super.loadComments(item, data, cx, selection);
+  }
+  editType(data, type, cx) {
+    this.closeTypeEditor(data);
+    data.typeEditor = {
+      type,
+      name: InputState4.new({ value: type?.name ?? "" }),
+      description: InputState4.new({ value: type?.description ?? "" }),
+      color: InputState4.new({ value: type?.color ?? "", placeholder: "#3366ff" }),
+      default: Boolean(type?.default)
+    };
+    cx.notify();
+  }
+  closeTypeEditor(data) {
+    const editor = data.typeEditor;
+    if (!editor)
+      return;
+    for (const field of [editor.name, editor.description, editor.color])
+      field.release();
+    data.typeEditor = null;
+  }
+  saveType(data, remove, cx) {
+    const editor = data.typeEditor;
+    if (!editor || editor.busy)
+      return;
+    const changes = remove ? null : {
+      name: editor.name.value(),
+      description: editor.description.value(),
+      color: editor.color.value().trim(),
+      default: editor.default
+    };
+    editor.busy = true;
+    editor.error = null;
+    cx.spawn(async (cx) => {
+      try {
+        await this.provider.modifyType(data.project, editor.type, changes);
+        if (data.typeEditor === editor)
+          this.closeTypeEditor(data);
+        this.ensureCatalog(data, cx, true);
+        this.load(data, cx);
+      } catch (error) {
+        editor.error = String(error);
+      } finally {
+        editor.busy = false;
+        cx.notify();
+      }
+    });
+    cx.notify();
+  }
+  typeSettings(data, cx, t) {
+    const id = this.id, editor = data.typeEditor;
+    const view = v_flex6().id(`${id}-types`).flex_1().min_h(0).overflow_y_scrollbar().px(metrics.inset).gap(8);
+    if (!editor)
+      return view.child(h_flex7().items_center().justify_between().child(text("Project work item types", t, "label")).child(button(`${id}-type-new`, "New type", (_e, cx) => this.editType(data, null, cx), t))).when(Boolean(data.catalogError), (el) => el.child(message(data.catalogError, t, { error: true })).child(button(`${id}-types-retry`, "Retry", (_e, cx) => this.ensureCatalog(data, cx, true), t))).when(data.catalogLoading, (el) => el.child(skeleton(t))).children((data.catalog?.typeDetails ?? []).map((type) => button(`${id}-type-${type.id}`, h_flex7().gap(8).items_center().child(typeIcon(type.name, null, data.catalog, t, 14)).child(type.name).when(type.default, (el) => el.child(text("Default", t, "meta"))), (_e, cx) => this.editType(data, type, cx), t, { variant: "ghost" })));
+    return view.child(text(editor.type ? "Edit work item type" : "New work item type", t, "label")).children(["name", "description", "color"].map((key) => v_flex6().gap(4).child(text(key[0].toUpperCase() + key.slice(1), t, "meta")).child(field(t).child(Input4.new(editor[key]).id(`${id}-type-${key}`).accessibility_label(key).flex_1())))).child(button(`${id}-type-default`, editor.default ? "Default type ✓" : "Set as default", (_e, cx) => {
+      editor.default = !editor.default;
+      cx.notify();
+    }, t, { disabled: editor.type?.default || editor.busy, selected: editor.default })).when(Boolean(editor.error), (el) => el.child(message(editor.error, t, { error: true }))).child(h_flex7().gap(6).child(button(`${id}-type-cancel`, "Cancel", (_e, cx) => {
+      this.closeTypeEditor(data);
+      cx.notify();
+    }, t, { disabled: editor.busy })).child(button(`${id}-type-save`, "Save", (_e, cx) => this.saveType(data, false, cx), t, { disabled: editor.busy, variant: "primary" })).when(editor.type && !editor.type.default, (el) => el.child(button(`${id}-type-remove`, editor.confirmRemove ? "Confirm removal" : "Remove type", (_e, cx) => {
+      if (editor.confirmRemove)
+        this.saveType(data, true, cx);
+      else {
+        editor.confirmRemove = true;
+        cx.notify();
+      }
+    }, t, { disabled: editor.busy, variant: "danger" }))));
+  }
+  showArchive(data, cx) {
+    const archive = data.archive = { loading: true };
+    cx.spawn(async (cx) => {
+      try {
+        archive.rows = await this.provider.archivedItems(data.project);
+      } catch (error) {
+        archive.error = String(error);
+      } finally {
+        archive.loading = false;
+        cx.notify();
+      }
+    });
+    cx.notify();
+  }
+  setArchived(data, item, archived, cx) {
+    if (data.archiveBusy)
+      return;
+    data.archiveBusy = true;
+    cx.spawn(async (cx) => {
+      try {
+        await this.provider.setArchived(data.project, item, archived);
+        this.cache.remove(data.project, item.identifier);
+        if (archived && data.selected?.identifier === item.identifier) {
+          data.trail = [];
+          this.back(data, cx);
+        }
+        if (data.archive?.rows)
+          data.archive.rows = data.archive.rows.filter((row) => row.id !== item.id);
+        this.load(data, cx);
+        notify2({ title: `${archived ? "Archived" : "Restored"} ${item.identifier}`, level: "success" });
+      } catch (error) {
+        notify2({ title: archived ? "Archive failed" : "Restore failed", body: String(error), level: "error" });
+      } finally {
+        data.archiveBusy = false;
+        cx.notify();
+      }
+    });
+    cx.notify();
+  }
+  loadHistory(data, cx) {
+    const item = data.selected;
+    const state = data.history = { loading: true };
+    cx.spawn(async (cx) => {
+      try {
+        state.rows = await this.provider.bodyHistory(item.identifier, item);
+      } catch (error) {
+        state.error = String(error);
+      } finally {
+        state.loading = false;
+        cx.notify();
+      }
+    });
+    cx.notify();
   }
   openRelated(item, data, cx) {
     if (!item)
@@ -29107,7 +29384,7 @@ class Plane extends WorkItemsPanel {
         data.detailPickers.priority = new SearchablePicker({
           id: `${this.id}-inline-priority`,
           placeholder: "Change priority…",
-          value: item.priority ?? "none",
+          value: formatPriority2(item.priority),
           options: optionsForField("priority", data.catalog),
           onChange: (value, cx) => this.quickUpdate(data, { priority: value }, cx)
         }, cx);
@@ -29135,7 +29412,7 @@ class Plane extends WorkItemsPanel {
       else if (kind === "type")
         picker.setValue(currentType);
       else if (kind === "priority")
-        picker.setValue(item.priority ?? "none");
+        picker.setValue(formatPriority2(item.priority));
       else if (kind === "labels")
         picker.setValue(item.labels ?? []);
       picker.setOptions(kind === "type" ? this.inlineTypeOptions(data.catalog) : optionsForField(kind === "labels" ? "label" : kind, data.catalog));
@@ -29285,6 +29562,7 @@ class Plane extends WorkItemsPanel {
     for (const picker of Object.values(data.detailPickers ?? {}))
       picker.release();
     data.detailPickers = null;
+    data.history = null;
     data.commentInput?.release();
     data.commentInput = null;
     data.inlineError = null;
@@ -29294,6 +29572,7 @@ class Plane extends WorkItemsPanel {
     if (!data)
       return;
     this.releaseDetailUi(data);
+    this.closeTypeEditor(data);
     for (const picker of data.filterPickers?.values() ?? [])
       picker.release();
     data.filterPickers?.clear();
@@ -29355,7 +29634,7 @@ class Plane extends WorkItemsPanel {
     const refreshing = picker ? this.projectsLoading : data.selected ? data.detailLoading : data.loading;
     const retry = (suffix, action) => toolbar(t).pt(0).child(button(`${id}-${suffix}`, "Retry", action, t));
     const detail = !picker && Boolean(data.selected);
-    const listing = !picker && !data.form && !data.selected;
+    const listing = !picker && !data.form && !data.selected && !data.archive && !data.typesOpen;
     const filtered = hasActiveFilters(data.filters);
     const activeFilterCount = data.view.pills.filter((p) => p.values.length > 0).length;
     const displayOpen = Boolean(data.view.displayOpen);
@@ -29369,12 +29648,21 @@ class Plane extends WorkItemsPanel {
     const groups = listing ? groupItems(sorted, data.view.groupBy, data.catalog, data.view.showEmpty) : [];
     const item = detail ? data.detail ?? data.selected : null;
     const backLabel = data.trail?.length ? data.trail.at(-1).identifier : this.provider.itemsLabel;
-    return panel(id, t).when(!data.form && !data.deleting, (el) => el.child(header(t).pl(metrics.gutter).when(detail, (el) => el.child(button(`${id}-back`, h_flex7().gap(4).items_center().child(icon("back", 11)).child(backLabel), (_e, cx) => this.back(data, cx), t, { variant: "ghost" }).px(6).text_size(11.5).text_color(t.dim))).when(!detail, (el) => el.child(button(`${id}-project`, h_flex7().min_w(0).gap(4).items_center().child(div7().min_w(0).truncate().child(project?.name ?? data.project ?? "Choose project")).child(icon(picker ? "right" : "down", 11)), (_e, cx) => {
+    return panel(id, t).when(!data.form && !data.deleting, (el) => el.child(header(t).pl(metrics.gutter).when(detail, (el) => el.child(button(`${id}-back`, h_flex7().gap(4).items_center().child(icon("back", 11)).child(backLabel), (_e, cx) => this.back(data, cx), t, { variant: "ghost" }).px(6).text_size(11.5).text_color(t.dim))).when(!picker && (data.archive || data.typesOpen), (el) => el.child(button(`${id}-archive-back`, "‹ Work items", (_e, cx) => {
+      data.archive = null;
+      data.typesOpen = false;
+      this.closeTypeEditor(data);
+      cx.notify();
+    }, t, { variant: "ghost", disabled: data.typeEditor?.busy }))).when(!detail && !data.archive && !data.typesOpen, (el) => el.child(button(`${id}-project`, h_flex7().min_w(0).gap(4).items_center().child(div7().min_w(0).truncate().child(project?.name ?? data.project ?? "Choose project")).child(icon(picker ? "right" : "down", 11)), (_e, cx) => {
       data.choosing = !picker;
       if (!this.projects.length && !this.projectsLoading)
         this.loadProjects(cx);
       cx.notify();
-    }, t, { variant: "ghost" }).px(6).flex_shrink(1).min_w(0).text_size(11.5).text_color(t.dim).accessibility_label(`${this.provider.title} project`))).child(div7().flex_1().min_w(0)).when(listing, (el) => el.child(iconButton(`${id}-view-list`, planeIcon("rows", 14), "List view", (_e, cx) => this.setLayout(data, "list", cx), t, { selected: data.view.layout === "list" })).child(iconButton(`${id}-view-board`, planeIcon("columns", 14), "Board view", (_e, cx) => this.setLayout(data, "board", cx), t, { selected: data.view.layout === "board" })).child(Popup3.new(`${id}-display-popup`, displayTrigger).anchor("bottom_right").when(displayOpen, (pop) => pop.content(renderDisplayPopover({
+    }, t, { variant: "ghost" }).px(6).flex_shrink(1).min_w(0).text_size(11.5).text_color(t.dim).accessibility_label(`${this.provider.title} project`))).child(div7().flex_1().min_w(0)).when(listing, (el) => el.child(button(`${id}-types-open`, "Types", (_e, cx) => {
+      data.typesOpen = true;
+      this.ensureCatalog(data, cx);
+      cx.notify();
+    }, t, { compact: true, variant: "ghost" })).child(button(`${id}-archived`, "Archived", (_e, cx) => this.showArchive(data, cx), t, { compact: true, variant: "ghost" })).child(iconButton(`${id}-view-list`, planeIcon("rows", 14), "List view", (_e, cx) => this.setLayout(data, "list", cx), t, { selected: data.view.layout === "list" })).child(iconButton(`${id}-view-board`, planeIcon("columns", 14), "Board view", (_e, cx) => this.setLayout(data, "board", cx), t, { selected: data.view.layout === "board" })).child(Popup3.new(`${id}-display-popup`, displayTrigger).anchor("bottom_right").when(displayOpen, (pop) => pop.content(renderDisplayPopover({
       id,
       view: data.view,
       t,
@@ -29390,10 +29678,10 @@ class Plane extends WorkItemsPanel {
     })))).when(Boolean(this.provider.filters), (el) => el.child(iconButton(`${id}-filters`, icon("filter"), activeFilterCount ? `Filters · ${activeFilterCount}` : "Filters", (_e, cx) => this.toggleFilters(data, cx), t, { selected: data.view.filterBarOpen || filtered }))).when(Boolean(this.provider.save), (el) => el.child(iconButton(`${id}-new`, icon("plus"), "New work item", (_e, cx) => this.startForm(data, null, cx), t)))).when(detail && Boolean(item), (el) => el.child(iconButton(`${id}-copy-id`, planeIcon("copy", 13), `Copy ${item.identifier}`, (_e, cx) => {
       cx.write_to_clipboard?.(item.identifier);
       notify2({ title: `Copied ${item.identifier}`, level: "info" });
-    }, t)).when(Boolean(item.web_url), (el) => el.child(iconButton(`${id}-open-web`, planeIcon("external-link", 13), "Open in Plane web", (_e, cx) => cx.open_url?.(item.web_url), t))).when(Boolean(data.detail) && !data.detailLoading && Boolean(this.provider.save), (el) => el.child(iconButton(`${id}-edit`, icon("edit"), "Edit", (_e, cx) => this.startForm(data, data.detail, cx), t)).child(iconButton(`${id}-delete`, icon("trash"), "Delete", (_e, cx) => {
+    }, t)).when(Boolean(item.web_url), (el) => el.child(iconButton(`${id}-open-web`, planeIcon("external-link", 13), "Open in Plane web", (_e, cx) => cx.open_url?.(item.web_url), t))).when(Boolean(data.detail) && !data.detailLoading && Boolean(this.provider.save), (el) => el.child(button(`${id}-archive`, "Archive", (_e, cx) => this.setArchived(data, item, true, cx), t, { compact: true, disabled: data.archiveBusy })).child(iconButton(`${id}-edit`, icon("edit"), "Edit", (_e, cx) => this.startForm(data, data.detail, cx), t)).child(iconButton(`${id}-delete`, icon("trash"), "Delete", (_e, cx) => {
       data.deleting = { item: data.detail };
       cx.notify();
-    }, t, { variant: "danger" })))).when(refreshing, (el) => el.child(h_flex7().id(`${id}-refreshing`).size(metrics.control).flex_none().items_center().justify_center().child(icon("spinner")))))).when(Boolean(data.form), (el) => el.child(this.formView(data, t))).when(picker && !data.form, (el) => el.child(v_flex6().id(`${id}-projects`).flex_1().min_h(0).overflow_y_scrollbar().px(metrics.gutter).pb(metrics.gutter).when(this.projectsLoading && !this.projects.length, (el) => el.child(skeleton(t).px(metrics.gutter))).when(Boolean(this.projectsError), (el) => el.child(message(this.projectsError, t, { error: true }).px(metrics.gutter)).child(retry("projects-retry", (_e, cx) => {
+    }, t, { variant: "danger" })))).when(refreshing, (el) => el.child(h_flex7().id(`${id}-refreshing`).size(metrics.control).flex_none().items_center().justify_center().child(icon("spinner")))))).when(!picker && data.typesOpen, (el) => el.child(this.typeSettings(data, cx, t))).when(!picker && Boolean(data.archive), (el) => el.child(v_flex6().id(`${id}-archive-list`).min_h(0).flex_1().overflow_y_scrollbar().px(metrics.inset).gap(6).child(text("Archived work items", t, "label")).when(data.archive.loading, (view) => view.child(skeleton(t))).when(Boolean(data.archive.error), (view) => view.child(message(data.archive.error, t, { error: true })).child(retry("archive-retry", (_e, cx) => this.showArchive(data, cx)))).when(data.archive.rows?.length === 0, (view) => view.child(message("No archived work items", t))).children((data.archive.rows ?? []).map((row) => h_flex7().gap(8).items_center().child(text(row.identifier, t, "meta")).child(div7().flex_1().min_w(0).child(row.title)).child(button(`${id}-restore-${row.id}`, "Restore", (_e, cx) => this.setArchived(data, row, false, cx), t, { compact: true, disabled: data.archiveBusy })))))).when(Boolean(data.form), (el) => el.child(this.formView(data, t))).when(picker && !data.form, (el) => el.child(v_flex6().id(`${id}-projects`).flex_1().min_h(0).overflow_y_scrollbar().px(metrics.gutter).pb(metrics.gutter).when(this.projectsLoading && !this.projects.length, (el) => el.child(skeleton(t).px(metrics.gutter))).when(Boolean(this.projectsError), (el) => el.child(message(this.projectsError, t, { error: true }).px(metrics.gutter)).child(retry("projects-retry", (_e, cx) => {
       this.loadProjects(cx);
       cx.notify();
     }).px(metrics.gutter))).when(!this.projectsLoading && !this.projectsError && !this.projects.length, (el) => el.child(message(`No ${this.provider.title} projects`, t).px(metrics.gutter))).children(this.projects.map((p) => button(`project-${p.identifier}`, h_flex7().w_full().min_w(0).gap(9).items_center().child(avatar(p.name)).child(div7().flex_1().min_w(0).truncate().text_size(13).font_normal().text_color(t.foreground).child(p.name)).child(text(p.code ?? p.identifier, t, "meta").flex_none()), (_e, cx) => this.select(p, cx), t, { variant: "ghost", selected: p.identifier === data.project }).h(metrics.row).px(8).rounded(8).justify_start().accessibility_label(p.name))))).when(detail && !data.form, (el) => el.child(renderDetailView({
@@ -29410,6 +29698,7 @@ class Plane extends WorkItemsPanel {
         openInlinePicker: (kind, open, cx) => this.openInlinePicker(data, kind, open, cx),
         removeInlineLabel: (name, cx) => this.removeInlineLabel(data, name, cx),
         retryCatalog: (cx) => this.ensureCatalog(data, cx, true),
+        loadHistory: (cx) => this.loadHistory(data, cx),
         retryDetail: (cx) => this.open(data.selected, data, cx),
         retryComments: (cx) => this.loadComments(data.selected, data, cx),
         cancelDelete: (cx) => {

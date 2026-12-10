@@ -3,7 +3,7 @@ import { h_flex, v_flex, TextView, Scrollbar, v_virtual_list, Textarea } from "g
 import { avatar, button, card, field, icon, iconButton, message, metrics, skeleton, text } from "../../lib/ui.js";
 import {
   GROUP_OPTIONS, ORDER_OPTIONS, checkboxMark, chip, labelColorFor, labelDot,
-  planeIcon, priorityColor, priorityIcon, priorityLabel, relativeTime, resolvedType, stateIcon, typeIcon,
+  formatPriority, normalizePriority, planeIcon, priorityColor, priorityIcon, priorityLabel, priorityTone, relativeTime, resolvedType, stateIcon, typeIcon,
 } from "./visuals.js";
 
 const ROW_HEIGHT = 54;
@@ -26,7 +26,8 @@ function labelChip(name, item, catalog, t) {
 }
 
 export function renderListRow(id, item, catalog, t) {
-  const priority = item.priority && item.priority !== "none" ? item.priority : null;
+  const priority = normalizePriority(item.priority) > 0 ? formatPriority(item.priority) : null;
+  const tone = priority ? priorityTone(priority) : "none";
   const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   const updated = relativeTime(item.updated_at);
@@ -41,7 +42,7 @@ export function renderListRow(id, item, catalog, t) {
       .when(Boolean(item.state), el => el.child(div().flex_none().text_size(11).text_color(t.dim).child(item.state)))
       .when(Boolean(type), el => el.child(typeChip(type, item, catalog, t)))
       .when(Boolean(priority), el => el.child(div().flex_none().text_size(11)
-        .text_color(priority === "urgent" || priority === "high" ? priorityColor(priority, t) : t.dim)
+        .text_color(tone === "urgent" || tone === "high" ? priorityColor(priority, t) : t.dim)
         .child(priorityLabel(priority))))
       .when(labels.length > 0, el => el.child(h_flex().min_w(0).flex_shrink(1).gap(4).items_center().overflow_hidden()
         .children(labels.slice(0, 2).map(label => labelChip(label, item, catalog, t)))
@@ -113,7 +114,8 @@ export function renderListView({ id, data, items, groups, groupBy, catalog, scro
 }
 
 function renderBoardCard(id, item, catalog, t) {
-  const priority = item.priority && item.priority !== "none" ? item.priority : null;
+  const priority = normalizePriority(item.priority) > 0 ? formatPriority(item.priority) : null;
+  const tone = priority ? priorityTone(priority) : "none";
   const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   return div().pb(6).w_full().child(
@@ -137,7 +139,7 @@ function renderBoardCard(id, item, catalog, t) {
         ]).h(20).px(5)))
         .when(Boolean(priority), el => el.child(chip(t, [
           priorityIcon(priority, t, 12),
-          div().text_color(priority === "urgent" || priority === "high" ? priorityColor(priority, t) : t.foreground)
+          div().text_color(tone === "urgent" || tone === "high" ? priorityColor(priority, t) : t.foreground)
             .child(priorityLabel(priority)),
         ]).h(20).px(5)))
         .when(labels.length > 0, el => el.child(chip(t, [
@@ -229,6 +231,13 @@ export function renderDisplayPopover({ id, view, t, onLayout, onGroupBy, onOrder
         .child(div().text_size(12).text_color(t.foreground).child("Show empty groups"))));
 }
 
+function actionText(label, action) {
+  const signer = action?.signature;
+  return [label, action?.display_name || action?.actor_id || "Unknown account",
+    signer && [signer.harness, signer.model, signer.reasoning_effort, signer.session_id].filter(Boolean).join(" / "),
+    action?.at && new Date(action.at).toLocaleString()].filter(Boolean).join(" · ");
+}
+
 export function renderDetailView({ id, data, item, catalog, subItems, pickers, commentInput, t, actions }) {
   const retry = (suffix, action) => h_flex().flex_none().child(button(`${id}-${suffix}`, "Retry", action, t));
   const type = resolvedType(item, catalog);
@@ -317,7 +326,8 @@ export function renderDetailView({ id, data, item, catalog, subItems, pickers, c
           .child(h_flex().gap(8).items_center()
             .child(text(item.reference ?? item.identifier, t, "meta"))
             .when(Boolean(updated), el => el.child(text(`· Updated ${updated}`, t, "meta")))
-            .when(Boolean(created), el => el.child(text(`· Created ${created}`, t, "meta"))))
+            .when(!item.creation_attribution && Boolean(created), el => el.child(text(`· Created ${created}`, t, "meta"))))
+          .when(Boolean(item.creation_attribution), el => el.child(text(actionText("Created", item.creation_attribution), t, "meta")))
           .child(text(item.title, t, "detail")))
         .child(card(t).id(`${id}-properties`).gap(8)
           .when(Boolean(data.inlineError), el => el.child(message(data.inlineError, t, { error: true }).p(0)))
@@ -349,7 +359,20 @@ export function renderDetailView({ id, data, item, catalog, subItems, pickers, c
         .when(Boolean(data.notice), el => el.child(message(data.notice, t).px(0)))
         .when(Boolean(data.detail), el => el.child(v_flex().id(`${id}-description`).gap(6)
           .child(text("Description", t, "label"))
+          .when(Boolean(item.body_edit_attribution), el => el.child(text(actionText("Last edited", item.body_edit_attribution), t, "meta")))
           .child(TextView.markdown(`${id}-description-${item.identifier}`, data.detail.description || "_No description_").selectable(true).w_full())))
+        .when(Boolean(data.detail), el => el.child(v_flex().gap(6)
+          .child(button(`${id}-history`, data.history ? "Hide body history" : "Body history", (_e, cx) => {
+            if (data.history) { data.history = null; cx.notify(); }
+            else actions.loadHistory(cx);
+          }, t, { compact: true }))
+          .when(data.history?.loading, view => view.child(skeleton(t)))
+          .when(Boolean(data.history?.error), view => view.child(message(data.history.error, t, { error: true }))
+            .child(retry("history-retry", (_e, cx) => actions.loadHistory(cx))))
+          .when(data.history?.rows?.length === 0, view => view.child(text("No body edits recorded", t, "meta")))
+          .children((data.history?.rows ?? []).map(change => card(t)
+            .child(text(actionText("Edited", change.attribution), t, "meta"))
+            .child(div().font_family("monospace").text_size(12).child(change.diff))))))
         .when(subItems.length > 0, el => el.child(v_flex().id(`${id}-sub-items`).gap(6)
           .child(text(`Sub-work items · ${subItems.length}`, t, "label"))
           .child(v_flex().rounded(8).border_1().border_color(t.border).bg(t.raised).p(4).gap(2)
@@ -359,7 +382,7 @@ export function renderDetailView({ id, data, item, catalog, subItems, pickers, c
               .child(stateIcon(child.state, child, catalog, t, 13))
               .child(div().flex_none().text_size(11.5).text_color(t.dim).child(child.identifier))
               .child(div().flex_1().min_w(0).truncate().text_size(12.5).text_color(t.foreground).child(child.title))
-              .when(Boolean(child.priority && child.priority !== "none"), el => el.child(priorityIcon(child.priority, t, 12))))))))
+              .when(normalizePriority(child.priority) > 0, el => el.child(priorityIcon(child.priority, t, 12))))))))
         .child(v_flex().gap(10).pt(4)
           .child(text(`Comments${data.comments?.length ? ` · ${data.comments.length}` : ""}`, t, "label"))
           .when(data.commentsLoading && !data.comments?.length, el => el.child(skeleton(t).px(0)))
@@ -369,7 +392,8 @@ export function renderDetailView({ id, data, item, catalog, subItems, pickers, c
           .children((data.comments ?? []).map(comment => v_flex().flex_none().gap(6).p(10).rounded(8).bg(t.raised)
             .child(h_flex().gap(8).items_center()
               .child(avatar(comment.author || "?"))
-              .child(text([comment.author || "Unknown author", comment.created_at ? new Date(comment.created_at).toLocaleString() : ""].filter(Boolean).join(" · "), t, "meta")))
+              .child(text(comment.creation_attribution ? actionText("Commented", comment.creation_attribution) : [comment.author || "Unknown author", comment.created_at ? new Date(comment.created_at).toLocaleString() : ""].filter(Boolean).join(" · "), t, "meta")))
+            .when(Boolean(comment.edit_attribution), el => el.child(text(actionText("Last edited", comment.edit_attribution), t, "meta")))
             .child(TextView.markdown(`${id}-comment-${comment.id}`, comment.body).selectable(true).w_full())))
           .when(Boolean(commentInput), el => el.child(v_flex().id(`${id}-comment-composer`).gap(8).pt(4)
             .child(field(t, { height: 78 })

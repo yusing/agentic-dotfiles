@@ -40,13 +40,40 @@ export const STATE_GROUP_WORKFLOW_ORDER = {
   backlog: 0, unstarted: 1, started: 2, completed: 3, cancelled: 4,
 };
 
-export const PRIORITIES = [
-  { value: "urgent", label: "Urgent", rank: 0 },
-  { value: "high", label: "High", rank: 1 },
-  { value: "medium", label: "Medium", rank: 2 },
-  { value: "low", label: "Low", rank: 3 },
-  { value: "none", label: "None", rank: 4 },
-];
+export const PRIORITY_PRESETS = ["10.0", "7.5", "5.0", "2.5", "0.0"];
+
+export function normalizePriority(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Math.min(10, Math.max(0, Math.round(value * 10) / 10));
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed !== "" && !Number.isNaN(Number(trimmed))) {
+      const parsed = Number(trimmed);
+      if (Number.isFinite(parsed)) return Math.min(10, Math.max(0, Math.round(parsed * 10) / 10));
+    }
+  }
+  return 0;
+}
+
+export function formatPriority(value) {
+  return normalizePriority(value).toFixed(1);
+}
+
+export function priorityTone(value) {
+  const n = normalizePriority(value);
+  if (n <= 0) return "none";
+  if (n <= 3.3) return "low";
+  if (n <= 6.6) return "medium";
+  if (n <= 8.9) return "high";
+  return "urgent";
+}
+
+export const PRIORITIES = Array.from({ length: 101 }, (_, idx) => {
+  const num = (100 - idx) / 10;
+  const value = num.toFixed(1);
+  return { value, label: value, num, tone: priorityTone(num), rank: 10 - num };
+});
 
 export const GROUP_OPTIONS = [
   { value: "none", label: "None" },
@@ -83,7 +110,9 @@ export function stateGroupLabel(group) {
 }
 
 export function priorityInfo(priority) {
-  return PRIORITIES.find(p => p.value === priority) ?? PRIORITIES[4];
+  const num = normalizePriority(priority);
+  const value = num.toFixed(1);
+  return { value, label: value, num, tone: priorityTone(num), rank: 10 - num };
 }
 
 export function priorityLabel(priority) {
@@ -91,10 +120,11 @@ export function priorityLabel(priority) {
 }
 
 export function priorityColor(priority, t) {
-  if (priority === "urgent") return t.ansi1 || "#ef4444";
-  if (priority === "high") return "#f97316";
-  if (priority === "medium") return t.ansi3 || "#eab308";
-  if (priority === "low") return t.ansi4 || "#3b82f6";
+  const tone = priorityTone(priority);
+  if (tone === "urgent") return t.ansi1 || "#ef4444";
+  if (tone === "high") return "#f97316";
+  if (tone === "medium") return t.ansi3 || "#eab308";
+  if (tone === "low") return t.ansi4 || "#3b82f6";
   return t.dim || "#6b7280";
 }
 
@@ -158,8 +188,8 @@ export function typeIcon(name, item, catalog, t, size = 13) {
 export function priorityIcon(priority, t, size = 14) {
   const info = priorityInfo(priority);
   return div().flex_none().items_center().justify_center()
-    .text_color(priorityColor(info.value, t))
-    .child(planeIcon(`priority-${info.value}`, size));
+    .text_color(priorityColor(info.num, t))
+    .child(planeIcon(`priority-${info.tone}`, size));
 }
 
 export function labelColorFor(name, item, catalog, t) {
@@ -212,7 +242,7 @@ export function sortItems(items, orderBy = "updated_at", orderDir = "desc", cata
   const stateRank = new Map((catalog?.states ?? []).map((name, idx) => [name, idx]));
   const typeRank = new Map((catalog?.types ?? []).map((name, idx) => [name, idx]));
   const score = item => {
-    if (orderBy === "priority") return priorityInfo(item.priority).rank;
+    if (orderBy === "priority") return normalizePriority(item.priority);
     if (orderBy === "state") return stateRank.get(item.state) ?? 9999;
     if (orderBy === "type") return typeRank.get(resolvedType(item, catalog)) ?? 9999;
     if (orderBy === "sequence_id") return sequenceNumber(item);
@@ -232,16 +262,21 @@ export function groupItems(items, groupBy = "none", catalog = null, showEmpty = 
   if (groupBy === "none") return [{ key: "all", label: "All", items, defaults: {} }];
 
   if (groupBy === "priority") {
-    const buckets = new Map(PRIORITIES.map(p => [p.value, []]));
+    const buckets = new Map();
+    if (showEmpty) {
+      for (const preset of PRIORITY_PRESETS) buckets.set(preset, []);
+    }
     for (const item of items) {
-      const key = priorityInfo(item.priority).value;
+      const key = formatPriority(item.priority);
+      if (!buckets.has(key)) buckets.set(key, []);
       buckets.get(key).push(item);
     }
-    return PRIORITIES
-      .map(p => ({
-        key: p.value, label: p.label, items: buckets.get(p.value),
-        prefix: t => priorityIcon(p.value, t, 14),
-        defaults: { priority: p.value },
+    return [...buckets.entries()]
+      .sort(([a], [b]) => Number(b) - Number(a))
+      .map(([key, bucket]) => ({
+        key, label: key, items: bucket,
+        prefix: t => priorityIcon(key, t, 14),
+        defaults: { priority: key },
       }))
       .filter(g => showEmpty || g.items.length > 0);
   }

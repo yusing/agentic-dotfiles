@@ -23,8 +23,10 @@ duplicate logic, and find dead code or broken Markdown references.
 - **Dead code (`dead`):** Run after removing, replacing, or restructuring code
   or docs to catch unreferenced symbols, unreachable call cycles, orphaned
   docs, broken links/anchors, and stale code refs:
-  `kagami dead --path <path-or-glob>` (use `--kinds types`, `docs`, or `all`;
-  `--lang md` auto-enables `--kinds docs`, and mixing `md` with other
+  `kagami dead --path <path-or-glob>` (defaults to `--kinds code` covering
+  callables, types, consts, vars, and Rust struct fields/enum variants; use
+  `--kinds callables`, `types`, `docs`, or `all`; `--lang md` auto-enables
+  `--kinds docs`, and mixing `md` with other
   languages auto-enables `--kinds all`; `--scope all` includes test-only
   callers; `--min-confidence resolved` filters heuristic candidates;
   `--no-clusters` excludes unreachable cycles).

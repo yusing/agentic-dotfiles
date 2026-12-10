@@ -504,8 +504,6 @@ __pycache__
 !/.config/herdr-app/status.sh
 !/.config/herdr-app/themes/
 !/.config/herdr-app/themes/ghostty.json
-!/.config/kaku/
-!/.config/kaku/kaku.lua
 !/.config/kilo/
 !/.config/kilo/agent/
 !/.config/kilo/agent/ask.md

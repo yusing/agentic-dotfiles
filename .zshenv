@@ -14,7 +14,6 @@ if [[ -z "${PLAYWRIGHT_CORE_PATH:-}" && -d "$HOME/.local/share/mise/installs/npm
 fi
 
 [[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
-export PATH="$HOME/.local/share/mise/shims:$HOME/go/bin:$HOME/.bun/bin:$HOME/.cargo/bin:$PATH"
 
 if [[ -r "$HOME/.local/share/dotfiles-setup/brew-paths" ]]; then
   while IFS= read -r brew_path; do
@@ -22,6 +21,9 @@ if [[ -r "$HOME/.local/share/dotfiles-setup/brew-paths" ]]; then
   done <"$HOME/.local/share/dotfiles-setup/brew-paths"
 fi
 unset brew_path
+
+# Keep Mise shims ahead of Homebrew keg-only/opt paths (matching config.fish).
+export PATH="$HOME/.local/share/mise/shims:$HOME/go/bin:$HOME/.bun/bin:$HOME/.cargo/bin:$PATH"
 
 # Keep the Cargo launcher ahead of Homebrew's rustup proxies.
 export PATH="$HOME/.local/bin:$PATH"

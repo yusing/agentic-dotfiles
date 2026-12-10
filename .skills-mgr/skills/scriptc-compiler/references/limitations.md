@@ -1,6 +1,6 @@
 # scriptc limitations
 
-Contract: scriptc 0.5.1. Sources: [version-tagged limitations](https://github.com/vercel-labs/scriptc/blob/v0.5.1/docs/content/docs/limitations.mdx) and its [included sections](https://github.com/vercel-labs/scriptc/tree/v0.5.1/docs/content/limitations). Use `scriptc coverage` and a compiled reproduction for the concrete entry; support is operation-specific.
+Contract: scriptc 0.5.2. Sources: [version-tagged limitations](https://github.com/vercel-labs/scriptc/blob/v0.5.2/docs/content/docs/limitations.mdx) and its [included sections](https://github.com/vercel-labs/scriptc/tree/v0.5.2/docs/content/limitations). Use `scriptc coverage` and a compiled reproduction for the concrete entry; support is operation-specific.
 
 ## Compile fences
 
@@ -51,7 +51,7 @@ package through build and execution. An island build requires the matching targe
 
 In native-compiled code, runtime source evaluation (`eval`, `Function`) throws a catchable `EvalError`; `vm` is refused. Build-time evaluation is a separate experimental facility. npm native addons require supported static bindings or replacement, not ordinary dynamic loading.
 
-Across native/island boundaries, event ordering, timer turns, object conversions and machine-dependent module initialization have documented differences. Inspect the [version-tagged boundary limits](https://github.com/vercel-labs/scriptc/tree/v0.5.1/docs/content/limitations/runtime-differences-from-node-js) before depending on shared identity or scheduling.
+Across native/island boundaries, event ordering, timer turns, object conversions and machine-dependent module initialization have documented differences. Inspect the [version-tagged boundary limits](https://github.com/vercel-labs/scriptc/tree/v0.5.2/docs/content/limitations/runtime-differences-from-node-js) before depending on shared identity or scheduling.
 
 ## WebAssembly modules
 
@@ -59,7 +59,7 @@ Build-discovered modules support SIMD and relaxed SIMD in 0.5.1. SIMD
 memory accesses are bounds-checked. A `v128` has no JavaScript representation,
 so exported signatures or globals using it cannot cross that boundary. Threads,
 exception handling, memory64, and multiple memories remain unsupported.
-See the [tagged module limitations](https://github.com/vercel-labs/scriptc/blob/v0.5.1/docs/content/limitations/webassembly-modules.mdx).
+See the [tagged module limitations](https://github.com/vercel-labs/scriptc/blob/v0.5.2/docs/content/limitations/webassembly-modules.mdx).
 
 ## WASI
 

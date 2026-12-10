@@ -71,8 +71,6 @@ if type -q toe; and type -q tput
             set term_family ghostty
         else if set -q ALACRITTY_WINDOW_ID; or set -q ALACRITTY_SOCKET; or string match -q '*alacritty*' -- "$term_program"
             set term_family alacritty
-        else if string match -q '*kaku*' -- "$term_program"
-            set term_family kaku
         else if string match -q '*xtermjs*' -- "$term_program"; or string match -q '*xterm.js*' -- "$term_program"; or string match -q '*vscode*' -- "$term_program"
             set term_family xterm
         end
@@ -87,8 +85,6 @@ if type -q toe; and type -q tput
                     string match -rq '^(ghostty|xterm-ghostty)$' -- "$term"; or continue
                 case alacritty
                     string match -rq '^alacritty($|-)' -- "$term"; or continue
-                case kaku
-                    string match -rq '^kaku($|-)' -- "$term"; or continue
                 case xterm
                     string match -rq '^xterm($|-)' -- "$term"; or continue
             end

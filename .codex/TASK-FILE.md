@@ -39,10 +39,11 @@ Never record transient host conditions or tactical workarounds (high CPU/load,
 OOM, `-j N` or CPU caps, `CARGO_INCREMENTAL`, retries, incidental shell flags)
 as standing constraints, and never escalate a one-off interruption, command
 refusal, or host symptom into a task-wide requirement. If a temporary
-constraint is still active right now, put it in `resume` with its narrow scope
-and expiry condition (`only while ...; recheck before reusing`). Omit
-session-only handles/IDs (dead delegate or tool call IDs) and chronological
-history anywhere in the file.
+constraint or one-turn shortcut (such as skipping tests during a read-only
+review) is still active right now, put it in `resume` with its narrow scope
+and expiry condition (`only while ...; recheck before reusing`), not in
+standing `constraints` carried into a later implementation task. Omit dead
+session-only handles/IDs and chronological history anywhere in the file.
 
 Each line is one observable outcome. In `source`, quote the binding user
 phrase(s) or constraint(s), or cite the durable project document or tracker

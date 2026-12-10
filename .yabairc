@@ -29,8 +29,6 @@ yabai -m config window_gap     4
 yabai -m config mouse_follows_focus on
 
 # These apps do not expose a reliable resizable window lifecycle to macOS.
-# Kaku collapses its window to 0x0 instead of destroying it when dismissed.
-# yabai -m rule --add app='^Kaku$' manage=off
 yabai -m rule --add app='^trgame\.exe$' manage=off
 
 # Rules are added after yabai has observed existing windows during startup.
