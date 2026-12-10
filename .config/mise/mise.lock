@@ -187,6 +187,7 @@ url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/85
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
 checksum = "sha256:e2c9ec4154a02bf940f92bb54fc8f32a885fa866c87e73acfbe4cfaa7e727865"
+checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kagami/releases/download/v0.11.0/kagami-v0.11.0-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/858585477"
 
@@ -310,7 +311,7 @@ backend = "go:github.com/yusing/shadowtree/cmd/shadowtree-lsp"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/tools/cmd/deadcode"]]
-version = "0.53.0"
+version = "0.54.0"
 backend = "go:golang.org/x/tools/cmd/deadcode"
 specifiers = ["latest"]
 
