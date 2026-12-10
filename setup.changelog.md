@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.15.2
+
+Wake the Python dependency lock supervisor as soon as setup is interrupted or
+mise exits. Cancellation now stops mise and its descendants immediately instead
+of at the supervisor's next once-per-second check. A dead setup driver is still
+detected within a second.
+
+`SETUP_PYTHON_LOCK_TIMEOUT` now accepts fractional seconds such as `0.5`. Zero,
+negative, and non-numeric values are still rejected.
+
 ## 2.15.1
 
 Link `cc` and `c++` to the Brew LLVM drivers with plain `ln -s` instead of

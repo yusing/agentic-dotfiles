@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "aa1c8f822a950c4239b3cf9f29302c5f3989768c",
+  "sourceCommit": "771736f4b57c70e3e580e053499dfa1eab356122",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3972,7 +3972,7 @@
     {
       "path": "setup.changelog.md",
       "kind": "file",
-      "sha256": "84cf532d5fdb05c720388e36a337eb1844f7f5d0cc1ad7139031c0972891a549",
+      "sha256": "22711ce34b7afc8bff4819a7bdc6f73ca8d643dd86ff9b4de97785d5c0c13c78",
       "executable": false
     },
     {
@@ -3984,7 +3984,7 @@
     {
       "path": "setup.sh",
       "kind": "file",
-      "sha256": "a5de50140498f8c63ddef59f4ae962ff1385670a76c37a1ff4db306d0e5e3231",
+      "sha256": "bfc396296ec53f386780077546bf55e71e8f2e664055af4c21fc001ddc69f507",
       "executable": true
     }
   ]

@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.15.1
+# version: 2.15.2
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -1597,25 +1597,42 @@ PY
 lock_python_mise_tool() {
   py - "$MISE_BIN" "$1" "$2" "${SETUP_PYTHON_LOCK_TIMEOUT:-600}" "$$" <<'PY'
 import os
+import re
+import select
 import signal
 import subprocess
 import sys
 import time
 
 binary, tool, platforms, limit, driver = sys.argv[1:]
-if not limit.isascii() or not limit.isdecimal() or int(limit) <= 0:
-    raise SystemExit("SETUP_PYTHON_LOCK_TIMEOUT must be a positive integer (seconds)")
-timeout = int(limit)
+# Plain decimal seconds only: no sign, exponent, inf, or nan.
+if not re.fullmatch(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", limit, re.ASCII) or float(limit) <= 0:
+    raise SystemExit("SETUP_PYTHON_LOCK_TIMEOUT must be a positive number of seconds")
+timeout = float(limit)
 interrupted = 0
 
 def interrupt(signum, _frame):
     global interrupted
     interrupted = signum
 
+# Every handled signal, including SIGCHLD when mise exits, writes to this pipe
+# and wakes the supervisor at once instead of at its next periodic check.
+wake_read, wake_write = os.pipe()
+os.set_blocking(wake_read, False)
+os.set_blocking(wake_write, False)
+signal.set_wakeup_fd(wake_write, warn_on_full_buffer=False)
 for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
     signal.signal(signum, interrupt)
+signal.signal(signal.SIGCHLD, lambda _signum, _frame: None)
 
-print(f"==> locking Python dependencies for {tool} on {platforms} ({timeout}s limit)",
+def drain_wakeups():
+    try:
+        while os.read(wake_read, 512):
+            pass
+    except BlockingIOError:
+        pass
+
+print(f"==> locking Python dependencies for {tool} on {platforms} ({timeout:g}s limit)",
       file=sys.stderr, flush=True)
 # This session owns the process group. Tell mise not to detach its children.
 env = dict(os.environ, MISE_TASK_PGID_MANAGED="1")
@@ -1627,15 +1644,18 @@ child = subprocess.Popen(
 next_report = started + 30
 try:
     while True:
-        if interrupted:
-            exit_code = 128 + interrupted
-            break
         # $$ identifies the original Bash driver across intervening subshells.
         # ps also detects an exited driver awaiting reaping, unlike kill(pid, 0).
         driver_state = subprocess.run(
             ["ps", "-o", "stat=", "-p", driver],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
         ).stdout.strip()
+        # Discard wakeups up to here, including this ps exit; every state
+        # below is checked afterwards, so a later event still wakes the wait.
+        drain_wakeups()
+        if interrupted:
+            exit_code = 128 + interrupted
+            break
         if not driver_state or driver_state.startswith("Z"):
             exit_code = 128 + signal.SIGTERM
             break
@@ -1646,7 +1666,7 @@ try:
         now = time.monotonic()
         elapsed = int(now - started)
         if now - started >= timeout:
-            print(f"error: Python dependency lock for {tool} timed out after {timeout}s; "
+            print(f"error: Python dependency lock for {tool} timed out after {timeout:g}s; "
                   "existing config and lock were preserved. "
                   "Increase SETUP_PYTHON_LOCK_TIMEOUT to allow more time.",
                   file=sys.stderr, flush=True)
@@ -1654,12 +1674,10 @@ try:
             break
         if now >= next_report:
             print(f"==> still locking Python dependencies for {tool}: "
-                  f"{elapsed}s elapsed / {timeout}s limit", file=sys.stderr, flush=True)
+                  f"{elapsed}s elapsed / {timeout:g}s limit", file=sys.stderr, flush=True)
             next_report = now + 30
-        try:
-            child.wait(timeout=min(1, timeout - (now - started)))
-        except subprocess.TimeoutExpired:
-            pass
+        # The driver has no exit notification, so check it at least once a second.
+        select.select([wake_read], [], [], max(0, min(1, timeout - (now - started), next_report - now)))
 finally:
     # A lock operation has no background work to retain, even on success.
     # Close orphan-held output pipes so tee cannot outlive the bounded operation.
