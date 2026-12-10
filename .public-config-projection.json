@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "902d51aaf82a245828a7e75d89b6aaf59620497c",
+  "sourceCommit": "e3381af331923e01302b307dac456d210bd11fec",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -638,7 +638,7 @@
     {
       "path": ".config/herdr-app/lib/work-items/panel.js",
       "kind": "file",
-      "sha256": "839bb1df41c61c09c166b3efa401fed3f47cf0c57ea3c8a2d0e6dbecd54676e2",
+      "sha256": "7fb12a34bd07f2023d6f1b47486a7a9911eb7508262b25b3b8b855bcc42d1fbb",
       "executable": false
     },
     {
@@ -2444,7 +2444,7 @@
     {
       "path": ".config/herdr-app/mods/openproject/main.js",
       "kind": "file",
-      "sha256": "fbcf28983befb9ab153c0b98445eea6d865ad315c151cad80d2f27bf1ea9df48",
+      "sha256": "25470c91b40ebcad02e48aa60e71a47094be79f1860c7c93c678bc5bc83ae397",
       "executable": false
     },
     {
@@ -2606,7 +2606,7 @@
     {
       "path": ".config/herdr-app/mods/plane/main.js",
       "kind": "file",
-      "sha256": "7736f152f1840b7a3c6cc00ff764fbb1b5e9247a80888e0fd52e6285bb7886ee",
+      "sha256": "19e707369f8bd9fcab6a8a6f8f61b865c5b2838fa2a3a9dd01fc9bc153832345",
       "executable": false
     },
     {
@@ -3097,7 +3097,7 @@
     {
       "path": ".local/lib/agent-tools-maintenance/repair-prompt.ts",
       "kind": "file",
-      "sha256": "98615d85be4c0743a157bdd3c8aa96cfdd95e55d49125744febc0e9d661cbb92",
+      "sha256": "ab78ef4ea7ad628943b4e9c4f445ffe09135fc1cc403e1f75d1fde75fc1f803c",
       "executable": false
     },
     {

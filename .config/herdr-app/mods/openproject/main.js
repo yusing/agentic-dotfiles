@@ -694,29 +694,40 @@ class WorkItemsPanel extends View {
       return all.map((value) => this.formatFieldOption?.(name, value, catalog) ?? { value, label: value || (name === "state" ? "Default state" : name === "type" ? "No type" : value) });
     };
     const initialState = item?.state ?? defaults.state ?? "";
-    const initialType = item?.type ?? catalog?.typeDetails?.find((type) => type.id === item?.type_id)?.name ?? defaults.type ?? "";
+    const resolvedInitialType = item?.type ?? catalog?.typeDetails?.find((type) => type.id === item?.type_id)?.name ?? null;
+    const initialType = resolvedInitialType ?? defaults.type ?? "";
     const initialPriority = item?.priority ?? defaults.priority ?? this.provider.defaultPriority;
     const initialLabels = item?.labels ?? defaults.labels ?? [];
     const initialParent = item?.parent ?? defaults.parent ?? "";
     const cachedItems = this.cache.data.lists[data.project]?.items ?? data.items ?? [];
     const initialParents = cachedItems.length ? [{ value: "", label: "No parent" }, ...cachedItems.filter((row) => row.identifier !== item?.identifier).slice(0, 100).map((row) => ({ value: row.identifier, label: `${row.reference ?? row.identifier} · ${row.title}` }))] : [];
-    const form = data.form = { base: item, inputs: {
-      title: InputState2.new({ value: item?.title ?? "" }),
-      description: TextareaState.new({ value: item?.description ?? "" })
-    }, choices: {
-      state: choice("state", "State", initialState, formatOptions("state", catalog?.states, [initialState])),
-      ...this.provider.supportsTypes ? {
-        type: choice("type", "Type", initialType, formatOptions("type", ["", ...catalog?.types ?? []], [initialType]))
-      } : {},
-      priority: choice("priority", "Priority", initialPriority, formatOptions("priority", catalog?.priorities, [initialPriority])),
-      labels: choice("labels", "Labels", initialLabels, formatOptions("labels", catalog?.labels, initialLabels), { multiple: true }),
-      parent: choice("parent", "Parent work item", initialParent, initialParents, { onSearch: (_query, cx) => {
-        form.parentRequest = null;
-        form.parentDue = Date.now() + 300;
-        form.choices.parent.setOptions([]);
-        cx.notify();
-      } })
-    } };
+    const form = data.form = {
+      base: item,
+      unresolvedType: Boolean(item && !resolvedInitialType && item.type_id),
+      typeTouched: false,
+      inputs: {
+        title: InputState2.new({ value: item?.title ?? "" }),
+        description: TextareaState.new({ value: item?.description ?? "" })
+      },
+      choices: {
+        state: choice("state", "State", initialState, formatOptions("state", catalog?.states, [initialState])),
+        ...this.provider.supportsTypes ? {
+          type: choice("type", "Type", initialType, formatOptions("type", ["", ...catalog?.types ?? []], [initialType]), {
+            onChange: () => {
+              form.typeTouched = true;
+            }
+          })
+        } : {},
+        priority: choice("priority", "Priority", initialPriority, formatOptions("priority", catalog?.priorities, [initialPriority])),
+        labels: choice("labels", "Labels", initialLabels, formatOptions("labels", catalog?.labels, initialLabels), { multiple: true }),
+        parent: choice("parent", "Parent work item", initialParent, initialParents, { onSearch: (_query, cx) => {
+          form.parentRequest = null;
+          form.parentDue = Date.now() + 300;
+          form.choices.parent.setOptions([]);
+          cx.notify();
+        } })
+      }
+    };
     this.loadFields(data, cx);
     this.loadParents(data, cx);
     form.inputs.title.focus();
@@ -733,6 +744,13 @@ class WorkItemsPanel extends View {
         const fields = await this.provider.fields(data.project);
         if (data.form !== form)
           return;
+        if (form.choices.type && form.unresolvedType && !form.typeTouched) {
+          const resolved = fields.typeDetails?.find((type) => type.id === form.base?.type_id)?.name;
+          if (resolved) {
+            form.choices.type.selected = resolved;
+            form.unresolvedType = false;
+          }
+        }
         for (const [name, values] of [
           ["state", fields.states],
           ...form.choices.type ? [["type", ["", ...fields.types ?? []]]] : [],
@@ -786,6 +804,8 @@ class WorkItemsPanel extends View {
       description: form.inputs.description.value(),
       ...Object.fromEntries(Object.entries(form.choices).map(([name, choice]) => [name, choice.value()]))
     };
+    if (form.unresolvedType && !form.typeTouched)
+      delete fields.type;
     fields.parent ||= null;
     if (!fields.title) {
       form.error = "A title is required.";
