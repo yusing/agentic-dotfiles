@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+Read all projected blobs through one `git cat-file --batch` process instead of
+one Git process per file. Output is unchanged.
+
 ## 1.4.0
 
 Stop publishing Grok and Devin CLI configuration, hooks, instructions, roles,

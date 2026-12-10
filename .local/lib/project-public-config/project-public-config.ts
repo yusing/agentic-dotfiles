@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.0";
+export const VERSION = "1.4.1";
 
 type TreeEntry = {
 	mode: string;
@@ -438,6 +438,37 @@ function git(source: string, args: string[]): Buffer {
 		throw new Error(detail || `git ${args[0]} exited ${result.exitCode}`);
 	}
 	return Buffer.from(result.stdout);
+}
+
+// One `cat-file --batch` process reads every blob; a process per blob dominated runtime.
+function readBlobs(source: string, oids: string[]): Map<string, Buffer> {
+	const unique = [...new Set(oids)];
+	const blobs = new Map<string, Buffer>();
+	if (!unique.length) return blobs;
+	const result = Bun.spawnSync({
+		cmd: ["git", "-C", source, "cat-file", "--batch"],
+		stdin: Buffer.from(`${unique.join("\n")}\n`),
+		maxBuffer: 1024 * 1024 * 1024,
+	});
+	if (result.exitCode !== 0) {
+		const detail = result.stderr.toString("utf8").trim();
+		throw new Error(detail || `git cat-file exited ${result.exitCode}`);
+	}
+	const output = Buffer.from(result.stdout);
+	let offset = 0;
+	for (const oid of unique) {
+		const newline = output.indexOf(10, offset);
+		if (newline < 0) throw new Error(`truncated git cat-file output for ${oid}`);
+		const header = output.subarray(offset, newline).toString("utf8");
+		const [name, type, size] = header.split(" ");
+		if (name !== oid || type !== "blob" || size === undefined) throw new Error(`cannot read git blob ${oid}: ${header}`);
+		const start = newline + 1;
+		const end = start + Number(size);
+		if (end > output.length) throw new Error(`truncated git cat-file output for ${oid}`);
+		blobs.set(oid, output.subarray(start, end));
+		offset = end + 1;
+	}
+	return blobs;
 }
 
 function listTree(source: string, commit: string, staged = false): TreeEntry[] {
@@ -920,11 +951,14 @@ function buildProjection(source: string, commit: string, staged = false): Map<st
 	const privateHomes = [...new Set([source, homedir(), join("/Users", userName)])]
 		.filter(path => path !== resolve("/"))
 		.sort((left, right) => right.length - left.length);
-	for (const entry of listTree(source, commit, staged)) {
-		if (!isIncludedPath(entry.path) || isExcludedPath(entry.path)) continue;
+	const entries = listTree(source, commit, staged).filter(entry => isIncludedPath(entry.path) && !isExcludedPath(entry.path));
+	for (const entry of entries) {
 		assertRelativePath(entry.path);
-		const content = git(source, ["cat-file", "blob", entry.oid]);
 		if (!["100644", "100755", "120000"].includes(entry.mode)) throw new Error(`unsupported projection mode: ${entry.path}`);
+	}
+	const blobs = readBlobs(source, entries.map(entry => entry.oid));
+	for (const entry of entries) {
+		const content = blobs.get(entry.oid)!;
 		if (entry.mode === "120000") {
 			projection.set(entry.path, { kind: "symlink", target: content.toString("utf8") });
 			continue;
