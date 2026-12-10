@@ -52,6 +52,7 @@ export const GROUP_OPTIONS = [
   { value: "none", label: "None" },
   { value: "state", label: "State" },
   { value: "state_group", label: "State Group" },
+  { value: "type", label: "Type" },
   { value: "priority", label: "Priority" },
   { value: "label", label: "Labels" },
 ];
@@ -61,6 +62,7 @@ export const ORDER_OPTIONS = [
   { value: "created_at", label: "Created" },
   { value: "priority", label: "Priority" },
   { value: "state", label: "State" },
+  { value: "type", label: "Type" },
   { value: "sequence_id", label: "ID" },
   { value: "title", label: "Title" },
 ];
@@ -121,6 +123,38 @@ export function stateIcon(name, item, catalog, t, size = 14) {
   return stateGroupIcon(detail?.group ?? "unstarted", t, size, detail?.color ?? null);
 }
 
+export function resolvedType(item, catalog) {
+  if (item?.type) return item.type;
+  if (item?.type_id && Array.isArray(catalog?.typeDetails)) {
+    return catalog.typeDetails.find(type => type.id === item.type_id)?.name ?? null;
+  }
+  return null;
+}
+
+export function typeDetailFor(name, itemOrCatalog) {
+  if (!name) return null;
+  if (itemOrCatalog?.type === name && itemOrCatalog.type_color) {
+    return { name, color: itemOrCatalog.type_color };
+  }
+  const details = itemOrCatalog?.typeDetails;
+  if (Array.isArray(details)) {
+    const match = details.find(type => type.name === name);
+    if (match) return match;
+  }
+  return null;
+}
+
+export function typeColorFor(name, item, catalog, t) {
+  const detail = typeDetailFor(name, item) ?? typeDetailFor(name, catalog);
+  return validHex(detail?.color) ?? t.muted;
+}
+
+export function typeIcon(name, item, catalog, t, size = 13) {
+  return div().flex_none().items_center().justify_center()
+    .text_color(name ? typeColorFor(name, item, catalog, t) : t.dim)
+    .child(planeIcon("layers", size));
+}
+
 export function priorityIcon(priority, t, size = 14) {
   const info = priorityInfo(priority);
   return div().flex_none().items_center().justify_center()
@@ -176,9 +210,11 @@ function sequenceNumber(item) {
 export function sortItems(items, orderBy = "updated_at", orderDir = "desc", catalog = null) {
   const dir = orderDir === "asc" ? 1 : -1;
   const stateRank = new Map((catalog?.states ?? []).map((name, idx) => [name, idx]));
+  const typeRank = new Map((catalog?.types ?? []).map((name, idx) => [name, idx]));
   const score = item => {
     if (orderBy === "priority") return priorityInfo(item.priority).rank;
     if (orderBy === "state") return stateRank.get(item.state) ?? 9999;
+    if (orderBy === "type") return typeRank.get(resolvedType(item, catalog)) ?? 9999;
     if (orderBy === "sequence_id") return sequenceNumber(item);
     if (orderBy === "title") return (item.title ?? "").toLowerCase();
     if (orderBy === "created_at") return Date.parse(item.created_at ?? "") || 0;
@@ -249,6 +285,34 @@ export function groupItems(items, groupBy = "none", catalog = null, showEmpty = 
     }));
     if (unset.length) {
       groups.push({ key: "__none__", label: "No state", items: unset, prefix: t => stateGroupIcon("unstarted", t, 14), defaults: {} });
+    }
+    return groups.filter(g => showEmpty || g.items.length > 0);
+  }
+
+  if (groupBy === "type") {
+    const names = [...(catalog?.types ?? [])];
+    for (const item of items) {
+      const name = resolvedType(item, catalog);
+      if (name && !names.includes(name)) names.push(name);
+    }
+    const buckets = new Map(names.map(name => [name, []]));
+    const unset = [];
+    for (const item of items) {
+      const name = resolvedType(item, catalog);
+      if (name && buckets.has(name)) buckets.get(name).push(item);
+      else unset.push(item);
+    }
+    const groups = names.map(name => ({
+      key: name, label: name, items: buckets.get(name),
+      prefix: t => typeIcon(name, buckets.get(name)[0], catalog, t, 14),
+      defaults: { type: name },
+    }));
+    if (unset.length) {
+      groups.push({
+        key: "__none__", label: "No type", items: unset,
+        prefix: t => div().text_color(t.dim).child(planeIcon("layers", 13)),
+        defaults: {},
+      });
     }
     return groups.filter(g => showEmpty || g.items.length > 0);
   }

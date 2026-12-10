@@ -6,9 +6,9 @@ debounced project search, near-bottom prefetch, Markdown descriptions and commen
 While a mod copy lives, each space keeps its own view: switching away and back
 returns to its unsaved form draft, opened item, search text and filters.
 Plane extends `WorkItemsPanel` with a web-like interface: segmented filter chips
-(State Group, State, Priority, Label) with `is`/`is not` toggles and searchable
+(State Group, State, Type, Priority, Label) with `is`/`is not` toggles and searchable
 multi-select popovers, List and Kanban Board layouts, grouping and ordering
-options, inline State/Priority/Label edits, clickable parent and sub-work items,
+options, inline State/Type/Priority/Label edits, clickable parent and sub-work items,
 Markdown comment posting, and full create/edit/delete; OpenProject is read-only.
 
 ## Build and use
@@ -85,7 +85,7 @@ or a numeric query selects that exact item, combined with any active filters.
 
 Plane loads a complete project snapshot once for broad title searches, filters
 and display prefixes using unexpanded paged work-item reads in parallel with the
-project's state and label catalogs. Exact-ID searches go directly to the item
+project's state, type, and label catalogs. Exact-ID searches go directly to the item
 while the snapshot is unavailable. Returning to the panel reloads the snapshot
 (queuing a reload if one is already in flight); successful edits update the
 cached snapshot in place and construct the returned item from the write response

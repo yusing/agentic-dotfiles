@@ -16376,9 +16376,10 @@ class WorkItemsPanel extends View {
     const catalog = data.catalog ?? this.catalogs?.get(data.project)?.data ?? null;
     const formatOptions = (name, values, selected) => {
       const all = [...new Set([...values ?? [], ...selected])];
-      return all.map((value) => this.formatFieldOption?.(name, value, catalog) ?? { value, label: value || (name === "state" ? "Default state" : value) });
+      return all.map((value) => this.formatFieldOption?.(name, value, catalog) ?? { value, label: value || (name === "state" ? "Default state" : name === "type" ? "No type" : value) });
     };
     const initialState = item?.state ?? defaults.state ?? "";
+    const initialType = item?.type ?? catalog?.typeDetails?.find((type) => type.id === item?.type_id)?.name ?? defaults.type ?? "";
     const initialPriority = item?.priority ?? defaults.priority ?? this.provider.defaultPriority;
     const initialLabels = item?.labels ?? defaults.labels ?? [];
     const initialParent = item?.parent ?? defaults.parent ?? "";
@@ -16389,6 +16390,9 @@ class WorkItemsPanel extends View {
       description: TextareaState.new({ value: item?.description ?? "" })
     }, choices: {
       state: choice("state", "State", initialState, formatOptions("state", catalog?.states, [initialState])),
+      ...this.provider.supportsTypes ? {
+        type: choice("type", "Type", initialType, formatOptions("type", ["", ...catalog?.types ?? []], [initialType]))
+      } : {},
       priority: choice("priority", "Priority", initialPriority, formatOptions("priority", catalog?.priorities, [initialPriority])),
       labels: choice("labels", "Labels", initialLabels, formatOptions("labels", catalog?.labels, initialLabels), { multiple: true }),
       parent: choice("parent", "Parent work item", initialParent, initialParents, { onSearch: (_query, cx) => {
@@ -16414,10 +16418,15 @@ class WorkItemsPanel extends View {
         const fields = await this.provider.fields(data.project);
         if (data.form !== form)
           return;
-        for (const [name, values] of [["state", fields.states], ["priority", fields.priorities], ["labels", fields.labels]]) {
+        for (const [name, values] of [
+          ["state", fields.states],
+          ...form.choices.type ? [["type", ["", ...fields.types ?? []]]] : [],
+          ["priority", fields.priorities],
+          ["labels", fields.labels]
+        ]) {
           const current = form.choices[name].value(), selected = Array.isArray(current) ? current : [current];
           const all = [...new Set([...values, ...selected])];
-          form.choices[name].setOptions(all.map((value) => this.formatFieldOption?.(name, value, fields) ?? { value, label: value || "Default state" }));
+          form.choices[name].setOptions(all.map((value) => this.formatFieldOption?.(name, value, fields) ?? { value, label: value || (name === "type" ? "No type" : "Default state") }));
         }
       } catch (error) {
         if (data.form === form)
@@ -16697,10 +16706,12 @@ async function rateWait(delay, label) {
 class PlaneNetwork {
   #credentials;
   #base;
+  #headers;
   #notBefore = 0;
-  constructor(config) {
+  constructor(config, headers = {}) {
     this.#credentials = credentials(config);
     this.#base = `${this.#credentials.origin}/api/v1/workspaces/${pathSegment(this.#credentials.workspace)}/`;
+    this.#headers = { ...headers };
   }
   url(path) {
     try {
@@ -16726,7 +16737,7 @@ class PlaneNetwork {
           method,
           redirect: "manual",
           signal,
-          headers: { "x-api-key": this.#credentials.api_key, accept: "application/json", ...body === undefined ? {} : { "content-type": "application/json" } },
+          headers: { ...this.#headers, "x-api-key": this.#credentials.api_key, accept: "application/json", ...body === undefined ? {} : { "content-type": "application/json" } },
           ...body === undefined ? {} : { body: JSON.stringify(body) }
         });
         const reset = resetDelay(response.headers);
@@ -16775,6 +16786,9 @@ class PlaneNetwork {
       const page = await this.request("GET", url.href.slice(this.#base.length));
       if (Array.isArray(page))
         return [...results, ...page];
+      if (record(page) && Array.isArray(page.results) && page.next_page_results === undefined && results.length === 0) {
+        return [...page.results];
+      }
       if (!record(page) || !Array.isArray(page.results) || typeof page.next_page_results !== "boolean") {
         throw new ClientError("GET collection: invalid pagination response.");
       }
@@ -27267,7 +27281,8 @@ function catalogLookup(fields) {
     return null;
   return {
     statesById: new Map((fields.states ?? []).map((state) => [state.id, state])),
-    labelsById: new Map((fields.labels ?? []).map((label) => [label.id, label]))
+    labelsById: new Map((fields.labels ?? []).map((label) => [label.id, label])),
+    typesById: new Map((fields.types ?? []).map((type) => [type.id, type]))
   };
 }
 
@@ -27397,16 +27412,17 @@ function createProvider(sleep) {
   }
   function catalogs(connection, project) {
     return readOnce(connection, `fields:${project}`, async () => {
-      const [states, labels] = await Promise.all([
+      const [states, labels, types] = await Promise.all([
         connection.all(`projects/${project}/states/`),
-        connection.all(`projects/${project}/labels/`)
+        connection.all(`projects/${project}/labels/`),
+        connection.all(`projects/${project}/work-item-types/`).catch((error) => error instanceof ClientError && error.status === 404 ? [] : Promise.reject(error))
       ]);
-      return { states, labels };
+      return { states, labels, types };
     });
   }
   async function resolveCatalogRows(connection, projectId, kind, names) {
     let fields = await catalogs(connection, projectId);
-    const rows = () => kind === "states" ? fields.states : fields.labels;
+    const rows = () => kind === "states" ? fields.states : kind === "types" ? fields.types : fields.labels;
     const missing = names.some((name) => !rows().some((row) => row.id === name || row.name === name));
     if (missing) {
       connection.reads.delete(`fields:${projectId}`);
@@ -27461,6 +27477,9 @@ function createProvider(sleep) {
       return false;
     if (item.state && typeof item.state === "string" && !lookup?.statesById?.has(item.state))
       return false;
+    const typeId = item.type_id ?? (typeof item.type === "string" ? item.type : null);
+    if (typeId && lookup?.typesById?.size && !lookup.typesById.has(typeId))
+      return false;
     const labels = Array.isArray(item.labels) ? item.labels : [];
     for (const label of labels) {
       if (typeof label === "string" && !lookup?.labelsById?.has(label))
@@ -27477,6 +27496,8 @@ function createProvider(sleep) {
   }
   function summary(connection, item, identifier, lookup = null, idToSeq = null) {
     const stateObj = item.state && typeof item.state === "object" ? item.state : typeof item.state === "string" ? lookup?.statesById?.get(item.state) ?? null : null;
+    const rawTypeId = item.type_id ?? (typeof item.type === "string" ? item.type : null);
+    const typeObj = item.type && typeof item.type === "object" ? item.type : rawTypeId ? lookup?.typesById?.get(rawTypeId) ?? null : null;
     const rawLabels = Array.isArray(item.labels) ? item.labels : [];
     const resolvedLabels = rawLabels.map((label) => label && typeof label === "object" ? label : typeof label === "string" ? lookup?.labelsById?.get(label) ?? null : null).filter(Boolean);
     return {
@@ -27488,6 +27509,9 @@ function createProvider(sleep) {
       state: stateObj?.name ?? null,
       state_group: stateObj?.group ?? null,
       state_color: stateObj?.color ?? null,
+      type: typeObj?.name ?? null,
+      type_id: typeObj?.id ?? rawTypeId ?? null,
+      type_color: typeObj?.logo_props?.color ?? typeObj?.color ?? null,
       labels: resolvedLabels.map((label) => label.name),
       label_details: resolvedLabels.map((label) => ({ name: label.name, color: label.color ?? null })),
       priority: item.priority,
@@ -27529,7 +27553,7 @@ function createProvider(sleep) {
     return readOnce(connection, `list:${identifier}`, async () => {
       const project = await projectFor(connection, identifier);
       const [rows, fields] = await Promise.all([
-        connection.allPaged(`projects/${project.id}/work-items/?fields=id,project,sequence_id,name,created_at,updated_at,state,labels,priority,parent`, SNAPSHOT_PAGE_SIZE),
+        connection.allPaged(`projects/${project.id}/work-items/?fields=id,project,sequence_id,name,created_at,updated_at,state,labels,priority,parent,type_id`, SNAPSHOT_PAGE_SIZE),
         catalogs(connection, project.id)
       ]);
       const lookup = catalogLookup(fields);
@@ -27576,6 +27600,16 @@ function createProvider(sleep) {
         patch.state = oneNamed(rows, options.state, "State").id;
       }));
     }
+    if (options.type !== undefined) {
+      if (options.type === "none" || options.type === "" || options.type === null) {
+        patch.type_id = null;
+      } else {
+        tasks.push(resolveCatalogRows(connection, projectId, "types", [options.type]).then(({ fields, rows }) => {
+          resolvedFields = fields;
+          patch.type_id = oneNamed(rows, options.type, "Type").id;
+        }));
+      }
+    }
     if (options.labels !== undefined) {
       const labelNames = Array.isArray(options.labels) ? options.labels : [];
       tasks.push(resolveCatalogRows(connection, projectId, "labels", labelNames).then(({ fields, rows }) => {
@@ -27598,6 +27632,7 @@ function createProvider(sleep) {
     itemsLabel: "Work items",
     defaultPriority: "medium",
     automaticRefresh: false,
+    supportsTypes: true,
     async projects() {
       const connection = await client();
       connection.reads.delete("projects");
@@ -27613,7 +27648,9 @@ function createProvider(sleep) {
       if (exact && !ready) {
         const identifier = `${project}-${exact.match(/\d+$/)[0]}`;
         try {
-          rows = [summary(connection, await readItem(connection, identifier), identifier)];
+          const item = await readItem(connection, identifier);
+          const lookup = catalogLookup(connection.reads.get(`fields:${item.project}`)?.value ?? null);
+          rows = [summary(connection, item, identifier, lookup)];
         } catch (error) {
           if (!(error instanceof ClientError) || error.status !== 404)
             throw error;
@@ -27621,14 +27658,15 @@ function createProvider(sleep) {
         }
       } else
         rows = ready ?? await snapshot(connection, project);
-      const matches = rows.filter((item) => (exact ? item.identifier.toLowerCase() === exact.toLowerCase() : !term || item.title.toLowerCase().includes(term) || item.identifier.toLowerCase().includes(term)) && matchesClause(item.state_group, filters.state_group) && matchesClause(item.state, filters.state) && matchesClause(item.priority, filters.priority) && matchesClause(item.labels, filters.label));
+      const matches = rows.filter((item) => (exact ? item.identifier.toLowerCase() === exact.toLowerCase() : !term || item.title.toLowerCase().includes(term) || item.identifier.toLowerCase().includes(term)) && matchesClause(item.state_group, filters.state_group) && matchesClause(item.state, filters.state) && matchesClause(item.type, filters.type) && matchesClause(item.priority, filters.priority) && matchesClause(item.labels, filters.label));
       return { items: matches.slice(0, limit), matched: matches.length };
     },
     async get(identifier, context) {
       const connection = await client();
       knownAddress(connection, identifier, context);
       const item = await readItem(connection, identifier);
-      return { ...summary(connection, item, identifier), description: toMarkdown(item.description_html ?? "") };
+      const lookup = catalogLookup(connection.reads.get(`fields:${item.project}`)?.value ?? null);
+      return { ...summary(connection, item, identifier, lookup), description: toMarkdown(item.description_html ?? "") };
     },
     async comments(identifier, context) {
       const connection = await client(), item = knownAddress(connection, identifier, context) ?? await readItem(connection, identifier);
@@ -27659,6 +27697,7 @@ function createProvider(sleep) {
       const connection = await client(), selected = await projectFor(connection, project);
       const fields = await catalogs(connection, selected.id);
       const states = [...fields.states].sort((a, b) => (GROUP_ORDER[a.group] ?? 9) - (GROUP_ORDER[b.group] ?? 9) || (a.sequence ?? 0) - (b.sequence ?? 0) || String(a.name).localeCompare(String(b.name)));
+      const types = [...fields.types ?? []].sort((a, b) => (a.level ?? 0) - (b.level ?? 0) || String(a.name).localeCompare(String(b.name)));
       return {
         states: states.map((state) => state.name),
         stateDetails: states.map((state) => ({
@@ -27669,6 +27708,14 @@ function createProvider(sleep) {
           default: Boolean(state.default)
         })),
         stateGroups: STATE_GROUPS,
+        types: types.map((type) => type.name),
+        typeDetails: types.map((type) => ({
+          id: type.id,
+          name: type.name,
+          color: type.logo_props?.color ?? type.color ?? null,
+          default: Boolean(type.is_default),
+          level: type.level ?? 0
+        })),
         labels: fields.labels.map((label) => label.name),
         labelDetails: fields.labels.map((label) => ({ name: label.name, color: label.color ?? null })),
         priorities: ["urgent", "high", "medium", "low", "none"]
@@ -27685,13 +27732,15 @@ function createProvider(sleep) {
     },
     async save(project, base, fields) {
       const options = {};
-      for (const name of ["title", "state", "priority", "labels", "parent"]) {
-        const previous = base && (name === "state" ? base.state ?? "" : name === "labels" ? base.labels ?? [] : name === "parent" ? base.parent ?? null : base[name]);
+      for (const name of ["title", "state", "type", "priority", "labels", "parent"]) {
+        if (fields[name] === undefined)
+          continue;
+        const previous = base && (name === "state" ? base.state ?? "" : name === "type" ? base.type ?? base.type_id ?? "" : name === "labels" ? base.labels ?? [] : name === "parent" ? base.parent ?? null : base[name]);
         if (base && JSON.stringify(fields[name]) === JSON.stringify(previous))
           continue;
         if (!base && (fields[name] === "" || fields[name] === null || name === "labels" && !fields.labels.length))
           continue;
-        options[name] = name === "parent" ? fields.parent ?? "none" : fields[name];
+        options[name] = name === "parent" ? fields.parent ?? "none" : name === "type" ? fields.type || "none" : fields[name];
       }
       const body = !base || fields.description !== base.description ? fields.description : undefined;
       if (base && !Object.keys(options).length && body === undefined)
@@ -27858,6 +27907,7 @@ var GROUP_OPTIONS = [
   { value: "none", label: "None" },
   { value: "state", label: "State" },
   { value: "state_group", label: "State Group" },
+  { value: "type", label: "Type" },
   { value: "priority", label: "Priority" },
   { value: "label", label: "Labels" }
 ];
@@ -27866,6 +27916,7 @@ var ORDER_OPTIONS = [
   { value: "created_at", label: "Created" },
   { value: "priority", label: "Priority" },
   { value: "state", label: "State" },
+  { value: "type", label: "Type" },
   { value: "sequence_id", label: "ID" },
   { value: "title", label: "Title" }
 ];
@@ -27921,6 +27972,35 @@ function stateIcon(name, item, catalog, t, size = 14) {
   const detail = stateDetailFor(name, item) ?? stateDetailFor(name, catalog);
   return stateGroupIcon(detail?.group ?? "unstarted", t, size, detail?.color ?? null);
 }
+function resolvedType(item, catalog) {
+  if (item?.type)
+    return item.type;
+  if (item?.type_id && Array.isArray(catalog?.typeDetails)) {
+    return catalog.typeDetails.find((type) => type.id === item.type_id)?.name ?? null;
+  }
+  return null;
+}
+function typeDetailFor(name, itemOrCatalog) {
+  if (!name)
+    return null;
+  if (itemOrCatalog?.type === name && itemOrCatalog.type_color) {
+    return { name, color: itemOrCatalog.type_color };
+  }
+  const details = itemOrCatalog?.typeDetails;
+  if (Array.isArray(details)) {
+    const match = details.find((type) => type.name === name);
+    if (match)
+      return match;
+  }
+  return null;
+}
+function typeColorFor(name, item, catalog, t) {
+  const detail = typeDetailFor(name, item) ?? typeDetailFor(name, catalog);
+  return validHex(detail?.color) ?? t.muted;
+}
+function typeIcon(name, item, catalog, t, size = 13) {
+  return div4().flex_none().items_center().justify_center().text_color(name ? typeColorFor(name, item, catalog, t) : t.dim).child(planeIcon("layers", size));
+}
 function priorityIcon(priority, t, size = 14) {
   const info = priorityInfo(priority);
   return div4().flex_none().items_center().justify_center().text_color(priorityColor(info.value, t)).child(planeIcon(`priority-${info.value}`, size));
@@ -27968,11 +28048,14 @@ function sequenceNumber(item) {
 function sortItems(items, orderBy = "updated_at", orderDir = "desc", catalog = null) {
   const dir = orderDir === "asc" ? 1 : -1;
   const stateRank = new Map((catalog?.states ?? []).map((name, idx) => [name, idx]));
+  const typeRank = new Map((catalog?.types ?? []).map((name, idx) => [name, idx]));
   const score = (item) => {
     if (orderBy === "priority")
       return priorityInfo(item.priority).rank;
     if (orderBy === "state")
       return stateRank.get(item.state) ?? 9999;
+    if (orderBy === "type")
+      return typeRank.get(resolvedType(item, catalog)) ?? 9999;
     if (orderBy === "sequence_id")
       return sequenceNumber(item);
     if (orderBy === "title")
@@ -28057,6 +28140,40 @@ function groupItems(items, groupBy = "none", catalog = null, showEmpty = false) 
     }
     return groups.filter((g) => showEmpty || g.items.length > 0);
   }
+  if (groupBy === "type") {
+    const names = [...catalog?.types ?? []];
+    for (const item of items) {
+      const name = resolvedType(item, catalog);
+      if (name && !names.includes(name))
+        names.push(name);
+    }
+    const buckets = new Map(names.map((name) => [name, []]));
+    const unset = [];
+    for (const item of items) {
+      const name = resolvedType(item, catalog);
+      if (name && buckets.has(name))
+        buckets.get(name).push(item);
+      else
+        unset.push(item);
+    }
+    const groups = names.map((name) => ({
+      key: name,
+      label: name,
+      items: buckets.get(name),
+      prefix: (t) => typeIcon(name, buckets.get(name)[0], catalog, t, 14),
+      defaults: { type: name }
+    }));
+    if (unset.length) {
+      groups.push({
+        key: "__none__",
+        label: "No type",
+        items: unset,
+        prefix: (t) => div4().text_color(t.dim).child(planeIcon("layers", 13)),
+        defaults: {}
+      });
+    }
+    return groups.filter((g) => showEmpty || g.items.length > 0);
+  }
   if (groupBy === "label") {
     const names = [...catalog?.labels ?? []];
     for (const item of items)
@@ -28098,6 +28215,7 @@ function groupItems(items, groupBy = "none", catalog = null, showEmpty = false) 
 var FILTER_FIELDS = [
   { key: "state_group", label: "State Group", icon: "state-started" },
   { key: "state", label: "State", icon: "state-started" },
+  { key: "type", label: "Type", icon: "layers" },
   { key: "priority", label: "Priority", icon: "priority-high" },
   { key: "label", label: "Label", icon: "tag" }
 ];
@@ -28125,6 +28243,14 @@ function optionsForField(field, catalog) {
       value: state.name,
       label: state.name,
       prefix: (t) => stateIcon(state.name, null, catalog, t, 14)
+    }));
+  }
+  if (field === "type") {
+    const details = catalog?.typeDetails?.length ? catalog.typeDetails : (catalog?.types ?? []).map((name) => ({ name, color: null }));
+    return details.map((type) => ({
+      value: type.name,
+      label: type.name,
+      prefix: (t) => typeIcon(type.name, null, catalog, t, 14)
     }));
   }
   if (field === "label") {
@@ -28315,15 +28441,19 @@ import { h_flex as h_flex6, v_flex as v_flex5, TextView as TextView2, Scrollbar 
 var ROW_HEIGHT = 54;
 var GROUP_ROW_HEIGHT = 36;
 var CARD_SLOT_HEIGHT = 114;
+function typeChip(name, item, catalog, t) {
+  return h_flex6().h(18).max_w(96).px(5).gap(4).flex_none().items_center().rounded(4).bg(t.raised).border_1().border_color(t.border).child(typeIcon(name, item, catalog, t, 11)).child(div6().min_w(0).truncate().text_size(10.5).text_color(t.muted).child(name));
+}
 function labelChip(name, item, catalog, t) {
   const color = labelColorFor(name, item, catalog, t);
   return h_flex6().h(18).max_w(84).px(5).gap(4).flex_none().items_center().rounded(4).bg(t.raised).border_1().border_color(t.border).child(labelDot(color, t, 6)).child(div6().min_w(0).truncate().text_size(10.5).text_color(t.muted).child(name));
 }
 function renderListRow(id, item, catalog, t) {
   const priority = item.priority && item.priority !== "none" ? item.priority : null;
+  const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   const updated = relativeTime(item.updated_at);
-  return v_flex5().id(`${id}-${item.identifier}`).h(ROW_HEIGHT).px(10).justify_center().gap(3).rounded(8).cursor_default().hover((s) => s.bg(t.hover)).child(h_flex6().min_w(0).gap(7).items_center().child(stateIcon(item.state, item, catalog, t, 14)).child(div6().flex_none().text_size(11.5).text_color(t.dim).child(item.reference ?? item.identifier)).child(div6().flex_1().min_w(0).truncate().text_size(13).font_medium().text_color(t.foreground).child(item.title)).when(Boolean(priority), (el) => el.child(priorityIcon(priority, t, 13)))).child(h_flex6().min_w(0).pl(21).gap(6).items_center().overflow_hidden().when(Boolean(item.state), (el) => el.child(div6().flex_none().text_size(11).text_color(t.dim).child(item.state))).when(Boolean(priority), (el) => el.child(div6().flex_none().text_size(11).text_color(priority === "urgent" || priority === "high" ? priorityColor(priority, t) : t.dim).child(priorityLabel(priority)))).when(labels.length > 0, (el) => el.child(h_flex6().min_w(0).flex_shrink(1).gap(4).items_center().overflow_hidden().children(labels.slice(0, 2).map((label) => labelChip(label, item, catalog, t))).when(labels.length > 2, (s) => s.child(div6().flex_none().text_size(10.5).text_color(t.dim).child(`+${labels.length - 2}`))))).when(Boolean(item.parent), (el) => el.child(h_flex6().flex_none().gap(3).items_center().text_size(10.5).text_color(t.dim).child(planeIcon("layers", 11)).child(item.parent))).child(div6().flex_1().min_w(0)).when(Boolean(updated), (el) => el.child(div6().flex_none().text_size(10.5).text_color(t.dim).child(updated))));
+  return v_flex5().id(`${id}-${item.identifier}`).h(ROW_HEIGHT).px(10).justify_center().gap(3).rounded(8).cursor_default().hover((s) => s.bg(t.hover)).child(h_flex6().min_w(0).gap(7).items_center().child(stateIcon(item.state, item, catalog, t, 14)).child(div6().flex_none().text_size(11.5).text_color(t.dim).child(item.reference ?? item.identifier)).child(div6().flex_1().min_w(0).truncate().text_size(13).font_medium().text_color(t.foreground).child(item.title)).when(Boolean(priority), (el) => el.child(priorityIcon(priority, t, 13)))).child(h_flex6().min_w(0).pl(21).gap(6).items_center().overflow_hidden().when(Boolean(item.state), (el) => el.child(div6().flex_none().text_size(11).text_color(t.dim).child(item.state))).when(Boolean(type), (el) => el.child(typeChip(type, item, catalog, t))).when(Boolean(priority), (el) => el.child(div6().flex_none().text_size(11).text_color(priority === "urgent" || priority === "high" ? priorityColor(priority, t) : t.dim).child(priorityLabel(priority)))).when(labels.length > 0, (el) => el.child(h_flex6().min_w(0).flex_shrink(1).gap(4).items_center().overflow_hidden().children(labels.slice(0, 2).map((label) => labelChip(label, item, catalog, t))).when(labels.length > 2, (s) => s.child(div6().flex_none().text_size(10.5).text_color(t.dim).child(`+${labels.length - 2}`))))).when(Boolean(item.parent), (el) => el.child(h_flex6().flex_none().gap(3).items_center().text_size(10.5).text_color(t.dim).child(planeIcon("layers", 11)).child(item.parent))).child(div6().flex_1().min_w(0)).when(Boolean(updated), (el) => el.child(div6().flex_none().text_size(10.5).text_color(t.dim).child(updated))));
 }
 function renderGroupRow(id, entry, t) {
   const { group, collapsed } = entry;
@@ -28371,10 +28501,14 @@ function renderListView({ id, data, items, groups, groupBy, catalog, scroll, t, 
 }
 function renderBoardCard(id, item, catalog, t) {
   const priority = item.priority && item.priority !== "none" ? item.priority : null;
+  const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   return div6().pb(6).w_full().child(v_flex5().id(`${id}-card-${item.identifier}`).h(CARD_SLOT_HEIGHT - 6).w_full().p(10).gap(6).rounded(8).border_1().border_color(t.border).bg(t.background).cursor_default().hover((s) => s.bg(t.hover)).child(h_flex6().min_w(0).gap(6).items_center().flex_none().child(div6().flex_none().text_size(11).text_color(t.dim).child(item.reference ?? item.identifier)).child(div6().flex_1().min_w(0)).when(Boolean(item.parent), (el) => el.child(h_flex6().flex_none().gap(3).items_center().text_size(10.5).text_color(t.dim).child(planeIcon("layers", 10)).child(item.parent)))).child(div6().flex_1().min_h(0).overflow_hidden().text_size(12.5).font_medium().line_height("18px").text_color(t.foreground).child(item.title)).child(h_flex6().min_w(0).flex_none().gap(5).items_center().overflow_hidden().when(Boolean(item.state), (el) => el.child(chip(t, [
     stateIcon(item.state, item, catalog, t, 12),
     div6().max_w(84).truncate().child(item.state)
+  ]).h(20).px(5))).when(Boolean(type), (el) => el.child(chip(t, [
+    typeIcon(type, item, catalog, t, 12),
+    div6().max_w(72).truncate().child(type)
   ]).h(20).px(5))).when(Boolean(priority), (el) => el.child(chip(t, [
     priorityIcon(priority, t, 12),
     div6().text_color(priority === "urgent" || priority === "high" ? priorityColor(priority, t) : t.foreground).child(priorityLabel(priority))
@@ -28410,6 +28544,7 @@ function renderDisplayPopover({ id, view, t, onLayout, onGroupBy, onOrderBy, onT
 }
 function renderDetailView({ id, data, item, catalog, subItems, pickers, commentInput, t, actions }) {
   const retry = (suffix, action) => h_flex6().flex_none().child(button(`${id}-${suffix}`, "Retry", action, t));
+  const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   const updated = relativeTime(item.updated_at);
   const created = relativeTime(item.created_at);
@@ -28419,6 +28554,7 @@ function renderDetailView({ id, data, item, catalog, subItems, pickers, commentI
     onOpen(!open, cx);
   })).child(content).when(canQuickEdit, (el) => el.child(div6().text_color(t.dim).child(icon("down", 11))));
   const stateTrigger = propTrigger(`${id}-inline-state-trigger`, h_flex6().gap(6).items_center().child(stateIcon(item.state, item, catalog, t, 13)).child(div6().truncate().child(item.state || "No state")), Boolean(pickers?.state?.open), (open, cx) => actions.openInlinePicker("state", open, cx));
+  const typeTrigger = propTrigger(`${id}-inline-type-trigger`, h_flex6().gap(6).items_center().child(typeIcon(type, item, catalog, t, 13)).child(div6().truncate().child(type || "No type")), Boolean(pickers?.type?.open), (open, cx) => actions.openInlinePicker("type", open, cx));
   const priorityTrigger = propTrigger(`${id}-inline-priority-trigger`, h_flex6().gap(6).items_center().child(priorityIcon(item.priority, t, 13)).child(div6().child(priorityLabel(item.priority))), Boolean(pickers?.priority?.open), (open, cx) => actions.openInlinePicker("priority", open, cx));
   const labelsOpen = Boolean(pickers?.labels?.open);
   const activeLabels = labelsOpen ? pickers.labels.value() ?? labels : labels;
@@ -28433,7 +28569,11 @@ function renderDetailView({ id, data, item, catalog, subItems, pickers, commentI
     loading: data.catalogLoading,
     error: data.catalogError,
     onRetry: (_e, cx) => actions.retryCatalog(cx)
-  }) : stateTrigger)).child(h_flex6().gap(12).items_center().text_size(12.5).child(div6().w(68).flex_none().text_color(t.dim).child("Priority")).child(pickers?.priority ? pickers.priority.wrap(priorityTrigger, t) : priorityTrigger)).child(h_flex6().gap(12).items_start().text_size(12.5).child(div6().w(68).pt(3).flex_none().text_color(t.dim).child("Labels")).child(div6().flex_1().min_w(0).child(pickers?.labels ? pickers.labels.wrap(labelsField, t, {
+  }) : stateTrigger)).child(h_flex6().gap(12).items_center().text_size(12.5).child(div6().w(68).flex_none().text_color(t.dim).child("Type")).child(pickers?.type ? pickers.type.wrap(typeTrigger, t, {
+    loading: data.catalogLoading,
+    error: data.catalogError,
+    onRetry: (_e, cx) => actions.retryCatalog(cx)
+  }) : typeTrigger)).child(h_flex6().gap(12).items_center().text_size(12.5).child(div6().w(68).flex_none().text_color(t.dim).child("Priority")).child(pickers?.priority ? pickers.priority.wrap(priorityTrigger, t) : priorityTrigger)).child(h_flex6().gap(12).items_start().text_size(12.5).child(div6().w(68).pt(3).flex_none().text_color(t.dim).child("Labels")).child(div6().flex_1().min_w(0).child(pickers?.labels ? pickers.labels.wrap(labelsField, t, {
     loading: data.catalogLoading,
     error: data.catalogError,
     onRetry: (_e, cx) => actions.retryCatalog(cx)
@@ -28446,8 +28586,8 @@ var GROUPED_LIMIT = 2000;
 function defaultView(saved = null) {
   return {
     layout: saved?.layout === "board" ? "board" : "list",
-    groupBy: ["none", "state", "state_group", "priority", "label"].includes(saved?.groupBy) ? saved.groupBy : "none",
-    orderBy: ["updated_at", "created_at", "priority", "state", "sequence_id", "title"].includes(saved?.orderBy) ? saved.orderBy : "updated_at",
+    groupBy: ["none", "state", "state_group", "type", "priority", "label"].includes(saved?.groupBy) ? saved.groupBy : "none",
+    orderBy: ["updated_at", "created_at", "priority", "state", "type", "sequence_id", "title"].includes(saved?.orderBy) ? saved.orderBy : "updated_at",
     orderDir: saved?.orderDir === "asc" ? "asc" : "desc",
     showEmpty: Boolean(saved?.showEmpty),
     collapsed: new Set(Array.isArray(saved?.collapsed) ? saved.collapsed : []),
@@ -28847,7 +28987,7 @@ class Plane extends WorkItemsPanel {
   }
   onGroupingChanged(data, cx) {
     this.saveViewPrefs(data);
-    const needsCatalog = data.view.groupBy === "state" || data.view.groupBy === "label" || data.view.orderBy === "state";
+    const needsCatalog = data.view.groupBy === "state" || data.view.groupBy === "type" || data.view.groupBy === "label" || data.view.orderBy === "state" || data.view.orderBy === "type";
     if (needsCatalog)
       this.ensureCatalog(data, cx);
     const grouped = data.view.layout === "board" || data.view.groupBy !== "none";
@@ -28859,7 +28999,7 @@ class Plane extends WorkItemsPanel {
   }
   setOrderBy(data, orderBy, cx) {
     data.view.orderBy = orderBy;
-    if (orderBy === "state")
+    if (orderBy === "state" || orderBy === "type")
       this.ensureCatalog(data, cx);
     this.saveViewPrefs(data);
     cx.notify();
@@ -28890,6 +29030,13 @@ class Plane extends WorkItemsPanel {
         prefix: value ? (t) => stateIcon(value, null, fields, t, 14) : undefined
       };
     }
+    if (name === "type") {
+      return {
+        value,
+        label: value || "No type",
+        prefix: value ? (t) => typeIcon(value, null, fields, t, 14) : undefined
+      };
+    }
     if (name === "priority") {
       return {
         value,
@@ -28906,12 +29053,19 @@ class Plane extends WorkItemsPanel {
     }
     return { value, label: value };
   }
+  inlineTypeOptions(catalog) {
+    return [
+      { value: "", label: "No type", prefix: (t) => typeIcon(null, null, catalog, t, 14) },
+      ...optionsForField("type", catalog)
+    ];
+  }
   ensureDetailPicker(data, kind, cx) {
     const item = data.detail ?? data.selected;
     if (!item || !this.provider.save)
       return null;
     if (!data.detailPickers)
       data.detailPickers = {};
+    const currentType = resolvedType(item, data.catalog) ?? "";
     if (!data.detailPickers[kind]) {
       if (kind === "state") {
         data.detailPickers.state = new SearchablePicker({
@@ -28920,6 +29074,14 @@ class Plane extends WorkItemsPanel {
           value: item.state ?? "",
           options: optionsForField("state", data.catalog),
           onChange: (value, cx) => this.quickUpdate(data, { state: value }, cx)
+        }, cx);
+      } else if (kind === "type") {
+        data.detailPickers.type = new SearchablePicker({
+          id: `${this.id}-inline-type`,
+          placeholder: "Change type…",
+          value: currentType,
+          options: this.inlineTypeOptions(data.catalog),
+          onChange: (value, cx) => this.quickUpdate(data, { type: value }, cx)
         }, cx);
       } else if (kind === "priority") {
         data.detailPickers.priority = new SearchablePicker({
@@ -28950,11 +29112,13 @@ class Plane extends WorkItemsPanel {
     if (picker && !picker.open) {
       if (kind === "state")
         picker.setValue(item.state ?? "");
+      else if (kind === "type")
+        picker.setValue(currentType);
       else if (kind === "priority")
         picker.setValue(item.priority ?? "none");
       else if (kind === "labels")
         picker.setValue(item.labels ?? []);
-      picker.setOptions(optionsForField(kind === "labels" ? "label" : kind, data.catalog));
+      picker.setOptions(kind === "type" ? this.inlineTypeOptions(data.catalog) : optionsForField(kind === "labels" ? "label" : kind, data.catalog));
     }
     return picker;
   }
@@ -28962,6 +29126,7 @@ class Plane extends WorkItemsPanel {
     if (!data.detailPickers)
       return;
     data.detailPickers.state?.setOptions(optionsForField("state", data.catalog));
+    data.detailPickers.type?.setOptions(this.inlineTypeOptions(data.catalog));
     data.detailPickers.priority?.setOptions(optionsForField("priority", data.catalog));
     data.detailPickers.labels?.setOptions(optionsForField("label", data.catalog));
   }
@@ -28970,7 +29135,7 @@ class Plane extends WorkItemsPanel {
     if (!picker)
       return;
     if (open) {
-      if (kind === "state" || kind === "labels")
+      if (kind === "state" || kind === "type" || kind === "labels")
         this.ensureCatalog(data, cx);
       this.closePopovers(data, picker);
     }
@@ -28996,9 +29161,12 @@ class Plane extends WorkItemsPanel {
     const base = data.detail;
     if (!this.provider.save || !base || data.inlineBusy)
       return;
+    const currentType = resolvedType(base, data.catalog) ?? "";
+    const nextType = patch.type !== undefined ? patch.type : currentType;
     const fields = {
       title: base.title,
       state: patch.state ?? (base.state ?? ""),
+      ...patch.type !== undefined ? { type: patch.type } : {},
       priority: patch.priority ?? (base.priority ?? this.provider.defaultPriority),
       labels: patch.labels ?? [...base.labels ?? []],
       parent: base.parent ?? null,
@@ -29007,11 +29175,15 @@ class Plane extends WorkItemsPanel {
     const previousDetail = data.detail;
     const previousSelected = data.selected;
     const stateMeta = data.catalog?.stateDetails?.find((state) => state.name === fields.state) ?? null;
+    const typeMeta = data.catalog?.typeDetails?.find((type) => type.name === nextType) ?? null;
     const optimistic = {
       ...base,
       state: fields.state || null,
       state_group: stateMeta ? stateMeta.group : patch.state === undefined ? base.state_group : null,
       state_color: stateMeta ? stateMeta.color : patch.state === undefined ? base.state_color : null,
+      type: nextType || null,
+      type_id: typeMeta ? typeMeta.id : nextType ? patch.type === undefined ? base.type_id : null : null,
+      type_color: typeMeta ? typeMeta.color : nextType ? patch.type === undefined ? base.type_color : null : null,
       priority: fields.priority,
       labels: [...fields.labels],
       label_details: fields.labels.map((name) => ({ name, color: labelColorFor(name, base, data.catalog, theme2()) }))

@@ -3,12 +3,19 @@ import { h_flex, v_flex, TextView, Scrollbar, v_virtual_list, Textarea } from "g
 import { avatar, button, card, field, icon, iconButton, message, metrics, skeleton, text } from "../../lib/ui.js";
 import {
   GROUP_OPTIONS, ORDER_OPTIONS, checkboxMark, chip, labelColorFor, labelDot,
-  planeIcon, priorityColor, priorityIcon, priorityLabel, relativeTime, stateIcon,
+  planeIcon, priorityColor, priorityIcon, priorityLabel, relativeTime, resolvedType, stateIcon, typeIcon,
 } from "./visuals.js";
 
 const ROW_HEIGHT = 54;
 const GROUP_ROW_HEIGHT = 36;
 const CARD_SLOT_HEIGHT = 114;
+
+function typeChip(name, item, catalog, t) {
+  return h_flex().h(18).max_w(96).px(5).gap(4).flex_none().items_center().rounded(4)
+    .bg(t.raised).border_1().border_color(t.border)
+    .child(typeIcon(name, item, catalog, t, 11))
+    .child(div().min_w(0).truncate().text_size(10.5).text_color(t.muted).child(name));
+}
 
 function labelChip(name, item, catalog, t) {
   const color = labelColorFor(name, item, catalog, t);
@@ -20,6 +27,7 @@ function labelChip(name, item, catalog, t) {
 
 export function renderListRow(id, item, catalog, t) {
   const priority = item.priority && item.priority !== "none" ? item.priority : null;
+  const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   const updated = relativeTime(item.updated_at);
   return v_flex().id(`${id}-${item.identifier}`).h(ROW_HEIGHT).px(10).justify_center().gap(3)
@@ -31,6 +39,7 @@ export function renderListRow(id, item, catalog, t) {
       .when(Boolean(priority), el => el.child(priorityIcon(priority, t, 13))))
     .child(h_flex().min_w(0).pl(21).gap(6).items_center().overflow_hidden()
       .when(Boolean(item.state), el => el.child(div().flex_none().text_size(11).text_color(t.dim).child(item.state)))
+      .when(Boolean(type), el => el.child(typeChip(type, item, catalog, t)))
       .when(Boolean(priority), el => el.child(div().flex_none().text_size(11)
         .text_color(priority === "urgent" || priority === "high" ? priorityColor(priority, t) : t.dim)
         .child(priorityLabel(priority))))
@@ -105,6 +114,7 @@ export function renderListView({ id, data, items, groups, groupBy, catalog, scro
 
 function renderBoardCard(id, item, catalog, t) {
   const priority = item.priority && item.priority !== "none" ? item.priority : null;
+  const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   return div().pb(6).w_full().child(
     v_flex().id(`${id}-card-${item.identifier}`).h(CARD_SLOT_HEIGHT - 6).w_full().p(10).gap(6)
@@ -120,6 +130,10 @@ function renderBoardCard(id, item, catalog, t) {
         .when(Boolean(item.state), el => el.child(chip(t, [
           stateIcon(item.state, item, catalog, t, 12),
           div().max_w(84).truncate().child(item.state),
+        ]).h(20).px(5)))
+        .when(Boolean(type), el => el.child(chip(t, [
+          typeIcon(type, item, catalog, t, 12),
+          div().max_w(72).truncate().child(type),
         ]).h(20).px(5)))
         .when(Boolean(priority), el => el.child(chip(t, [
           priorityIcon(priority, t, 12),
@@ -217,6 +231,7 @@ export function renderDisplayPopover({ id, view, t, onLayout, onGroupBy, onOrder
 
 export function renderDetailView({ id, data, item, catalog, subItems, pickers, commentInput, t, actions }) {
   const retry = (suffix, action) => h_flex().flex_none().child(button(`${id}-${suffix}`, "Retry", action, t));
+  const type = resolvedType(item, catalog);
   const labels = item.labels ?? [];
   const updated = relativeTime(item.updated_at);
   const created = relativeTime(item.created_at);
@@ -236,6 +251,13 @@ export function renderDetailView({ id, data, item, catalog, subItems, pickers, c
       .child(div().truncate().child(item.state || "No state")),
     Boolean(pickers?.state?.open),
     (open, cx) => actions.openInlinePicker("state", open, cx));
+
+  const typeTrigger = propTrigger(`${id}-inline-type-trigger`,
+    h_flex().gap(6).items_center()
+      .child(typeIcon(type, item, catalog, t, 13))
+      .child(div().truncate().child(type || "No type")),
+    Boolean(pickers?.type?.open),
+    (open, cx) => actions.openInlinePicker("type", open, cx));
 
   const priorityTrigger = propTrigger(`${id}-inline-priority-trigger`,
     h_flex().gap(6).items_center()
@@ -304,6 +326,11 @@ export function renderDetailView({ id, data, item, catalog, subItems, pickers, c
             .child(pickers?.state ? pickers.state.wrap(stateTrigger, t, {
               loading: data.catalogLoading, error: data.catalogError, onRetry: (_e, cx) => actions.retryCatalog(cx),
             }) : stateTrigger))
+          .child(h_flex().gap(12).items_center().text_size(12.5)
+            .child(div().w(68).flex_none().text_color(t.dim).child("Type"))
+            .child(pickers?.type ? pickers.type.wrap(typeTrigger, t, {
+              loading: data.catalogLoading, error: data.catalogError, onRetry: (_e, cx) => actions.retryCatalog(cx),
+            }) : typeTrigger))
           .child(h_flex().gap(12).items_center().text_size(12.5)
             .child(div().w(68).flex_none().text_color(t.dim).child("Priority"))
             .child(pickers?.priority ? pickers.priority.wrap(priorityTrigger, t) : priorityTrigger))

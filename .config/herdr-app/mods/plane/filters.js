@@ -1,11 +1,12 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex, v_virtual_list, Scrollbar, VirtualListScrollHandle, Popup, InputState, Input } from "gpui-base";
 import { button, icon, message, skeleton } from "../../lib/ui.js";
-import { STATE_GROUPS, PRIORITIES, planeIcon, stateGroupIcon, stateIcon, priorityIcon, labelDot, checkboxMark } from "./visuals.js";
+import { STATE_GROUPS, PRIORITIES, planeIcon, stateGroupIcon, stateIcon, typeIcon, priorityIcon, labelDot, checkboxMark } from "./visuals.js";
 
 export const FILTER_FIELDS = [
   { key: "state_group", label: "State Group", icon: "state-started" },
   { key: "state", label: "State", icon: "state-started" },
+  { key: "type", label: "Type", icon: "layers" },
   { key: "priority", label: "Priority", icon: "priority-high" },
   { key: "label", label: "Label", icon: "tag" },
 ];
@@ -37,6 +38,16 @@ export function optionsForField(field, catalog) {
       value: state.name,
       label: state.name,
       prefix: t => stateIcon(state.name, null, catalog, t, 14),
+    }));
+  }
+  if (field === "type") {
+    const details = catalog?.typeDetails?.length
+      ? catalog.typeDetails
+      : (catalog?.types ?? []).map(name => ({ name, color: null }));
+    return details.map(type => ({
+      value: type.name,
+      label: type.name,
+      prefix: t => typeIcon(type.name, null, catalog, t, 14),
     }));
   }
   if (field === "label") {

@@ -30,6 +30,7 @@ function catalogLookup(fields) {
   return {
     statesById: new Map((fields.states ?? []).map(state => [state.id, state])),
     labelsById: new Map((fields.labels ?? []).map(label => [label.id, label])),
+    typesById: new Map((fields.types ?? []).map(type => [type.id, type])),
   };
 }
 
@@ -141,16 +142,19 @@ export function createProvider(sleep) {
 
   function catalogs(connection, project) {
     return readOnce(connection, `fields:${project}`, async () => {
-      const [states, labels] = await Promise.all([
-        connection.all(`projects/${project}/states/`), connection.all(`projects/${project}/labels/`),
+      const [states, labels, types] = await Promise.all([
+        connection.all(`projects/${project}/states/`),
+        connection.all(`projects/${project}/labels/`),
+        connection.all(`projects/${project}/work-item-types/`).catch(error =>
+          error instanceof ClientError && error.status === 404 ? [] : Promise.reject(error)),
       ]);
-      return { states, labels };
+      return { states, labels, types };
     });
   }
 
   async function resolveCatalogRows(connection, projectId, kind, names) {
     let fields = await catalogs(connection, projectId);
-    const rows = () => kind === "states" ? fields.states : fields.labels;
+    const rows = () => kind === "states" ? fields.states : kind === "types" ? fields.types : fields.labels;
     const missing = names.some(name => !rows().some(row => row.id === name || row.name === name));
     if (missing) {
       connection.reads.delete(`fields:${projectId}`);
@@ -206,6 +210,8 @@ export function createProvider(sleep) {
   function summaryComplete(connection, item, lookup = null, idToSeq = null) {
     if (!Number.isInteger(item.sequence_id)) return false;
     if (item.state && typeof item.state === "string" && !lookup?.statesById?.has(item.state)) return false;
+    const typeId = item.type_id ?? (typeof item.type === "string" ? item.type : null);
+    if (typeId && lookup?.typesById?.size && !lookup.typesById.has(typeId)) return false;
     const labels = Array.isArray(item.labels) ? item.labels : [];
     for (const label of labels) {
       if (typeof label === "string" && !lookup?.labelsById?.has(label)) return false;
@@ -222,6 +228,10 @@ export function createProvider(sleep) {
     const stateObj = item.state && typeof item.state === "object"
       ? item.state
       : typeof item.state === "string" ? lookup?.statesById?.get(item.state) ?? null : null;
+    const rawTypeId = item.type_id ?? (typeof item.type === "string" ? item.type : null);
+    const typeObj = item.type && typeof item.type === "object"
+      ? item.type
+      : rawTypeId ? lookup?.typesById?.get(rawTypeId) ?? null : null;
     const rawLabels = Array.isArray(item.labels) ? item.labels : [];
     const resolvedLabels = rawLabels
       .map(label => label && typeof label === "object" ? label : typeof label === "string" ? lookup?.labelsById?.get(label) ?? null : null)
@@ -231,6 +241,9 @@ export function createProvider(sleep) {
       state: stateObj?.name ?? null,
       state_group: stateObj?.group ?? null,
       state_color: stateObj?.color ?? null,
+      type: typeObj?.name ?? null,
+      type_id: typeObj?.id ?? rawTypeId ?? null,
+      type_color: typeObj?.logo_props?.color ?? typeObj?.color ?? null,
       labels: resolvedLabels.map(label => label.name),
       label_details: resolvedLabels.map(label => ({ name: label.name, color: label.color ?? null })),
       priority: item.priority,
@@ -270,7 +283,7 @@ export function createProvider(sleep) {
     return readOnce(connection, `list:${identifier}`, async () => {
       const project = await projectFor(connection, identifier);
       const [rows, fields] = await Promise.all([
-        connection.allPaged(`projects/${project.id}/work-items/?fields=id,project,sequence_id,name,created_at,updated_at,state,labels,priority,parent`, SNAPSHOT_PAGE_SIZE),
+        connection.allPaged(`projects/${project.id}/work-items/?fields=id,project,sequence_id,name,created_at,updated_at,state,labels,priority,parent,type_id`, SNAPSHOT_PAGE_SIZE),
         catalogs(connection, project.id),
       ]);
       const lookup = catalogLookup(fields);
@@ -312,6 +325,16 @@ export function createProvider(sleep) {
         patch.state = oneNamed(rows, options.state, "State").id;
       }));
     }
+    if (options.type !== undefined) {
+      if (options.type === "none" || options.type === "" || options.type === null) {
+        patch.type_id = null;
+      } else {
+        tasks.push(resolveCatalogRows(connection, projectId, "types", [options.type]).then(({ fields, rows }) => {
+          resolvedFields = fields;
+          patch.type_id = oneNamed(rows, options.type, "Type").id;
+        }));
+      }
+    }
     if (options.labels !== undefined) {
       const labelNames = Array.isArray(options.labels) ? options.labels : [];
       tasks.push(resolveCatalogRows(connection, projectId, "labels", labelNames).then(({ fields, rows }) => {
@@ -328,7 +351,7 @@ export function createProvider(sleep) {
 
   const provider = {
     id: "plane", title: "Plane", itemsLabel: "Work items", defaultPriority: "medium",
-    automaticRefresh: false,
+    automaticRefresh: false, supportsTypes: true,
     async projects() {
       const connection = await client();
       connection.reads.delete("projects");
@@ -343,7 +366,11 @@ export function createProvider(sleep) {
       let rows;
       if (exact && !ready) {
         const identifier = `${project}-${exact.match(/\d+$/)[0]}`;
-        try { rows = [summary(connection, await readItem(connection, identifier), identifier)]; }
+        try {
+          const item = await readItem(connection, identifier);
+          const lookup = catalogLookup(connection.reads.get(`fields:${item.project}`)?.value ?? null);
+          rows = [summary(connection, item, identifier, lookup)];
+        }
         catch (error) {
           if (!(error instanceof ClientError) || error.status !== 404) throw error;
           return { items: [], matched: 0 };
@@ -353,6 +380,7 @@ export function createProvider(sleep) {
         : !term || item.title.toLowerCase().includes(term) || item.identifier.toLowerCase().includes(term))
         && matchesClause(item.state_group, filters.state_group)
         && matchesClause(item.state, filters.state)
+        && matchesClause(item.type, filters.type)
         && matchesClause(item.priority, filters.priority)
         && matchesClause(item.labels, filters.label));
       return { items: matches.slice(0, limit), matched: matches.length };
@@ -360,7 +388,8 @@ export function createProvider(sleep) {
     async get(identifier, context) {
       const connection = await client(); knownAddress(connection, identifier, context);
       const item = await readItem(connection, identifier);
-      return { ...summary(connection, item, identifier), description: toMarkdown(item.description_html ?? "") };
+      const lookup = catalogLookup(connection.reads.get(`fields:${item.project}`)?.value ?? null);
+      return { ...summary(connection, item, identifier, lookup), description: toMarkdown(item.description_html ?? "") };
     },
     async comments(identifier, context) {
       const connection = await client(), item = knownAddress(connection, identifier, context) ?? await readItem(connection, identifier);
@@ -387,6 +416,8 @@ export function createProvider(sleep) {
         (GROUP_ORDER[a.group] ?? 9) - (GROUP_ORDER[b.group] ?? 9)
         || (a.sequence ?? 0) - (b.sequence ?? 0)
         || String(a.name).localeCompare(String(b.name)));
+      const types = [...(fields.types ?? [])].sort((a, b) =>
+        (a.level ?? 0) - (b.level ?? 0) || String(a.name).localeCompare(String(b.name)));
       return {
         states: states.map(state => state.name),
         stateDetails: states.map(state => ({
@@ -394,6 +425,11 @@ export function createProvider(sleep) {
           sequence: state.sequence ?? 0, default: Boolean(state.default),
         })),
         stateGroups: STATE_GROUPS,
+        types: types.map(type => type.name),
+        typeDetails: types.map(type => ({
+          id: type.id, name: type.name, color: type.logo_props?.color ?? type.color ?? null,
+          default: Boolean(type.is_default), level: type.level ?? 0,
+        })),
         labels: fields.labels.map(label => label.name),
         labelDetails: fields.labels.map(label => ({ name: label.name, color: label.color ?? null })),
         priorities: ["urgent", "high", "medium", "low", "none"],
@@ -409,11 +445,13 @@ export function createProvider(sleep) {
     },
     async save(project, base, fields) {
       const options = {};
-      for (const name of ["title", "state", "priority", "labels", "parent"]) {
-        const previous = base && (name === "state" ? base.state ?? "" : name === "labels" ? base.labels ?? [] : name === "parent" ? base.parent ?? null : base[name]);
+      for (const name of ["title", "state", "type", "priority", "labels", "parent"]) {
+        if (fields[name] === undefined) continue;
+        const previous = base && (name === "state" ? base.state ?? "" : name === "type" ? base.type ?? base.type_id ?? "" : name === "labels" ? base.labels ?? [] : name === "parent" ? base.parent ?? null : base[name]);
         if (base && JSON.stringify(fields[name]) === JSON.stringify(previous)) continue;
         if (!base && (fields[name] === "" || fields[name] === null || name === "labels" && !fields.labels.length)) continue;
-        options[name] = name === "parent" ? fields.parent ?? "none" : fields[name];
+        options[name] = name === "parent" ? fields.parent ?? "none"
+          : name === "type" ? (fields.type || "none") : fields[name];
       }
       const body = !base || fields.description !== base.description ? fields.description : undefined;
       if (base && !Object.keys(options).length && body === undefined) return { item: base };

@@ -1,10 +1,11 @@
 import type { PlaneNetwork } from "./network";
 import { editorWarnings, equivalentHtml, toHtml, toMarkdown } from "./content";
 
-type Named = { id: string; name: string; identifier?: string };
+type Named = { id: string; name: string; identifier?: string; is_default?: boolean };
 export type Item = {
   id: string; project: string; sequence_id: number; name: string;
   updated_at: string; description_html?: string | null; state: string | null;
+  type?: string | null; type_id?: string | null;
   labels: string[]; priority: string; parent: string | null;
 };
 type Comment = { id: string; comment_html: string; created_at: string; actor?: string };
@@ -25,6 +26,9 @@ function oneNamed(rows: Named[], name: string, kind: string): Named {
 export function priority(value: string): string {
   if (!["urgent", "high", "medium", "low", "none"].includes(value)) throw new Error("Priority must be urgent, high, medium, low, or none");
   return value;
+}
+export function itemTypeId(item: Pick<Item, "type" | "type_id">): string | null {
+  return item.type_id ?? item.type ?? null;
 }
 export function itemPath(item: Pick<Item, "project" | "id">): string {
   return `projects/${uuid(item.project)}/work-items/${uuid(item.id)}/`;
@@ -84,6 +88,9 @@ export function createPlaneOperations(client: PlaneNetwork, positionals: string[
     if (option("title") !== undefined) body.name = option("title");
     if (option("priority") !== undefined) body.priority = option("priority");
     if (option("state") !== undefined) body.state = oneNamed(await catalog(pid, "states"), option("state")!, "State").id;
+    if (option("type") !== undefined) {
+      body.type_id = option("type") === "none" ? null : oneNamed(await catalog(pid, "work-item-types"), option("type")!, "Type").id;
+    }
     if (option("parent") !== undefined) body.parent = await parentId(option("parent")!, pid, item?.id);
     if (["labels", "label", "add-label", "remove-label"].some(name => values[name] !== undefined)) {
       const labels = await catalog(pid, "labels");
@@ -123,6 +130,16 @@ export function createPlaneOperations(client: PlaneNetwork, positionals: string[
       const rows = await catalog((await project(positionals[0])).id, command);
       return { metadata: { [command]: rows.map(({ id, name }) => ({ id, name })) } };
     }
+    if (command === "types") {
+      const rows = await catalog((await project(positionals[0])).id, "work-item-types");
+      return { metadata: { types: rows.map(({ id, name, is_default }) => ({ id, name, ...(is_default ? { default: true } : {}) })) } };
+    }
+    if (command === "unarchive") {
+      const selected = await project(positionals[0]);
+      const itemId = uuid(positionals[1]);
+      await client.request("DELETE", `projects/${selected.id}/work-items/${itemId}/archive/`);
+      return { metadata: { project: selected.identifier, id: itemId, archived: false } };
+    }
     if (command === "create" || command === "list") {
       const selected = await project(positionals[0]);
       const path = `projects/${selected.id}/work-items/`;
@@ -136,14 +153,18 @@ export function createPlaneOperations(client: PlaneNetwork, positionals: string[
         return { metadata: { ...receipt(saved, `${selected.identifier}-${saved.sequence_id}`),
           ...(typeof body.description_html === "string" ? bodyVerification(body.description_html) : {}) } };
       }
-      const [states, labels, rows, parent] = await Promise.all([
+      const [states, labels, types, rows, parent] = await Promise.all([
         catalog(selected.id, "states"), catalog(selected.id, "labels"),
-        client.all<Item>(`${path}?fields=id,project,sequence_id,name,updated_at,state,labels,priority,parent`),
+        catalog(selected.id, "work-item-types"),
+        client.all<Item>(`${path}?fields=id,project,sequence_id,name,updated_at,state,labels,priority,parent,type_id`),
         option("parent") === undefined ? undefined : parentId(option("parent")!, selected.id),
       ]);
       const state = option("state") === undefined ? undefined : oneNamed(states, option("state")!, "State").id;
+      const type = option("type") === undefined ? undefined
+        : option("type") === "none" ? null : oneNamed(types, option("type")!, "Type").id;
       const label = option("label") === undefined ? undefined : oneNamed(labels, option("label")!, "Label").id;
       const matches = rows.filter(row => (state === undefined || row.state === state)
+        && (type === undefined || itemTypeId(row) === type)
         && (label === undefined || row.labels.includes(label)) && (parent === undefined || row.parent === parent)
         && (option("priority") === undefined || row.priority === option("priority"))
         && (option("search") === undefined || row.name.toLowerCase().includes(option("search")!.toLowerCase())));
@@ -151,25 +172,30 @@ export function createPlaneOperations(client: PlaneNetwork, positionals: string[
       const items = [];
       for (const row of matches.slice(0, Number(option("limit") ?? 50))) {
         const identifier = known.get(row.id)!;
+        const rowType = itemTypeId(row);
         items.push({ identifier, title: row.name,
           state: states.find(state => state.id === row.state)?.name ?? row.state,
+          type: types.find(t => t.id === rowType)?.name ?? rowType,
           labels: row.labels.map(id => labels.find(label => label.id === id)?.name ?? id),
           priority: row.priority, parent: await parentIdentifier(row, identifier, known) });
       }
       return { metadata: { matched: matches.length, shown: items.length, items } };
     }
-    if (!["get", "update", "comments", "delete"].includes(command)) return;
+    if (!["get", "update", "comments", "archive", "delete"].includes(command)) return;
     const item = await getItem(positionals[0]);
     const path = itemPath(item);
     if ((command === "update" || command === "delete") && option("expect-updated") !== undefined && option("expect-updated") !== item.updated_at) {
       throw new Error("Revision conflict. This item changed on the server; read it again and reconcile the edit.");
     }
     if (command === "get") {
-      const [states, labels, parent] = await Promise.all([
-        catalog(item.project, "states"), catalog(item.project, "labels"), parentIdentifier(item, positionals[0]),
+      const [states, labels, types, parent] = await Promise.all([
+        catalog(item.project, "states"), catalog(item.project, "labels"),
+        catalog(item.project, "work-item-types"), parentIdentifier(item, positionals[0]),
       ]);
+      const rowType = itemTypeId(item);
       return { metadata: { ...receipt(item, positionals[0]),
         state: states.find(state => state.id === item.state)?.name ?? item.state,
+        type: types.find(t => t.id === rowType)?.name ?? rowType,
         labels: item.labels.map(id => labels.find(label => label.id === id)?.name ?? id), priority: item.priority, parent },
         markdown: toMarkdown(item.description_html ?? "") };
     }
@@ -183,6 +209,10 @@ export function createPlaneOperations(client: PlaneNetwork, positionals: string[
     if (command === "comments") {
       const rows = await client.all<Comment>(`${path}comments/`);
       return { comments: rows.map(row => ({ id: row.id, created_at: row.created_at, actor: row.actor, body: toMarkdown(row.comment_html) })) };
+    }
+    if (command === "archive") {
+      const archived = await client.request<{ archived_at?: string }>("POST", `${path}archive/`);
+      return { metadata: { item: positionals[0], id: item.id, archived: true, ...(archived?.archived_at ? { archived_at: archived.archived_at } : {}) } };
     }
     await client.request("DELETE", path);
     return { metadata: { item: positionals[0], deleted: true } };

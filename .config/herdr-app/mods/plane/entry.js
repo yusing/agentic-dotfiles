@@ -9,7 +9,7 @@ import {
   FILTER_FIELDS, SearchablePicker, filterFieldMeta, filtersToPills, optionsForField, pillsToFilters, renderFilterPill,
 } from "./filters.js";
 import {
-  groupItems, labelColorFor, labelDot, planeIcon, priorityIcon, priorityLabel, sortItems, stateIcon,
+  groupItems, labelColorFor, labelDot, planeIcon, priorityIcon, priorityLabel, resolvedType, sortItems, stateIcon, typeIcon,
 } from "./visuals.js";
 import { renderBoardView, renderDetailView, renderDisplayPopover, renderListView } from "./views.js";
 
@@ -19,8 +19,8 @@ const GROUPED_LIMIT = 2000;
 function defaultView(saved = null) {
   return {
     layout: saved?.layout === "board" ? "board" : "list",
-    groupBy: ["none", "state", "state_group", "priority", "label"].includes(saved?.groupBy) ? saved.groupBy : "none",
-    orderBy: ["updated_at", "created_at", "priority", "state", "sequence_id", "title"].includes(saved?.orderBy) ? saved.orderBy : "updated_at",
+    groupBy: ["none", "state", "state_group", "type", "priority", "label"].includes(saved?.groupBy) ? saved.groupBy : "none",
+    orderBy: ["updated_at", "created_at", "priority", "state", "type", "sequence_id", "title"].includes(saved?.orderBy) ? saved.orderBy : "updated_at",
     orderDir: saved?.orderDir === "asc" ? "asc" : "desc",
     showEmpty: Boolean(saved?.showEmpty),
     collapsed: new Set(Array.isArray(saved?.collapsed) ? saved.collapsed : []),
@@ -410,7 +410,8 @@ export default class Plane extends WorkItemsPanel {
 
   onGroupingChanged(data, cx) {
     this.saveViewPrefs(data);
-    const needsCatalog = data.view.groupBy === "state" || data.view.groupBy === "label" || data.view.orderBy === "state";
+    const needsCatalog = data.view.groupBy === "state" || data.view.groupBy === "type" || data.view.groupBy === "label"
+      || data.view.orderBy === "state" || data.view.orderBy === "type";
     if (needsCatalog) this.ensureCatalog(data, cx);
     const grouped = data.view.layout === "board" || data.view.groupBy !== "none";
     if (grouped && data.limit < GROUPED_LIMIT) {
@@ -422,7 +423,7 @@ export default class Plane extends WorkItemsPanel {
 
   setOrderBy(data, orderBy, cx) {
     data.view.orderBy = orderBy;
-    if (orderBy === "state") this.ensureCatalog(data, cx);
+    if (orderBy === "state" || orderBy === "type") this.ensureCatalog(data, cx);
     this.saveViewPrefs(data);
     cx.notify();
   }
@@ -454,6 +455,13 @@ export default class Plane extends WorkItemsPanel {
         prefix: value ? t => stateIcon(value, null, fields, t, 14) : undefined,
       };
     }
+    if (name === "type") {
+      return {
+        value,
+        label: value || "No type",
+        prefix: value ? t => typeIcon(value, null, fields, t, 14) : undefined,
+      };
+    }
     if (name === "priority") {
       return {
         value,
@@ -471,10 +479,18 @@ export default class Plane extends WorkItemsPanel {
     return { value, label: value };
   }
 
+  inlineTypeOptions(catalog) {
+    return [
+      { value: "", label: "No type", prefix: t => typeIcon(null, null, catalog, t, 14) },
+      ...optionsForField("type", catalog),
+    ];
+  }
+
   ensureDetailPicker(data, kind, cx) {
     const item = data.detail ?? data.selected;
     if (!item || !this.provider.save) return null;
     if (!data.detailPickers) data.detailPickers = {};
+    const currentType = resolvedType(item, data.catalog) ?? "";
     if (!data.detailPickers[kind]) {
       if (kind === "state") {
         data.detailPickers.state = new SearchablePicker({
@@ -483,6 +499,14 @@ export default class Plane extends WorkItemsPanel {
           value: item.state ?? "",
           options: optionsForField("state", data.catalog),
           onChange: (value, cx) => this.quickUpdate(data, { state: value }, cx),
+        }, cx);
+      } else if (kind === "type") {
+        data.detailPickers.type = new SearchablePicker({
+          id: `${this.id}-inline-type`,
+          placeholder: "Change type…",
+          value: currentType,
+          options: this.inlineTypeOptions(data.catalog),
+          onChange: (value, cx) => this.quickUpdate(data, { type: value }, cx),
         }, cx);
       } else if (kind === "priority") {
         data.detailPickers.priority = new SearchablePicker({
@@ -512,9 +536,10 @@ export default class Plane extends WorkItemsPanel {
     const picker = data.detailPickers[kind];
     if (picker && !picker.open) {
       if (kind === "state") picker.setValue(item.state ?? "");
+      else if (kind === "type") picker.setValue(currentType);
       else if (kind === "priority") picker.setValue(item.priority ?? "none");
       else if (kind === "labels") picker.setValue(item.labels ?? []);
-      picker.setOptions(optionsForField(kind === "labels" ? "label" : kind, data.catalog));
+      picker.setOptions(kind === "type" ? this.inlineTypeOptions(data.catalog) : optionsForField(kind === "labels" ? "label" : kind, data.catalog));
     }
     return picker;
   }
@@ -522,6 +547,7 @@ export default class Plane extends WorkItemsPanel {
   syncDetailPickerOptions(data) {
     if (!data.detailPickers) return;
     data.detailPickers.state?.setOptions(optionsForField("state", data.catalog));
+    data.detailPickers.type?.setOptions(this.inlineTypeOptions(data.catalog));
     data.detailPickers.priority?.setOptions(optionsForField("priority", data.catalog));
     data.detailPickers.labels?.setOptions(optionsForField("label", data.catalog));
   }
@@ -530,7 +556,7 @@ export default class Plane extends WorkItemsPanel {
     const picker = this.ensureDetailPicker(data, kind, cx);
     if (!picker) return;
     if (open) {
-      if (kind === "state" || kind === "labels") this.ensureCatalog(data, cx);
+      if (kind === "state" || kind === "type" || kind === "labels") this.ensureCatalog(data, cx);
       this.closePopovers(data, picker);
     }
     picker.setOpen(open, cx);
@@ -554,9 +580,12 @@ export default class Plane extends WorkItemsPanel {
   quickUpdate(data, patch, cx) {
     const base = data.detail;
     if (!this.provider.save || !base || data.inlineBusy) return;
+    const currentType = resolvedType(base, data.catalog) ?? "";
+    const nextType = patch.type !== undefined ? patch.type : currentType;
     const fields = {
       title: base.title,
       state: patch.state ?? (base.state ?? ""),
+      ...(patch.type !== undefined ? { type: patch.type } : {}),
       priority: patch.priority ?? (base.priority ?? this.provider.defaultPriority),
       labels: patch.labels ?? [...(base.labels ?? [])],
       parent: base.parent ?? null,
@@ -565,11 +594,15 @@ export default class Plane extends WorkItemsPanel {
     const previousDetail = data.detail;
     const previousSelected = data.selected;
     const stateMeta = data.catalog?.stateDetails?.find(state => state.name === fields.state) ?? null;
+    const typeMeta = data.catalog?.typeDetails?.find(type => type.name === nextType) ?? null;
     const optimistic = {
       ...base,
       state: fields.state || null,
       state_group: stateMeta ? stateMeta.group : (patch.state === undefined ? base.state_group : null),
       state_color: stateMeta ? stateMeta.color : (patch.state === undefined ? base.state_color : null),
+      type: nextType || null,
+      type_id: typeMeta ? typeMeta.id : (nextType ? (patch.type === undefined ? base.type_id : null) : null),
+      type_color: typeMeta ? typeMeta.color : (nextType ? (patch.type === undefined ? base.type_color : null) : null),
       priority: fields.priority,
       labels: [...fields.labels],
       label_details: fields.labels.map(name => ({ name, color: labelColorFor(name, base, data.catalog, theme()) })),

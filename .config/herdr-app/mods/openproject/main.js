@@ -691,9 +691,10 @@ class WorkItemsPanel extends View {
     const catalog = data.catalog ?? this.catalogs?.get(data.project)?.data ?? null;
     const formatOptions = (name, values, selected) => {
       const all = [...new Set([...values ?? [], ...selected])];
-      return all.map((value) => this.formatFieldOption?.(name, value, catalog) ?? { value, label: value || (name === "state" ? "Default state" : value) });
+      return all.map((value) => this.formatFieldOption?.(name, value, catalog) ?? { value, label: value || (name === "state" ? "Default state" : name === "type" ? "No type" : value) });
     };
     const initialState = item?.state ?? defaults.state ?? "";
+    const initialType = item?.type ?? catalog?.typeDetails?.find((type) => type.id === item?.type_id)?.name ?? defaults.type ?? "";
     const initialPriority = item?.priority ?? defaults.priority ?? this.provider.defaultPriority;
     const initialLabels = item?.labels ?? defaults.labels ?? [];
     const initialParent = item?.parent ?? defaults.parent ?? "";
@@ -704,6 +705,9 @@ class WorkItemsPanel extends View {
       description: TextareaState.new({ value: item?.description ?? "" })
     }, choices: {
       state: choice("state", "State", initialState, formatOptions("state", catalog?.states, [initialState])),
+      ...this.provider.supportsTypes ? {
+        type: choice("type", "Type", initialType, formatOptions("type", ["", ...catalog?.types ?? []], [initialType]))
+      } : {},
       priority: choice("priority", "Priority", initialPriority, formatOptions("priority", catalog?.priorities, [initialPriority])),
       labels: choice("labels", "Labels", initialLabels, formatOptions("labels", catalog?.labels, initialLabels), { multiple: true }),
       parent: choice("parent", "Parent work item", initialParent, initialParents, { onSearch: (_query, cx) => {
@@ -729,10 +733,15 @@ class WorkItemsPanel extends View {
         const fields = await this.provider.fields(data.project);
         if (data.form !== form)
           return;
-        for (const [name, values] of [["state", fields.states], ["priority", fields.priorities], ["labels", fields.labels]]) {
+        for (const [name, values] of [
+          ["state", fields.states],
+          ...form.choices.type ? [["type", ["", ...fields.types ?? []]]] : [],
+          ["priority", fields.priorities],
+          ["labels", fields.labels]
+        ]) {
           const current = form.choices[name].value(), selected = Array.isArray(current) ? current : [current];
           const all = [...new Set([...values, ...selected])];
-          form.choices[name].setOptions(all.map((value) => this.formatFieldOption?.(name, value, fields) ?? { value, label: value || "Default state" }));
+          form.choices[name].setOptions(all.map((value) => this.formatFieldOption?.(name, value, fields) ?? { value, label: value || (name === "type" ? "No type" : "Default state") }));
         }
       } catch (error) {
         if (data.form === form)

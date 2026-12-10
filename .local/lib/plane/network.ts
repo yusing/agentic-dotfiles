@@ -77,11 +77,13 @@ async function rateWait(delay: number, label: string): Promise<void> {
 export class PlaneNetwork {
   readonly #credentials: Credentials;
   readonly #base: string;
+  readonly #headers: Record<string, string>;
   #notBefore = 0;
 
-  constructor(config: Credentials) {
+  constructor(config: Credentials, headers: Record<string, string> = {}) {
     this.#credentials = credentials(config);
     this.#base = `${this.#credentials.origin}/api/v1/workspaces/${pathSegment(this.#credentials.workspace)}/`;
+    this.#headers = { ...headers };
   }
 
   protected url(path: string): URL {
@@ -105,7 +107,7 @@ export class PlaneNetwork {
       try {
         const response = await fetch(url, {
           method, redirect: "manual", signal,
-          headers: { "x-api-key": this.#credentials.api_key, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
+          headers: { ...this.#headers, "x-api-key": this.#credentials.api_key, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         });
         const reset = resetDelay(response.headers);
@@ -151,6 +153,9 @@ export class PlaneNetwork {
     for (;;) {
       const page = await this.request<unknown>("GET", url.href.slice(this.#base.length));
       if (Array.isArray(page)) return [...results, ...page] as T[];
+      if (record(page) && Array.isArray(page.results) && page.next_page_results === undefined && results.length === 0) {
+        return [...page.results] as T[];
+      }
       if (!record(page) || !Array.isArray(page.results) || typeof page.next_page_results !== "boolean") {
         throw new ClientError("GET collection: invalid pagination response.");
       }
