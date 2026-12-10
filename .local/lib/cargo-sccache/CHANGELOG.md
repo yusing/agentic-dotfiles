@@ -1,5 +1,11 @@
 # Host sccache watchdog
 
+## 1.0.1
+
+Separate the stall, client-side switch, and recovery decisions from process
+and file access so they can be tested without waiting on real timeouts.
+Thresholds and probes are unchanged.
+
 ## 1.0.0
 
 One observer per cache endpoint checks long-running requests. It never stops
