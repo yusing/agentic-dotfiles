@@ -1,4 +1,5 @@
 import { div } from "gpui-kit";
+import { settings } from "herdr";
 import { h_flex, v_flex, TextView, Scrollbar, v_virtual_list, Textarea } from "gpui-base";
 import { avatar, button, card, field, icon, iconButton, message, metrics, skeleton, text } from "../../lib/ui.js";
 import {
@@ -397,7 +398,9 @@ export function renderDetailView({ id, data, item, catalog, subItems, pickers, c
             .child(TextView.markdown(`${id}-comment-${comment.id}`, comment.body).selectable(true).w_full())))
           .when(Boolean(commentInput), el => el.child(v_flex().id(`${id}-comment-composer`).gap(8).pt(4)
             .child(field(t, { height: 78 })
-              .child(Textarea.new(commentInput).id(`${id}-comment-input`).accessibility_label("Add a comment").size_full()))
+              .child(Textarea.new(commentInput).id(`${id}-comment-input`)
+                .font_family(settings().font_family)
+                .accessibility_label("Add a comment").size_full()))
             .when(Boolean(data.commentError), el => el.child(message(data.commentError, t, { error: true }).p(0)))
             .child(h_flex().justify_end()
               .child(button(`${id}-comment-submit`, data.commentBusy ? "Posting…" : "Comment",

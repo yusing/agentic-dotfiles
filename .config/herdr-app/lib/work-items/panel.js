@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex, TextView, Scrollbar, v_virtual_list, InputState, Input, TextareaState, Textarea, VirtualListScrollHandle } from "gpui-base";
-import { spaces, theme, layout, notify, window } from "herdr";
+import { spaces, theme, layout, notify, settings, window } from "herdr";
 import { WorkItemsCache, hasActiveFilters } from "./cache.js";
 import { Choice } from "./choice.js";
 import { button, iconButton, icon, text, avatar, field, row, card, panel, header, toolbar, message, metrics, skeleton } from "../ui.js";
@@ -366,20 +366,23 @@ export class WorkItemsPanel extends View {
   formView(data, t) {
     const form = data.form;
     const labeled = (label, control) => v_flex().gap(6).child(text(label, t, "label")).child(control);
-    const input = name => field(t, { height: name === "description" ? 160 : metrics.field })
-      .child((name === "description" ? Textarea : Input).new(form.inputs[name]).accessibility_label(name === "description" ? "Description (Markdown)" : "Title").size_full());
     const retry = (suffix, label, action) => h_flex().flex_none().child(button(`${this.id}-${suffix}`, label, action, t));
     return v_flex().flex_1().min_h(0)
       .child(header(t).child(text(form.base ? `Edit ${form.base.reference ?? form.base.identifier}` : `New work item · ${data.project}`, t, "label").flex_1().min_w(0).truncate()))
       .child(v_flex().id(`${this.id}-form`).flex_1().min_h(0).overflow_y_scrollbar().px(metrics.inset).pb(metrics.inset).gap(14)
-        .child(labeled("Title", input("title")))
+        .child(labeled("Title", field(t).child(Input.new(form.inputs.title)
+          .accessibility_label("Title").size_full())))
         .children(Object.values(form.choices).map(choice => labeled(choice.label, choice.render(t))))
         .when(form.fieldsLoading, el => el.child(skeleton(t).px(0)))
         .when(Boolean(form.fieldsError), el => el.child(message(form.fieldsError, t, { error: true }).px(0))
           .child(retry("fields-retry", "Retry field choices", (_e, cx) => this.loadFields(data, cx))))
         .when(Boolean(form.parentError), el => el.child(message(`Could not load parent suggestions. Enter an exact identifier or retry: ${form.parentError}`, t, { error: true }).px(0))
           .child(retry("parents-retry", "Retry parent suggestions", (_e, cx) => this.loadParents(data, cx))))
-        .child(labeled("Description (Markdown)", input("description")))
+        // Display Markdown punctuation with the configured code font.
+        .child(labeled("Description (Markdown)", field(t, { height: 160 })
+          .child(Textarea.new(form.inputs.description)
+            .font_family(settings().font_family)
+            .accessibility_label("Description (Markdown)").size_full())))
         .when(Boolean(form.error), el => el.child(message(form.error, t, { error: true }).px(0))))
       .child(toolbar(t).justify_end()
         .child(button(`${this.id}-form-cancel`, "Cancel", (_e, cx) => { this.closeForm(data); cx.notify(); }, t, { disabled: form.busy }))
