@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "ad17e08d6d03f6087579fb3d9a3ccc1c32215617",
+  "sourceCommit": "6c3dcdee9d8a2ac7ab4dba6c0c8b3a83f8f7d511",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -404,7 +404,7 @@
     {
       "path": ".codex/MODEL-ROUTING.md",
       "kind": "file",
-      "sha256": "24ed0e571dfa0567d43d2f807bafbce5fa850733bf7f7bd79b8439ffa4a193dc",
+      "sha256": "c5f340a7ab355e283a0ceab4df530079fafc46e98597fd064e18fc22cf0a7a25",
       "executable": false
     },
     {

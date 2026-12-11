@@ -1,7 +1,7 @@
 # Model and reasoning routing
 
 Full-history forks inherit their budget. For other spawns, set model and effort only when
-permitted by the host and supported by the invocation. Default selectable budget: gpt-6.2-astra, low.
+permitted by the host and supported by the invocation. Default selectable budget: gpt-6.3-astra, low.
 
 Select for the current subtask's unresolved difficulty. Treat the following
 as starting points; use observed results to adjust.
@@ -13,12 +13,12 @@ as starting points; use observed results to adjust.
 | Visual interpretation, defined UI workflow, writing with several constraints | gpt-6.1-terra | medium |
 | Routine implementation, debugging, tests, repository investigation | gpt-6.2-sol | high |
 | Routine review | gpt-6.2-sol | medium |
-| Difficult implementation or debugging within an understood design | gpt-6.2-astra | medium |
-| Sustained correctness analysis with known requirements | gpt-6.2-astra | high |
+| Difficult implementation or debugging within an understood design | gpt-6.3-astra | medium |
+| Sustained correctness analysis with known requirements | gpt-6.3-astra | high |
 | Demanding review with known requirements | gpt-6.2-sol | xhigh |
-| Architecture, ambiguous root causes, novel algorithms, conflicting constraints | gpt-6.2-astra | high |
-| Exceptionally difficult reasoning or unresolved interacting invariants | gpt-6.2-astra | xhigh |
-| Hardest unresolved reasoning where added time and cost are justified | gpt-6.2-astra | max |
+| Architecture, ambiguous root causes, novel algorithms, conflicting constraints | gpt-6.3-astra | high |
+| Exceptionally difficult reasoning or unresolved interacting invariants | gpt-6.3-astra | xhigh |
+| Hardest unresolved reasoning where added time and cost are justified | gpt-6.3-astra | max |
 | Web UI design, implementation, or restyling, when Claude delegates are available | Claude Opus | high |
 
 Role starting points, adjusted by the table above for the assignment's difficulty:
