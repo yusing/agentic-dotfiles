@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.4";
+export const VERSION = "1.4.5";
 
 type TreeEntry = {
 	mode: string;
@@ -255,6 +255,7 @@ const EXACT_PATHS = new Set([
 	".local/lib/cleanup-safety.ts",
 	".local/lib/tmp-clean/tmp_clean.ts",
 	".local/lib/tmp-clean/CHANGELOG.md",
+	".local/lib/disk-clean/apple-container.ts",
 	".local/lib/disk-clean/cargo-worktree.ts",
 	".local/lib/disk-clean/disk-clean.ts",
 	".local/lib/disk-clean/docker-cache.ts",
@@ -1005,6 +1006,19 @@ function missingPublicReferences(projection: Map<string, ProjectedEntry>): Set<s
 				target = `${ownerDirectory}/${reference}`;
 			}
 			if (target && !projection.has(target)) missing.add(`${path} references missing projected instruction: ${target}`);
+		}
+	}
+	for (const [path, entry] of projection) {
+		if (entry.kind !== "file" || !path.endsWith(".ts") || path.startsWith(`${HERDR_APP_PATH}/`)) continue;
+		const root = resolve("/projection");
+		for (const match of entry.content.toString("utf8").matchAll(/^[ \t]*(?:import|export)\s+(?:type\s+)?(?:(?:\{[^}]*\}|[^\n;'"]*)\s+from\s+)?["'](\.\.?\/[^"']+)["']/gm)) {
+			const specifier = match[1];
+			const resolved = resolve(root, dirname(path), specifier);
+			const base = resolved.startsWith(`${root}${sep}`) ? resolved.slice(root.length + 1) : undefined;
+			const candidates = base ? [base, `${base}.ts`, `${base}.tsx`, `${base}.js`, `${base}.mjs`, `${base}.json`, `${base}/index.ts`, `${base}/index.js`] : [];
+			if (!candidates.some(candidate => projection.has(candidate))) {
+				missing.add(`${path} imports missing projected module: ${specifier}`);
+			}
 		}
 	}
 	const readme = projection.get("README.md");

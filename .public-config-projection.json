@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a0ca57afcd05e50920a020845805d302aa957b2d",
+  "sourceCommit": "7b7328c4c79b5172f85c68c05248cf3286e458b9",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3271,13 +3271,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "cc7f88f52246684efabf7bde0bfa3a4c67b03323754b31b1385482f67fceb49e",
+      "sha256": "3fe5bec2e7fddf4e8fb8d603f191cc66f0f46f942a64d39f7fb1aefc26521e84",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "caf1a74872f2af65ca06ff86a027b3be14540009139ba357eaf4cad918be0cd8",
+      "sha256": "dd180ac2a916956dabd6f0329c2836456ce4538b16e1b00a3c9740d31d2182dc",
       "executable": true
     },
     {

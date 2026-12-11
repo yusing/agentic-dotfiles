@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.5
+
+Include `.local/lib/disk-clean/apple-container.ts` in the public projection and
+validate that relative TypeScript imports in projected `.ts` files resolve
+within the projected tree.
+
 ## 1.4.4
 
 Include `.codex/hooks/kagami_gate.ts` and `.codex/hooks/kagami_gate.changelog.md`
