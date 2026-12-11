@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "414b43804c9a7a85d617e5fd21ab9c1b03e84d73",
+  "sourceCommit": "a0ca57afcd05e50920a020845805d302aa957b2d",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -3001,7 +3001,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "cfffdf68d992f263adeceee5c0f0b18bd7fbeae289acf968d0b97e44f3b6eef1",
+      "sha256": "5fc25a4da77e897175161b0f1f3b1353730cb9b791c2133791311173045d6e60",
       "executable": false
     },
     {
@@ -3152,6 +3152,12 @@
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
       "sha256": "86732d1a74fe158fc4b5de076bc3df9832aec9cf7a7287794a2508fe7e1c2532",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/disk-clean/apple-container.ts",
+      "kind": "file",
+      "sha256": "98a4602567f0698f01b1f1747e8fda5aefb4484d3084790e6e7a411ecc616290",
       "executable": false
     },
     {

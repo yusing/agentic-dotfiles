@@ -597,6 +597,7 @@ __pycache__
 !/.local/lib/compile-agent-tools/CHANGELOG.md
 !/.local/lib/compile-agent-tools/compile-agent-tools.ts
 !/.local/lib/disk-clean/
+!/.local/lib/disk-clean/apple-container.ts
 !/.local/lib/disk-clean/cargo-worktree.ts
 !/.local/lib/disk-clean/CHANGELOG.md
 !/.local/lib/disk-clean/disk-clean.ts
