@@ -45,6 +45,10 @@ function oneNamed(rows, name, kind) {
   return matches[0];
 }
 
+function workItemTypeId(item) {
+  return item.type_id ?? (typeof item.type === "string" ? item.type : null);
+}
+
 function catalogLookup(fields) {
   if (!fields) return null;
   return {
@@ -227,11 +231,20 @@ export function createProvider(sleep) {
     return null;
   }
 
+  async function detailLookup(connection, item) {
+    const fields = connection.reads.get(`fields:${item.project}`)?.value;
+    const typeId = workItemTypeId(item);
+    if (typeId && !(item.type && typeof item.type === "object") && !fields?.types.some(type => type.id === typeId)) {
+      return catalogLookup((await resolveCatalogRows(connection, item.project, "types", [typeId])).fields);
+    }
+    return catalogLookup(fields);
+  }
+
   function summaryComplete(connection, item, lookup = null, idToSeq = null) {
     if (!Number.isInteger(item.sequence_id)) return false;
     if (item.state && typeof item.state === "string" && !lookup?.statesById?.has(item.state)) return false;
-    const typeId = item.type_id ?? (typeof item.type === "string" ? item.type : null);
-    if (typeId && lookup?.typesById?.size && !lookup.typesById.has(typeId)) return false;
+    const typeId = workItemTypeId(item);
+    if (typeId && !lookup?.typesById.has(typeId) && !(item.type && typeof item.type === "object")) return false;
     const labels = Array.isArray(item.labels) ? item.labels : [];
     for (const label of labels) {
       if (typeof label === "string" && !lookup?.labelsById?.has(label)) return false;
@@ -248,7 +261,7 @@ export function createProvider(sleep) {
     const stateObj = item.state && typeof item.state === "object"
       ? item.state
       : typeof item.state === "string" ? lookup?.statesById?.get(item.state) ?? null : null;
-    const rawTypeId = item.type_id ?? (typeof item.type === "string" ? item.type : null);
+    const rawTypeId = workItemTypeId(item);
     const typeObj = item.type && typeof item.type === "object"
       ? item.type
       : rawTypeId ? lookup?.typesById?.get(rawTypeId) ?? null : null;
@@ -389,7 +402,7 @@ export function createProvider(sleep) {
         const identifier = `${project}-${exact.match(/\d+$/)[0]}`;
         try {
           const item = await readItem(connection, identifier);
-          const lookup = catalogLookup(connection.reads.get(`fields:${item.project}`)?.value ?? null);
+          const lookup = await detailLookup(connection, item);
           rows = [summary(connection, item, identifier, lookup)];
         }
         catch (error) {
@@ -409,7 +422,7 @@ export function createProvider(sleep) {
     async get(identifier, context) {
       const connection = await client(); knownAddress(connection, identifier, context);
       const item = await readItem(connection, identifier);
-      const lookup = catalogLookup(connection.reads.get(`fields:${item.project}`)?.value ?? null);
+      const lookup = await detailLookup(connection, item);
       return { ...summary(connection, item, identifier, lookup), description: toMarkdown(item.description_html ?? "") };
     },
     async modifyType(project, type, changes) {
