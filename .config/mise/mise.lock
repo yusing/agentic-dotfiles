@@ -321,7 +321,7 @@ backend = "npm:@kilocode/cli"
 specifiers = ["latest"]
 
 [[tools."npm:@playwright/cli"]]
-version = "0.1.25"
+version = "0.1.26"
 backend = "npm:@playwright/cli"
 specifiers = ["latest"]
 
@@ -366,7 +366,7 @@ backend = "npm:scriptc"
 specifiers = ["0.5.2"]
 
 [[tools."npm:vercel"]]
-version = "68.9.0"
+version = "69.0.0"
 backend = "npm:vercel"
 specifiers = ["latest"]
 
@@ -381,16 +381,16 @@ backend = "core:python"
 specifiers = ["3.14"]
 
 [tools.python."platforms.linux-arm64"]
-checksum = "sha256:21f1164afe6e7c5908b46d4b0759bb6dc7d7bb89fb8f1e5bbcdddfd9cd3adb35"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.14.11+20261208-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:88836ac078fa09dfc529bcf15bbd94956fb96000bd656cb1b5f78a01bffc1de2"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.14.11+20261210-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.linux-x64"]
-checksum = "sha256:93d340a59969c47302e6f8e2a4fd8014d01f83996062dc3c3881a6f57ed86d3e"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.14.11+20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:bb027a7f0d408e7465158d1c3d43af78adc2316ea4479304888064fe5ed5cc0e"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.14.11+20261210-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.macos-arm64"]
-checksum = "sha256:a69f847675d178c7569555ba9d5972eacbc35c537a9dae8cfe659aace7bff657"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.14.11+20261208-aarch64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "sha256:4c7cca8b18841a8eff308650f91a5655ec32671a09e8a15551f388aefc93f85e"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.14.11+20261210-aarch64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"
