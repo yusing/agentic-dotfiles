@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+Build the `kagami_gate` session-baseline and stop-diff hook with scriptc.
+
 ## 1.2.1
 
 Build the `claude-warmup` Claude 5-hour session warmup helper with scriptc.

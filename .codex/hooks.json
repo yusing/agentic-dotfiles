@@ -40,6 +40,16 @@
           }
         ],
         "matcher": "^(startup|resume|clear|compact)$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.codex/hooks/bin/kagami_gate",
+            "timeout": 30,
+            "type": "command"
+          }
+        ],
+        "matcher": "^(startup|resume|clear|compact)$"
       }
     ],
     "Stop": [
@@ -48,6 +58,11 @@
           {
             "command": "$HOME/.codex/hooks/bin/ledger_stop_gate",
             "timeout": 600,
+            "type": "command"
+          },
+          {
+            "command": "$HOME/.codex/hooks/bin/kagami_gate",
+            "timeout": 30,
             "type": "command"
           }
         ]

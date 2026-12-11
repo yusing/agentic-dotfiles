@@ -89,5 +89,8 @@ clearing, and compaction. `SubagentStart` wraps `.claude/instructions/SUBAGENT.m
 `Stop` registers `.codex/hooks/bin/ledger_stop_gate --client claude` so multi-step Claude
 sessions with an active `claude-<session_id>[-n].json` ledger cannot stop with unfinished or
 malformed lines, while sessions without a task file pass with zero work.
+`SessionStart` and `Stop` also register `.codex/hooks/bin/kagami_gate` to capture per-session
+`kagami dead`/`similar` baselines, report newly introduced findings on `Stop`, and refresh the
+baseline so a follow-up stop without further edits passes.
 
 The shared hook is covered by the existing `.codex/hooks/*` allowlist entry.

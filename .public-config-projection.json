@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "5885b1baf31d8803cb853ba24e29f972b05313a2",
+  "sourceCommit": "414b43804c9a7a85d617e5fd21ab9c1b03e84d73",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -128,7 +128,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "b2edee507385aa2a627cdd0f6d130413a057a8533710738c131046298e9af5dd",
+      "sha256": "5b5246f51505de1a29e45267d2e1ce755d84b0c1d70e850da9c7bcac4bc6fb6d",
       "executable": false
     },
     {
@@ -194,7 +194,7 @@
     {
       "path": ".codex/hooks.json",
       "kind": "file",
-      "sha256": "0b6853558181d4b4488c9bb1ce02bb1dfbdba2a2bce0dbaa2210fdedc9da9e00",
+      "sha256": "5ea355665d7f2e8bff10ab26284a2bf18df727304d023d134f9f1e93dce12fe8",
       "executable": false
     },
     {
@@ -231,6 +231,18 @@
       "path": ".codex/hooks/go_quality.ts",
       "kind": "file",
       "sha256": "007d31455e03d5e200b1d60da8856d3012f4c2ba1d5910b03cf7c98045453b28",
+      "executable": false
+    },
+    {
+      "path": ".codex/hooks/kagami_gate.changelog.md",
+      "kind": "file",
+      "sha256": "1d1b1e593a2e5e67052d7c8916153d3e2c7cac2274b5cb75359fdfc907215ac9",
+      "executable": false
+    },
+    {
+      "path": ".codex/hooks/kagami_gate.ts",
+      "kind": "file",
+      "sha256": "f02ac83513574a5058a7705f11bd709b97e7987951110347ed3eaa04145b65a2",
       "executable": false
     },
     {
@@ -2989,7 +3001,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "9f6c4ddd59b543214217ab46a18bc0fc8376f469000732408182cf68fc7dc80f",
+      "sha256": "cfffdf68d992f263adeceee5c0f0b18bd7fbeae289acf968d0b97e44f3b6eef1",
       "executable": false
     },
     {
@@ -3133,13 +3145,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "1962fdb3d29a6934aeb5810632a37d01fe5f7b3e7b7d8d1e9c866349865748fb",
+      "sha256": "690471e233134698e10558a8ab922997d99428b0bdae89496b6233b5515cb539",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "f3d43f48f969b28ecee69f7efc1e0ac3694b02cb52b73c6fa541c58e5553ef86",
+      "sha256": "86732d1a74fe158fc4b5de076bc3df9832aec9cf7a7287794a2508fe7e1c2532",
       "executable": false
     },
     {
@@ -3253,13 +3265,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "78f24bc047d6824b67818127a61b4d8bc3ea72595ae45979eb61ba79c1766da3",
+      "sha256": "cc7f88f52246684efabf7bde0bfa3a4c67b03323754b31b1385482f67fceb49e",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "57cc68a6542edc0894a96061f1bae3db32102b3893630e912d72d523ef4ec88d",
+      "sha256": "caf1a74872f2af65ca06ff86a027b3be14540009139ba357eaf4cad918be0cd8",
       "executable": true
     },
     {
@@ -3906,7 +3918,7 @@
     {
       "path": "CONTEXT-CLAUDE-AGENT-PORT.md",
       "kind": "file",
-      "sha256": "cc47a56aab0526df01c479881f954d0535cd399220ba78b7f7ffaa1b275ee7e0",
+      "sha256": "397a75e730101ff33c0fee990f235a5142ae7fa81bb8d1f750f44dbd8f83a06c",
       "executable": false
     },
     {
@@ -3930,7 +3942,7 @@
     {
       "path": "CONTEXT-HOOK-OWNERS.md",
       "kind": "file",
-      "sha256": "d6720a88d4a89b2870ccfe9bd0a584ec22e6b89a2b8c3ab98cd22464043df532",
+      "sha256": "eaa0763571208fcbf3c11bf8cd70d94a186cada5bdc3202ba83bf212fdf13434",
       "executable": false
     },
     {

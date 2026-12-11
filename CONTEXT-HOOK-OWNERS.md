@@ -48,6 +48,14 @@
   reconciles once per invocation because XERJ refuses to watch that layout.
   Codex and Claude register it on SessionStart and SubagentStart. Antigravity
   uses the first workspace on SessionStart. KiloCode does not register it.
+- Kagami baseline stop gate: `.codex/hooks/bin/kagami_gate` captures per-session
+  `kagami dead` and `kagami similar` baselines on `SessionStart` (preserving an
+  existing baseline across `resume` and `compact`) under
+  `$XDG_STATE_HOME/kagami-gate` keyed by session and Git root. On `Stop`, it
+  diffs current findings against the last baseline using line-shift-stable keys,
+  refreshes the baseline to the current state, and blocks only when new findings
+  appeared—so stopping again without editing code succeeds cleanly. Codex and
+  Claude register it on `SessionStart` and `Stop`.
 - Tool guards: `.codex/hooks/bin/subagent_exec_guard` implements the container and
   orchestration command boundary for spawned agents, keyed on the event's `agent_type`.
   It has no Codex registration. Claude registers it through Bash-capable role frontmatter.

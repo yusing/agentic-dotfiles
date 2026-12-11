@@ -49,6 +49,8 @@ __pycache__
 !/.codex/hooks/check_project.ts
 !/.codex/hooks/go_quality.changelog.md
 !/.codex/hooks/go_quality.ts
+!/.codex/hooks/kagami_gate.changelog.md
+!/.codex/hooks/kagami_gate.ts
 !/.codex/hooks/ledger_stop_gate.changelog.md
 !/.codex/hooks/ledger_stop_gate.ts
 !/.codex/hooks/lib/

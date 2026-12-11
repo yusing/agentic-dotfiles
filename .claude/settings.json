@@ -279,6 +279,11 @@
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/xerj_index",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/kagami_gate",
+            "timeout": 30
           }
         ]
       }
@@ -313,6 +318,11 @@
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/ledger_stop_gate --client claude",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/kagami_gate",
+            "timeout": 30
           }
         ]
       }

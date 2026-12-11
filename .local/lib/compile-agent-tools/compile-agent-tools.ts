@@ -17,7 +17,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.2.1";
+const VERSION = "1.2.2";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml"]);
 
 class BuildFailure {
@@ -261,6 +261,7 @@ function main(): void {
     "session_start_context",
     "xerj_index",
     "go_quality",
+    "kagami_gate",
     "ledger_stop_gate",
     "capture_result_gate",
   ]) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4
+
+Include `.codex/hooks/kagami_gate.ts` and `.codex/hooks/kagami_gate.changelog.md`
+in the public projection.
+
 ## 1.4.3
 
 Add a read-only `--fingerprint` of the resolved output under the current
