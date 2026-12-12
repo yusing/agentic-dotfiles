@@ -242,7 +242,7 @@ url = "https://github.com/tonistiigi/binfmt/releases/download/deploy/v10.2.3-68/
 url_api = "https://api.github.com/repos/tonistiigi/binfmt/releases/assets/441599094"
 
 [[tools."github:xerj-org/xerj"]]
-version = "1.0.0-rc.105"
+version = "1.0.0-rc.106"
 backend = "github:xerj-org/xerj"
 specifiers = ["latest"]
 
@@ -250,21 +250,21 @@ specifiers = ["latest"]
 matching_regex = '^xerj-.*-(aarch64|x86_64)-(unknown-linux-musl|apple-darwin)\.tar\.gz$'
 
 [tools."github:xerj-org/xerj"."platforms.linux-arm64"]
-checksum = "sha256:691f1bab98cf35ecca1ccc658cec81ffc195e6bb7c363c92c38c11d0bea6c027"
-url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.105/xerj-1.0.0-rc.105-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/785001799"
+checksum = "sha256:2e288a47a492b200aebcd0414b771ddba19bb3de798b355c073db42eff24a40a"
+url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.106/xerj-1.0.0-rc.106-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/867214418"
 provenance = "github-attestations"
 
 [tools."github:xerj-org/xerj"."platforms.linux-x64"]
-checksum = "sha256:52917124e506d9d25eaa0d8386c094f18a599fdd29a17b8c7c0bb2dd9ba21144"
-url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.105/xerj-1.0.0-rc.105-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/785003872"
+checksum = "sha256:2335a4ac480716c39eddc1d81fb93335e9eca9076083d58059f29fa5f2322874"
+url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.106/xerj-1.0.0-rc.106-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/867217171"
 provenance = "github-attestations"
 
 [tools."github:xerj-org/xerj"."platforms.macos-arm64"]
-checksum = "sha256:2eb5834b859bdbeef39122f53a260007ec60f444927deddfd0dd7f6451d4ce15"
-url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.105/xerj-1.0.0-rc.105-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/785001672"
+checksum = "sha256:1c7b459f5d5dfcfc9047a4effc15937c06b8df74ad8f3072fd20c964a8094de5"
+url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.106/xerj-1.0.0-rc.106-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/xerj-org/xerj/releases/assets/867214113"
 provenance = "github-attestations"
 
 [[tools."github:yusing/skills-mgr"]]
@@ -274,16 +274,19 @@ specifiers = ["latest"]
 
 [tools."github:yusing/skills-mgr"."platforms.linux-arm64"]
 checksum = "sha256:881615e98912085ce447a59c14396e5c35580d4e6d5d52a7d5edb853f5e9263b"
+checksum_source = "mise-versions"
 url = "https://github.com/yusing/skills-mgr/releases/download/v0.4.4/skills-mgr-linux-aarch64.tar.gz"
 url_api = "https://api.github.com/repos/yusing/skills-mgr/releases/assets/868825945"
 
 [tools."github:yusing/skills-mgr"."platforms.linux-x64"]
 checksum = "sha256:dbf165194b08df3a0c22c42397ebafc383d09da932d05ee5b3a0d86d7e29135f"
+checksum_source = "mise-versions"
 url = "https://github.com/yusing/skills-mgr/releases/download/v0.4.4/skills-mgr-linux-x86_64.tar.gz"
 url_api = "https://api.github.com/repos/yusing/skills-mgr/releases/assets/868825941"
 
 [tools."github:yusing/skills-mgr"."platforms.macos-arm64"]
 checksum = "sha256:168aef45a0727b2b3fc2e5bbf1daa4d6d25517babf071a16a3e1a0edf04997c8"
+checksum_source = "mise-versions"
 url = "https://github.com/yusing/skills-mgr/releases/download/v0.4.4/skills-mgr-darwin-aarch64.tar.gz"
 url_api = "https://api.github.com/repos/yusing/skills-mgr/releases/assets/868825944"
 
@@ -363,7 +366,7 @@ backend = "npm:scriptc"
 specifiers = ["0.5.2"]
 
 [[tools."npm:vercel"]]
-version = "69.0.0"
+version = "69.1.0"
 backend = "npm:vercel"
 specifiers = ["latest"]
 
@@ -378,16 +381,16 @@ backend = "core:python"
 specifiers = ["3.14"]
 
 [tools.python."platforms.linux-arm64"]
-checksum = "sha256:88836ac078fa09dfc529bcf15bbd94956fb96000bd656cb1b5f78a01bffc1de2"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.14.11+20261210-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:e3f52f9be7062b915c5c45d3d7f91dd757f3e28c9ad4e76d19f8fc75b0c8797e"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.14.11+20261211-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.linux-x64"]
-checksum = "sha256:bb027a7f0d408e7465158d1c3d43af78adc2316ea4479304888064fe5ed5cc0e"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.14.11+20261210-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:aaa35bdf0d0e1319bebdeb87b480c990ad47aecf3d76ac20bcfcb4f482907aaa"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.14.11+20261211-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.macos-arm64"]
-checksum = "sha256:4c7cca8b18841a8eff308650f91a5655ec32671a09e8a15551f388aefc93f85e"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.14.11+20261210-aarch64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "sha256:fc033ff8bcac2d58601590d86883d681631f3482132c143672e7fc3179954c47"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.14.11+20261211-aarch64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"
