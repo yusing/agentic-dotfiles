@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a48b5d25c236d8ac9f3169bbc2b8aed285d486af",
+  "sourceCommit": "212948749d89679b9b50b3fd5a61ae5185339f00",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -47,7 +47,7 @@
     {
       "path": ".claude/agents/investigator.md",
       "kind": "file",
-      "sha256": "8d19e9574e73340243db50e89a0f1c32db58fd045cebe928a981e56cce420011",
+      "sha256": "57de49dad2c35e352c696f77ccb18a426db4a2720318aae164328df8cb0d58f3",
       "executable": false
     },
     {
@@ -2798,7 +2798,7 @@
     {
       "path": ".config/kilo/agent/investigator.md",
       "kind": "file",
-      "sha256": "ce8319b12754030b8f031450d8d204d1463b0ddb537f1015126dac4bb8f5938c",
+      "sha256": "2775504f572904a2bc16ec05a5f885cb0b4182a6477219ed747c99d6ac08273d",
       "executable": false
     },
     {
@@ -2948,7 +2948,7 @@
     {
       "path": ".gemini/config/agents/investigator.md",
       "kind": "file",
-      "sha256": "0282e75f936729b51bc529981a291ffedc4975f92e2de94466149e7f87bf62df",
+      "sha256": "1dc5fa86aa22c4ab15aa78aaa13809195f379e3f1ae80e4727a99296038dfc5a",
       "executable": false
     },
     {
