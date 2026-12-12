@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "06800a9c774b0450057d6348e8132770be67edcc",
+  "sourceCommit": "a48b5d25c236d8ac9f3169bbc2b8aed285d486af",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -158,13 +158,13 @@
     {
       "path": ".codex/agents/investigator.toml",
       "kind": "file",
-      "sha256": "bb36e970ebee5e5939f5b5971d113c9a6c8d0f7809150ffe12946d2077b37674",
+      "sha256": "b5ff40dccc930d5da4ec64b2261c1c6577ba6056ab8ce578c505ddf49984b4a7",
       "executable": false
     },
     {
       "path": ".codex/config.toml",
       "kind": "file",
-      "sha256": "e41528a24602b45d2ec4395f5fb934ef7f8444981a0b8d9b4c764ef7d5dce7a8",
+      "sha256": "2363d891e98e75cd6a8906403b517b7afaaad94395eddf2f4947c4ac1afc5056",
       "executable": false
     },
     {

@@ -102,7 +102,8 @@ label = "Diagnose sessions"
 input = """
 I want you to review my unpushed work and fix what the review confirms.
 
-* Review unpushed commits and uncommitted changes against their intent through reviewer delegates by role, including slop and unrequested changes.
+* Review unpushed commits and uncommitted changes against their intent.
+  Check both for slop and unrequested changes.
 
 * Fold each fix into the commit it belongs to as a fixup! or amend! commit with $commit, then autosquash.
 
