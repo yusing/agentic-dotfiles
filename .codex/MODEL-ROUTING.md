@@ -1,7 +1,8 @@
 # Model and reasoning routing
 
 Full-history forks inherit their budget. For other spawns, set model and effort only when
-permitted by the host and supported by the invocation. Default selectable budget: gpt-6.3-astra, low.
+permitted by the host and supported by the invocation. Default selectable budget:
+gpt-6.3-astra, medium.
 
 Select for the current subtask's unresolved difficulty. Treat the following
 as starting points; use observed results to adjust.

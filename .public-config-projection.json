@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "566babf8b4a8075057a17937c4364ec3bb60a51f",
+  "sourceCommit": "106cb25a9d29da7600075ca2d2826101ab89847f",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -437,7 +437,7 @@
     {
       "path": ".codex/MODEL-ROUTING.md",
       "kind": "file",
-      "sha256": "c5f340a7ab355e283a0ceab4df530079fafc46e98597fd064e18fc22cf0a7a25",
+      "sha256": "ed0694531bec4dc3cfd37c5cef35874d15a92c01c665075141e451ac1fd69a22",
       "executable": false
     },
     {
