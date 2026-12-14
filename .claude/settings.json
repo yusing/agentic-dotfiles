@@ -267,7 +267,7 @@
           },
           {
             "type": "command",
-            "command": "cat $HOME/.claude/instructions/MAIN.md",
+            "command": "cat $HOME/.agents/instructions/MAIN.md",
             "timeout": 5
           },
           {
@@ -286,6 +286,16 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "startup|compact|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SubagentStart": [
@@ -300,6 +310,11 @@
           {
             "type": "command",
             "command": "jq -Rs '{hookSpecificOutput: {hookEventName: \"SubagentStart\", additionalContext: .}}' $HOME/.claude/instructions/SUBAGENT.md",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --subagent-start",
             "timeout": 5
           },
           {

@@ -14,7 +14,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context cat $HOME/.codex/MAIN.md",
+            "command": "$HOME/.codex/hooks/bin/session_start_context cat $HOME/.agents/instructions/MAIN.md",
             "timeout": 5,
             "type": "command"
           }
@@ -99,6 +99,11 @@
           },
           {
             "command": "$HOME/.codex/hooks/bin/session_start_context cat $HOME/.codex/SUBAGENT.md",
+            "timeout": 5,
+            "type": "command"
+          },
+          {
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories",
             "timeout": 5,
             "type": "command"
           },

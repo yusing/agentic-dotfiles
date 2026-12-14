@@ -1,10 +1,18 @@
 # Changelog
 
+## 2.2.0
+
+Always inject `~/.agents/memories/CORE.md` alongside `INDEX.md` and the
+cwd-matched repo memory in `--project-memories` mode (deduplicating `core`
+and suppressing identical retained output on `SubagentStart`), and include the
+same context in `--antigravity` SessionStart output when `~/.agents/memories/`
+exists.
+
 ## 2.1.0
 
-Add `--project-memories` to inject `~/.codex/memories/INDEX.md` and the
-cwd/repository-matched `~/.codex/memories/<topic>.md` file on root SessionStart
-events (skipping fork startups and exiting silently when `~/.codex/memories/` is
+Add `--project-memories` to inject `~/.agents/memories/INDEX.md` and the
+cwd/repository-matched `~/.agents/memories/<topic>.md` file on root SessionStart
+events (skipping fork startups and exiting silently when `~/.agents/memories/` is
 absent).
 
 ## 2.0.0

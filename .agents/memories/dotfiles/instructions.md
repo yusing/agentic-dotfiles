@@ -18,7 +18,7 @@ assuming the main agent's system prompt also reaches its subagents. A change to 
 | --- | --- |
 | Codex base instructions | Codex/Mekugi uses the selected model's built-in base instructions; `.codex/config.toml` does not set `model_instructions_file`. Claude does not consume them. |
 | Client standing guidance | The harness loads `.codex/AGENTS.md` or `.claude/CLAUDE.md` for main and custom subagents, independently of conversation-history inheritance. Claude's documented built-in Explore/Plan exception is described in its delegation and instruction-authoring guidance. |
-| Repository guidance | Root `AGENTS.md` and its `CLAUDE.md` symlink route home-configuration maintenance, not independent projects below home. Discovery scope depends on the client; see `CONTEXT-CODEX-LIFECYCLE.md` and Claude's instruction-authoring guidance. Claude would load both files as ancestors in every project below home, and a `CLAUDE.md` above a project suppresses that project's `AGENTS.md`, so `claudeMdExcludes` in `.claude/settings.json` skips them and `.claude/CLAUDE.md` tells sessions maintaining the home repository to read `AGENTS.md` on demand. Claude also loads a subdirectory's `AGENTS.md` when it reads a file there, so the same setting lists the other clients' instruction files under home, which would otherwise put their standing guidance into a Claude session, and the `.claude/CLAUDE.md` copy inside a home worktree, which would load beside the user-level file. |
+| Repository guidance | `.agents/memories/dotfiles/README.md` and its sibling maps route home-configuration maintenance on demand (via `INDEX.md` / `dotfiles.md`), keeping `$HOME` free of ancestor `AGENTS.md`/`CLAUDE.md` files so projects below home keep identical loaded context. `claudeMdExcludes` in `.claude/settings.json` still excludes other clients' instruction files and worktree copies of `.claude/CLAUDE.md`. |
 | Task documents | Session-start hooks deliver `MAIN.md` to main and `SUBAGENT.md` to subagents in Codex and Claude; the client standing files carry no routing line for them. Any agent, including a subagent coordinating children, reads `DELEGATION.md` before delegation or coordination; Claude reads its adapted copy. Mekugi agents of either provider read `.codex/MODEL-ROUTING.md`; Claude Code native dispatch reads `.claude/instructions/MODEL-ROUTING.md`. Any applicable role reads `IMPLEMENTATION.md` or `TESTING.md` when its operation triggers them. Main or an assigned coordinator uses `KANTEI.md` to run Kantei after substantial changes, whether pushing directly or via a PR, and for independent change review. Catalog descriptions own skill applicability. `kantei` owns independent code, bloat, performance, test-quality, approach, and UI review. Other document triggers remain in the client standing file. |
 | Native roles and skills | Role configuration supplies the selected role; skill metadata selects an on-demand body. Neither a catalog entry nor a parent's tool read establishes that a child has the body. |
 
@@ -27,30 +27,30 @@ generated consumers, and reference evidence; they are not an additional set of w
 
 ## Paths
 
-- `AGENTS.md`
-- `CLAUDE.md` (symlink to root `AGENTS.md`, not to `.claude/CLAUDE.md`)
-- `CONTEXT-*.md`
+- `.agents/memories/dotfiles/README.md`
+- `.agents/memories/dotfiles/*.md`
 - `.codex/config.toml` (client settings)
 - `.codex/AGENTS.md`
-- `.codex/GITHUB.md` (client-neutral; `.claude/instructions/GITHUB.md` symlinks to it)
-- `.codex/FRONTEND.md` (client-neutral; `.claude/instructions/FRONTEND.md` symlinks to it)
-- `.codex/MAIN.md` (client-neutral; `.claude/instructions/MAIN.md` symlinks to it)
+- `.agents/memories/workflows/GITHUB.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
+- `.agents/memories/workflows/FRONTEND.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
+- `.agents/instructions/MAIN.md` (client-neutral)
 - `.codex/DELEGATION.md`
 - `.codex/MODEL-ROUTING.md`
 - `.codex/SUBAGENT.md`
-- `.codex/IMPLEMENTATION.md` (client-neutral; `.claude/instructions/IMPLEMENTATION.md` symlinks to it)
+- `.agents/memories/workflows/IMPLEMENTATION.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.codex/GPT-GUARDRAILS.md` (GPT-only planning, design, and verification
   guardrails; skipped on non-GPT models even in Codex/Mekugi sessions)
-- `.codex/TASK-FILE.md` (client-neutral; `.claude/instructions/TASK-FILE.md` symlinks to it)
-- `.codex/KANTEI.md` (client-neutral; `.claude/instructions/KANTEI.md` symlinks to it)
-- `.codex/TESTING.md` (client-neutral; `.claude/instructions/TESTING.md` symlinks to it)
-- `.codex/XERJ.md` (codebase navigation; Claude's `XERJ.md` symlinks to it)
-- `.codex/KAGAMI.md` (static impact, dead-code, doc-reference, and similarity analysis; Claude's `KAGAMI.md` symlinks to it)
+- `.agents/instructions/TASK-FILE.md` (client-neutral)
+- `.agents/memories/workflows/KANTEI.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
+- `.agents/memories/workflows/TESTING.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
+- `.agents/memories/workflows/XERJ.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
+- `.agents/memories/workflows/KAGAMI.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
+- `.agents/memories/workflows/SANDBOX.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.codex/INSTRUCTION-AUTHORING.md`
 - `.skills-mgr/.skills-mgr.json` (managed skill registry)
 - `.skills-mgr/skills/*/SKILL.md` and their resource files
 - `.codex/agents/*.toml`
-- `.claude/CLAUDE.md` (standalone; Claude adaptation of `.codex/AGENTS.md`)
+- `.claude/CLAUDE.md` (Claude harness adapter; standing rules live in `.agents/memories/CORE.md`)
 - `.claude/instructions/*.md` (Claude adaptations of the `.codex/` task documents)
 - `.codex/skills/` (user-maintained content only)
 - `.skills-mgr/skills/`
@@ -76,8 +76,7 @@ maintenance records.
 ### Antigravity
 
 Antigravity loads its own standing guidance from `.gemini/AGENTS.md`. It routes
-only the main agent to `.gemini/MAIN.md`, a symlink to the shared main guidance,
-and to `.codex/TASK-FILE.md` for multi-step project work.
+only the main agent to `.agents/instructions/MAIN.md` and to `.agents/instructions/TASK-FILE.md` for multi-step project work.
 The generator embeds `.gemini/SUBAGENT.md` in the named subagent prompts, not
 in the standing instructions or session hook. `.gemini/DELEGATION.md` owns
 native subagent invocation. CLI settings live in
@@ -96,11 +95,10 @@ discovery folder can also be read by the Antigravity App.
 
 - `.claude/agents/*.md` is generated from `.codex/agents/*.toml` by
   `.local/bin/sync-agent-ports claude`.
-  `CONTEXT-CLAUDE-AGENT-PORT.md` owns the port map and drift check.
+  `agent-ports.md` owns the port map and drift check.
 - `.config/kilo/agent/*.md` is generated from `.codex/agents/*.toml` by
-  `.local/bin/sync-agent-ports kilo`; `CONTEXT-KILO-AGENT-PORT.md` owns the
+  `.local/bin/sync-agent-ports kilo`; `agent-ports.md` owns the
   port map and drift check.
 - `.codex/skills/.system/` is imported Codex system content, excluded from the repository.
   Keep local overrides at their managed owner; imported files remain upstream-owned.
-- Hook-delivered instructions are mapped in `CONTEXT-HOOK-ARCHITECTURE.md` and
-  `CONTEXT-HOOK-OWNERS.md`; this static index does not establish hook coverage.
+- Hook-delivered instructions are mapped in `hooks.md`; this static index does not establish hook coverage.

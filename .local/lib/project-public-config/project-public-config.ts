@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.5";
+export const VERSION = "1.4.6";
 
 type TreeEntry = {
 	mode: string;
@@ -97,18 +97,15 @@ const EXACT_PATHS = new Set([
 	"setup.sh",
 	"setup.json",
 	"setup.changelog.md",
-	"AGENTS.md",
-	"CLAUDE.md",
 	"LICENSE",
 	"README.md",
-	"CONTEXT-CLAUDE-AGENT-PORT.md",
-	"CONTEXT-KILO-AGENT-PORT.md",
-	"CONTEXT-CODEX-LIFECYCLE.md",
-	"CONTEXT-HELPER-HOOKS.md",
-	"CONTEXT-HOOK-ARCHITECTURE.md",
-	"CONTEXT-HOOK-OWNERS.md",
-	"CONTEXT-INSTRUCTION-SURFACES.md",
-	"CONTEXT-SHELL.md",
+	".agents/memories/dotfiles/README.md",
+	".agents/memories/dotfiles/instructions.md",
+	".agents/memories/dotfiles/agent-ports.md",
+	".agents/memories/dotfiles/hooks.md",
+	".agents/memories/dotfiles/helpers.md",
+	".agents/memories/dotfiles/codex-lifecycle.md",
+	".agents/memories/dotfiles/shell.md",
 	".bash_profile",
 	".bashrc",
 	".bunfig.toml",
@@ -128,35 +125,29 @@ const EXACT_PATHS = new Set([
 	".zprofile",
 	".zshrc",
 	".claude/CLAUDE.md",
-	".claude/instructions/KANTEI.md",
-	".claude/instructions/GITHUB.md",
-	".claude/instructions/IMPLEMENTATION.md",
 	".claude/instructions/INSTRUCTION-AUTHORING.md",
-	".claude/instructions/MAIN.md",
 	".claude/instructions/MODEL-ROUTING.md",
 	".claude/instructions/DELEGATION.md",
-	".claude/instructions/FRONTEND.md",
 	".claude/instructions/SUBAGENT.md",
-	".claude/instructions/TASK-FILE.md",
-	".claude/instructions/TESTING.md",
-	".claude/instructions/KAGAMI.md",
-	".claude/instructions/XERJ.md",
 	".claude/settings.json",
 	".codex/AGENTS.md",
 	".codex/DELEGATION.md",
-	".codex/KANTEI.md",
-	".codex/GITHUB.md",
 	".codex/GPT-GUARDRAILS.md",
-	".codex/IMPLEMENTATION.md",
 	".codex/INSTRUCTION-AUTHORING.md",
-	".codex/MAIN.md",
 	".codex/MODEL-ROUTING.md",
-	".codex/FRONTEND.md",
 	".codex/SUBAGENT.md",
-	".codex/TASK-FILE.md",
-	".codex/TESTING.md",
-	".codex/KAGAMI.md",
-	".codex/XERJ.md",
+	".agents/instructions/MAIN.md",
+	".agents/instructions/TASK-FILE.md",
+	".agents/memories/CORE.md",
+	".agents/memories/INDEX.md",
+	".agents/memories/workflows/FRONTEND.md",
+	".agents/memories/workflows/GITHUB.md",
+	".agents/memories/workflows/IMPLEMENTATION.md",
+	".agents/memories/workflows/KAGAMI.md",
+	".agents/memories/workflows/KANTEI.md",
+	".agents/memories/workflows/TESTING.md",
+	".agents/memories/workflows/XERJ.md",
+	".agents/memories/workflows/SANDBOX.md",
 	".codex/config.toml",
 	".codex/hooks.json",
 	".codex/hooks/capture_result_gate.ts",
@@ -223,7 +214,6 @@ const EXACT_PATHS = new Set([
 	".config/zed/snippets/go.json",
 	".gemini/AGENTS.md",
 	".gemini/DELEGATION.md",
-	".gemini/MAIN.md",
 	".gemini/SUBAGENT.md",
 	".gemini/antigravity-cli/settings.json",
 	".gemini/config/hooks.json",
@@ -372,20 +362,12 @@ This is a generated, public, read-only projection of authored agent and shell co
 The private source repository owns changes. The projection helper overwrites generated paths,
 so do not treat edits made only in this repository as authoritative.
 
-## Context index
+## Subsystem maps
 
-- Instruction surfaces: load \`CONTEXT-INSTRUCTION-SURFACES.md\` when locating static prompts,
-  skills, or native Codex, Claude, and Kilo roles.
-- Hook architecture: load \`CONTEXT-HOOK-ARCHITECTURE.md\` when inspecting hook registration or
-  event coverage.
-- Hook owners: load \`CONTEXT-HOOK-OWNERS.md\` when locating an included hook or shared hook
-  infrastructure.
-- Helper and hook implementations: load \`CONTEXT-HELPER-HOOKS.md\` when adding, changing,
-  compiling, versioning, or reviewing a user-owned helper or hook.
-- Codex lifecycle: load \`CONTEXT-CODEX-LIFECYCLE.md\` when work crosses Codex lifecycle events.
-- Claude port: load \`CONTEXT-CLAUDE-AGENT-PORT.md\` for Claude roles.
-- Kilo port: load \`CONTEXT-KILO-AGENT-PORT.md\` for Kilo agent profiles.
-- Shell configuration: load \`CONTEXT-SHELL.md\` before changing Bash, Zsh, or Fish behavior.
+- \`instructions-and-ports.md\`: static prompts, skills, native Codex roles, and Claude/Kilo ports.
+- \`hooks-and-helpers.md\`: hook registration, event coverage, hook owners, and helper/hook implementations.
+- \`codex-lifecycle.md\`: Codex startup, subagent, tool-use, and compaction lifecycle.
+- \`shell.md\`: Bash, Zsh, and Fish configuration.
 `;
 
 function usage(): never {
@@ -804,7 +786,7 @@ function projectGitConfig(text: string): string {
 }
 
 function projectMarkdown(path: string, text: string): string {
-	if (path === "AGENTS.md") {
+	if (path === ".agents/memories/dotfiles/README.md") {
 		return PUBLIC_PROJECT_GUIDANCE;
 	}
 	let omittedLocal = false;
@@ -974,7 +956,7 @@ function buildProjection(source: string, commit: string, staged = false): Map<st
 		projection.set(entry.path, { kind: "file", content: projected, executable: entry.mode === "100755" });
 	}
 
-	for (const required of ["AGENTS.md", COMMAND_PATH]) {
+	for (const required of [".agents/memories/dotfiles/README.md", COMMAND_PATH]) {
 		if (!projection.has(required)) throw new Error(`source revision does not contain required projected path: ${required}`);
 	}
 	const gitignore = projection.get(".gitignore");
@@ -995,12 +977,13 @@ function missingPublicReferences(projection: Map<string, ProjectedEntry>): Set<s
 	for (const [path, entry] of projection) {
 		if (entry.kind !== "file" || !path.endsWith(".md") || path === "CHANGELOG.md" || path.endsWith("/CHANGELOG.md") || path.endsWith(".changelog.md")) continue;
 		const ownerDirectory = /^\.codex\/[^/]+\.md$/.test(path) ? ".codex"
-			: (path === ".claude/CLAUDE.md" || /^\.claude\/instructions\/[^/]+\.md$/.test(path)) ? ".claude/instructions" : undefined;
+			: (path === ".claude/CLAUDE.md" || /^\.claude\/instructions\/[^/]+\.md$/.test(path)) ? ".claude/instructions"
+			: path === ".agents/memories/INDEX.md" ? ".agents/memories/workflows" : undefined;
 		for (const match of entry.content.toString("utf8").matchAll(/`([^`\n]+)`/g)) {
 			const reference = match[1].replace(/^(?:\$HOME|~)\//, "");
 			let target: string | undefined;
-			if (/^(?:\.codex\/|\.claude\/instructions\/)[A-Za-z0-9_-]+\.md$/.test(reference)
-				|| /^CONTEXT-[A-Z-]+\.md$/.test(reference)) target = reference;
+			if (/^(?:\.codex\/|\.claude\/instructions\/|\.agents\/instructions\/|\.agents\/memories\/workflows\/|\.agents\/memories\/dotfiles\/)[A-Za-z0-9_-]+\.md$/.test(reference) || reference === ".agents/memories/CORE.md" || reference === ".agents/memories/INDEX.md") target = reference;
+			else if (path === ".agents/memories/INDEX.md" && (reference === "CORE.md" || reference === "INDEX.md")) target = `.agents/memories/${reference}`;
 			else if (ownerDirectory && ownerName.test(reference)
 				&& !["DESIGN.md", "README.md", "SKILL.md", "AGENTS.md", "CLAUDE.md"].includes(reference)) {
 				target = `${ownerDirectory}/${reference}`;

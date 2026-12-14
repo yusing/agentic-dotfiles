@@ -23,7 +23,7 @@ preferences.
 
 | If you want to adapt… | Start with |
 | --- | --- |
-| The shared agent workflow | [`.codex/AGENTS.md`](.codex/AGENTS.md) |
+| The shared agent workflow | [`.agents/memories/CORE.md`](.agents/memories/CORE.md) |
 | Codex | [`.codex/config.toml`](.codex/config.toml), [agents](.codex/agents/), [hook registration](.codex/hooks.json), and [hook implementations](.codex/hooks/) |
 | Claude Code | [`.claude/settings.json`](.claude/settings.json), [instructions](.claude/CLAUDE.md), and [agents](.claude/agents/) |
 | Reusable agent skills | [skill configuration](.skills-mgr/.skills-mgr.json) and [shared skill sources](.skills-mgr/skills/) |
@@ -33,7 +33,7 @@ preferences.
 | Editors and terminal tools | [`.config/`](.config/) |
 | A new machine of yours | [`setup.sh`](setup.sh) |
 
-The `CONTEXT-*.md` files are maps for the less obvious parts of the setup. They
+The maps under [`.agents/memories/dotfiles/`](.agents/memories/dotfiles/README.md) cover the less obvious parts of the setup. They
 explain which files own agent instructions, hooks, lifecycle behavior, and shared
 shell behavior.
 
@@ -169,16 +169,16 @@ operator and linger settings unchanged because other tools may use them.
 
 Start with the instruction stack before copying client settings:
 
-- [`.codex/AGENTS.md`](.codex/AGENTS.md) defines the shared working principles used
-  by Codex and Claude Code.
-- [`AGENTS.md`](AGENTS.md) is this checkout's repository-level agent file, not the
+- [`.agents/memories/CORE.md`](.agents/memories/CORE.md) defines the shared working principles used
+  across Codex, Claude Code, Antigravity, and Gemini.
+- [`.agents/memories/dotfiles/README.md`](.agents/memories/dotfiles/README.md) is this checkout's repository-level guidance, not the
   shared client workflow.
-- [`.codex/MAIN.md`](.codex/MAIN.md) covers coordination and delegation;
-  [`.codex/KANTEI.md`](.codex/KANTEI.md) covers Kantei review after
+- [`.agents/instructions/MAIN.md`](.agents/instructions/MAIN.md) covers coordination and delegation;
+  [`.agents/memories/workflows/KANTEI.md`](.agents/memories/workflows/KANTEI.md) covers Kantei review after
   substantial changes, whether pushed directly or through a PR;
-  [`.codex/IMPLEMENTATION.md`](.codex/IMPLEMENTATION.md) covers implementation craft and
+  [`.agents/memories/workflows/IMPLEMENTATION.md`](.agents/memories/workflows/IMPLEMENTATION.md) covers implementation craft and
   removal of superseded code, and
-  [`.codex/TESTING.md`](.codex/TESTING.md) covers validation and regression evidence.
+  [`.agents/memories/workflows/TESTING.md`](.agents/memories/workflows/TESTING.md) covers validation and regression evidence.
 - [`.codex/hooks.json`](.codex/hooks.json) activates lifecycle-specific policies
   implemented under [`.codex/hooks/`](.codex/hooks/).
 
@@ -401,8 +401,7 @@ usage counters read local Codex and Claude sign-ins.
 .
 ├── setup.sh               # Bootstrap and tool installation
 ├── setup.json             # Package and tool declarations
-├── AGENTS.md              # Repository-specific agent guidance
-├── CONTEXT-*.md           # Ownership maps for instructions, hooks, and shell
+├── .agents/memories/      # Universal CORE.md, shared workflows, and dotfiles/ maps
 ├── .codex/                # Codex settings, base instructions, agents, hooks, and skills
 ├── .claude/               # Claude Code settings, instructions, and agents
 ├── .skills-mgr/           # Skill registry and shared skill sources

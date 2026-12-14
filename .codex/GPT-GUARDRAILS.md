@@ -1,6 +1,6 @@
 # GPT workflow guardrails
 
-GPT-only guardrails paired with `IMPLEMENTATION.md` and `TESTING.md`. Skip on
+GPT-only guardrails paired with `.agents/memories/workflows/IMPLEMENTATION.md` and `.agents/memories/workflows/TESTING.md`. Skip on
 non-GPT models even in a Codex/Mekugi session.
 
 ## Reading and planning

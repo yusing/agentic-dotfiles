@@ -68,6 +68,6 @@ command succeeding. Follow through on consequences, including delegated work.
 
 Prove the outcome empirically through the consumer and check affected docs. Fix
 a specific gap at its owner instead of starting a generic re-check pass. Follow
-`KANTEI.md` after substantial changes, including direct pushes and PRs, or when
+`.agents/memories/workflows/KANTEI.md` after substantial changes, including direct pushes and PRs, or when
 a change needs independent review. Be empirical: report actual results,
 concrete blockers, and coverage limits.

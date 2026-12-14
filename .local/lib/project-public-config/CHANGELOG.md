@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.6
+
+Project universal standing guidance (`.agents/memories/CORE.md`) and shared
+workflow instructions (`.agents/memories/workflows/*.md`) instead of
+`.codex/*.md` and `.claude/instructions/*.md` symlinks.
+
 ## 1.4.5
 
 Include `.local/lib/disk-clean/apple-container.ts` in the public projection and

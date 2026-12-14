@@ -17,7 +17,7 @@
    `.codex/hooks/bin/session_start_context`. Resume skips this project check.
    Thread-spawn startup runs SubagentStart instead of root SessionStart and delivers project context
    through the same wrapper. The skill catalog comes from the host, not these hooks.
-   `CONTEXT-HOOK-OWNERS.md` owns the fork and retained-context
+   `hooks-and-helpers.md` owns the fork and retained-context
    suppression rules. Hook refresh is separate from the cached static `AGENTS.md` discovery.
 3. **Tool loop.** Codex does not register `subagent_exec_guard`; role prompts still
    state the spawned-agent container and orchestration command boundary. Role guidance is
@@ -78,7 +78,7 @@ the local implementation with the official
   project file, without cross-source path deduplication. This is a conditional source-level overlap,
   not proof of duplicate delivery by the installed client. Verify delivered context before adding
   suppression or changing the standing owner. Project traversal stops at its selected root, so
-  an independent nested repository need not receive the home repository's `AGENTS.md`.
+  an independent nested repository do not receive home repository maintenance guidance (`dotfiles/README.md`).
 - **Skills and hooks:** Skill catalogs expose metadata, not the selected body. Native catalog
   guidance, hook-injected inventories, and skill bodies are separate instruction surfaces.
   Check the client's parser and effective settings; similarly named frontmatter fields are not

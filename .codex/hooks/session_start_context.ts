@@ -11,7 +11,7 @@ import {
 } from "./lib/hook_runtime.ts";
 import { eventSessionId, sessionTaskFiles } from "./lib/session_scope.ts";
 
-export const VERSION = "2.1.0";
+export const VERSION = "2.2.0";
 const MAX_TRANSCRIPT_BYTES = 256 * 1024;
 const MAX_INLINE_LEDGER_BYTES = 16 * 1024;
 const MAX_MEMORY_BYTES = 16 * 1024;
@@ -216,7 +216,7 @@ function readBoundedFile(filePath: string, maxBytes: number): string | undefined
 
 function pushTopicCandidates(out: string[], seen: Set<string>, rawName: string): void {
   const name = rawName.trim().toLowerCase();
-  if (!name || name === "index" || name === "." || name === ".." || /[\/\\]/.test(name) || name.includes("..")) {
+  if (!name || name === "index" || name === "core" || name === "." || name === ".." || /[\/\\]/.test(name) || name.includes("..")) {
     return;
   }
   for (const variant of [name, name.replace(/_/g, "-"), name.replace(/-/g, "_")]) {
@@ -277,26 +277,27 @@ function projectMemoryCandidates(cwd: string, home: string): string[] {
   return out;
 }
 
-function projectMemoriesHook(event: unknown): number {
-  if (inheritedStartup(event)) return 0;
-  const home = process.env.HOME;
-  if (!home) return 0;
-  const memoriesDir = join(home, ".codex", "memories");
+function projectMemoriesContext(cwd: string, home: string): string | undefined {
+  const memoriesDir = join(home, ".agents", "memories");
   try {
-    if (!fs.statSync(memoriesDir).isDirectory()) return 0;
+    if (!fs.statSync(memoriesDir).isDirectory()) return undefined;
   } catch {
-    return 0;
+    return undefined;
   }
 
   const blocks: string[] = [];
+  const corePath = join(memoriesDir, "CORE.md");
+  const coreBody = readBoundedFile(corePath, MAX_MEMORY_BYTES);
+  if (coreBody) {
+    blocks.push(`<project_memories_core path="${corePath}">\n${coreBody}\n</project_memories_core>`);
+  }
+
   const indexPath = join(memoriesDir, "INDEX.md");
   const indexBody = readBoundedFile(indexPath, MAX_MEMORY_BYTES);
   if (indexBody) {
     blocks.push(`<project_memories_index path="${indexPath}">\n${indexBody}\n</project_memories_index>`);
   }
 
-  const eventCwd = isRecord(event) ? asString(event.cwd) : undefined;
-  const cwd = eventCwd && isAbsolute(eventCwd) ? eventCwd : process.cwd();
   for (const stem of projectMemoryCandidates(cwd, home)) {
     const topicPath = join(memoriesDir, `${stem}.md`);
     const body = readBoundedFile(topicPath, MAX_MEMORY_BYTES);
@@ -306,8 +307,27 @@ function projectMemoriesHook(event: unknown): number {
     }
   }
 
-  if (blocks.length > 0) {
-    process.stdout.write(`${blocks.join("\n\n")}\n`);
+  return blocks.length > 0 ? blocks.join("\n\n") : undefined;
+}
+
+function projectMemoriesHook(event: unknown, subagentStart = false): number {
+  if (inheritedStartup(event)) return 0;
+  const home = process.env.HOME;
+  if (!home) return 0;
+  const eventCwd = isRecord(event) ? asString(event.cwd) : undefined;
+  const cwd = eventCwd && isAbsolute(eventCwd) ? eventCwd : process.cwd();
+  const context = projectMemoriesContext(cwd, home);
+  if (context && !retainedOutput(event, context.trim())) {
+    if (subagentStart) {
+      writeJson({
+        hookSpecificOutput: {
+          hookEventName: "SubagentStart",
+          additionalContext: context,
+        },
+      });
+    } else {
+      process.stdout.write(`${context}\n`);
+    }
   }
   return 0;
 }
@@ -336,6 +356,13 @@ function antigravityContext(event: unknown): number {
       }
     }
   }
+  if (home) {
+    const effectiveCwd = cwd && isAbsolute(cwd) ? cwd : process.cwd();
+    const memories = projectMemoriesContext(effectiveCwd, home);
+    if (memories) {
+      messages.push(memories);
+    }
+  }
   writeJson({
     injectSteps: messages.map(message => ({
       systemMessage: { systemMessage: message },
@@ -349,7 +376,7 @@ function main(): number {
   const command = programArgs();
   if (command[0] === "--antigravity") return antigravityContext(readEvent());
   if (command[0] === "--active-ledger") return activeLedgerHook(command[1], readEvent());
-  if (command[0] === "--project-memories") return projectMemoriesHook(readEvent());
+  if (command[0] === "--project-memories") return projectMemoriesHook(readEvent(), command.includes("--subagent-start"));
   if (command.length === 0) {
     process.stderr.write("session_start_context: expected a context command\n");
     return 2;
