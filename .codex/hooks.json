@@ -34,6 +34,16 @@
       {
         "hooks": [
           {
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "^(startup|compact|clear)$"
+      },
+      {
+        "hooks": [
+          {
             "command": "$HOME/.codex/hooks/bin/xerj_index",
             "timeout": 5,
             "type": "command"

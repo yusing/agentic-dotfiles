@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "ddfad87f1a678e97fb023ba2d8eda790b13060e0",
+  "sourceCommit": "86182b22e84c8f153a46992df6a6542bf2f7047e",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -194,7 +194,7 @@
     {
       "path": ".codex/hooks.json",
       "kind": "file",
-      "sha256": "5ea355665d7f2e8bff10ab26284a2bf18df727304d023d134f9f1e93dce12fe8",
+      "sha256": "1a0f00f44096a5ac5fa610927ef1ab5772b33959ac22a7cc2adecfacebf4ed0e",
       "executable": false
     },
     {
@@ -326,13 +326,13 @@
     {
       "path": ".codex/hooks/session_start_context.changelog.md",
       "kind": "file",
-      "sha256": "ba7025137533129a27316fc4ddfadc2e5ed8249e35af09fc99e9bd43018cc722",
+      "sha256": "4943214e90eee22f608f67b322f6b6e0074fddab55d0e88d2b660099dee72caa",
       "executable": false
     },
     {
       "path": ".codex/hooks/session_start_context.ts",
       "kind": "file",
-      "sha256": "1dfdf32f28a4a321a1ca68631d8d785baf30d732ec0b83ed568be80831cd4bc7",
+      "sha256": "31f39cd8e11935dc77380e6ad148c31eb208d767fbdb0f2c035133f3e9655be4",
       "executable": false
     },
     {
@@ -3948,7 +3948,7 @@
     {
       "path": "CONTEXT-HOOK-OWNERS.md",
       "kind": "file",
-      "sha256": "eaa0763571208fcbf3c11bf8cd70d94a186cada5bdc3202ba83bf212fdf13434",
+      "sha256": "01665260580175b60f1f76cc8c1cffd6dede561677a7ccf6459694cd059e61c1",
       "executable": false
     },
     {

@@ -1,5 +1,5 @@
 import * as fs from "fs";
-import { isAbsolute, join } from "path";
+import { basename, dirname, isAbsolute, join } from "path";
 import {
   asString,
   handleVersion,
@@ -11,9 +11,10 @@ import {
 } from "./lib/hook_runtime.ts";
 import { eventSessionId, sessionTaskFiles } from "./lib/session_scope.ts";
 
-export const VERSION = "2.0.0";
+export const VERSION = "2.1.0";
 const MAX_TRANSCRIPT_BYTES = 256 * 1024;
 const MAX_INLINE_LEDGER_BYTES = 16 * 1024;
+const MAX_MEMORY_BYTES = 16 * 1024;
 
 function inheritedStartup(event: unknown): boolean {
   if (!isRecord(event) || event.hook_event_name !== "SessionStart" || event.source !== "startup") {
@@ -181,6 +182,136 @@ function activeLedgerHook(client: string | undefined, event: unknown): number {
   return 0;
 }
 
+function safeRealpath(target: string): string {
+  try {
+    return fs.realpathSync(target);
+  } catch {
+    return target;
+  }
+}
+
+function readBoundedFile(filePath: string, maxBytes: number): string | undefined {
+  try {
+    if (!fs.statSync(filePath).isFile()) return undefined;
+    const fd = fs.openSync(filePath, "r");
+    try {
+      const buffer = Buffer.alloc(maxBytes + 1);
+      let total = 0;
+      while (total < buffer.length) {
+        const count = fs.readSync(fd, buffer, total, buffer.length - total, null);
+        if (count === 0) break;
+        total += count;
+      }
+      const truncated = total > maxBytes;
+      const raw = buffer.toString("utf8", 0, truncated ? maxBytes : total).trim();
+      if (!raw) return undefined;
+      return truncated ? `${raw}\n[truncated; read full file from disk]` : raw;
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return undefined;
+  }
+}
+
+function pushTopicCandidates(out: string[], seen: Set<string>, rawName: string): void {
+  const name = rawName.trim().toLowerCase();
+  if (!name || name === "index" || name === "." || name === ".." || /[\/\\]/.test(name) || name.includes("..")) {
+    return;
+  }
+  for (const variant of [name, name.replace(/_/g, "-"), name.replace(/-/g, "_")]) {
+    if (variant && !seen.has(variant)) {
+      seen.add(variant);
+      out.push(variant);
+    }
+  }
+}
+
+function projectMemoryCandidates(cwd: string, home: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const resolvedHome = safeRealpath(home);
+  const resolvedCwd = safeRealpath(cwd);
+
+  const git = runCommand(
+    ["git", "rev-parse", "--path-format=absolute", "--git-common-dir", "--show-toplevel"],
+    { cwd },
+  );
+  if (git.status === 0) {
+    const lines = git.stdout.trim().split("\n").map((line) => line.trim()).filter(Boolean);
+    if (lines.length >= 2) {
+      const commonDir = lines[0];
+      const toplevel = safeRealpath(lines[1]);
+      const modulesIdx = commonDir.indexOf("/.git/modules/");
+      if (modulesIdx >= 0) {
+        const superRoot = safeRealpath(commonDir.slice(0, modulesIdx));
+        pushTopicCandidates(out, seen, basename(toplevel));
+        if (superRoot === resolvedHome) {
+          pushTopicCandidates(out, seen, "dotfiles");
+          pushTopicCandidates(out, seen, "agentic-dotfiles");
+        } else {
+          pushTopicCandidates(out, seen, basename(superRoot));
+        }
+        return out;
+      }
+      const repoRoot = commonDir.endsWith("/.git")
+        ? safeRealpath(dirname(commonDir))
+        : toplevel;
+      if (repoRoot === resolvedHome || toplevel === resolvedHome) {
+        pushTopicCandidates(out, seen, "dotfiles");
+        pushTopicCandidates(out, seen, "agentic-dotfiles");
+      } else {
+        pushTopicCandidates(out, seen, basename(repoRoot));
+        pushTopicCandidates(out, seen, basename(toplevel));
+      }
+      return out;
+    }
+  }
+
+  if (resolvedCwd === resolvedHome) {
+    pushTopicCandidates(out, seen, "dotfiles");
+    pushTopicCandidates(out, seen, "agentic-dotfiles");
+  } else {
+    pushTopicCandidates(out, seen, basename(resolvedCwd));
+  }
+  return out;
+}
+
+function projectMemoriesHook(event: unknown): number {
+  if (inheritedStartup(event)) return 0;
+  const home = process.env.HOME;
+  if (!home) return 0;
+  const memoriesDir = join(home, ".codex", "memories");
+  try {
+    if (!fs.statSync(memoriesDir).isDirectory()) return 0;
+  } catch {
+    return 0;
+  }
+
+  const blocks: string[] = [];
+  const indexPath = join(memoriesDir, "INDEX.md");
+  const indexBody = readBoundedFile(indexPath, MAX_MEMORY_BYTES);
+  if (indexBody) {
+    blocks.push(`<project_memories_index path="${indexPath}">\n${indexBody}\n</project_memories_index>`);
+  }
+
+  const eventCwd = isRecord(event) ? asString(event.cwd) : undefined;
+  const cwd = eventCwd && isAbsolute(eventCwd) ? eventCwd : process.cwd();
+  for (const stem of projectMemoryCandidates(cwd, home)) {
+    const topicPath = join(memoriesDir, `${stem}.md`);
+    const body = readBoundedFile(topicPath, MAX_MEMORY_BYTES);
+    if (body) {
+      blocks.push(`<project_memory topic="${stem}" path="${topicPath}">\n${body}\n</project_memory>`);
+      break;
+    }
+  }
+
+  if (blocks.length > 0) {
+    process.stdout.write(`${blocks.join("\n\n")}\n`);
+  }
+  return 0;
+}
+
 function antigravityContext(event: unknown): number {
   const home = process.env.HOME;
   const paths = isRecord(event) ? event.workspacePaths : undefined;
@@ -218,6 +349,7 @@ function main(): number {
   const command = programArgs();
   if (command[0] === "--antigravity") return antigravityContext(readEvent());
   if (command[0] === "--active-ledger") return activeLedgerHook(command[1], readEvent());
+  if (command[0] === "--project-memories") return projectMemoriesHook(readEvent());
   if (command.length === 0) {
     process.stderr.write("session_start_context: expected a context command\n");
     return 2;

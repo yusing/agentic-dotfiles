@@ -29,7 +29,10 @@
   Compaction and clearing still refresh root context. Its `--active-ledger <client>` mode
   injects unfinished per-session task files on `resume`, `clear`, and `compact` SessionStart
   events (registered for Codex and Claude; Antigravity checks `agy-<conversationId>` inside
-  `--antigravity`, which is silent for fresh starts and subagents). SubagentStart uses the same wrapper to
+  `--antigravity`, which is silent for fresh starts and subagents). Its `--project-memories` mode
+  injects `~/.codex/memories/INDEX.md` and the cwd/repo-matched `~/.codex/memories/<topic>.md`
+  file on `startup`, `compact`, and `clear` SessionStart events (skipping fork startups and
+  no-oping cleanly when `~/.codex/memories/` is absent). SubagentStart uses the same wrapper to
   deliver project context and role guidance, comparing each command's output with retained hook
   context in the child transcript. It suppresses only proven identical output from a complete
   transcript of at most 256 KiB. Missing, oversized,

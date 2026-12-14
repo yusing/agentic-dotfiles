@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+Add `--project-memories` to inject `~/.codex/memories/INDEX.md` and the
+cwd/repository-matched `~/.codex/memories/<topic>.md` file on root SessionStart
+events (skipping fork startups and exiting silently when `~/.codex/memories/` is
+absent).
+
 ## 2.0.0
 
 Remove the `--devin` context command with Devin CLI support.
