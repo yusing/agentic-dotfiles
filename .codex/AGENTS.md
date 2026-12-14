@@ -35,9 +35,10 @@ dashes.
 Write deliverables for readers without session history, keeping private resources, session IDs, and
 credentials out of repository files.
 
-Load only the missing instructions, skills, and references needed for the immediate action in one
-batch, and reuse current reads. Never treat a path or summary as a substitute for reading full
-guidance.
+Load only the missing instructions, skills, and references needed for the immediate action via
+parallel per-file reads (e.g., `Promise.all` with `fs.readFile` in Code Mode, or separate reads
+rather than one concatenated shell `cat` that risks middle truncation), and reuse current reads.
+Never treat a path or summary as a substitute for reading full guidance.
 
 Instruction-file triggers:
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "3d992b3f997e17878b71212fa50f9b7353761d40",
+  "sourceCommit": "ddfad87f1a678e97fb023ba2d8eda790b13060e0",
   "outputs": [
     {
       "path": ".bash_profile",
@@ -134,7 +134,7 @@
     {
       "path": ".codex/AGENTS.md",
       "kind": "file",
-      "sha256": "4ec772ec0f7fb24584c9b55dad16e4bdbeae6b816b2882abfa6ebbb4d42945a1",
+      "sha256": "c74cbdcebbeeba593869f4883f8d697cdb7c561a00b0b7003653a0e384d935ab",
       "executable": false
     },
     {
