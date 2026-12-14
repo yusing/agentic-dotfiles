@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0
+
+Add `--core`, `--index`, and `--topic` selectors plus `--subagent-start` JSON
+output to `--project-memories`, and emit separate `injectSteps` per memory block
+in `--antigravity`, keeping each hook payload well below Claude Code (10 KB) and
+Codex/Mekugi (2,500-token) spill thresholds.
+
 ## 2.2.0
 
 Always inject `~/.agents/memories/CORE.md` alongside `INDEX.md` and the

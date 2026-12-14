@@ -34,7 +34,17 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --core",
+            "timeout": 5,
+            "type": "command"
+          },
+          {
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --index",
+            "timeout": 5,
+            "type": "command"
+          },
+          {
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --topic",
             "timeout": 5,
             "type": "command"
           }
@@ -103,7 +113,17 @@
             "type": "command"
           },
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --core",
+            "timeout": 5,
+            "type": "command"
+          },
+          {
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --index",
+            "timeout": 5,
+            "type": "command"
+          },
+          {
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --topic",
             "timeout": 5,
             "type": "command"
           },

@@ -292,7 +292,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --core",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --index",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --topic",
             "timeout": 5
           }
         ]
@@ -314,7 +324,17 @@
           },
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --subagent-start",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --core --subagent-start",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --index --subagent-start",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/session_start_context --project-memories --topic --subagent-start",
             "timeout": 5
           },
           {

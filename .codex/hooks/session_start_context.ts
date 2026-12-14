@@ -11,7 +11,7 @@ import {
 } from "./lib/hook_runtime.ts";
 import { eventSessionId, sessionTaskFiles } from "./lib/session_scope.ts";
 
-export const VERSION = "2.2.0";
+export const VERSION = "2.3.0";
 const MAX_TRANSCRIPT_BYTES = 256 * 1024;
 const MAX_INLINE_LEDGER_BYTES = 16 * 1024;
 const MAX_MEMORY_BYTES = 16 * 1024;
@@ -277,46 +277,68 @@ function projectMemoryCandidates(cwd: string, home: string): string[] {
   return out;
 }
 
-function projectMemoriesContext(cwd: string, home: string): string | undefined {
+type MemoryPart = "all" | "core" | "index" | "topic";
+
+function projectMemoryBlocks(cwd: string, home: string, part: MemoryPart = "all"): string[] {
   const memoriesDir = join(home, ".agents", "memories");
   try {
-    if (!fs.statSync(memoriesDir).isDirectory()) return undefined;
+    if (!fs.statSync(memoriesDir).isDirectory()) return [];
   } catch {
-    return undefined;
+    return [];
   }
 
   const blocks: string[] = [];
-  const corePath = join(memoriesDir, "CORE.md");
-  const coreBody = readBoundedFile(corePath, MAX_MEMORY_BYTES);
-  if (coreBody) {
-    blocks.push(`<project_memories_core path="${corePath}">\n${coreBody}\n</project_memories_core>`);
-  }
-
-  const indexPath = join(memoriesDir, "INDEX.md");
-  const indexBody = readBoundedFile(indexPath, MAX_MEMORY_BYTES);
-  if (indexBody) {
-    blocks.push(`<project_memories_index path="${indexPath}">\n${indexBody}\n</project_memories_index>`);
-  }
-
-  for (const stem of projectMemoryCandidates(cwd, home)) {
-    const topicPath = join(memoriesDir, `${stem}.md`);
-    const body = readBoundedFile(topicPath, MAX_MEMORY_BYTES);
-    if (body) {
-      blocks.push(`<project_memory topic="${stem}" path="${topicPath}">\n${body}\n</project_memory>`);
-      break;
+  if (part === "all" || part === "core") {
+    const corePath = join(memoriesDir, "CORE.md");
+    const coreBody = readBoundedFile(corePath, MAX_MEMORY_BYTES);
+    if (coreBody) {
+      blocks.push(`<project_memories_core path="${corePath}">\n${coreBody}\n</project_memories_core>`);
     }
   }
 
+  if (part === "all" || part === "index") {
+    const indexPath = join(memoriesDir, "INDEX.md");
+    const indexBody = readBoundedFile(indexPath, MAX_MEMORY_BYTES);
+    if (indexBody) {
+      blocks.push(`<project_memories_index path="${indexPath}">\n${indexBody}\n</project_memories_index>`);
+    }
+  }
+
+  if (part === "all" || part === "topic") {
+    for (const stem of projectMemoryCandidates(cwd, home)) {
+      const topicPath = join(memoriesDir, `${stem}.md`);
+      const body = readBoundedFile(topicPath, MAX_MEMORY_BYTES);
+      if (body) {
+        blocks.push(`<project_memory topic="${stem}" path="${topicPath}">\n${body}\n</project_memory>`);
+        break;
+      }
+    }
+  }
+
+  return blocks;
+}
+
+function projectMemoriesContext(cwd: string, home: string, part: MemoryPart = "all"): string | undefined {
+  const blocks = projectMemoryBlocks(cwd, home, part);
   return blocks.length > 0 ? blocks.join("\n\n") : undefined;
 }
 
-function projectMemoriesHook(event: unknown, subagentStart = false): number {
+function parseMemoryPart(args: string[]): MemoryPart {
+  if (args.includes("--core")) return "core";
+  if (args.includes("--index")) return "index";
+  if (args.includes("--topic")) return "topic";
+  return "all";
+}
+
+function projectMemoriesHook(event: unknown, args: string[] = []): number {
   if (inheritedStartup(event)) return 0;
   const home = process.env.HOME;
   if (!home) return 0;
   const eventCwd = isRecord(event) ? asString(event.cwd) : undefined;
   const cwd = eventCwd && isAbsolute(eventCwd) ? eventCwd : process.cwd();
-  const context = projectMemoriesContext(cwd, home);
+  const part = parseMemoryPart(args);
+  const subagentStart = args.includes("--subagent-start");
+  const context = projectMemoriesContext(cwd, home, part);
   if (context && !retainedOutput(event, context.trim())) {
     if (subagentStart) {
       writeJson({
@@ -358,10 +380,7 @@ function antigravityContext(event: unknown): number {
   }
   if (home) {
     const effectiveCwd = cwd && isAbsolute(cwd) ? cwd : process.cwd();
-    const memories = projectMemoriesContext(effectiveCwd, home);
-    if (memories) {
-      messages.push(memories);
-    }
+    messages.push(...projectMemoryBlocks(effectiveCwd, home, "all"));
   }
   writeJson({
     injectSteps: messages.map(message => ({
@@ -376,7 +395,7 @@ function main(): number {
   const command = programArgs();
   if (command[0] === "--antigravity") return antigravityContext(readEvent());
   if (command[0] === "--active-ledger") return activeLedgerHook(command[1], readEvent());
-  if (command[0] === "--project-memories") return projectMemoriesHook(readEvent(), command.includes("--subagent-start"));
+  if (command[0] === "--project-memories") return projectMemoriesHook(readEvent(), command.slice(1));
   if (command.length === 0) {
     process.stderr.write("session_start_context: expected a context command\n");
     return 2;

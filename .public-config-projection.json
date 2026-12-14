@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "22815d629e9c3ccb6009a250c4705e409576eb9e",
+  "sourceCommit": "4178fbb42e8d7d42b38c724f1d39ebd01692fd91",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -197,7 +197,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "5e8cebe249415de6ee677ee05dff182c41fac00f125c3d9e5694ec44e91e81ec",
+      "sha256": "ee0fe79fb7755499acb800f76f1edacc12d1ad0e47a26b2350d458d1a080d951",
       "executable": false
     },
     {
@@ -251,7 +251,7 @@
     {
       "path": ".codex/hooks.json",
       "kind": "file",
-      "sha256": "528023b3527f7204f788c7606746e5ab54f0ac00bcf3643904d821e86154152d",
+      "sha256": "66484ff54c7086ab223fbb175d0722d6b6d70075f97865c436a1ba719d834427",
       "executable": false
     },
     {
@@ -383,13 +383,13 @@
     {
       "path": ".codex/hooks/session_start_context.changelog.md",
       "kind": "file",
-      "sha256": "9908b8cf2249bfc53ceb10616eba5099f6d8396b17e3b3bfde41d748eff63f7e",
+      "sha256": "2ca8536bf6ea82b7514576b0def81267a30d0361bb02b6eca824c3afbc9e2585",
       "executable": false
     },
     {
       "path": ".codex/hooks/session_start_context.ts",
       "kind": "file",
-      "sha256": "4e34de407462ce644632c2e7d15c487e02efa83771c984d8b1c0ac281abbd46a",
+      "sha256": "bfe86092f26fe09311b512511a738e9b608989b8b489d8bd5264699297231e6e",
       "executable": false
     },
     {
