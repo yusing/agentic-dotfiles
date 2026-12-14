@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "4178fbb42e8d7d42b38c724f1d39ebd01692fd91",
+  "sourceCommit": "ae383ed7e12c258b75ce2af28547ea776ce5a707",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -41,7 +41,7 @@
     {
       "path": ".agents/memories/dotfiles/hooks.md",
       "kind": "file",
-      "sha256": "f116a7d3b95889e2584f8aa4ad7e1836b129a5b6197f866411d67c476e385a70",
+      "sha256": "70c4f8d4b0a116cd3745899a1cd2e6f822f1ff773e1fdf1ac0dfd0effb19fdb8",
       "executable": false
     },
     {
