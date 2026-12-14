@@ -70,3 +70,5 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   `rm` (never a variable, glob, or relative path). Avoid bloating `$TMPDIR`.
 - Before removing a worktree or branch, run `git cherry` to verify patches are
   upstream (merge ancestry misses cherry-picks and rebases).
+- Always delete the exact merged source branch **locally and remotely and
+  clean up its worktree after checking for live sessions and unique edits.**
