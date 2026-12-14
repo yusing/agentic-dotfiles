@@ -8,9 +8,10 @@ import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, 
 import { cleanRetiredGoArchives, retiredGoCache } from "./go-cache";
 import { cleanCacheScratch } from "./scratch-cache";
 
-const VERSION = "1.5.1";
+const VERSION = "1.6.0";
 const help = `disk-clean [--dry-run] [--retired-go goX.Y.Z]
-Remove obsolete tool versions, garbage-collect npm's cache, prune unused Docker
+Remove obsolete tool versions, garbage-collect npm's cache, clear Bun's package
+cache, prune unused Docker
 images and build cache (default host and running Colima profiles; unreachable
 hosts skipped), prune unused Apple container images, and clean dead/orphan Rust targets, idle in-tree Cargo
 targets, abandoned Rust working sessions, stale Rust incremental caches, legacy Cargo artifacts,
@@ -83,7 +84,7 @@ function main(): number {
       console.error(`Failed: ${command}: ${result.error?.message ?? result.signal ?? `exit ${result.status}`}`);
     }
   }
-  console.log("Preserving active managed build caches, shared sccache, downloaded build dependencies, Docker/Apple container containers and volumes, sessions, and recovery data.");
+  console.log("Preserving active managed build caches, shared sccache, Cargo/Go dependencies, Docker/Apple container containers and volumes, sessions, and recovery data.");
   if (retiredGo && goCache) {
     try {
       const result = cleanRetiredGoArchives(goCache, retiredGo, dryRun);
@@ -97,6 +98,12 @@ function main(): number {
   run("mise", ["prune", "--tools", dryRun ? "--dry-run" : "--yes"]);
   if (dryRun) console.log("Would run: npm cache verify (no cache purge)");
   else run("npm", ["cache", "verify"]);
+  if (dryRun) {
+    if (commandAvailable("bun")) console.log("Would run: bun pm cache rm");
+    else console.log("Skipped unavailable tool: bun");
+  } else {
+    run("bun", ["pm", "cache", "rm"]);
+  }
   if (!commandAvailable("docker")) {
     console.log("Skipped unavailable tool: docker");
   } else {

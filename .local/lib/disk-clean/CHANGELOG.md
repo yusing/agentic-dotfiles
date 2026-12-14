@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+Clear Bun's package cache (`bun pm cache rm`) during cleanup and preview the
+step in `--dry-run` without mutating the cache.
+
 ## 1.5.1
 
 Keep the four most recently used incremental caches per crate instead of two, so

@@ -3,7 +3,8 @@
 Run `disk-clean --dry-run` to preview, then `disk-clean` to clean. Fish and Zsh use
 the same compiled helper. Rebuild it with `compile-agent-tools` after source changes.
 
-The helper runs `mise prune --tools --yes` and `npm cache verify`. Mise protects
+The helper runs `mise prune --tools --yes`, `npm cache verify`, and
+`bun pm cache rm`. Mise protects
 tracked configurations and running tools. Versions used only
 through ad-hoc `mise exec tool@version` or environment overrides are not protected;
 put required versions in a tracked Mise configuration before cleaning.
@@ -84,11 +85,11 @@ modules stay intact. Using the retired release again requires rebuilding its cac
 Symlinked, foreign-owned and mounted paths are retained. Counts report allocated
 bytes, which can differ from physical space reclaimed.
 
-Active managed Rust targets (apart from stale incremental caches), shared sccache, other compiler caches, and downloaded
-dependency caches are retained. The helper also preserves installed Rust toolchains,
+Active managed Rust targets (apart from stale incremental caches), shared
+sccache, other compiler caches, and Cargo/Go dependency caches are retained. The helper also preserves installed Rust toolchains,
 Docker and Apple container containers and volumes, session history, and recovery data. It does not perform
 privileged system-log or package cleanup.
 
-Dry-run does not invoke mutating npm verification. Execution continues after an
+Dry-run does not invoke mutating npm verification or Bun cache removal. Execution continues after an
 individual step fails, reports the failure, and exits nonzero. Available-space
 changes include concurrent filesystem activity and are not a sum of cache sizes.
