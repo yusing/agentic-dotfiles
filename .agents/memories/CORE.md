@@ -22,7 +22,9 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
 ## Delivery & reading
 
 - Use conventional punctuation, not em dashes. Report problems you notice
-  during the work, including unrelated ones.
+  during the work, including unrelated ones; when you first spot a flawed
+  setup or suboptimal approach, call it out proactively in that same response
+  as a brief "Tips: ..." note instead of waiting to be asked.
 - Write deliverables for readers without session history, keeping private
   material (self-hosted tracker links, session IDs, credentials) out of
   repository files.
