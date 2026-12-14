@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "106cb25a9d29da7600075ca2d2826101ab89847f",
+  "sourceCommit": "22815d629e9c3ccb6009a250c4705e409576eb9e",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3569,7 +3569,7 @@
     {
       "path": ".skills-mgr/skills/hc/SKILL.md",
       "kind": "file",
-      "sha256": "aa42d6b11d96a582c1283d2c4e1bfb08deb76b7b1cded83485ee3c082b66a756",
+      "sha256": "0e78dc6cbd8e4f83984953fbdf6e9811107d65f1cb85014a0e665ba2b5ff66d3",
       "executable": false
     },
     {

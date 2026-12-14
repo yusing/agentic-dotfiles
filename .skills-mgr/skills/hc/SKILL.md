@@ -1,6 +1,6 @@
 ---
 name: hc
-description: Inspect, start, or message live terminals and coding agents across Herdr spaces, tabs, harnesses (Claude, Codex, Mekugi, Agy), and remote machines with hc (herdr-core). Use for cross-session handoffs, steering another agent/tab, finding free tabs, or running remote commands/files.
+description: Manages Herdr terminals and coding agents across spaces, tabs, harnesses, and machines. Use for remote project work via Devbox, session moves, restarts or reattachment, agent handoffs, finding free tabs, and remote commands or files.
 ---
 
 # hc (herdr-core)
@@ -16,6 +16,11 @@ crossing sessions, tabs, spaces, harnesses, or machines. Do not probe
 `hc --help`, `hc --skill`, `herdr-app --skill`, or `herdr-app ls` for routine
 handoffs (`hc` works even when the Herdr GUI runs remotely without a local
 `herdr-app.sock`).
+
+
+When moving or restarting sessions, preserve conversation IDs, unsent drafts,
+and other running work. Leave busy tabs and drafts in place. Verify the
+resumed conversation, space, and working directory before closing the old tab.
 
 ## Standard 2-round-trip workflows
 
