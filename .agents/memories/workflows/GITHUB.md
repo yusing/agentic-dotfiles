@@ -55,7 +55,10 @@ handled. Do not collapse findings into a single PR-level summary comment.
 Choose the landing strategy before publishing. Follow the user's or
 repository's specified strategy; otherwise squash-land PRs assembled from
 temporary review or integration branches. Publish each PR's intended change
-once, preserving author attribution and dependency order.
+once, preserving author attribution and dependency order. When
+squash-merging, pass an explicit `--subject` and `--body` (or `--body-file`)
+summarizing the combined changes and omitting superseded intermediate fix
+commits, rather than accepting GitHub's default commit-list concatenation.
 
 Apply review corrections to the original PR lineage rather than merging a
 rebased review copy back into it. Keep temporary integration merges and
