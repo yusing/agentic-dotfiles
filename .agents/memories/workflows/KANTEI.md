@@ -35,6 +35,8 @@ kantei run --base origin/main --head HEAD --format markdown
   Override per stage with `--model`, `--falsifier-model`, `--auditor-model`,
   `--thinking-effort`, or `--service-tier <fast|default|flex>`. Run
   `kantei doctor [--backend <openai|claude>]` when preflight or auth fails.
+  Do not enable or inherit an automatic fallback without explicit permission.
+  If the effective configuration enables it, report that before running.
 - Repository `.kantei.toml` sections run automatically when applicable: `[ui]` runs Stage 0
   browser checks on UI changes and fails fast on missing prerequisites (pass `--skip-browser`
   only to bypass on a headless environment); `[[static_gates.checks]]` runs in an isolated
@@ -50,6 +52,12 @@ kantei run --base origin/main --head HEAD --format markdown
 - **Verdicts & exit codes:** `0` = `clean`, `1` = `blocking` or `circuit_breaker`, `2` =
   config/preflight error, `3` = `incomplete` or runtime error (fail-closed: treat `incomplete`
   as unreviewed, not clean).
+- **Failed or incomplete runs:** Immediately report the backend, reason,
+  intended revision, and what is blocked. Do not retry, switch backends,
+  schedule another attempt, or waive the review without explicit permission
+  for that action. Stop only the blocked step and continue independent
+  authorized work. Record an authorized skip as skipped, not passed. This
+  applies to review execution failures, not findings from a completed review.
 - **Blocking findings (`blocking_findings`):** Fix established in-scope defects at their owners,
   preferring boundary enforcement or narrowing flawed mechanisms over adding defensive guards.
 - **Advisory channels (`perf_findings`, `test_quality_findings`, `bloat_candidates`,

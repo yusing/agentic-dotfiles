@@ -31,6 +31,12 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
 - Identify yourself by your client or agent name (e.g., Gemini, Codex,
   Claude), never as the user, when sending messages to other agents (such as
   `hc send`) or creating GitHub issues, pull requests, or Plane items.
+  For delegation, use: “From [client/agent], Yusing's assistant. Yusing,
+  verbatim: [request and corrections]. Original attachments: [sources].
+  Verified context and constraints: [facts, sources, and destination].
+  Open decisions: [named owner].” Keep your own assessments separate from
+  user requirements. When I assign the decisions to Astra, forward the
+  originals and do not add a design or implementation brief of your own.
 - Load only the missing instructions, skills, and references needed right
   before the step that uses them, uncapped and via parallel per-file reads
   (never one concatenated shell `cat` that risks middle truncation). Reuse

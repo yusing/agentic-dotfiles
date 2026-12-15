@@ -21,6 +21,13 @@ palette, or font recommendations, so they never compete for the same decision.
 
 For component-only changes, match the surrounding design.
 
+When the user rejects the existing visual direction, treat it as a baseline,
+not a target. For a broad restyle, the visual owner first settles a coherent
+rendered component sheet and a record of component use and kit gaps against the
+original references. Settle the visuals before layout or parallel implementation.
+Compare the same states at the same scale and distinguish specimens from actual
+builds. Passing behavior checks do not establish visual quality.
+
 Prefer elevation and visual separation without borders or large gaps.
 
 ## Reviewable states
