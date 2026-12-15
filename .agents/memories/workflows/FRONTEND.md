@@ -21,14 +21,41 @@ palette, or font recommendations, so they never compete for the same decision.
 
 For component-only changes, match the surrounding design.
 
-When the user rejects the existing visual direction, treat it as a baseline,
-not a target. For a broad restyle, the visual owner first settles a coherent
-rendered component sheet and a record of component use and kit gaps against the
-original references. Settle the visuals before layout or parallel implementation.
-Compare the same states at the same scale and distinguish specimens from actual
-builds. Passing behavior checks do not establish visual quality.
+When the user rejects the existing visual direction, treat it as a baseline, not a target.
 
 Prefer elevation and visual separation without borders or large gaps.
+
+## Larger UI work
+
+Default to two design stages for new or substantially reworked screens, shared components,
+or responsive shells. Skip both stages for local changes, like a one-line fix or moving an
+existing control, that leave shared patterns and responsive behavior intact. Match the
+surrounding design and verify the affected behavior.
+
+Use the project’s private Penpot file as the editable design source. Before writing through
+MCP, confirm the active plugin session points to the intended file and page. If MCP is
+unavailable, use the editor. If Penpot itself is inaccessible, report the blocker and
+keep editable studies locally with a provisional PDF for review. Verify the transfer
+once access returns before calling it a Penpot handoff.
+
+1. **Settle the visuals first.** The visual owner compares the original references and
+   current UI at the same scale and in corresponding states. Build a sheet of editable
+   components showing representative variants and interaction states in supported themes.
+   Record which component to use where and what is missing from the local kit.
+2. **Settle the layout next.** Reuse those components on named boards for affected
+   screens and key states at relevant viewport sizes, including narrow widths where
+   supported. Show where important controls live, what scales or reflows, and which
+   regions scroll.
+
+At each stage, pin a named version in History and inspect the saved boards before review.
+Share a private editor link and board names. Keep these with the version name, decisions
+and rationale in a short Markdown record so later edits don't obscure what was reviewed.
+Label synthetic specimens as such. Settling is not implementation.
+
+Once the direction is settled and implementation is in scope, build from those decisions.
+Compare the running UI with the reviewed version at matching states, themes and viewport
+sizes. Provide real captures or runnable stories and verify the affected behavior and
+accessibility separately; green tests do not establish visual quality.
 
 ## Reviewable states
 
