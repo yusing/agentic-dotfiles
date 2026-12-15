@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "f126b81d5537f0febcc83db3cceeb88e140c5883",
+  "sourceCommit": "c721f068e65eb5a001129e8bbf82c2c57c7538bd",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3035,13 +3035,13 @@
     {
       "path": ".local/bin/cargo-sccache",
       "kind": "file",
-      "sha256": "c9b2b0f868beb308e723afd56d4ff23f9063d335b968fefdec3e1866aebb05e6",
+      "sha256": "584543f2585404d143d8441c7504dfb2dec434ae7c57906701e71a855fe71d12",
       "executable": true
     },
     {
       "path": ".local/bin/cargo-sccache.changelog.md",
       "kind": "file",
-      "sha256": "96ce384baa24002ebef8707dd7b45a88c6e48006577035dd1bc23cbdfc647ff3",
+      "sha256": "85c290bfe9476a9236c6e36b24c28e81d43831e2e59af450656297ac61534d18",
       "executable": false
     },
     {

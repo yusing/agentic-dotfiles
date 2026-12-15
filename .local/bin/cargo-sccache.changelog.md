@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+
+Run under Bash instead of `/bin/sh`. Dash drops environment variables whose
+names are not shell identifiers, so `CARGO_BIN_EXE_<name>` for a hyphenated
+binary never reached rustc and `env!` failed in integration tests.
+
 ## 1.3.1
 
 Keep Cargo's nested workspace compiler (including Clippy) ahead of
