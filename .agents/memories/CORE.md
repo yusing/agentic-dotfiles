@@ -35,6 +35,11 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   before the step that uses them, uncapped and via parallel per-file reads
   (never one concatenated shell `cat` that risks middle truncation). Reuse
   current reads; never treat a summary as a substitute for full guidance.
+- For parallel agent work, have agents record substantive findings in task files.
+  Use the harness's native attachments or context preloading when available;
+  otherwise give downstream agents file locations they can open. Keep sources,
+  evidence, reasoning, and caveats in the files; use messages for coordination
+  and decisions, not as a substitute for the findings.
 - Explicit reviews state scope beyond pending changes and distinguish source
   inspection from missing runtime or browser coverage.
 
