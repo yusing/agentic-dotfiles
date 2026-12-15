@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.16.0
+# version: 2.17.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -2042,6 +2042,30 @@ install_vendor() {
     "$path" "${updates[@]}" || return
   fi
   [ -x "$path" ] || die "$label is unavailable at $path"
+  # Private MCP definitions are absent from the public checkout.
+  local definition="" entry
+  case "$name" in
+    claude) definition="$HOME/.claude/penpot.mcp.json" ;;
+    antigravity) definition="$HOME/.gemini/config/penpot.mcp.json" ;;
+  esac
+  if [ -f "$definition" ]; then
+    chmod 600 "$HOME/.codex/penpot.env" || return
+    entry="$(jq -ce '.args |= map(sub("^\\$HOME/"; env.HOME + "/"))' "$definition")" || return
+    if [ "$name" = claude ]; then
+      if [ -f "$HOME/.claude.json" ] && jq -e '.mcpServers.penpot != null' "$HOME/.claude.json" >/dev/null; then
+        if jq -e --argjson entry "$entry" '.mcpServers.penpot == $entry' "$HOME/.claude.json" >/dev/null; then
+          return 0
+        fi
+        "$path" mcp remove --scope user penpot </dev/null || return
+      fi
+      "$path" mcp add-json --scope user penpot - <<<"$entry"
+    else
+      local argv=()
+      records="$(jq -er '.command, .args[]' <<<"$entry")" || return
+      while IFS= read -r item; do argv+=("$item"); done <<<"$records"
+      "$path" mcp add penpot -- "${argv[@]}" </dev/null
+    fi
+  fi
 
 }
 

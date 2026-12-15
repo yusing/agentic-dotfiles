@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.17.0
+
+Register private Penpot MCP definitions with Claude Code and Antigravity CLI
+during their normal vendor setup, preserving other user MCP servers.
+
 ## 2.16.0
 
 Remove the `mosh` group, the Mosh fork vendor install and source-revision upgrade
