@@ -61,8 +61,9 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   `PATH`; call them directly without defensive `command -v`/`which` probes. Use
   `uv run --with <pkg>` for ad-hoc Python dependencies instead of probing
   `~/.cache/uv`. Use `rtk` for noisy output (raw when exact output matters).
-- Verify bugs/gaps exist in current local or remote code before filing Plane
-  tickets. Bump and commit `~/.config/mise/mise.lock` after releasing
+- Verify bugs/gaps and every referenced file, directory, or symbol explicitly
+  exist in current local or remote code (never trusting an empty `git grep` on
+  a guessed path) before filing or updating Plane tickets. Bump and commit `~/.config/mise/mise.lock` after releasing
   Mise-managed tools.
 - Implement perf-critical logic in Rust (using `time`, not `chrono`) under
   thin Python shells. Keep Go + Rust CI fast (<3m p50), strict (`golangci-lint`,
