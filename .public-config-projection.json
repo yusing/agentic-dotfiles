@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "5a95c6cc4f8bb195c4fadc6b2a38fa0b4202faae",
+  "sourceCommit": "9642c23d19664afb450ad4d1c37af014cadbd866",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3941,7 +3941,7 @@
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "46b01a036de23a58840e3d680280cecc41f3116bfa0d18f075b368b2a5f74c75",
+      "sha256": "3ac9ee7fcbb94f9774cef142794b015b2fcfd85f0420af3cc9316cba62eeb091",
       "executable": false
     },
     {
