@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { cargoTarget, targetKey, ownerFile, targetFlock } from "./rust-cache";
 
-const VERSION = "1.0.3";
+const VERSION = "1.1.0";
 
 function directories(path: string): string[] {
   return readdirSync(path, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => join(path, entry.name));
@@ -80,11 +80,61 @@ function seedProfile(source: string, dest: string, cargoHome: string): void {
   }
 }
 
-function prepare(manifest: string, target: string): void {
+// Seeding is optional. Leave commands and routing we cannot identify to Cargo.
+function seedPaths(args: string[]): string[] {
+  let command = "", profile = "";
+  const triples: string[] = [];
+  const cargoHome = resolve(process.env.CARGO_HOME || join(homedir(), ".cargo"));
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--") break;
+    if (i === 0 && arg.startsWith("+")) continue;
+    const equal = arg.indexOf("=");
+    const flag = equal === -1 ? arg : arg.slice(0, equal);
+    if (flag === "--release" || flag === "-r") profile = "release";
+    else if (flag === "--profile" || flag === "--target" || flag === "--config"
+      || flag === "--manifest-path" || flag === "--color" || flag === "-m" || flag === "-Z") {
+      const value = (equal === -1 ? args[++i] : arg.slice(equal + 1)) || "";
+      if (flag === "--profile") profile = value;
+      else if (flag === "--target") triples.push(value);
+      else if (flag === "--config" && !/^(?:profile\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+|build\.incremental)=/.test(value))
+        return [];
+    } else if (!command && !arg.startsWith("-")) command = arg;
+  }
+  if (!["build", "b", "check", "c", "test", "t", "run", "r", "bench", "clippy"].includes(command)) return [];
+  if (triples.length === 0 && process.env.CARGO_BUILD_TARGET) triples.push(process.env.CARGO_BUILD_TARGET);
+  if (process.env.CARGO_BUILD_BUILD_DIR
+    || triples.some(triple => triple === "host-tuple" || !/^[a-zA-Z0-9_-]+$/.test(triple))) return [];
+  if (!profile) profile = command === "bench" ? "release" : "debug";
+  if (profile === "dev" || profile === "test") profile = "debug";
+  if (profile === "bench") profile = "release";
+  if (!/^[a-zA-Z0-9_-]+$/.test(profile)) return [];
+
+  // Stable Cargo has no public merged-config query. Detect possible configured
+  // routing (including includes) conservatively instead of copying a guess.
+  const configDirs = new Set([cargoHome]);
+  for (let dir = process.cwd(); ; dir = dirname(dir)) {
+    configDirs.add(join(dir, ".cargo"));
+    if (dirname(dir) === dir) break;
+  }
+  for (const dir of configDirs) {
+    for (const name of ["config", "config.toml"]) {
+      const file = join(dir, name);
+      if (!lstatSync(file, { throwIfNoEntry: false })) continue;
+      if (/\b(?:target|build-dir|include)["']?\s*=/.test(readFileSync(file, "utf8"))) return [];
+    }
+  }
+  // With --target, Cargo still puts host build dependencies in the host profile.
+  return [...triples.map(triple => join(triple, profile)), profile];
+}
+
+function prepare(manifest: string, target: string, paths: string[]): void {
   if (realpathSync(target) !== target || lstatSync(target).uid !== process.getuid!())
     throw new Error("Refusing unsafe worktree target: " + target);
   const owner = join(target, ownerFile);
-  if (!lstatSync(owner, { throwIfNoEntry: false })) {
+  const needsOwner = !lstatSync(owner, { throwIfNoEntry: false });
+  const needsSeed = paths.some(path => !lstatSync(join(target, path), { throwIfNoEntry: false }));
+  if (needsOwner || needsSeed) {
     const cwd = dirname(manifest);
     const git = (...args: string[]) => spawnSync("git", args, { cwd, encoding: "utf8" });
     const root = git("rev-parse", "--show-toplevel");
@@ -100,24 +150,31 @@ function prepare(manifest: string, target: string): void {
     if (primary && primary.status !== 0) return;
     const primaryRoot = primary?.stdout.replace(/\n$/, "");
     if (primaryRoot === worktree) return;
-    if (!targetFlock(9, 2)) throw new Error("Cannot initialize worktree cache");
-    if (!lstatSync(owner, { throwIfNoEntry: false })) {
-      const empty = readdirSync(target).length === 0;
-      // Upgrade an old default target only when Cargo identifies it as one.
-      if (!empty && !cargoTarget(target)) return;
-      if (primaryRoot && empty) {
+    // An active Cargo (including a parent of this invocation) already pins
+    // the target. Never block waiting to add an optional seed in that case.
+    if (targetFlock(9, needsOwner ? 2 : 2 | 4)) {
+      if (!lstatSync(owner, { throwIfNoEntry: false })) {
+        // Upgrade an existing target only when Cargo identifies it as one.
+        if (readdirSync(target).length !== 0 && !cargoTarget(target)) return;
+        writeFileSync(owner, JSON.stringify({ worktree, manifest }), { flag: "wx" });
+      }
+      if (primaryRoot && needsSeed) {
         const mainManifest = join(primaryRoot, relative(worktree, manifest));
         const managed = join(dirname(target), targetKey(mainManifest));
         const source = lstatSync(managed, { throwIfNoEntry: false })?.isDirectory() ? managed : join(dirname(mainManifest), "target");
         try {
           const cargoHome = resolve(process.env.CARGO_HOME || join(homedir(), ".cargo"));
-          for (const first of lstatSync(source, { throwIfNoEntry: false })?.isDirectory() ? directories(source) : []) {
-            if (lstatSync(join(first, ".fingerprint"), { throwIfNoEntry: false })) seedProfile(first, join(target, basename(first)), cargoHome);
-            else for (const profile of directories(first)) seedProfile(profile, join(target, relative(source, profile)), cargoHome);
+          for (const path of paths) {
+            const dest = join(target, path);
+            // Once a profile exists, Cargo owns its contents.
+            const parent = dirname(dest);
+            const stat = lstatSync(parent, { throwIfNoEntry: false });
+            if ((!stat || (stat.isDirectory() && stat.uid === process.getuid!()))
+              && !lstatSync(dest, { throwIfNoEntry: false }))
+              seedProfile(join(source, path), dest, cargoHome);
           }
         } catch (error) { console.error("cargo: skipped remaining cache seed:", (error as Error).message); }
       }
-      writeFileSync(owner, JSON.stringify({ worktree, manifest }), { flag: "wx" });
     }
   }
   // fd 9 belongs to the calling shell and remains open across exec of Cargo.
@@ -128,6 +185,9 @@ if (process.argv[2] === "--version") console.log(VERSION);
 else {
   const manifest = process.argv[2];
   const target = join(homedir(), ".cache/rust/targets", targetKey(manifest));
-  prepare(manifest, target);
-  console.log("build.target-dir=" + JSON.stringify(target).replaceAll("\x7f", "\\u007f"));
+  let paths: string[] = [];
+  try { paths = seedPaths(process.argv.slice(3)); }
+  catch (error) { console.error("cargo: skipped cache seed:", (error as Error).message); }
+  prepare(manifest, target, paths);
+  console.log("build.target-dir=" + JSON.stringify(target).replaceAll("\x7f", "\u007f"));
 }

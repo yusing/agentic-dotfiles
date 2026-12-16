@@ -1,5 +1,10 @@
 # Changelog
 
+## cargo-worktree 1.1.0
+
+Keep format and metadata targets empty. Lazily seed only the requested build
+profile and target, without overwriting existing Cargo outputs.
+
 ## 1.6.0
 
 Clear Bun's package cache (`bun pm cache rm`) during cleanup and preview the
