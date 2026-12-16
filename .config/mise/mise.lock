@@ -301,12 +301,12 @@ backend = "go:github.com/yusing/git-agent/cmd/git-agent"
 specifiers = ["latest"]
 
 [[tools."go:github.com/yusing/shadowtree/cmd/shadowtree"]]
-version = "0.0.0-20261026030315-dbb4af1d7033"
+version = "0.0.0-20261214062406-ed22e805925a"
 backend = "go:github.com/yusing/shadowtree/cmd/shadowtree"
 specifiers = ["latest"]
 
 [[tools."go:github.com/yusing/shadowtree/cmd/shadowtree-lsp"]]
-version = "0.0.0-20261026030315-dbb4af1d7033"
+version = "0.0.0-20261214062406-ed22e805925a"
 backend = "go:github.com/yusing/shadowtree/cmd/shadowtree-lsp"
 specifiers = ["latest"]
 
@@ -316,7 +316,7 @@ backend = "go:golang.org/x/tools/cmd/deadcode"
 specifiers = ["latest"]
 
 [[tools."npm:@kilocode/cli"]]
-version = "7.8.40"
+version = "7.9.0"
 backend = "npm:@kilocode/cli"
 specifiers = ["latest"]
 
@@ -341,7 +341,7 @@ backend = "npm:ccstatusline"
 specifiers = ["latest"]
 
 [[tools."npm:ctx7"]]
-version = "0.13.3"
+version = "0.13.4"
 backend = "npm:ctx7"
 specifiers = ["latest"]
 
@@ -366,12 +366,12 @@ backend = "npm:scriptc"
 specifiers = ["0.5.2"]
 
 [[tools."npm:vercel"]]
-version = "69.1.0"
+version = "69.2.0"
 backend = "npm:vercel"
 specifiers = ["latest"]
 
 [[tools."npm:vite"]]
-version = "8.4.2"
+version = "8.4.4"
 backend = "npm:vite"
 specifiers = ["latest"]
 
