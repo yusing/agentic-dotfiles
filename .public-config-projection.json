@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a2b0b9454039aff0c8e13b3e836d2bdad06f3268",
+  "sourceCommit": "f98733405580080503f8328e46f240219342347b",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3707,7 +3707,7 @@
     {
       "path": ".skills-mgr/skills/shadowtree/RUNNING.md",
       "kind": "file",
-      "sha256": "383692ed8030540ad984c522594bf6cf979f26706d3668c04c6a13bd404b45d5",
+      "sha256": "3cbe9abbd50b89bc6019c120a4fa0f7ecaaf13a542fbaec0bd55a631c4443999",
       "executable": false
     },
     {

@@ -83,6 +83,9 @@ A superproject config may serve a submodule without moving execution there. Stay
 module; use print only if a parent override's workdir/variables/stages might depend on parent-only
 paths or assets. When no recipe owns the operation, use that module's authoritative tool.
 
+Before writing ad-hoc scripts or tools, run `shadowtree recipes` to discover existing recipes, including
+those defined in files named by the config `include` list; a recipe may live only in an included file.
+
 Use `shadowtree exec -- <cmd> [args...]` only for an arbitrary operation that specifically needs
 the sandbox, not to recreate an existing recipe or wrap every command:
 
