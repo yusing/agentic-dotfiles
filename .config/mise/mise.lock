@@ -198,27 +198,27 @@ url = "https://github.com/mekugi-harness/kagami/releases/download/v0.11.1/kagami
 url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/868746338"
 
 [[tools."github:mekugi-harness/kantei"]]
-version = "0.7.7"
+version = "0.7.8"
 backend = "github:mekugi-harness/kantei"
 specifiers = ["latest"]
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-arm64"]
-checksum = "sha256:6287a4978ab79574ffe404812a32bf76d686f1554146d147183fc958c901770c"
+checksum = "sha256:6b13121446d2cad0709be6daeacf6a9741a5290629a227ece8da890433c132b6"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.7/kantei-v0.7.7-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/868758783"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.8/kantei-v0.7.8-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/889261777"
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-x64"]
-checksum = "sha256:fb51f388d649ac05af5b5756724c610b0d7889e70c92edd93f98d67887d81ae9"
+checksum = "sha256:3ee82244b36ed12eff1e1e85430add64279116a73b4898ef3f0a1cd9a7bbfc97"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.7/kantei-v0.7.7-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/868758794"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.8/kantei-v0.7.8-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/889261772"
 
 [tools."github:mekugi-harness/kantei"."platforms.macos-arm64"]
-checksum = "sha256:7453e7e53ced8ee4fe0fe6741504e9f1df71909969c651f1fb9b642999e582c0"
+checksum = "sha256:220782873dc244c3a0df6fd6d3aa16b74f3854dc75a5dbaf8435c6dab7739992"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.7/kantei-v0.7.7-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/868758791"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.8/kantei-v0.7.8-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/889261779"
 
 [[tools."github:tonistiigi/binfmt"]]
 version = "10.2.3-68"
