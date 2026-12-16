@@ -41,6 +41,8 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   before the step that uses them, uncapped and via parallel per-file reads
   (never one concatenated shell `cat` that risks middle truncation). Reuse
   current reads; never treat a summary as a substitute for full guidance.
+  Compaction drops earlier reads: after one, reload any instruction or skill
+  reference the next step depends on before acting on it.
 - For parallel agent work, have agents record substantive findings in task files.
   Use the harness's native attachments or context preloading when available;
   otherwise give downstream agents file locations they can open. Keep sources,
