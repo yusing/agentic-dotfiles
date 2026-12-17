@@ -175,27 +175,24 @@ url = "https://github.com/lightpanda-io/browser/releases/download/1.0.0/lightpan
 url_api = "https://api.github.com/repos/lightpanda-io/browser/releases/assets/605336160"
 
 [[tools."github:mekugi-harness/kagami"]]
-version = "0.12.1"
+version = "0.12.2"
 backend = "github:mekugi-harness/kagami"
 specifiers = ["latest"]
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-arm64"]
-checksum = "sha256:f1d3d5ae407cf74d4026a99d202103f66909a8933c61fe936a2930594b4691e5"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.1/kagami-v0.12.1-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/890030753"
+checksum = "sha256:9417dd2d45b3fd1260534e77854e71d025897d96f59bc5ba81d7dbcb22d1a217"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.2/kagami-v0.12.2-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/893669024"
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
-checksum = "sha256:5d6483a4c6a41a01053ba078ea322c994caede90bf197f1c5ccfd3e7d02d7639"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.1/kagami-v0.12.1-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/890030771"
+checksum = "sha256:8205725894ed45589054a30c6c3a24af649148b7118e717bf6daa524ebf66829"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.2/kagami-v0.12.2-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/893669018"
 
 [tools."github:mekugi-harness/kagami"."platforms.macos-arm64"]
-checksum = "sha256:4af0224d542b7e430dcd6698ea21a03c84f1c6bf352e259175632a9d593f2274"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.1/kagami-v0.12.1-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/890030757"
+checksum = "sha256:89e82251a5a50faa7ea4f630da30908dd4754c5613cb15fd80821abf23d0b8ef"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.2/kagami-v0.12.2-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/893669019"
 
 [[tools."github:mekugi-harness/kantei"]]
 version = "0.7.8"
