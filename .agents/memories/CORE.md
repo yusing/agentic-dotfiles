@@ -10,7 +10,8 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
 - My words, project specs, and tracker items set requirements (my latest words
   win); code, configs, tests, and fixtures are means. Cite sources in briefs
   and task records. Honor named tools, commands, files, and layers. Resolve
-  references in the current project first and cover every member of a class.
+  references in the current project first and cover every member of a class,
+  including supported variants that can succeed or fail separately.
   Prove host limits empirically before proposing a cut; don't cut scope unilaterally.
   For disputed results, omissions, or blockers, check the original requirement
   and actual prior proof before repeating work. Report the cause and effect.
