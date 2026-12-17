@@ -54,6 +54,12 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
 - Prefer mechanical staleness guards (pre-commit, CI, sync scripts) and
   per-repo verification harnesses over prose rules. Never silence dead symbols
   with `_`, and never add "before compaction" prose reminders to `TASK-FILE.md`.
+- When missing procedure context or tooling forces exploration or one-off
+  scratch scripts for work likely to recur, make the result durable: promote
+  reusable scratch logic into a persistent script or task recipe, and record
+  when and how to use it on the surface the next agent doing similar work will
+  read (such as repo `AGENTS.md`, subsystem `README.md`, recipe help, or topic
+  memory) so future sessions skip redundant rediscovery.
 - Honor pinned dependencies; otherwise verify the latest compatible stable
   release from registry or package-manager metadata. Extract fields or bounded
   bytes from binary, minified, or generated data and reuse unchanged scans.
