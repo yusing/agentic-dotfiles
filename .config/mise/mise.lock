@@ -181,16 +181,19 @@ specifiers = ["latest"]
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-arm64"]
 checksum = "sha256:f1d3d5ae407cf74d4026a99d202103f66909a8933c61fe936a2930594b4691e5"
+checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.1/kagami-v0.12.1-aarch64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/890030753"
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
 checksum = "sha256:5d6483a4c6a41a01053ba078ea322c994caede90bf197f1c5ccfd3e7d02d7639"
+checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.1/kagami-v0.12.1-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/890030771"
 
 [tools."github:mekugi-harness/kagami"."platforms.macos-arm64"]
 checksum = "sha256:4af0224d542b7e430dcd6698ea21a03c84f1c6bf352e259175632a9d593f2274"
+checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.1/kagami-v0.12.1-aarch64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/890030757"
 
@@ -338,7 +341,7 @@ backend = "npm:ccstatusline"
 specifiers = ["latest"]
 
 [[tools."npm:ctx7"]]
-version = "0.13.4"
+version = "0.13.5"
 backend = "npm:ctx7"
 specifiers = ["latest"]
 
@@ -378,16 +381,16 @@ backend = "core:python"
 specifiers = ["3.14"]
 
 [tools.python."platforms.linux-arm64"]
-checksum = "sha256:e3f52f9be7062b915c5c45d3d7f91dd757f3e28c9ad4e76d19f8fc75b0c8797e"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.14.11+20261211-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:0d5e1d3b73331d78d11d2d8653f20fb6efb1ac2fac62845cd7fdd87dc2da2758"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.linux-x64"]
-checksum = "sha256:aaa35bdf0d0e1319bebdeb87b480c990ad47aecf3d76ac20bcfcb4f482907aaa"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.14.11+20261211-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:af8720bd1e0d71d84f3da6cbf0d8ac93fc1bc381e868f173c880a3f134bd0b19"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.macos-arm64"]
-checksum = "sha256:fc033ff8bcac2d58601590d86883d681631f3482132c143672e7fc3179954c47"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.14.11+20261211-aarch64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "sha256:31560ea435133f1f81691492e56a84471e618ce242a835eb87e24c79c57c993c"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-aarch64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"
