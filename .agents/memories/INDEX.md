@@ -1,9 +1,9 @@
 # Task Memories & Workflow Index
 
-Single routing table for shared workflow instructions and durable repo-scoped
-memories across Gemini, Mekugi/Codex, Claude, and Antigravity. `INDEX.md` and
-`CORE.md` are always injected at startup alongside the `cwd`-matched topic
-file; read any other file below on demand.
+Shared routes for ChatGPT/Dot, Gemini, Mekugi/Codex, Claude, and Antigravity.
+Where configured, startup hooks load `INDEX.md`, `CORE.md`, and the
+`cwd`-matched topic by default. Read missing context and other applicable
+files on demand.
 
 ## Workflows (in `$HOME/.agents/memories/workflows/`)
 

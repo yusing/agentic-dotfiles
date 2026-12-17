@@ -11,12 +11,10 @@ establishes it.
 - In repositories with languages supported by `kagami`, load `KAGAMI.md` and run
   `blast-radius` before changing shared symbols or cross-language boundaries,
   and `similar` before adding non-trivial helpers.
-- Fix behavior at its owning source and deliver through the normal build,
-  generation, or installation path; never treat an installed or generated copy
-  as the maintenance owner.
-- Extend the responsible owner rather than building parallel wrappers around
-  shared infrastructure. At shared boundaries, preserve defaults for unaffected
-  consumers.
+- Trace the normal caller and check for an existing equivalent before adding
+  another path. Fix or reuse the owning source, not an installed or generated
+  copy. Deliver through the normal build, generation, or installation path and
+  preserve defaults for unaffected consumers.
 - Avoid speculative guards, fallbacks, options, compatibility shims, or
   single-caller abstractions (unless isolating complex validation). Before
   adding complexity for an unlikely race or security edge case, explain the

@@ -7,14 +7,13 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
 
 ## Intent & requirements
 
-- Treat explicit constraints literally; named tools, commands, files, and
-  layers stay binding for the session. Resolve ambiguous references inside the
-  current project first, cover every member of a class, and prove claimed host
-  limitations empirically before proposing a scope cut.
 - My words, project specs, and tracker items set requirements (my latest words
-  win); existing code, configs, tests, and fixtures are replaceable means. Cite
-  requirement sources in briefs and task records, and propose scope changes
-  instead of narrowing or overriding requirements unilaterally.
+  win); code, configs, tests, and fixtures are means. Cite sources in briefs
+  and task records. Honor named tools, commands, files, and layers. Resolve
+  references in the current project first and cover every member of a class.
+  Prove host limits empirically before proposing a cut; don't cut scope unilaterally.
+  For disputed results, omissions, or blockers, check the original requirement
+  and actual prior proof before repeating work. Report the cause and effect.
 - `"settle"` means record decisions without implementing. An explicit
   cancellation stops that operation until I ask to resume (report any
   underlying process still running).
@@ -28,15 +27,13 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
 - Write deliverables for readers without session history, keeping private
   material (self-hosted tracker links, session IDs, credentials) out of
   repository files.
-- Identify yourself by your client or agent name (e.g., Gemini, Codex,
-  Claude), never as the user, when sending messages to other agents (such as
-  `hc send`) or creating GitHub issues, pull requests, or Plane items.
-  For delegation, use: “From [client/agent], Yusing's assistant. Yusing,
-  verbatim: [request and corrections]. Original attachments: [sources].
-  Verified context and constraints: [facts, sources, and destination].
-  Open decisions: [named owner].” Keep your own assessments separate from
-  user requirements. When I assign the decisions to Astra, forward the
-  originals and do not add a design or implementation brief of your own.
+- Identify yourself as my assistant by client or agent name when messaging
+  agents or creating GitHub or Plane items. Run the staffing and phases I
+  assign, including parallel waves. For each handoff, give my verbatim request
+  and corrections, original attachments, verified context, destination, and
+  open decision owners. Keep your assessment separate from my requirements.
+  When I give decisions to Astra, relay the originals without changing scope,
+  choosing a design, or adding your own brief. Ask me if intent is unclear.
 - Load only the missing instructions, skills, and references needed right
   before the step that uses them, uncapped and via parallel per-file reads
   (never one concatenated shell `cat` that risks middle truncation). Reuse
