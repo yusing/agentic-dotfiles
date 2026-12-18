@@ -12,11 +12,9 @@ disable-model-invocation: false
   separate from behavior changes.
 - Commit at the boundaries the user named. Keep intermediate steps uncommitted until a boundary is
   complete, and drop a failed attempt together with its revert from unpublished history.
-- Do not add another fix commit that fixes a previously made commit. Fold corrections into their
-  unpublished target commits, including pending `fixup!`/`amend!` markers, before completion; use
-  a separate commit only for a distinct change, such as fixing a pre-existing bug. When the target
-  commit is already pushed (published), ask the user before adding a follow-up fix commit or
-  rewriting published history.
+- Fold corrections into their unpublished target commits, including pending `fixup!`/`amend!`
+  markers, before completion. Keep distinct changes such as pre-existing bug fixes separate.
+  For published targets, append a follow-up commit unless the user authorizes a rewrite.
 - Rewriting published or shared history requires explicit authorization. A commit is published
   when any remote branch contains it, not only the current upstream, because work can be pushed
   to a different branch than the one tracked. Before a rewrite, fetch and check every
@@ -37,9 +35,11 @@ disable-model-invocation: false
   not a routine status, branch, index, diff, or history checklist.
 - Keep configured signing. Report signing failures as blockers rather than bypassing signing.
   Successful commit output confirms completion unless hooks or unexpected results require more.
-- Push only when requested, to the current branch's existing upstream. Tags, new remote branches,
-  force pushes, and pushing a non-default or diverged branch require explicit authorization.
-  Preserve local-only restrictions; a commit or push request does not cover later tasks.
+- For a PR you opened at the user's request, commit and push in-scope follow-ups to its
+  existing head branch without asking again. This covers fast-forward pushes only, not merging.
+  Otherwise push only when requested, to the current branch's existing upstream. Tags, new
+  remote branches, force pushes, and other non-default or diverged branches require explicit
+  authorization. Preserve local-only restrictions; approval does not carry over to later tasks.
 
 ## Classification
 
