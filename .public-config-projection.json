@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "447beb3bb57933007f08ba46f5b6cfb55095d2fe",
+  "sourceCommit": "ed29231eaf3f78b40d4796c481d165a3cc502d41",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -41,7 +41,7 @@
     {
       "path": ".agents/memories/dotfiles/hooks.md",
       "kind": "file",
-      "sha256": "70c4f8d4b0a116cd3745899a1cd2e6f822f1ff773e1fdf1ac0dfd0effb19fdb8",
+      "sha256": "ebf3dde55c8c5889e84db132be896dea50fc498a9fcb9acf31f6addb4cac2399",
       "executable": false
     },
     {
@@ -65,7 +65,7 @@
     {
       "path": ".agents/memories/INDEX.md",
       "kind": "file",
-      "sha256": "ac333c4814079cde9638ff4bba8ecd7494b2a24ec40514badf2d862b28cf2668",
+      "sha256": "ac21ff8f9dfffbb5540634d5217bae7b860e80b1cd532f109e2ee43456e64450",
       "executable": false
     },
     {
@@ -89,7 +89,7 @@
     {
       "path": ".agents/memories/workflows/KAGAMI.md",
       "kind": "file",
-      "sha256": "d1dc4561e942cf41999a0181b6896a2d9f8794ac6c96b9cd0909228d8336d8d2",
+      "sha256": "96179e2d2a3d6e359635c5fcde68890ebea68dd270120b30b621c65db9cebb27",
       "executable": false
     },
     {

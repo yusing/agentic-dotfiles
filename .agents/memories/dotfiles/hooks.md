@@ -97,7 +97,7 @@ copying the policies they own.
   `$XDG_STATE_HOME/kagami-gate` keyed by session and Git root. On `Stop`, it
   diffs current findings against the last baseline using line-shift-stable keys,
   refreshes the baseline to the current state, and blocks only when new findings
-  appeared—so stopping again without editing code succeeds cleanly. Codex and
+  appeared, so stopping again without editing code succeeds cleanly. Codex and
   Claude register it on `SessionStart` and `Stop`.
 - Tool guards: `.codex/hooks/bin/subagent_exec_guard` implements the container and
   orchestration command boundary for spawned agents, keyed on the event's `agent_type`.

@@ -9,7 +9,7 @@ duplicate logic, and find dead code or broken Markdown references.
 - **Impact (`blast-radius`):** Run before modifying or removing a shared
   symbol, signature, or cross-language boundary to find callers, callees,
   cross-language bridges, and referencing docs:
-  `kagami blast-radius <rel-file> [Symbol]` (`[Symbol]` is optional — omitting
+  `kagami blast-radius <rel-file> [Symbol]` (`[Symbol]` is optional; omitting
   it runs file-level blast radius across all defined symbols for code files or
   `<doc>` for Markdown; accepts `Type.Method`, `Type::method`, or for Markdown
   `#slug` / heading text). Add `--direction callers`, `--depth <n>`,
