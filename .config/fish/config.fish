@@ -135,8 +135,10 @@ end
 fish_add_path --path --move "$HOME/.local/bin"
 fish_add_path --path --append "$HOME/.cargo/bin"
 # Activate Mise after PATH setup: its hook keeps the activation-time order and moves later
-# additions, such as the GNU tool directories, behind /usr/bin and /bin.
+# additions, such as the GNU tool directories, behind /usr/bin and /bin. Drop activation state
+# inherited from a long-lived parent (such as Herdr) so this shell's order becomes the baseline.
 if type -q mise
+    set -e __MISE_ORIG_PATH __MISE_DIFF __MISE_SESSION
     mise activate fish | source
 end
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "789f629e55a6bdcb84a9b0c0cf076c021e1b76ff",
+  "sourceCommit": "58a282cdf54859aec92ea0ac014da8e7282a1ff9",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -125,7 +125,7 @@
     {
       "path": ".bashrc",
       "kind": "file",
-      "sha256": "314d424a183faa275f46b84e24254c000c3b5875c3ab3d4eb6f9bbae7b1b44cc",
+      "sha256": "5745bc7b0dcb32d4132061113a8e4cd35fd33069f47f46650dd26823c8cf5d25",
       "executable": false
     },
     {
@@ -563,7 +563,7 @@
     {
       "path": ".config/fish/config.fish",
       "kind": "file",
-      "sha256": "993a929ff6d1373b44e87c093499fd97a7307c9c09c3b5cf93de127b69a7b30b",
+      "sha256": "01fe1805f014e344a29a3ad1ac9511a8a60061a7cf2cf61bd8d0b2889d8efd66",
       "executable": false
     },
     {
@@ -3917,7 +3917,7 @@
     {
       "path": ".zshrc",
       "kind": "file",
-      "sha256": "34fb50ae4f47a08766c8d814d130cbe8b4e2bcf812c7b95cb9c1a6453d911d0b",
+      "sha256": "740f07b499dfe85b8245c4e89aa3105f4e6b60e2379283cf673351ad6fe9d903",
       "executable": false
     },
     {

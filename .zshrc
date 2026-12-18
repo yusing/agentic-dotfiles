@@ -7,6 +7,8 @@ done
 unset brew_bin
 
 export PATH="$HOME/.local/bin:$HOME/go/bin:$HOME/.bun/bin:$PATH"
+# Drop inherited Mise activation state so it cannot move GNU tools behind /usr/bin.
+unset __MISE_ORIG_PATH __MISE_DIFF __MISE_SESSION
 command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
 
 
