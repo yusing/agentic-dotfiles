@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+Append setup-owned command locations (including Cargo's bin directory) when
+`cargo` is absent from the caller's PATH, fixing non-interactive Git hooks and
+cron runs where `bun` and `scriptc` are already on PATH.
+
 ## 1.2.1
 
 Resolve Mise shims to the selected scriptc executable so shim and activated
