@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "4345b905638db49b307c4929a9da3d3c85c5fc01",
+  "sourceCommit": "ad58e630912b5d0ae6378805869192ded21a132d",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2879,13 +2879,13 @@
     {
       "path": ".config/mise/config.toml",
       "kind": "file",
-      "sha256": "fe2abccaa40b5c1f69871092bef4b74ffdc2240ccaabed8938f75988cb419113",
+      "sha256": "a2aeb637be0b87132fe937879831a068321fe2edac0e7802bc01f3ad361c202d",
       "executable": false
     },
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "4a07bf4415d86ba619580411be78d06dd80765a9a7c62b3c8c5b0792adcff7b1",
+      "sha256": "8a43e595ab5c7b3390acaee198f3073ab7f3b4bccf19fc7ab21193811d8a6abb",
       "executable": false
     },
     {
@@ -3725,25 +3725,25 @@
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/cli.md",
       "kind": "file",
-      "sha256": "3ce7acb03d845b3a310a478ac2694adb64f5d8214267c8c4de4fc470553c6b76",
+      "sha256": "7d6f82d4e8d598917f284110da51fb06f2f4e3fd30d33a4bee2b8e583a3cb0f8",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/ffi.md",
       "kind": "file",
-      "sha256": "9880fdbe7db4482e95e5c957eac432c66906c5f6f36bf5c027c2d9782477f909",
+      "sha256": "f88e312a5e96b5e2912bc3ac88b6d9f2d117c55e0b27d4753e358ecb25e1d4f8",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/limitations.md",
       "kind": "file",
-      "sha256": "9f683887405720ce00da5476335fcaf8af19aacc7e2236f9632f5908a493683d",
+      "sha256": "3aef4ccb01fcff946816d7951922f8c47f10491fa43c0aa89717602297b3c6af",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/SKILL.md",
       "kind": "file",
-      "sha256": "2def81303369a31387fe78d145a5dbfd1b0f04dd2eabe0a14e8eb7b4e3fd26ef",
+      "sha256": "651d9a0ca0bf1a501b9d658871308308bff72f882b0d113ca7c6682e404f4e1c",
       "executable": false
     },
     {
@@ -4001,7 +4001,7 @@
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "3ac9ee7fcbb94f9774cef142794b015b2fcfd85f0420af3cc9316cba62eeb091",
+      "sha256": "cfbe689fba09fd493f2a30b2c5dfdda627006c10af7e376b182b51e06faf0670",
       "executable": false
     },
     {

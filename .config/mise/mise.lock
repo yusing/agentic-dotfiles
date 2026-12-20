@@ -359,9 +359,9 @@ backend = "npm:pyright"
 specifiers = ["latest"]
 
 [[tools."npm:scriptc"]]
-version = "0.5.2"
+version = "0.6.0"
 backend = "npm:scriptc"
-specifiers = ["0.5.2"]
+specifiers = ["0.6.0"]
 
 [[tools."npm:vercel"]]
 version = "69.5.0"

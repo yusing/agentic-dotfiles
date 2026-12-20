@@ -7,7 +7,7 @@ description: scriptc compiler documentation. Use when compiling with scriptc, or
 
 scriptc compiles TypeScript and JavaScript to native code. Native-only programs
 embed no JavaScript engine; Node islands load Node.js in-process for selected
-modules. This contract targets scriptc 0.5.2 with TypeScript 7.1, `es2025`,
+modules. This contract targets scriptc 0.6.0 with TypeScript 7.1, `es2025`,
 scriptc's ambient declarations, and the nearest `tsconfig.json`. Unsupported
 operations produce `SC` diagnostics. `SC6012` and `SC6015` identify cases that can
 build but throw when reached.
@@ -15,9 +15,11 @@ build but throw when reached.
 Use matching compiler and runtime packs. The
 [0.4.16 release](https://github.com/vercel-labs/scriptc/releases/tag/v0.4.16)
 fixed incompatible packs shipped for 0.4.15 (`SC3003`). See the
-[0.5.2 release](https://github.com/vercel-labs/scriptc/releases/tag/v0.5.2)
-for the current release notes. It fixes linking large programs with closures
-that capture HTTP requests or responses.
+[0.6.0 release](https://github.com/vercel-labs/scriptc/releases/tag/v0.6.0)
+for the current release notes. It adds first-run native setup without npm
+install scripts, `--debug=full`, library-mode `--print=diagnostics`, named
+Linux glibc floors, `URLPattern`, `ArrayBuffer` worker transfers, companion
+`.d.ts` enum reads, and expanded Node/package parity.
 
 Published docs: [scriptc.dev](https://scriptc.dev/docs). References link the version-tagged sources because the website can describe newer releases. Load a reference only for details outside this body. Check the installed `--version`, `--help`, and `coverage` / `build` on the actual entry file before relying on a capability.
 
@@ -33,7 +35,7 @@ Published docs: [scriptc.dev](https://scriptc.dev/docs). References link the ver
 
 Frequent flags: `-o <path>`, `--emit ir|llvm|asm|obj|exe`, `--ffi <manifest.json>`, `--optimization release|dev|speed`, `--strip`, `--sanitize`, `--keep-llvm` (default) / `--no-keep-llvm`. LLVM is the only backend; C emission and `--dynamic` are removed.
 
-`coverage` and `--emit=ir|llvm|asm|obj` need only the installed compiler. `exe` needs a linker and platform SDK/sysroot. npm installation and `run` on WASI need Node.js 24 or later.
+`coverage` and `--emit=ir|llvm|asm|obj` need only the installed compiler. `exe` needs a linker and platform SDK/sysroot. npm installation (plus first-run native setup, with no install scripts required) and `run` on WASI need Node.js 24 or later.
 
 Cross-compilation uses `SCRIPTC_TARGET=<triple>`, zig, and a matching-version target runtime pack. `SCRIPTC_CC` selects the sanitizer compiler, not the cross-link target. Full flags and env: [references/cli.md](references/cli.md).
 
@@ -41,7 +43,7 @@ Cross-compilation uses `SCRIPTC_TARGET=<triple>`, zig, and a matching-version ta
 
 Typed operations use native layouts. Supported `any`, untyped JavaScript, and runtime-typed values use native checked storage, called the **dynamic tier**; it is not an embedded engine. Prefer concrete types in hot loops. `--explain-dynamic` locates dynamic operations; `SC6101` warns about likely-hot untyped functions. `--tier=static-only` prevents future demotions of unsupported constructs, but currently behaves like `auto` and does not eliminate existing checked-value code.
 
-npm dependencies compile natively at build time when eligible. Packages with their own declarations or DefinitelyTyped types are selected automatically; `--npm-static=<pkg>` can select an untyped direct dependency, and `pkg...` selects its dependency closure. Unsupported packages produce diagnostics. `--provenance-sources` is experimental. Since 0.4.6, Node islands can run packages the compiler cannot lower by loading Node.js in-process. Keep latency-sensitive hooks native-only. The 0.5.1 help still labels island flags report-only, contrary to the release
+npm dependencies compile natively at build time when eligible. Packages with their own declarations or DefinitelyTyped types are selected automatically; `--npm-static=<pkg>` can select an untyped direct dependency, and `pkg...` selects its dependency closure. Unsupported packages produce diagnostics. `--provenance-sources` is experimental. Since 0.4.6, Node islands can run packages the compiler cannot lower by loading Node.js in-process. Keep latency-sensitive hooks native-only. The 0.6.0 help still labels island flags report-only, contrary to the release
 notes and coverage docs. Verify the actual package build and execution. In native-compiled code, `eval`, `Function`, and `vm` cannot execute JavaScript source at runtime.
 
 ## Divergences that change code
@@ -66,10 +68,14 @@ decorators, and additional Node APIs. Recheck older workarounds for numeric fs
 flags, bigint stats, child-process stdio, and streams. Recent releases expanded
 `node:http2`, streams, child processes, cluster, WebCrypto, and parts of
 `node:sqlite`.
-The 0.5.1 release adds DSA key support, WebAssembly SIMD translation, and
-experimental IR input through `@scriptc/experimental`. It also improves Node
-and TypeScript parity, including optional options and stdin chunks. See the
-[tagged IR format](https://github.com/vercel-labs/scriptc/blob/v0.5.2/docs/content/docs/ir-format.mdx).
+The 0.5.1 release added DSA key support, WebAssembly SIMD translation, and
+experimental IR input through `@scriptc/experimental`. The 0.6.0 release adds
+global `URLPattern`, `process.listeners`/`listenerCount`/`removeAllListeners`,
+`postMessage` `ArrayBuffer` transfers, `TextEncoder.encodeInto`,
+`String.prototype.isWellFormed`/`toWellFormed`, `child_process` diagnostics
+channel events, built-in `@hono/node-server/serve-static`, and companion
+`.d.ts` enum reads. See the
+[tagged IR format](https://github.com/vercel-labs/scriptc/blob/v0.6.0/docs/content/docs/ir-format.mdx).
 Bun globals and built-in modules such as `bun:ffi` are not Node
 APIs. Use `--node-islands=off` and run the resulting binary when evaluating
 a native-only migration.
@@ -101,7 +107,7 @@ Coverage is analysis, not runtime acceptance. Compile and exercise the real cons
 | Target | How | Notes |
 | --- | --- | --- |
 | macOS arm64/x64 | compiler + runtime pack + clang/SDK | Compiler host needs macOS 15+; executables target 14+ |
-| Linux arm64/x86_64 | compiler + pack + clang or zig | glibc 2.34+ or musl; musl executables link statically |
+| Linux arm64/x86_64 | compiler + pack + clang or zig | Named glibc floor (default 2.34; host 2.34+) or musl; musl links statically |
 | Windows x64 | compiler + runtime pack + zig | Supported Node API subset including child processes |
 | iOS/Android arm64 | target triple + runtime pack | `--lib` archives only; iOS requires a macOS host |
 | WASI Preview 1 | zig + WASI pack | Host-capability limits above; `run` needs Node 24+ |
