@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "e0c148a417c25bdb146486eb4cc6f89f2f3542c3",
+  "sourceCommit": "3776343767bae3ac9570ee8ed33974ee89d49dba",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3101,19 +3101,19 @@
     {
       "path": ".local/lib/agent-tools-maintenance/agent-tools-maintenance.ts",
       "kind": "file",
-      "sha256": "2440e66f53122df3e91d886dd632f5d6514b6bf36fdde622585a010d2cc56ab2",
+      "sha256": "4d4a08ebce7ecf5b0147501817b096fed78a4edced68ff4336bb8088591a1280",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/CHANGELOG.md",
       "kind": "file",
-      "sha256": "ea0f96816c9d9291629914453c5dd7eeab7fef7c04aa18f1a37df40dada23a92",
+      "sha256": "e6db677063fac012d6f1617201e2f4aa5b6a4267d73f70ebdac2d2ec746f2697",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/repair-prompt.ts",
       "kind": "file",
-      "sha256": "4fcd45533a3246375986686b18a1e82a2a4dd4632158fbaf1b33ab8933169742",
+      "sha256": "1a68a4bdd14311efd7034aa773f28721241b10fb8e1bcdb2c4c321c7c354e3cd",
       "executable": false
     },
     {
