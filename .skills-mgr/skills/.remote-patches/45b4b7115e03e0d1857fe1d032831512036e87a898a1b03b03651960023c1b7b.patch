@@ -1,12 +1,12 @@
-# skills-mgr-base-sha256 561dcb092a274c83dc6c9b09d4332436215676f467981154265223b36d22b254
-# skills-mgr-result-sha256 428784cd2b11232976450623d5ed3ba090ea7ccb9cae6287736f87a1596e1029
+# skills-mgr-base-sha256 f3f2d1f3c8f08a8ec506d340279d1eeff58265fd248c5c7edf8a647b5431ef3f
+# skills-mgr-result-sha256 b1a8d518e085b35efcfc86e55ab7539ceb8a10d149ac6a309c3d02fb422bdb12
 --- a/SKILL.md
 +++ b/SKILL.md
 @@ -1,6 +1,6 @@
  ---
  name: archify
--description: "Use when visualizing requirements, Mermaid or code as architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline or waterfall diagrams. Show a complete behavior on canvas with distinct roles, the key guard or failure and the outcome. Use role sublabels and verified cards where helpful. Standalone HTML with image/SVG/WebM export and guided video. Code Analysis maps repos with repository evidence. Not for dashboards. By default, briefly offer Explainers. Generate only on request (做成一页, 用页面讲). [archify explainer: on-demand] [archify explainer: proactive]."
+-description: "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion and image/SVG/WebM export. Accept requirements or Mermaid and trace repository evidence for code-backed diagrams. Use when visualizing systems, API calls, pipelines, schemas, histories, timings, or everyday steps and relationships. Investigate repository architecture, coupling and refactoring scope with Code Analysis. Add guided stories and video to native diagrams. For page or explainer requests (做成一页, 用页面讲), turn the answer into a one-page Explainer with the conclusion first, structured panels, native diagrams and charts. By default, briefly offer a page for a complex flow, diagnosis, comparison or test/review report and generate only on request. Set [archify explainer: on-demand] to silence offers or [archify explainer: proactive] to generate for eligible answers unasked. Not for dashboards."
 +description: Create explorable standalone HTML diagrams (architecture, workflow, sequence, data-flow, state, ERD, class, timeline) with theme and image export, from requirements, Mermaid, or repository evidence. Use when the user asks for a diagram or a one-page visual explainer; not for dashboards.
  license: Apache-2.0
  metadata:
-   version: "3.4"
+   version: "3.3"

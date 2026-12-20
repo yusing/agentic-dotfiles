@@ -2,7 +2,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, TextView, VirtualListScrollHandle, v_virtual_list, Scrollbar } from "gpui-base";
 import { spaces, panes, focused, layout, exec, readTextFile, watchFolder, theme, settings, window } from "herdr";
-import { panelReads, superseded } from "../../lib/repository.js";
 import { sidePanelShows } from "../../lib/layout.js";
 import { syntax, expandTabs, languageFor } from "../../lib/syntax.js";
 import { syntaxColors, tab, button, iconButton, icon, text, panel, message, skeleton } from "../../lib/ui.js";
@@ -29,13 +28,13 @@ const READ = ["--no-optional-locks", "-c", "core.fsmonitor=false"];
 // Untracked and added files green, deleted and conflicted red, modified blue.
 const markColor = (mark, t) => mark === "U" || mark === "A" ? t.ansi2 : mark === "D" || mark === "C" ? t.ansi1 : t.ansi4;
 
-async function directory(path, on, read) {
+async function directory(path, on) {
   const windowsDirectory = async () => {
     // Windows PowerShell otherwise uses the console code page; exec decodes UTF-8.
     // Links keep directory attributes even when dangling; check their target.
     // Other reparse points (OneDrive's folders) have no LinkType and are folders.
     // PowerShell reads curly single quotes as quotes too, so they're doubled like '.
-    const r = await read("powershell", ["-NoProfile", "-Command", "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); & { param($p) @(Get-ChildItem -LiteralPath $p -Force -ErrorAction Stop | Where-Object Name -ne '.git' | Select-Object -First 501 | ForEach-Object { @{ name=$_.Name; dir=($_.PSIsContainer -and (-not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $_.LinkType -or ($_.Target -and [IO.Directory]::Exists(([IO.Path]::Combine([IO.Path]::GetDirectoryName($_.FullName), $_.Target[0])))))) } }) | ConvertTo-Json -Compress } '" + path.replace(/['‘’‚‛]/g, "$&$&") + "'"], { on });
+    const r = await exec("powershell", ["-NoProfile", "-Command", "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); & { param($p) @(Get-ChildItem -LiteralPath $p -Force -ErrorAction Stop | Where-Object Name -ne '.git' | Select-Object -First 501 | ForEach-Object { @{ name=$_.Name; dir=($_.PSIsContainer -and (-not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $_.LinkType -or ($_.Target -and [IO.Directory]::Exists(([IO.Path]::Combine([IO.Path]::GetDirectoryName($_.FullName), $_.Target[0])))))) } }) | ConvertTo-Json -Compress } '" + path.replace(/['‘’‚‛]/g, "$&$&") + "'"], { on });
     if (r.code !== 0) throw new Error(r.stderr || "Cannot list this folder");
     const result = JSON.parse(r.stdout || "[]");
     return Array.isArray(result) ? result : [result];
@@ -43,7 +42,7 @@ async function directory(path, on, read) {
   if (!on && window()?.platform === "windows") return windowsDirectory();
   const script = 'n=0; for p in "$1"/* "$1"/.[!.]* "$1"/..?*; do [ -e "$p" ] || [ -L "$p" ] || continue; name=${p##*/}; [ "$name" = .git ] && continue; if [ -d "$p" ]; then kind=d; else kind=f; fi; printf "%s\\0%s\\0" "$kind" "$name"; n=$((n+1)); [ "$n" -gt 500 ] && break; done; test -d "$1"';
   let r;
-  try { r = await read("sh", ["-c", script, "files", path], { on }); }
+  try { r = await exec("sh", ["-c", script, "files", path], { on }); }
   catch (e) {
     if (on && String(e).includes("cannot start sh: program not found")) return windowsDirectory();
     throw e;
@@ -57,7 +56,6 @@ async function directory(path, on, read) {
 export default class Files extends View {
   init(_props, cx) {
     this.lineScroll = VirtualListScrollHandle.new();
-    this.reads = panelReads(exec, 3);
     this.saved = new Map(); this.refreshed = 0;
     this.entries = new Map(); this.folders = new Set(); this.pending = new Set(); this.marks = {};
     this.changedFolders = new Set(); this.ignored = new Set();
@@ -93,7 +91,7 @@ export default class Files extends View {
 
   async loadFolder(path, context) {
     const { on, cwd: root } = context;
-    const entries = await directory(path ? `${root}/${path}` : root, on, context.read);
+    const entries = await directory(path ? `${root}/${path}` : root, on);
     if (!this.current(context) || (path && !this.folders.has(path))) return;
     const used = [...this.entries.entries()].filter(([p]) => p !== path).reduce((n, [, e]) => n + e.length, 0);
     this.treeRows = null;
@@ -106,9 +104,7 @@ export default class Files extends View {
     if (next !== this.context?.key) {
       if (this.context) this.saved.set(this.context.key, { folders: this.folders, file: this.file });
       const saved = this.saved.get(next);
-      const context = this.context = { key: next, cwd, on };
-      context.read = this.reads(() => this.current(context) && shown());
-      this.root = cwd; this.on = on; this.entries = new Map(); this.folders = new Set(saved?.folders);
+      this.context = { key: next, cwd, on }; this.root = cwd; this.on = on; this.entries = new Map(); this.folders = new Set(saved?.folders);
       this.treeRows = null;
       this.pending = new Set(); this.marks = {}; this.changedFolders = new Set(); this.ignored = new Set();
       this.show(null); this.watched = null; this.error = null; this.limited = false;
@@ -129,15 +125,14 @@ export default class Files extends View {
           await Promise.all(paths.slice(index, index + 4).map(path => this.loadFolder(path, context)));
         }
         if (!this.current(context)) return;
-        const top = await context.read("git", ["rev-parse", "--show-toplevel"], { cwd, on }).catch(() => null);
-        if (!this.current(context) || !shown()) return;
+        const top = await exec("git", ["rev-parse", "--show-toplevel"], { cwd, on }).catch(() => null);
         const marks = {}, changedFolders = new Set(), ignored = new Set();
         if (top?.code === 0) {
           const root = top.stdout.trim();
           // Ignored files and folders (folders end with "/"), to dim them.
           const [ignoredList, status] = await Promise.all([
-            context.read("git", [...READ, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"], { cwd: root, on }).catch(() => null),
-            context.read("git", [...READ, "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all"], { cwd, on }).catch(() => null),
+            exec("git", [...READ, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"], { cwd: root, on }).catch(() => null),
+            exec("git", [...READ, "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all"], { cwd, on }).catch(() => null),
           ]);
           if (ignoredList?.code === 0) for (const path of ignoredList.stdout.split("\0").filter(Boolean).slice(0, TOTAL)) ignored.add(`${root}/${path.replace(/\/$/, "")}`);
           if (status?.code === 0) for (const entry of status.stdout.split("\0").filter(Boolean).slice(0, TOTAL)) {
@@ -146,12 +141,11 @@ export default class Files extends View {
             for (let at = path.lastIndexOf("/"); at > root.length; at = path.lastIndexOf("/", at - 1)) changedFolders.add(path.slice(0, at));
           }
         }
-        if (!this.current(context) || !shown()) return;
+        if (!this.current(context)) return;
         this.marks = marks; this.changedFolders = changedFolders; this.ignored = ignored; this.error = null; this.watch(cwd, cx);
-      } catch (e) { if (this.current(context) && e !== superseded) this.error = String(e); }
+      } catch (e) { if (this.current(context)) this.error = String(e); }
       finally {
         if (this.context === context) {
-          if (!shown()) this.shown = false;
           this.loading = false; this.refreshed = Date.now();
           if (this.reloadPending) {
             this.reloadPending = false;
@@ -177,7 +171,7 @@ export default class Files extends View {
         this.pending.add(path);
         cx.spawn(async cx => {
           try { await this.loadFolder(path, context); }
-          catch (e) { if (this.current(context) && e !== superseded) this.error = String(e); }
+          catch (e) { if (this.current(context)) this.error = String(e); }
           finally { if (this.context === context) this.pending.delete(path); cx.notify(); }
         });
       }
@@ -340,7 +334,6 @@ export default class Files extends View {
   }
 
   async close() {
-    this.context = null;
     this.lineScroll.release();
   }
 }

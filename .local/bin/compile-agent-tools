@@ -1,5 +1,5 @@
 #!/bin/sh
-# version: 1.2.2
+# version: 1.2.1
 # Rebuild changed user-owned helper and hook binaries for this machine.
 
 set -eu
@@ -14,8 +14,8 @@ wrapper=$wrapper_dir/$(basename "$0")
 
 # Git hooks do not activate an interactive shell. Append setup-owned command
 # locations only when needed so caller-selected tools keep precedence.
-if ! command -v bun >/dev/null 2>&1 || ! command -v scriptc >/dev/null 2>&1 || ! command -v cargo >/dev/null 2>&1; then
-	PATH=$PATH:$tool_home/.local/share/mise/shims:$local_bin:${CARGO_HOME:-$tool_home/.cargo}/bin
+if ! command -v bun >/dev/null 2>&1 || ! command -v scriptc >/dev/null 2>&1; then
+	PATH=$PATH:$tool_home/.local/share/mise/shims:$local_bin
 	export PATH
 fi
 scriptc_path=$(command -v scriptc)

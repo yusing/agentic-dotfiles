@@ -5,7 +5,7 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { tryWithLockedFile } from "./lib/locked_state.ts";
 import { digest } from "./lib/session_scope.ts";
 
-const VERSION = "2.1.0";
+const VERSION = "2.0.0";
 const LOCAL_NODE = "http://localhost:9200";
 const WATCH_IDLE_TIMEOUT = "30m";
 
@@ -50,7 +50,6 @@ run_cmd xerj autoindex "$root" "$@"
 
 const DIAGNOSTIC_ERROR_RE = /(?:\bfailed\b|\berror:|could not remove|flood stage|write block)/i;
 const WEDGED_JOURNAL_RE = /(?:group claimed twice|Function not implemented \(os error 38\))/;
-const STALE_CONFIG_RE = /autoindex execution configuration changed since the committed generation/i;
 
 function readLogTail(logPath: string, maxBytes = 8192): string {
   if (!fs.existsSync(logPath)) return "";
@@ -71,7 +70,8 @@ function readLogTail(logPath: string, maxBytes = 8192): string {
   }
 }
 
-function hasIndexDiagnostics(tail: string): boolean {
+function hasIndexDiagnostics(logPath: string): boolean {
+  const tail = readLogTail(logPath);
   if (!tail) return false;
   return tail.split("\n").some((line) => DIAGNOSTIC_ERROR_RE.test(line));
 }
@@ -146,8 +146,7 @@ function indexCheckout(stateRoot: string, root: string): number {
   return tryWithLockedFile(path.join(state, ".lifecycle.lock"), () => {
     if (!fs.existsSync(path.join(root, ".git"))) return 0;
     const logPath = path.join(state, "index.log");
-    const logTail = readLogTail(logPath);
-    if (WEDGED_JOURNAL_RE.test(logTail) || STALE_CONFIG_RE.test(logTail)) {
+    if (WEDGED_JOURNAL_RE.test(readLogTail(logPath))) {
       runCommand([
         "xerj", "autoindex", "remove", "--prefix", checkoutPrefix(root),
         "--state-dir", state, "--url", LOCAL_NODE,
@@ -204,9 +203,7 @@ function main(): number {
   const prefix = checkoutPrefix(root);
   const stateRoot = path.join(fs.realpathSync(home), ".xerj", "agent-autoindex");
   const log = path.join(stateRoot, prefix, "index.log");
-  const logTail = readLogTail(log);
-  const diagnostics = hasIndexDiagnostics(logTail);
-  const staleConfig = STALE_CONFIG_RE.test(logTail);
+  const diagnostics = hasIndexDiagnostics(log);
   const sweep = event.hook_event_name === "SubagentStart" ? "no" : "yes";
   const start = runCommand([
     "sh", "-c", START_INDEX, "sh", process.argv[1] ?? "", stateRoot, sweep, root,
@@ -216,13 +213,8 @@ function main(): number {
   const scope = sharedWorktree
     ? `Git checkout ${JSON.stringify(root)} (shared by worktree)`
     : `Git checkout ${JSON.stringify(root)}`;
-  let context: string;
-  if (staleConfig) {
-    context = `Local XERJ index for ${scope} (prefix ${prefix}) failed due to changed autoindex configuration/fingerprint and is being reset and rebuilt; do not rely on it until rebuilding completes. Indexer diagnostics: ${JSON.stringify(log)}.`;
-  } else {
-    context = `Local XERJ prefix for ${scope}: ${prefix}. Use xerj_search, xerj_def, or xerj_references with this prefix for fast symbol/code lookup (index may still be building).`;
-    if (diagnostics) context += ` Indexer diagnostics: ${JSON.stringify(log)}.`;
-  }
+  let context = `Local XERJ prefix for ${scope}: ${prefix}. Use xerj_search, xerj_def, or xerj_references with this prefix for fast symbol/code lookup (index may still be building).`;
+  if (diagnostics) context += ` Indexer diagnostics: ${JSON.stringify(log)}.`;
   if (antigravity) {
     writeJson({ injectSteps: [{ systemMessage: { systemMessage: context } }] });
   } else {

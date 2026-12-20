@@ -5,7 +5,7 @@ import { asString, at, handleVersion, isRecord, programArgs, readEvent, runComma
 import { withLockedDir } from "./lib/locked_state.ts";
 import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.0.0";
 
 const BASELINE_SCHEMA_VERSION = 1;
 const MAX_REPORTED_PER_CATEGORY = 25;
@@ -51,8 +51,6 @@ type StoredBaseline = {
   version: number;
   root: string;
   captured_at: string;
-  head?: string;
-  dirty_code?: boolean;
   dead_keys: string[];
   similar_keys: string[];
 };
@@ -80,130 +78,6 @@ function resolveGitRoot(cwd: string): string | undefined {
   } catch {
     return toplevel;
   }
-}
-
-function resolveGitHead(repoRoot: string): string {
-  const git = runCommand(["git", "rev-parse", "--verify", "HEAD"], { cwd: repoRoot });
-  if (git.error !== undefined || git.status !== 0) {
-    return "";
-  }
-  return git.stdout.trim();
-}
-
-function normalizeRepoPath(filePath: string): string {
-  let normalized = filePath.replace(/\\/g, "/");
-  while (normalized.startsWith("./")) {
-    normalized = normalized.slice(2);
-  }
-  return normalized;
-}
-
-function isCodeFilePath(filePath: string): boolean {
-  const normalized = normalizeRepoPath(filePath);
-  const base = path.basename(normalized);
-  if (
-    base === "Makefile" ||
-    base === "Justfile" ||
-    base === "justfile" ||
-    base === "Dockerfile" ||
-    base === "Taskfile.yml" ||
-    base === "Taskfile.yaml"
-  ) {
-    return true;
-  }
-  const ext = path.extname(base).toLowerCase();
-  return (
-    ext === ".rs" ||
-    ext === ".go" ||
-    ext === ".ts" ||
-    ext === ".tsx" ||
-    ext === ".mts" ||
-    ext === ".cts" ||
-    ext === ".js" ||
-    ext === ".jsx" ||
-    ext === ".mjs" ||
-    ext === ".cjs" ||
-    ext === ".py" ||
-    ext === ".pyi" ||
-    ext === ".java" ||
-    ext === ".kt" ||
-    ext === ".kts" ||
-    ext === ".c" ||
-    ext === ".cc" ||
-    ext === ".cpp" ||
-    ext === ".cxx" ||
-    ext === ".h" ||
-    ext === ".hh" ||
-    ext === ".hpp" ||
-    ext === ".hxx" ||
-    ext === ".cs" ||
-    ext === ".rb" ||
-    ext === ".php" ||
-    ext === ".swift" ||
-    ext === ".scala" ||
-    ext === ".lua" ||
-    ext === ".zig" ||
-    ext === ".ex" ||
-    ext === ".exs" ||
-    ext === ".sh" ||
-    ext === ".bash" ||
-    ext === ".zsh" ||
-    ext === ".sql" ||
-    ext === ".proto" ||
-    ext === ".graphql" ||
-    ext === ".gql" ||
-    ext === ".vue" ||
-    ext === ".svelte" ||
-    ext === ".astro" ||
-    ext === ".html" ||
-    ext === ".css" ||
-    ext === ".scss"
-  );
-}
-
-function collectTouchedFiles(repoRoot: string, previousHead: string, currentHead: string): Record<string, boolean> {
-  const touched: Record<string, boolean> = {};
-  const status = runCommand(["git", "status", "--porcelain=v1", "-z"], { cwd: repoRoot });
-  if (status.error === undefined && status.status === 0) {
-    const entries = status.stdout.split("\0");
-    for (let index = 0; index < entries.length; index += 1) {
-      const entry = at(entries, index) ?? "";
-      if (entry.length <= 3) {
-        continue;
-      }
-      const code = entry.slice(0, 2);
-      const filePath = normalizeRepoPath(entry.slice(3));
-      if (filePath.length > 0) {
-        touched[filePath] = true;
-      }
-      if (code.indexOf("R") >= 0 || code.indexOf("C") >= 0) {
-        index += 1;
-      }
-    }
-  }
-  if (previousHead.length > 0 && currentHead.length > 0 && previousHead !== currentHead) {
-    const diff = runCommand(["git", "diff", "--name-only", "-z", previousHead + ".." + currentHead], {
-      cwd: repoRoot,
-    });
-    if (diff.error === undefined && diff.status === 0) {
-      for (const rawPath of diff.stdout.split("\0")) {
-        const filePath = normalizeRepoPath(rawPath);
-        if (filePath.length > 0) {
-          touched[filePath] = true;
-        }
-      }
-    }
-  }
-  return touched;
-}
-
-function hasTouchedCodeFiles(touched: Record<string, boolean>): boolean {
-  for (const filePath of Object.keys(touched)) {
-    if (isCodeFilePath(filePath)) {
-      return true;
-    }
-  }
-  return false;
 }
 
 function resolveKagamiBin(): string | undefined {
@@ -427,26 +301,16 @@ function readBaseline(filePath: string): StoredBaseline | undefined {
     version: BASELINE_SCHEMA_VERSION,
     root: asString(parsed.root) ?? "",
     captured_at: asString(parsed.captured_at) ?? "",
-    head: asString(parsed.head) ?? "",
-    dirty_code: parsed.dirty_code === true,
     dead_keys: deadKeys,
     similar_keys: similarKeys,
   };
 }
 
-function writeBaseline(
-  filePath: string,
-  repoRoot: string,
-  snapshot: Snapshot,
-  head: string,
-  dirtyCode: boolean,
-): void {
+function writeBaseline(filePath: string, repoRoot: string, snapshot: Snapshot): void {
   const payload: StoredBaseline = {
     version: BASELINE_SCHEMA_VERSION,
     root: repoRoot,
     captured_at: new Date().toISOString(),
-    head,
-    dirty_code: dirtyCode,
     dead_keys: snapshot.deadKeys,
     similar_keys: snapshot.similarKeys,
   };
@@ -517,7 +381,7 @@ function handleSessionStart(event: Record<string, unknown>, sessionId: string, r
     if (snapshot === undefined) {
       return;
     }
-    writeBaseline(filePath, repoRoot, snapshot, resolveGitHead(repoRoot), false);
+    writeBaseline(filePath, repoRoot, snapshot);
   });
   return 0;
 }
@@ -531,26 +395,12 @@ function handleStop(sessionId: string, repoRoot: string): number {
   }
   let blockReason: string | undefined;
   withLockedDir(rootDir, () => {
-    const previous = readBaseline(filePath);
-    const currentHead = resolveGitHead(repoRoot);
-    const touched = previous === undefined
-      ? undefined
-      : collectTouchedFiles(repoRoot, previous.head ?? "", currentHead);
-    if (previous !== undefined && touched !== undefined && !hasTouchedCodeFiles(touched)) {
-      if (previous.dirty_code === true || currentHead !== (previous.head ?? "")) {
-        const refreshed = captureSnapshot(kagamiBin, repoRoot);
-        if (refreshed !== undefined) {
-          writeBaseline(filePath, repoRoot, refreshed, currentHead, false);
-        }
-      }
-      return;
-    }
     const current = captureSnapshot(kagamiBin, repoRoot);
     if (current === undefined) {
       return;
     }
-    const hadTouchedCode = touched !== undefined && hasTouchedCodeFiles(touched);
-    writeBaseline(filePath, repoRoot, current, currentHead, hadTouchedCode);
+    const previous = readBaseline(filePath);
+    writeBaseline(filePath, repoRoot, current);
     if (previous === undefined) {
       return;
     }
@@ -567,10 +417,7 @@ function handleStop(sessionId: string, repoRoot: string): number {
     const seenNewSimilar: Record<string, boolean> = {};
     const newSimilar: SimilarFinding[] = [];
     for (const item of current.similar) {
-      const touchesPair = touched === undefined
-        || Boolean(touched[normalizeRepoPath(item.fileA)])
-        || Boolean(touched[normalizeRepoPath(item.fileB)]);
-      if (touchesPair && !prevSimilar[item.key] && !seenNewSimilar[item.key]) {
+      if (!prevSimilar[item.key] && !seenNewSimilar[item.key]) {
         seenNewSimilar[item.key] = true;
         newSimilar.push(item);
       }

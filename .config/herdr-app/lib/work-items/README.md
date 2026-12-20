@@ -30,9 +30,8 @@ herdr-app check .config/herdr-app/mods/git-status
 herdr-app check .config/herdr-app/mods/status-tabs
 ```
 
-The build updates the self-contained `main.js` files for Plane, OpenProject,
-Files and Work, plus the shared modules copied into Git and the status bar.
-Herdr hot-reloads them.
+The build updates Plane and OpenProject's self-contained `main.js` files and
+the mod-local `ui.js` files used by Git and the status bar. Herdr hot-reloads them.
 These generated files are checked in so deployment needs no build step. Bun is
 the build tool; the panel itself runs in Herdr's native JavaScript runtime.
 
@@ -133,8 +132,6 @@ because their membership is provider-defined.
 bun test ./.local/tests/herdr_app_panels_test.ts \
   ./.local/tests/herdr_app_openproject_test.ts \
   ./.local/tests/herdr_app_git_test.ts \
-  ./.local/tests/herdr_app_files_test.ts \
-  ./.local/tests/herdr_app_work_board_test.ts \
   ./.local/tests/herdr_app_status_test.ts
 bun test ./.local/tests/herdr_app_plane_test.ts
 ```
@@ -143,7 +140,7 @@ Build first so consumer tests exercise current generated entry points. Native
 checks validate initial construction; also inspect the rendered list, selection
 controls, detail and comments in the running app.
 
-## Git and space switches on remote connections
+## Git and Mekugi on remote connections
 
 Git batches read-only commands and computes preview content hashes on the remote
 machine when Python 3 is available. Unchanged previews transfer only a validator;
@@ -153,14 +150,21 @@ diagnostic. Folder previews read at most 50 untracked files and stop starting
 batches once their preview text reaches 1 MiB; selecting an omitted file reads it
 directly.
 
-When you switch spaces, the Git and Files panels, panel switch and status
-line drop waiting reads for the previous location. Running commands keep
-their slots until they finish. A slow remote leaves room for a local read.
-The [Work board](../../mods/work-board/README.md#open-on-a-viewer) keeps
-separate capacity for snapshots and watches.
+Maintained mods share a queue of at most twelve ordinary running exec calls,
+reserving the remaining four native slots for viewer cleanup and other callers.
+Calls remain counted until they finish, even after switching away. Under load,
+reads wait for admission instead of failing at
+Herdr's sixteen-call limit.
 
-Each view owns its limit. In one personal layout these five views use at
-most 15 of Herdr's 16 exec slots for automatic reads, including calls still
-running for hidden panels. User actions, other mods and additional windows
-can also use slots. The rapid-switch tests in `herdr_app_panels_test.ts`
-exercise the generated entry points together against a delayed host.
+Mekugi consumers observing the same terminal context share one observation stream
+and concurrent content reads. Busy updates are paced at one second. Previously
+visited contexts retain one hidden lease renewal every 20 seconds so switching
+does not return panel ownership to the terminal. Recovery fences stale results at
+once, but waits for an outstanding poll to finish before reacquiring. In addition
+to queueing, recovery may wait for the server's 18-second observation timeout.
+Hidden renewals still receive
+the server's publication; this optimization does not change the remote protocol.
+
+The focused network/lifecycle checks are in `herdr_app_git_test.ts` and
+`herdr_app_mekugi_test.ts`; also run `herdr_app_files_test.ts` and
+`herdr_app_status_test.ts` for the other bridge consumers.

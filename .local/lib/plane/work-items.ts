@@ -1,4 +1,4 @@
-import { ClientError, type PlaneNetwork } from "./network";
+import type { PlaneNetwork } from "./network";
 import { editorWarnings, equivalentHtml, toHtml, toMarkdown } from "./content";
 
 type Named = { id: string; name: string; description?: string; logo_props?: Record<string, unknown>; identifier?: string; is_default?: boolean };
@@ -83,21 +83,13 @@ export function createPlaneOperations(client: PlaneNetwork, positionals: string[
     body_edit_attribution: item.body_edit_attribution,
     updated_at: item.updated_at, ...(changed ? { changed } : {}),
   });
-  const parentIdentifier = async (item: Item, identifier: string, known = new Map<string, string | null>()) => {
+  const parentIdentifier = async (item: Item, identifier: string, known = new Map<string, string>()) => {
     if (!item.parent) return null;
     if (!known.has(item.parent)) {
-      try {
-        const parent = validItem(await client.request<Item>("GET", itemPath({ project: item.project, id: item.parent })));
-        known.set(item.parent, identifier.replace(/\d+$/, String(parent.sequence_id)));
-      } catch (error) {
-        if (error instanceof ClientError && error.status === 404) {
-          known.set(item.parent, null);
-        } else {
-          throw error;
-        }
-      }
+      const parent = validItem(await client.request<Item>("GET", itemPath({ project: item.project, id: item.parent })));
+      known.set(item.parent, identifier.replace(/\d+$/, String(parent.sequence_id)));
     }
-    return known.get(item.parent) ?? null;
+    return known.get(item.parent)!;
   };
   const parentId = async (value: string, pid: string, self?: string) => {
     if (value === "none") return null;
@@ -215,7 +207,7 @@ export function createPlaneOperations(client: PlaneNetwork, positionals: string[
         && (label === undefined || row.labels.includes(label)) && (parent === undefined || row.parent === parent)
         && (priorityFilter === undefined || Number(row.priority) === priorityFilter)
         && (option("search") === undefined || row.name.toLowerCase().includes(option("search")!.toLowerCase())));
-      const known = new Map<string, string | null>(rows.map(row => [row.id, `${selected.identifier}-${row.sequence_id}`]));
+      const known = new Map(rows.map(row => [row.id, `${selected.identifier}-${row.sequence_id}`]));
       const items = [];
       for (const row of matches.slice(0, Number(option("limit") ?? 50))) {
         const identifier = known.get(row.id)!;

@@ -357,8 +357,6 @@ function savePrefs(prefs) {
 class WorkBoard extends View {
   init(_props, cx) {
     const saved = loadPrefs();
-    this.watches = new Set;
-    this.snapshots = new Set;
     this.tasks = [];
     this.completed = new Set;
     this.expanded = new Set;
@@ -423,26 +421,15 @@ class WorkBoard extends View {
     if (Date.now() < context.retryAt)
       return;
     const local = context.on === null && !context.watchFailed;
-    const watch = !local && context.token;
-    const active = watch ? this.watches : this.snapshots;
-    const slot = watch ? context.on : Boolean(context.on);
-    if (active.has(slot) || active.size >= 2)
-      return;
     this.loading = true;
     cx.spawn(async (cx) => {
       try {
         if (local && context.waitNext && context.dir)
           await this.waitLocal(context, cx);
-        if (!this.current(context) || !shown())
+        if (!this.current(context))
           return;
         const revision = context.revision, started = Date.now();
-        active.add(slot);
-        let result;
-        try {
-          result = await exec("agent-work-watch", local ? ["--timeout", "0"] : ["--after", context.token], { on: context.on, timeout: local ? LOCAL_READ_TIMEOUT : WATCH_TIMEOUT });
-        } finally {
-          active.delete(slot);
-        }
+        const result = await exec("agent-work-watch", local ? ["--timeout", "0"] : ["--after", context.token], { on: context.on, timeout: local ? LOCAL_READ_TIMEOUT : WATCH_TIMEOUT });
         if (result.code !== 0)
           throw new Error(result.stderr || `Command exited ${result.code}`);
         const snapshot = parseSnapshot(JSON.parse(result.stdout));

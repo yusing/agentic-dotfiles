@@ -4,7 +4,7 @@ import { exec, readTextFile, watchFolder, theme, settings, spaces, panes, layout
 import * as git from "./git.js";
 import { fileTree, fileTreeList, WrappedDiff } from "./diff-view.js";
 import { parseDiff, decorateChunk, buildHunkPatch } from "./diff.js";
-import { panelReads, repositoryFor, spaceLocation, superseded } from "./repository.js";
+import { repositoryFor, spaceLocation } from "./repository.js";
 import { sidePanelShows } from "./layout.js";
 import { button as uiButton, iconButton, tab as uiTab, text as uiText, row as uiRow, pill, icon, field, header, panel, surface, message, metrics, skeleton } from "./ui.js";
 import { renderModal, renderContextMenu } from "./overlays.js";
@@ -65,10 +65,6 @@ function filterMatch(query, ...values) {
 export default class GitPanel extends View {
   init(_props, cx) {
     this.repositories = new Map(); this.states = new Map(); this.state = null; this.message = null;
-    // Only automatic reads can expire. User actions keep their captured target.
-    const reads = panelReads(exec, 3);
-    this.read = git.batchReads(reads(location => this.current() &&
-      (location === this.repository?.location || location === this.state?.location)));
     this.modal = null; this.contextMenu = null; this.commitDrag = null; this.suppressCommitClick = false;
     this.handle = cx.focus_handle();
     this.fileScroll = VirtualListScrollHandle.new();
@@ -118,7 +114,7 @@ export default class GitPanel extends View {
 
     // Hidden panels and other repositories wait until they are shown again.
     cx.timer.every(10000, (cx) => {
-      if (!this.current()) return;
+      if (this.hidden(cx) || !this.shown) return;
       if (!this.state) this.sync(cx);
       // A refresh slower than this period must not queue another behind itself.
       else if (!this.state.loading) this.refresh(cx);
@@ -128,7 +124,7 @@ export default class GitPanel extends View {
     // refresh cost, doubling per consecutive refresh up to the periodic refresh.
     cx.timer.every(1000, (cx) => {
       const state = this.state;
-      if (!this.current() || !state) return;
+      if (this.hidden(cx) || !this.shown || !state) return;
       if (!state.filesDirty) { state.watchStreak = 0; return; }
       if (state.loading || state.busy) return;
       const streak = state.watchStreak ?? 0;
@@ -140,40 +136,30 @@ export default class GitPanel extends View {
     // Poll only this demand flag; idle ticks neither redraw nor run Git.
     cx.timer.every(250, (cx) => {
       const state = this.state;
-      if (!this.shown) return;
-      if (!state?.moreCommits || state.filterQuery || state.commitsLoading || state.commitVisibleEnd < state.commits.length - 20) {
-        // Hidden copies get no render. Remember the hide for the next paint
-        // without scanning spaces and terminal folders on every idle tick.
-        this.shown = sidePanelShows(layout(), "changes");
-        return;
-      }
-      if (!this.current(state)) return;
+      if (this.hidden(cx) || !this.shown) return;
+      if (state?.filterQuery) return;
+      if (!state?.moreCommits || state.commitsLoading || state.commitVisibleEnd < state.commits.length - 20) return;
       state.commitLimit += 100; this.loadCommits(cx); cx.notify();
     });
   }
 
   // Hidden copies stop rendering while their timers keep running.
-  current(state = this.state) {
-    if (state !== this.state || !this.shown) return false;
-    this.shown = sidePanelShows(layout(), "changes") &&
-      this.repository.matches(spaces().find(space => space.active), panes());
-    return this.shown;
+  hidden(_cx) {
+    if (sidePanelShows(layout(), "changes")) return false;
+    this.shown = false;
+    return true;
   }
 
   sync(cx) {
     if (!sidePanelShows(layout(), "changes")) { this.shown = false; return; }
     const location = spaceLocation(spaces().find(space => space.active), panes());
     const repository = repositoryFor(this.repositories, location);
+    if (location.cwd && !repository.pending && Date.now() >= repository.next &&
+        (!repository.checked || repository.error || !this.shown || this.repository !== repository)) {
+      cx.spawn(async (cx) => { const root = repository.root; await repository.refresh(run, Date.now()); if (repository.root !== root || !repository.root) cx.notify(); });
+    }
     const shown = this.shown && this.repository === repository;
     this.repository = repository; this.shown = true;
-    if (location.cwd && !repository.pending && Date.now() >= repository.next &&
-        (!repository.checked || repository.error || !shown)) {
-      cx.spawn(async (cx) => {
-        const root = repository.root;
-        await repository.refresh(this.read, Date.now());
-        if (this.repository === repository && (repository.root !== root || !repository.root)) cx.notify();
-      });
-    }
     if (!repository.root) {
       this.state = null;
       this.message = repository.error || (repository.checked || !location.cwd ? "This folder is not a Git repository." : null);
@@ -221,11 +207,9 @@ export default class GitPanel extends View {
     cx.spawn(async (cx) => {
       try {
         const [status, refs] = await Promise.allSettled([
-          git.status(this.read, state.location), git.branches(this.read, state.location),
+          git.status(run, state.location), git.branches(run, state.location),
         ]);
-        if (!this.current(state)) return;
         if (status.status === "rejected") throw status.reason;
-        if (refs.reason === superseded) return;
         const checkoutChanged = state.data.head !== status.value.head || state.data.branch !== status.value.branch;
         state.data = status.value;
         state.tree = fileTree(state.data.files, state.collapsed);
@@ -236,10 +220,8 @@ export default class GitPanel extends View {
         const hasUnmerged = state.data.files.some(file => file.index === "U" || file.worktree === "U");
         const isDetached = refs.status === "fulfilled" && state.branches.length > 0 && !state.branches.some(branch => branch.current);
         if (hasUnmerged || isDetached || state.operation || state.checkOperation) {
-          const operation = await git.operation(this.read, state.location).catch(() => null);
-          if (!this.current(state)) return;
           state.checkOperation = false;
-          state.operation = operation;
+          state.operation = await git.operation(run, state.location).catch(() => null);
         } else {
           state.operation = null;
         }
@@ -260,16 +242,15 @@ export default class GitPanel extends View {
           if (state.diffMode === "staged" && !selected.some(file => !file.untracked && file.index !== " ")) state.diffMode = "worktree";
           if (state.diffMode === "worktree" && !selected.some(file => file.untracked || file.worktree !== " ")) state.diffMode = "staged";
           this.loadPreview(cx, state);
-        } else if (state.selected && (state.previewError || previewKey(state) !== state.diffKey)) this.loadPreview(cx, state);
+        } else if (state.selected && state.previewError) this.loadPreview(cx, state);
         else if (!state.selected) await this.setLines([], cx, state);
-        if (!this.current(state)) return;
-        this.watch(cx);
+        if (state === this.state) this.watch(cx);
         if (state.fileTab !== "files") this.loadAux(cx, state);
-      } catch (error) { if (error !== superseded) state.error = String(error); }
+      } catch (error) { state.error = String(error); }
       finally {
         state.loading = false;
         state.refreshedAt = Date.now(); state.refreshCost = state.refreshedAt - started;
-        if (state.refreshAgain) { state.refreshAgain = false; if (this.current(state)) this.refresh(cx); }
+        if (state.refreshAgain) { state.refreshAgain = false; if (state === this.state && this.shown) this.refresh(cx); }
         cx.notify();
       }
     });
@@ -281,21 +262,16 @@ export default class GitPanel extends View {
     state.commitsLoading = true; state.commitKey = historyKey(state);
     cx.spawn(async (cx) => {
       try {
-        const commits = await git.commits(this.read, state.location, ref, Boolean(state.data.head), limit + 1);
+        const commits = await git.commits(run, state.location, ref, Boolean(state.data.head), limit + 1);
         if (state.commitToken === token) {
           state.moreCommits = commits.length > limit;
           state.commits = commits.slice(0, limit); state.commitError = null;
           if (state.selected?.kind === "commit" && !state.commits.some(c => c.id === state.selected.id)) {
             state.selected = state.commits[0] ? { kind: "commit", id: state.commits[0].id, short: state.commits[0].short } : null;
-            if (state.selected && this.current(state)) this.loadPreview(cx, state);
+            if (state.selected) this.loadPreview(cx, state);
           }
         }
-      } catch (error) {
-        if (state.commitToken === token) {
-          state.commitKey = null;
-          if (error !== superseded) { state.commitError = String(error); state.moreCommits = false; }
-        }
-      }
+      } catch (error) { if (state.commitToken === token) { state.commitError = String(error); state.moreCommits = false; state.commitKey = null; } }
       finally { if (state.commitToken === token) state.commitsLoading = false; cx.notify(); }
     });
   }
@@ -307,9 +283,9 @@ export default class GitPanel extends View {
     state.auxLoading = true;
     cx.spawn(async (cx) => {
       try {
-        const rows = await (tab === "worktrees" ? git.worktrees(this.read, state.location) : git.submodules(this.read, state.location));
+        const rows = await (tab === "worktrees" ? git.worktrees(run, state.location) : git.submodules(run, state.location));
         if (state.auxToken === token && state.fileTab === tab) { state.aux = rows; state.selectedAux = rows.find(item => item.path === state.selectedAux?.path) ?? rows[0] ?? null; state.auxError = null; }
-      } catch (error) { if (state.auxToken === token && error !== superseded) state.auxError = String(error); }
+      } catch (error) { if (state.auxToken === token) state.auxError = String(error); }
       finally { if (state.auxToken === token) state.auxLoading = false; cx.notify(); }
     });
   }
@@ -577,21 +553,20 @@ export default class GitPanel extends View {
     cx.spawn(async (cx) => {
       try {
         const started = Date.now();
-        const result = await git.preview(this.read, readTextFile, state.location, selected, files, staged,
-          key === state.previewDigestKey ? state.previewDigest : null,
-          () => { if (!this.current(state)) throw superseded; });
+        const result = await git.preview(run, readTextFile, state.location, selected, files, staged,
+          key === state.previewDigestKey ? state.previewDigest : null);
         state.previewCost = Date.now() - started;
-        if (state.previewToken === token && this.current(state)) {
+        if (state.previewToken === token) {
           if (result.text !== undefined) await this.setLines(result.text.replace(/\n$/, "").split("\n"), cx, state);
           // Publish the validator only with the content it actually describes.
           if (state.previewToken === token) { state.previewDigest = result.digest; state.previewDigestKey = key; state.previewError = result.warning ?? null; }
         }
       } catch (error) {
-        if (state.previewToken === token && error !== superseded) state.previewError = `${error}${state.previewLabel ? ` · Showing cached preview: ${state.previewLabel}` : ""}`;
+        if (state.previewToken === token) state.previewError = `${error}${state.previewLabel ? ` · Showing cached preview: ${state.previewLabel}` : ""}`;
       }
       finally {
         state.previewRunning = false; state.previewLoading = false;
-        if (state.previewAgain) { state.previewAgain = false; if (this.current(state)) this.loadPreview(cx, state); }
+        if (state.previewAgain) { state.previewAgain = false; this.loadPreview(cx, state); }
         cx.notify();
       }
     });
@@ -685,7 +660,7 @@ export default class GitPanel extends View {
       finally {
         this.suppressCommitClick = false;
         state.busy = false; state.refreshAgain = false;
-        if (this.current(state)) this.refresh(cx);
+        if (state === this.state && this.shown) this.refresh(cx);
         cx.notify();
       }
     });
@@ -1123,7 +1098,6 @@ export default class GitPanel extends View {
   }
 
   async close() {
-    this.shown = false;
     this.input.release();
     this.bodyInput.release();
     this.filterInput.release();

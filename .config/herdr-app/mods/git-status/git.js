@@ -157,7 +157,7 @@ async function untrackedPatch(readTextFile, location, file) {
 // once their text reaches the size bound. Selecting a single file always reads it.
 const UNTRACKED_PREVIEW_FILES = 50, UNTRACKED_PREVIEW_CHARS = 1 << 20;
 
-export async function selectionDiff(exec, readTextFile, location, files, path, staged, checkCurrent) {
+export async function selectionDiff(exec, readTextFile, location, files, path, staged) {
   const tracked = files.some(file => !file.untracked)
     ? checked(await result(exec, location, ["diff", ...(staged ? ["--cached"] : []), ...DIFF, "--", path]), "File diff") : "";
   const patches = [tracked.replace(/\n$/, "")];
@@ -166,7 +166,6 @@ export async function selectionDiff(exec, readTextFile, location, files, path, s
   let read = 0, size = 0;
   // Limit concurrent host file reads when the repository root is selected.
   while (read < limit && size < UNTRACKED_PREVIEW_CHARS) {
-    checkCurrent?.();
     const batch = await Promise.all(untracked.slice(read, Math.min(read + 4, limit)).map(file => untrackedPatch(readTextFile, location, file)));
     read += batch.length; size += batch.reduce((sum, patch) => sum + patch.length, 0);
     patches.push(...batch);
@@ -232,9 +231,9 @@ digest = None if failed else hashlib.sha256(text.encode("utf-8")).hexdigest()
 print(json.dumps({"digest": digest, **({"text": text} if failed or digest != r["previous"] else {}), **({"warning": "Some untracked files could not be read; showing the readable files."} if failed else {})}, ensure_ascii=False, separators=(",", ":")))
 `;
 
-export async function preview(exec, readTextFile, location, selected, files, staged, previous = null, checkCurrent) {
+export async function preview(exec, readTextFile, location, selected, files, staged, previous = null) {
   const direct = async () => ({ text: selected.kind === "commit" ? await commitDiff(exec, location, selected.id)
-    : await selectionDiff(exec, readTextFile, location, files, selected.path, staged, checkCurrent), digest: null });
+    : await selectionDiff(exec, readTextFile, location, files, selected.path, staged), digest: null });
   if (!location.on) return direct();
   const untracked = staged || selected.kind === "commit" ? [] : files.filter(file => file.untracked);
   const args = selected.kind === "commit" ? ["show", "--format=medium", "--decorate=short", "--diff-merges=first-parent", ...DIFF, selected.id, "--"]

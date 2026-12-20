@@ -69,27 +69,27 @@ url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagge
 url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/874673320"
 
 [[tools."aqua:trufflesecurity/trufflehog"]]
-version = "3.100.2"
+version = "3.100.1"
 backend = "aqua:trufflesecurity/trufflehog"
 specifiers = ["latest"]
 
 [tools."aqua:trufflesecurity/trufflehog"."platforms.linux-arm64"]
-checksum = "sha256:50c31206b9a4e8db118b673af3085d5b4d326d73e472219232724bf0a2685a63"
+checksum = "sha256:017b4f2124199c164579caff85c07839be1c79f6e5908b0f1dd3bccc775c6452"
 checksum_source = "mise-versions"
-url = "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.2/trufflehog_3.100.2_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/trufflesecurity/trufflehog/releases/assets/896622621"
+url = "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/trufflesecurity/trufflehog/releases/assets/784081838"
 
 [tools."aqua:trufflesecurity/trufflehog"."platforms.linux-x64"]
-checksum = "sha256:95768c11ecada399e88df145e9ea00fee3a83f473a63498892b492b168b06ee6"
+checksum = "sha256:b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69"
 checksum_source = "mise-versions"
-url = "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.2/trufflehog_3.100.2_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/trufflesecurity/trufflehog/releases/assets/896622615"
+url = "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/trufflesecurity/trufflehog/releases/assets/784081833"
 
 [tools."aqua:trufflesecurity/trufflehog"."platforms.macos-arm64"]
-checksum = "sha256:a80f1a5414c21d37ca9d3a02db71f5a104e6e0107e2214caed75136475a8786c"
+checksum = "sha256:baf7600403c029adcaabbc7efd262c5e26b7c654fb88d7334eb56682aaa2f000"
 checksum_source = "mise-versions"
-url = "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.2/trufflehog_3.100.2_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/trufflesecurity/trufflehog/releases/assets/896622617"
+url = "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/trufflesecurity/trufflehog/releases/assets/784081997"
 
 [[tools."cargo:cargo-sweep"]]
 version = "0.8.0"
@@ -97,7 +97,7 @@ backend = "cargo:cargo-sweep"
 specifiers = ["latest"]
 
 [[tools."github:dlvhdr/gh-dash"]]
-version = "4.28.0"
+version = "4.27.0"
 backend = "github:dlvhdr/gh-dash"
 specifiers = ["latest"]
 
@@ -105,22 +105,22 @@ specifiers = ["latest"]
 matching_regex = "^gh-dash_.*_(linux|darwin)-(amd64|arm64)$"
 
 [tools."github:dlvhdr/gh-dash"."platforms.linux-arm64"]
-checksum = "sha256:40b92fd3f86b1b9ed88ca77f32e2e0e706ff281a756926a5777c4183d89c0409"
+checksum = "sha256:06628ac22ef30e9e94237b86fad59c4b04ca9154183e54bfc7b9eea105f2eb05"
 checksum_source = "mise-versions"
-url = "https://github.com/dlvhdr/gh-dash/releases/download/v4.28.0/gh-dash_v4.28.0_linux-arm64"
-url_api = "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/905646826"
+url = "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_linux-arm64"
+url_api = "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/814302788"
 
 [tools."github:dlvhdr/gh-dash"."platforms.linux-x64"]
-checksum = "sha256:f1910ec07ec81ad778c5ce7ea71da2a4453220d7cfea253d18382e16ecf4019c"
+checksum = "sha256:45f9765e1870e4b81c05b4ee7e87449a8222bf589b69f354484709377275ee5f"
 checksum_source = "mise-versions"
-url = "https://github.com/dlvhdr/gh-dash/releases/download/v4.28.0/gh-dash_v4.28.0_linux-amd64"
-url_api = "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/905647043"
+url = "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_linux-amd64"
+url_api = "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/814302918"
 
 [tools."github:dlvhdr/gh-dash"."platforms.macos-arm64"]
-checksum = "sha256:422f848a6c657d7d009d62dfba41530c8db441233802d6ba0de5137211043b0a"
+checksum = "sha256:ed00ad658134bbdd1bbc30ab695a83c0e679c3c5576b834c43477921ed8a1e21"
 checksum_source = "mise-versions"
-url = "https://github.com/dlvhdr/gh-dash/releases/download/v4.28.0/gh-dash_v4.28.0_darwin-arm64"
-url_api = "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/905647208"
+url = "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_darwin-arm64"
+url_api = "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/814303027"
 
 [[tools."github:docker/sbx-releases"]]
 version = "0.57.0"
@@ -175,50 +175,50 @@ url = "https://github.com/lightpanda-io/browser/releases/download/1.0.0/lightpan
 url_api = "https://api.github.com/repos/lightpanda-io/browser/releases/assets/605336160"
 
 [[tools."github:mekugi-harness/kagami"]]
-version = "0.12.4"
+version = "0.12.3"
 backend = "github:mekugi-harness/kagami"
 specifiers = ["latest"]
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-arm64"]
-checksum = "sha256:da2f8de8f1632d58b08b3987beab3b210b04cf937be99a32a4b6859000e4ec4e"
+checksum = "sha256:be6cf78ca9496d0112f402974e491973bab349b5c3957a535fa9b0437e3e792a"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.4/kagami-v0.12.4-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/904050891"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.3/kagami-v0.12.3-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/893734827"
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
-checksum = "sha256:3ec37cd201a4c054a4f996d383a4f1fb8c36bf07bb03d42dc59e4ff36fe909ad"
+checksum = "sha256:b7b70e24f17f438926b8ba865163da053c5310b1107761937916ef0fd23b988f"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.4/kagami-v0.12.4-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/904050893"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.3/kagami-v0.12.3-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/893734821"
 
 [tools."github:mekugi-harness/kagami"."platforms.macos-arm64"]
-checksum = "sha256:f463d4eb793c82f1eda71f7691651fdba663e3e02a3c5f14707a50f1f1483a39"
+checksum = "sha256:363f1daf07eedf5a4eb00a311d6ad36a02fdbdbfc8c04b613711fbb4f058912b"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.4/kagami-v0.12.4-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/904050896"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.12.3/kagami-v0.12.3-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/893734826"
 
 [[tools."github:mekugi-harness/kantei"]]
-version = "0.7.9"
+version = "0.7.8"
 backend = "github:mekugi-harness/kantei"
 specifiers = ["latest"]
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-arm64"]
-checksum = "sha256:c3f1b6a260f4a3b1e44bbefcac0f91f6bd8a6bcc60eccf733dd5709fc13fea42"
+checksum = "sha256:6b13121446d2cad0709be6daeacf6a9741a5290629a227ece8da890433c132b6"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.9/kantei-v0.7.9-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/904057601"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.8/kantei-v0.7.8-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/889261777"
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-x64"]
-checksum = "sha256:a1d3d8ec9d0966e604d7dcb3102178a5ee710ca4c42228cda924895749ce09a2"
+checksum = "sha256:3ee82244b36ed12eff1e1e85430add64279116a73b4898ef3f0a1cd9a7bbfc97"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.9/kantei-v0.7.9-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/904057602"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.8/kantei-v0.7.8-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/889261772"
 
 [tools."github:mekugi-harness/kantei"."platforms.macos-arm64"]
-checksum = "sha256:942098aba00d58c6f0ed75dc07fe7462d10d98328ab489eff29ffb2e964d2fa7"
+checksum = "sha256:220782873dc244c3a0df6fd6d3aa16b74f3854dc75a5dbaf8435c6dab7739992"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.9/kantei-v0.7.9-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/904057606"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.7.8/kantei-v0.7.8-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/889261779"
 
 [[tools."github:tonistiigi/binfmt"]]
 version = "10.2.3-68"
@@ -316,12 +316,12 @@ backend = "go:golang.org/x/tools/cmd/deadcode"
 specifiers = ["latest"]
 
 [[tools."npm:@kilocode/cli"]]
-version = "7.10.0"
+version = "7.9.0"
 backend = "npm:@kilocode/cli"
 specifiers = ["latest"]
 
 [[tools."npm:@playwright/cli"]]
-version = "0.1.27"
+version = "0.1.26"
 backend = "npm:@playwright/cli"
 specifiers = ["latest"]
 
@@ -341,7 +341,7 @@ backend = "npm:ccstatusline"
 specifiers = ["latest"]
 
 [[tools."npm:ctx7"]]
-version = "0.13.6"
+version = "0.13.5"
 backend = "npm:ctx7"
 specifiers = ["latest"]
 
@@ -351,7 +351,7 @@ backend = "npm:markdownlint-cli"
 specifiers = ["latest"]
 
 [[tools."npm:oxlint-tsgolint"]]
-version = "7.1.2000"
+version = "7.0.2009"
 backend = "npm:oxlint-tsgolint"
 specifiers = ["latest"]
 
@@ -361,12 +361,12 @@ backend = "npm:pyright"
 specifiers = ["latest"]
 
 [[tools."npm:scriptc"]]
-version = "0.6.0"
+version = "0.5.2"
 backend = "npm:scriptc"
-specifiers = ["0.6.0"]
+specifiers = ["0.5.2"]
 
 [[tools."npm:vercel"]]
-version = "69.5.1"
+version = "69.4.0"
 backend = "npm:vercel"
 specifiers = ["latest"]
 

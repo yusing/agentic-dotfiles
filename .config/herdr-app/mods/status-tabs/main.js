@@ -2,7 +2,7 @@ import { View, div, svg } from "gpui-kit";
 import { Button, h_flex } from "gpui-base";
 import { spaces, panes, run, theme, layout, settings, home, focused, terminals, exec, readTextFile, props } from "herdr";
 import { StatusItems, statusParts, changeCounts } from "./status.js";
-import { panelReads, repositoryFor, spaceLocation, superseded } from "./repository.js";
+import { repositoryFor, spaceLocation } from "./repository.js";
 import { sidePanel, sidePanelShows } from "./layout.js";
 
 // The side panels the switch toggles, in order. "changes" is the Git panel.
@@ -25,14 +25,12 @@ export default class StatusBar extends View {
     // Herdr passes the layout block's props through props(), as 2code reads them.
     this.part = props()?.part === "switch" ? "switch" : "status";
     if (this.part === "switch") {
-      this.reads = panelReads(exec, 2);
       this.repositories = new Map();
       this.changes = new Map();
       cx.timer.every(5000, (cx) => { this.refreshRepository(cx); this.notifyIfChanged(cx); });
     } else {
       this.panels = JSON.parse(localStorage.getItem("panels") ?? "{}");
       this.lastPanels = JSON.parse(localStorage.getItem("lastPanels") ?? "{}");
-      this.reads = panelReads(exec, 3);
       this.statuses = new Map();
       cx.timer.every(5000, (cx) => { this.refreshStatus(cx); this.notifyIfChanged(cx); });
     }
@@ -55,25 +53,7 @@ export default class StatusBar extends View {
   refreshRepository(cx) {
     const repository = this.repository;
     if (!repository?.location.cwd) return;
-    const current = () => {
-      if (repository !== this.repository) return false;
-      if (sidePanel(layout())?.hidden || !repository.matches(spaces().find(space => space.active), panes())) {
-        this.repository = null;
-        return false;
-      }
-      return true;
-    };
-    if (!current()) return;
-    const read = this.reads(current);
-    cx.spawn(async (cx) => {
-      await repository.refresh(read, Date.now());
-      if (!current()) return;
-      // A rapid revisit can arrive while a skipped read still owns pending.
-      // Once that flag clears, start whatever the visible view still needs.
-      if (!repository.next) { this.refreshRepository(cx); return; }
-      this.refreshChanges(cx, read, current);
-      this.notifyIfChanged(cx);
-    });
+    cx.spawn(async (cx) => { await repository.refresh(exec, Date.now()); this.refreshChanges(cx); this.notifyIfChanged(cx); });
   }
 
   changesFor(repository) {
@@ -81,7 +61,7 @@ export default class StatusBar extends View {
   }
 
   // The Git toggle's +/- counts, at most every 10 seconds per repository.
-  refreshChanges(cx, read, current) {
+  refreshChanges(cx) {
     const repository = this.repository, root = repository?.root;
     if (!root) return;
     const key = JSON.stringify([repository.location.on, root]);
@@ -90,30 +70,17 @@ export default class StatusBar extends View {
     if (entry.pending || now < entry.next) return;
     entry.pending = true; entry.next = now + 10000;
     cx.spawn(async (cx) => {
-      try {
-        const counts = await changeCounts(read, readTextFile, root, repository.location.on,
-          () => { if (!current()) throw superseded; });
-        if (current()) Object.assign(entry, counts);
-        else entry.next = 0;
-      } catch (error) {
-        if (error === superseded) entry.next = 0;
-        else { entry.add = undefined; entry.del = undefined; }
-      }
-      finally {
-        entry.pending = false;
-        if (!entry.next && current()) this.refreshChanges(cx, read, current);
-        this.notifyIfChanged(cx);
-      }
+      try { Object.assign(entry, await changeCounts(exec, readTextFile, root, repository.location.on)); }
+      catch { entry.add = undefined; entry.del = undefined; }
+      finally { entry.pending = false; this.notifyIfChanged(cx); }
     });
   }
 
   refreshStatus(cx) {
     const status = this.status;
     if (!status) return;
-    const current = () => status === this.status && (spaces().find(space => space.active)?.machine ?? null) === status.machine;
     cx.spawn(async (cx) => {
-      await status.refresh(this.reads(current), Date.now());
-      if (current() && status.items.some(item => !item.next && !item.pending)) this.refreshStatus(cx);
+      await status.refresh(exec, Date.now());
       this.notifyIfChanged(cx);
     });
   }
@@ -178,11 +145,6 @@ export default class StatusBar extends View {
       this.panelWidths[active] = width;
       localStorage.setItem("panelWidths", JSON.stringify(this.panelWidths));
     }
-  }
-
-  close() {
-    this.repository = null;
-    this.status = null;
   }
 
   render(cx) {
