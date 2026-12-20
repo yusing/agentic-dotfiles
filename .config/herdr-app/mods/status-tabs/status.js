@@ -1,3 +1,5 @@
+import { superseded } from "./repository.js";
+
 export class StatusItems {
   constructor(script, machine = null) {
     this.script = script;
@@ -32,8 +34,11 @@ export class StatusItems {
         const values = new Map(result.stdout.split("\n").filter(line => line.includes("\t"))
           .map(line => { const at = line.indexOf("\t"); return [line.slice(0, at), line.slice(at + 1).trim()]; }));
         for (const item of items) item.value = result.code !== 0 ? "" : items.length > 1 ? values.get(item.name) ?? "" : result.stdout.trim();
-      } catch {
-        for (const item of items) item.value = "";
+      } catch (error) {
+        for (const item of items) {
+          if (error === superseded) item.next = 0;
+          else item.value = "";
+        }
       } finally {
         for (const item of items) item.pending = false;
       }

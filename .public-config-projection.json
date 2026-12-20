@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "ab8ef37b54369ee104b3c2f6e88d72a54d180010",
+  "sourceCommit": "fa471e2dd47c537e296e81c325f831867954c571",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -671,7 +671,7 @@
     {
       "path": ".config/herdr-app/lib/work-items/README.md",
       "kind": "file",
-      "sha256": "c4071c05089da48af025ae237e4967aa33c1cec7f8274471afe1ee2feca2d573",
+      "sha256": "ee569a93cbe1a1b66d6bc62ffcf539cf6c126d7b91b3f744d7ea803ed70248f6",
       "executable": false
     },
     {
@@ -2357,7 +2357,7 @@
     {
       "path": ".config/herdr-app/mods/git-status/main.js",
       "kind": "file",
-      "sha256": "c6f1da9af34684253b97f0fa7c836badf2a7d659d2c9377f8c023f8b9ae4c044",
+      "sha256": "0cce85696ebdd2cc7df08cb9994daa34e854ef5b5778bcf38becc985d1502953",
       "executable": false
     },
     {
@@ -2675,7 +2675,7 @@
     {
       "path": ".config/herdr-app/mods/status-tabs/main.js",
       "kind": "file",
-      "sha256": "a5bd681569c714bd86302ff7fda6273bd5436c412c6441aac6150e81871e764f",
+      "sha256": "680cecf02b198aaecdf26f5c1f0986f5dfe68069c669c57f7f92225cf35e163d",
       "executable": false
     },
     {
@@ -2693,7 +2693,7 @@
     {
       "path": ".config/herdr-app/mods/status-tabs/status.js",
       "kind": "file",
-      "sha256": "8fa67a578478e844b2354b5bf9ce14f23ad226855ebdddd61db666a2e6cb4d6c",
+      "sha256": "03ac173ac6933fde055ac3e76e0fd7421c7c96bea5ce914df3beb811d4a992bd",
       "executable": false
     },
     {
