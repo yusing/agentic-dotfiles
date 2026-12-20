@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "17e7d5dc97a21aa04ef1ce29a7541cd46bfc8e41",
+  "sourceCommit": "33f99ce3cd4155a8c6afa44a956c1f9f0b9e1eb8",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2885,7 +2885,7 @@
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "f8ebd5c63561cec2c278697f1b0517be9a76671e49be4a23889bd5de777a63eb",
+      "sha256": "4a07bf4415d86ba619580411be78d06dd80765a9a7c62b3c8c5b0792adcff7b1",
       "executable": false
     },
     {
