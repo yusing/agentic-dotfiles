@@ -91,11 +91,8 @@ export default class StatusBar extends View {
     entry.pending = true; entry.next = now + 10000;
     cx.spawn(async (cx) => {
       try {
-        const readFile = async (...args) => {
-          if (!current()) throw superseded;
-          return readTextFile(...args);
-        };
-        const counts = await changeCounts(read, readFile, root, repository.location.on);
+        const counts = await changeCounts(read, readTextFile, root, repository.location.on,
+          () => { if (!current()) throw superseded; });
         if (current()) Object.assign(entry, counts);
         else entry.next = 0;
       } catch (error) {

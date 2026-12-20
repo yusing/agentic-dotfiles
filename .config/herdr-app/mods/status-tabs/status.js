@@ -75,7 +75,7 @@ const READ = ["--no-optional-locks", "-c", "core.fsmonitor=false"];
 
 // Lines added and removed against HEAD (the index before a first commit). As in
 // 2code's switch, up to 50 untracked text files count as added lines.
-export async function changeCounts(exec, readTextFile, root, on) {
+export async function changeCounts(exec, readTextFile, root, on, checkCurrent) {
   const head = await exec("git", [...READ, "rev-parse", "--verify", "HEAD"], { cwd: root, on });
   const [numstat, untracked] = await Promise.all([
     exec("git", [...READ, "diff", ...(head.code === 0 ? ["HEAD"] : ["--cached"]), "--numstat"], { cwd: root, on }),
@@ -90,6 +90,7 @@ export async function changeCounts(exec, readTextFile, root, on) {
   if (untracked.code === 0) {
     const paths = untracked.stdout.split("\0").filter(Boolean).slice(0, 50);
     for (let index = 0; index < paths.length; index += 8) {
+      checkCurrent?.();
       const texts = await Promise.all(paths.slice(index, index + 8).map(path =>
         readTextFile(`${root}/${path}`, { on }).catch(() => null)));
       for (const text of texts) {

@@ -572,12 +572,9 @@ export default class GitPanel extends View {
     cx.spawn(async (cx) => {
       try {
         const started = Date.now();
-        const readFile = async (...args) => {
-          if (!this.current(state)) throw superseded;
-          return readTextFile(...args);
-        };
-        const result = await git.preview(this.read, readFile, state.location, selected, files, staged,
-          key === state.previewDigestKey ? state.previewDigest : null);
+        const result = await git.preview(this.read, readTextFile, state.location, selected, files, staged,
+          key === state.previewDigestKey ? state.previewDigest : null,
+          () => { if (!this.current(state)) throw superseded; });
         state.previewCost = Date.now() - started;
         if (state.previewToken === token && this.current(state)) {
           if (result.text !== undefined) await this.setLines(result.text.replace(/\n$/, "").split("\n"), cx, state);
