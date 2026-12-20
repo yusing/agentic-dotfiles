@@ -140,9 +140,14 @@ export default class GitPanel extends View {
     // Poll only this demand flag; idle ticks neither redraw nor run Git.
     cx.timer.every(250, (cx) => {
       const state = this.state;
-      if (!this.current()) return;
-      if (state?.filterQuery) return;
-      if (!state?.moreCommits || state.commitsLoading || state.commitVisibleEnd < state.commits.length - 20) return;
+      if (!this.shown) return;
+      if (!state?.moreCommits || state.filterQuery || state.commitsLoading || state.commitVisibleEnd < state.commits.length - 20) {
+        // Hidden copies get no render. Remember the hide for the next paint
+        // without scanning spaces and terminal folders on every idle tick.
+        this.shown = sidePanelShows(layout(), "changes");
+        return;
+      }
+      if (!this.current(state)) return;
       state.commitLimit += 100; this.loadCommits(cx); cx.notify();
     });
   }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "8daf9828b7bc6d424e47de34f4868c716569087f",
+  "sourceCommit": "cf5d2d0e97cf085b37bcd2262829b1c8521d5fe6",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2357,7 +2357,7 @@
     {
       "path": ".config/herdr-app/mods/git-status/main.js",
       "kind": "file",
-      "sha256": "a5e3af871303ffd9132e8eba3a655abc8a671c3b49697ee1e36a8d4f2767f904",
+      "sha256": "6f86c367cc1794ed970fd475aef57ae10d7fe50ce0f27d3a1a5167aa22d51ff8",
       "executable": false
     },
     {
