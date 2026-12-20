@@ -2,8 +2,13 @@
 
 Shared routes for ChatGPT/Dot, Gemini, Mekugi/Codex, Claude, and Antigravity.
 Where configured, startup hooks load `INDEX.md`, `CORE.md`, and the
-`cwd`-matched topic by default. Read missing context and other applicable
-files on demand.
+`cwd`-matched topic by default.
+
+Before starting work, main and each subagent check their own context for
+`INDEX.md`, `CORE.md`, and applicable project and workflow memories.
+Injected content counts as already read. Load only what is missing and
+read further dependencies as they become relevant.
+
 Keep topic memories lean: record only hard red lines, non-obvious gotchas,
 external topology, and standing rules, never changelogs, PR recaps, or wiki docs.
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+Run `cargo-cas-restore gc` (or `cargo-cas-restore gc --dry-run` in dry-run mode)
+after orphan/dead Rust target removal when `~/.cache/rust/cas` (or `CARGO_CAS_DIR`)
+and `cargo-cas-restore` are present, reclaiming unreferenced or over-budget CAS
+entries while sparing active builds and readers.
+
 ## cargo-worktree 1.1.0
 
 Keep format and metadata targets empty. Lazily seed only the requested build

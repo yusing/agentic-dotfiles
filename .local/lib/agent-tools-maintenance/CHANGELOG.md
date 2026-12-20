@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.4.0
+
+Scope `planeReviewPrompt` to fetch tag diffs via `git` or `gh api` (avoiding
+`web__run` on GitHub compare URLs) and filter to API/helper-relevant paths
+(`apps/api/plane/api/`, serializers, views, and asset routes). Add an idle
+stall watchdog to `runAgent` (default 5m, configurable via
+`AGENT_STALL_TIMEOUT_MS`) so silent hangs fail fast and fall back to the
+next backend cleanly.
+
 ## 2.3.0
 
 Stop committing generated `.agents/skills` and `.claude/skills` placeholders

@@ -4,7 +4,11 @@ export const TIMEOUT_MS = 30_000;
 const MAX_RATE_RETRIES = 3;
 const MAX_RATE_WAIT_MS = 120_000;
 
-export class ClientError extends Error {}
+export class ClientError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message);
+  }
+}
 
 export function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -121,7 +125,7 @@ export class PlaneNetwork {
         const redirect = [301, 302, 303, 307, 308].includes(response.status);
         if (!response.ok && !(allowRedirect && redirect)) {
           await response.body?.cancel();
-          throw new ClientError(`${label}: HTTP ${response.status}${redirect ? " unexpected redirect" : ""}.`);
+          throw new ClientError(`${label}: HTTP ${response.status}${redirect ? " unexpected redirect" : ""}.`, response.status);
         }
         return await read(response);
       } catch (error) {

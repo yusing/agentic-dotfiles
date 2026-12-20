@@ -31,5 +31,8 @@ yabai -m config mouse_follows_focus on
 # These apps do not expose a reliable resizable window lifecycle to macOS.
 yabai -m rule --add app='^trgame\.exe$' manage=off
 
+# Overlay, menubar, and utility apps that should float instead of occupying BSP slots.
+yabai -m rule --add app='^(DockDoor|System Settings|Activity Monitor|Bitwarden|Stats|LinearMouse|Macs Fan Control|Tailscale|OpenMouse Bridge|Archive Utility|Calculator)$' manage=off
+
 # Rules are added after yabai has observed existing windows during startup.
 yabai -m rule --apply

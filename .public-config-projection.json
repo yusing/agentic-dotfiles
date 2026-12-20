@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "58a282cdf54859aec92ea0ac014da8e7282a1ff9",
+  "sourceCommit": "0ba8695bf283b1a8e6d71d396e056798ca163dbd",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -65,13 +65,13 @@
     {
       "path": ".agents/memories/INDEX.md",
       "kind": "file",
-      "sha256": "ac21ff8f9dfffbb5540634d5217bae7b860e80b1cd532f109e2ee43456e64450",
+      "sha256": "77e4e0bbff975916377ee9fa1b85ab6d91ef9e9c9d911e8639a05e7d15787973",
       "executable": false
     },
     {
       "path": ".agents/memories/workflows/FRONTEND.md",
       "kind": "file",
-      "sha256": "033218884d43b1eea17d113abcd9f34c2c0a56d59b649af3d2a3629bfa38729a",
+      "sha256": "ec65d574c7bde557bc9786bc4ad9216fe1483577967f024ed7528b7302a12e74",
       "executable": false
     },
     {
@@ -101,7 +101,7 @@
     {
       "path": ".agents/memories/workflows/SANDBOX.md",
       "kind": "file",
-      "sha256": "4c4dd02bb05c1f2ebcd8ffe2fa34796de49792d68404f9c12b69249222174616",
+      "sha256": "3e538f644f11b541162d19a65c52222b55d26f442abe2083134d6a4d8e9d8890",
       "executable": false
     },
     {
@@ -137,7 +137,7 @@
     {
       "path": ".cargo/config.toml",
       "kind": "file",
-      "sha256": "9ae34ddfcc386af5f67118e9933c47b86f14b9e38e3c2a92b704d48e3d989806",
+      "sha256": "2b9ea734b81497d31555e973adfc8520b1f28807829561fd4e8805fd30cac4e0",
       "executable": false
     },
     {
@@ -299,7 +299,7 @@
     {
       "path": ".codex/hooks/kagami_gate.ts",
       "kind": "file",
-      "sha256": "f02ac83513574a5058a7705f11bd709b97e7987951110347ed3eaa04145b65a2",
+      "sha256": "818c8238bc62d8b60d8bce99fd0bbf4868a547fe451df09792f3bcfad6fdc7c0",
       "executable": false
     },
     {
@@ -419,13 +419,13 @@
     {
       "path": ".codex/hooks/xerj_index.changelog.md",
       "kind": "file",
-      "sha256": "c959ac4dd9937de48250f44e30745398b1ef920e457c525decbdc300856e18e3",
+      "sha256": "bfce6f10db7d34122af5f9ce2217cc017c0ceb49f32a41882275c97ae2cad8fd",
       "executable": false
     },
     {
       "path": ".codex/hooks/xerj_index.ts",
       "kind": "file",
-      "sha256": "06948a0236528ad51787e4d43a5a1183b52cf30af8821f3d6134515049c22c6a",
+      "sha256": "a90dae2b302d473da19ad48ba798421c3a5c56c188f60d0863a89225d1fd11b6",
       "executable": false
     },
     {
@@ -635,7 +635,7 @@
     {
       "path": ".config/herdr-app/lib/repository.js",
       "kind": "file",
-      "sha256": "d204cc5f498af0bdbe66e9b9dc7745021fa9f90b09da6bc15b976c60334ee087",
+      "sha256": "d6bac94ad72d064a4837f377aabc501a8fb33ef9f824604b266063277df5636b",
       "executable": false
     },
     {
@@ -671,7 +671,7 @@
     {
       "path": ".config/herdr-app/lib/work-items/README.md",
       "kind": "file",
-      "sha256": "c4071c05089da48af025ae237e4967aa33c1cec7f8274471afe1ee2feca2d573",
+      "sha256": "ee569a93cbe1a1b66d6bc62ffcf539cf6c126d7b91b3f744d7ea803ed70248f6",
       "executable": false
     },
     {
@@ -2339,7 +2339,7 @@
     {
       "path": ".config/herdr-app/mods/git-status/git.js",
       "kind": "file",
-      "sha256": "726db8111cf40799822eebf903c5fc93aa62d5fee2576aac7205d577e1a3293b",
+      "sha256": "3fe19639f6c051f750a244deb01bfdb0b670866b26dcaf4f3dfed92106bc5274",
       "executable": false
     },
     {
@@ -2357,7 +2357,7 @@
     {
       "path": ".config/herdr-app/mods/git-status/main.js",
       "kind": "file",
-      "sha256": "c6f1da9af34684253b97f0fa7c836badf2a7d659d2c9377f8c023f8b9ae4c044",
+      "sha256": "6f86c367cc1794ed970fd475aef57ae10d7fe50ce0f27d3a1a5167aa22d51ff8",
       "executable": false
     },
     {
@@ -2381,7 +2381,7 @@
     {
       "path": ".config/herdr-app/mods/git-status/repository.js",
       "kind": "file",
-      "sha256": "f04de4d19ba8256ed41d235d0678bc1e5f6787c5e16baf9ebc784ad40eb0a317",
+      "sha256": "5d79f237cd7e2b9782b4c7c86138913a7bc6c929bff8dfd00ff809711dc40bcb",
       "executable": false
     },
     {
@@ -2429,7 +2429,7 @@
     {
       "path": ".config/herdr-app/mods/mekugi-files/entry.js",
       "kind": "file",
-      "sha256": "bacf2e19b9e669f86a77ee40af60ccb607e9a92880d5544903e25868bdd01c40",
+      "sha256": "16717ffcd14bf12f5449a09c5eb150f15eea10a5acf8a884d44452a56a944c35",
       "executable": false
     },
     {
@@ -2447,7 +2447,7 @@
     {
       "path": ".config/herdr-app/mods/mekugi-files/main.js",
       "kind": "file",
-      "sha256": "d641166f9fde423d5fd5caae0fbd99352aeee66bb9fd366f676d3127182657ea",
+      "sha256": "671f0c8f0f3d320449ac74bd2431b9219d94377f7b21628eccd3a2e2a38a4106",
       "executable": false
     },
     {
@@ -2675,7 +2675,7 @@
     {
       "path": ".config/herdr-app/mods/status-tabs/main.js",
       "kind": "file",
-      "sha256": "a5bd681569c714bd86302ff7fda6273bd5436c412c6441aac6150e81871e764f",
+      "sha256": "8b7b6f54d372b014cf5a313365a52f1b4d0929452d4ce72179760cf2d1acc14c",
       "executable": false
     },
     {
@@ -2687,13 +2687,13 @@
     {
       "path": ".config/herdr-app/mods/status-tabs/repository.js",
       "kind": "file",
-      "sha256": "f04de4d19ba8256ed41d235d0678bc1e5f6787c5e16baf9ebc784ad40eb0a317",
+      "sha256": "5d79f237cd7e2b9782b4c7c86138913a7bc6c929bff8dfd00ff809711dc40bcb",
       "executable": false
     },
     {
       "path": ".config/herdr-app/mods/status-tabs/status.js",
       "kind": "file",
-      "sha256": "8fa67a578478e844b2354b5bf9ce14f23ad226855ebdddd61db666a2e6cb4d6c",
+      "sha256": "88e3fe41997c1c4cb30cbbe0430a9a78a006a58e231b51efdefbda150097c379",
       "executable": false
     },
     {
@@ -2705,13 +2705,13 @@
     {
       "path": ".config/herdr-app/mods/work-board/entry.js",
       "kind": "file",
-      "sha256": "072b892ef9185821ec748d8ec685909f3510f734877d6489ca195e2fb1150520",
+      "sha256": "8d875397a7642a844891b1ac073420a4e465350ca9775d14eefea24636b4a936",
       "executable": false
     },
     {
       "path": ".config/herdr-app/mods/work-board/main.js",
       "kind": "file",
-      "sha256": "457c49685fe2a4a069253dd0dcd54842cdbf0909238df7f8ed42d5a170204788",
+      "sha256": "ca0db98f74dfe305585b34bb2c262d668b7940016c05f70985cb3fb59ae5bdf5",
       "executable": false
     },
     {
@@ -2723,7 +2723,7 @@
     {
       "path": ".config/herdr-app/mods/work-board/README.md",
       "kind": "file",
-      "sha256": "5ae3c5d7bc86e451fc3008ece5a734b7390da6df12e54441152a9ff2c4a6d9ab",
+      "sha256": "54b37a381f1b40ace2d03c7128658d48c54f21a91bea5fd3561139381a80e765",
       "executable": false
     },
     {
@@ -2879,13 +2879,13 @@
     {
       "path": ".config/mise/config.toml",
       "kind": "file",
-      "sha256": "fe2abccaa40b5c1f69871092bef4b74ffdc2240ccaabed8938f75988cb419113",
+      "sha256": "a2aeb637be0b87132fe937879831a068321fe2edac0e7802bc01f3ad361c202d",
       "executable": false
     },
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "a4a6ccd99b986ab2229c3ed1d7d7a2bb0f6a09a03552e842445fd1a41e7fd68d",
+      "sha256": "baf8c973c75cac4a7c2855e84002f664d95e101e44afded95a0b695fedeec708",
       "executable": false
     },
     {
@@ -2897,7 +2897,7 @@
     {
       "path": ".config/skhd/move-window.sh",
       "kind": "file",
-      "sha256": "31c2e5492b86f6af9a1c65ed2a59249590d3e80071a13b8b882f1145024d700d",
+      "sha256": "5e430d46721ec590c73625ec8c9cebdf4e2625e363a2d06e514dedbe05e0139c",
       "executable": true
     },
     {
@@ -3011,7 +3011,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "4a7647808a803582c87fc762c6d5e1258bd7f8664a32f781fcd06c4338d82306",
+      "sha256": "ce73943dc39eba5c851c3f326e42fbfb9605e8c38da090705939f0eae481a9f5",
       "executable": false
     },
     {
@@ -3077,13 +3077,13 @@
     {
       "path": ".local/bin/compile-agent-tools",
       "kind": "file",
-      "sha256": "6a45dbc861a5ec8c24fe252adcb81cfd6f2a1ad9724486e0c0b69df42a4efceb",
+      "sha256": "79653ba8b860d8def4bef6b2a7bbb92fe37e4f886e970cb1d69f6652537cef90",
       "executable": true
     },
     {
       "path": ".local/bin/compile-agent-tools.changelog.md",
       "kind": "file",
-      "sha256": "baef1f9dfe2f006ea13b88b3cee7e455cad5a4716180e0426fef650d703fa339",
+      "sha256": "3f21b79caa9011caa7e8fb6dc267ce4dd39dadf5fb3e43040447518f9882d7a5",
       "executable": false
     },
     {
@@ -3101,19 +3101,19 @@
     {
       "path": ".local/lib/agent-tools-maintenance/agent-tools-maintenance.ts",
       "kind": "file",
-      "sha256": "2440e66f53122df3e91d886dd632f5d6514b6bf36fdde622585a010d2cc56ab2",
+      "sha256": "4d4a08ebce7ecf5b0147501817b096fed78a4edced68ff4336bb8088591a1280",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/CHANGELOG.md",
       "kind": "file",
-      "sha256": "ea0f96816c9d9291629914453c5dd7eeab7fef7c04aa18f1a37df40dada23a92",
+      "sha256": "e6db677063fac012d6f1617201e2f4aa5b6a4267d73f70ebdac2d2ec746f2697",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/repair-prompt.ts",
       "kind": "file",
-      "sha256": "4fcd45533a3246375986686b18a1e82a2a4dd4632158fbaf1b33ab8933169742",
+      "sha256": "1a68a4bdd14311efd7034aa773f28721241b10fb8e1bcdb2c4c321c7c354e3cd",
       "executable": false
     },
     {
@@ -3132,6 +3132,66 @@
       "path": ".local/lib/agent-work/contract.ts",
       "kind": "file",
       "sha256": "2b3a0d12a3cc28805783b1c7ad176d8569f46689f114f1924634b74998ab081d",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/Cargo.toml",
+      "kind": "file",
+      "sha256": "c3aee2c2587a335a2733b01cefd6bae062a660856cae7063b8d0ca0dbef5128e",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/CHANGELOG.md",
+      "kind": "file",
+      "sha256": "f7026fc04c654026c171bfe58efb8dbaae4c848c2bd79adf2debcec1b88bb2d0",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/README.md",
+      "kind": "file",
+      "sha256": "a00b967b339e892ab9a26138dff274bf5b5599e32c295b2f5e8447addc698288",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/src/depinfo.rs",
+      "kind": "file",
+      "sha256": "06f9f902ac88c1814358646da1a0f2462f4661463b60d79dea7f4947a12d61d9",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/src/fs_ops.rs",
+      "kind": "file",
+      "sha256": "88a259c925abd4db3813492522653744e4e95922035d8ba9bd56eb986fdb4f8e",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/src/gc.rs",
+      "kind": "file",
+      "sha256": "b3884174be6bbecb18984c2de3f9a856c8d4e3dd5a452649ff8d56f9798b08a3",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/src/main.rs",
+      "kind": "file",
+      "sha256": "96dad2f414411d8fe73998df61df084e9753f4e01473a50b0d77a52f74decf03",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/src/manifest.rs",
+      "kind": "file",
+      "sha256": "6ca3d72a8c89f2294fd1947e49042cda6d56d87b73d563116d4bdbb9771cd1b2",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/src/sha256.rs",
+      "kind": "file",
+      "sha256": "2c92a0efcf5e23c96a8855f2b09275ad6d9874b08ac0152cbf2d220717e1b803",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/src/wrapper.rs",
+      "kind": "file",
+      "sha256": "4e9ffe8e04b9f5b51900e0dce82ef49c28e66f74f639e611565ec1c2af190976",
       "executable": false
     },
     {
@@ -3155,13 +3215,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "690471e233134698e10558a8ab922997d99428b0bdae89496b6233b5515cb539",
+      "sha256": "e5b63eb890a695579b5613eed6b4e54d65a18184bbe3e7f1ae826944e43ae350",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "86732d1a74fe158fc4b5de076bc3df9832aec9cf7a7287794a2508fe7e1c2532",
+      "sha256": "aab60c403bc518d0a0f3937ab7ca34702bd3a9676d6269b6e6d3ef2fcb1a3c68",
       "executable": false
     },
     {
@@ -3179,13 +3239,13 @@
     {
       "path": ".local/lib/disk-clean/CHANGELOG.md",
       "kind": "file",
-      "sha256": "7be8361b6adac2ecc2d5c7c28696b02bce878b374ac69a7004b5ed6b22bb0950",
+      "sha256": "1e9ff2225ba56cc72895f873ed69e7bf804378975a4b9ec2fd41ce866753e51d",
       "executable": false
     },
     {
       "path": ".local/lib/disk-clean/disk-clean.ts",
       "kind": "file",
-      "sha256": "beeb7ead684ccf09d52b81e3fe65aa85c0add0a0a23de66e0a1fdcd4764cbcfd",
+      "sha256": "ae7c72df326d6005f9a93ab8febc6fe5516ac474a5868a88597f8605567c1cde",
       "executable": false
     },
     {
@@ -3203,7 +3263,7 @@
     {
       "path": ".local/lib/disk-clean/README.md",
       "kind": "file",
-      "sha256": "b9d80627bbb8441feb3da66a5d0b2b93e7099a5822f23c000b232351c9c7006e",
+      "sha256": "b958f139e5a08ebfca44836d7cf32f3eb10687b5042cff665b3131f029ae6f47",
       "executable": false
     },
     {
@@ -3257,7 +3317,7 @@
     {
       "path": ".local/lib/plane/network.ts",
       "kind": "file",
-      "sha256": "a7e5c06f91d4916cbe51114146cc131dfb2ff6899fa9debf9428b8d3307f886a",
+      "sha256": "d7ea0fd3ba4e2c52793c1bb4e5d5dc00a51b63ca0453d74fe3d6cedd76b51c10",
       "executable": false
     },
     {
@@ -3275,7 +3335,7 @@
     {
       "path": ".local/lib/plane/work-items.ts",
       "kind": "file",
-      "sha256": "f25faf4f85ec6fd9de4a67fa27cec1721662a8738b96a96ebb569c30c1491e56",
+      "sha256": "54dca5a71588f0a04cfb8e1f50520066e1b0dcf8afdbde8552bd31302b2b4373",
       "executable": false
     },
     {
@@ -3287,7 +3347,7 @@
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "e63850e7ab03d8e709148d068765b00b7b6dfd2c8cf37855c27bb96ff19931ec",
+      "sha256": "5c51970a37e1c73a27bd9a23754f3d9c1f5bfae28cc4f19da76c49fc05da0a58",
       "executable": true
     },
     {
@@ -3407,7 +3467,7 @@
     {
       "path": ".skills-mgr/skills/.remote-patches/45b4b7115e03e0d1857fe1d032831512036e87a898a1b03b03651960023c1b7b.patch",
       "kind": "file",
-      "sha256": "02499e67814c41417642bd4435964fe45a19e3c77e20b53d50d14fbe293c5ed3",
+      "sha256": "416561017ebe59dade1d053219ef305ff10fffd403ed8d6a24fa2e4f9840b670",
       "executable": false
     },
     {
@@ -3665,25 +3725,25 @@
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/cli.md",
       "kind": "file",
-      "sha256": "3ce7acb03d845b3a310a478ac2694adb64f5d8214267c8c4de4fc470553c6b76",
+      "sha256": "7d6f82d4e8d598917f284110da51fb06f2f4e3fd30d33a4bee2b8e583a3cb0f8",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/ffi.md",
       "kind": "file",
-      "sha256": "9880fdbe7db4482e95e5c957eac432c66906c5f6f36bf5c027c2d9782477f909",
+      "sha256": "f88e312a5e96b5e2912bc3ac88b6d9f2d117c55e0b27d4753e358ecb25e1d4f8",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/references/limitations.md",
       "kind": "file",
-      "sha256": "9f683887405720ce00da5476335fcaf8af19aacc7e2236f9632f5908a493683d",
+      "sha256": "3aef4ccb01fcff946816d7951922f8c47f10491fa43c0aa89717602297b3c6af",
       "executable": false
     },
     {
       "path": ".skills-mgr/skills/scriptc-compiler/SKILL.md",
       "kind": "file",
-      "sha256": "2def81303369a31387fe78d145a5dbfd1b0f04dd2eabe0a14e8eb7b4e3fd26ef",
+      "sha256": "651d9a0ca0bf1a501b9d658871308308bff72f882b0d113ca7c6682e404f4e1c",
       "executable": false
     },
     {
@@ -3893,7 +3953,7 @@
     {
       "path": ".yabairc",
       "kind": "file",
-      "sha256": "ae9fb1dad23861793d7127e6973eaa4c710d9d6986fa3cac26543f24246c16e3",
+      "sha256": "ae40b6e54fac8b42a7ef819af66fbe8667fdb52b88d00bd415702dc7274feccc",
       "executable": true
     },
     {
@@ -3941,7 +4001,7 @@
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "3ac9ee7fcbb94f9774cef142794b015b2fcfd85f0420af3cc9316cba62eeb091",
+      "sha256": "cfbe689fba09fd493f2a30b2c5dfdda627006c10af7e376b182b51e06faf0670",
       "executable": false
     },
     {

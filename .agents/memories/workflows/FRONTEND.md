@@ -27,10 +27,14 @@ Prefer elevation and visual separation without borders or large gaps.
 
 ## Larger UI work
 
-Default to two design stages for new or substantially reworked screens, shared components,
-or responsive shells. Skip both stages for local changes, like a one-line fix or moving an
-existing control, that leave shared patterns and responsive behavior intact. Match the
-surrounding design and verify the affected behavior.
+Default to two design stages for new or substantially reworked screens,
+shared components, or responsive shells.
+
+Local changes, like a one-line fix or moving an existing control, skip both
+design stages, the UI plan, PDF and Markdown record if shared patterns and
+responsive behavior stay intact. Match the surrounding UI, verify the
+affected behavior and update the affected Penpot boards and screenshots
+to match the running UI.
 
 Use the project’s private Penpot file as the editable design source. Before writing through
 MCP, confirm the active plugin session points to the intended file and page. If MCP is

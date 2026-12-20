@@ -4,6 +4,7 @@ import {
   accessSync,
   chmodSync,
   constants,
+  copyFileSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -17,8 +18,8 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.2.2";
-const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml"]);
+const VERSION = "1.3.0";
+const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
   constructor(readonly status: number) {}
@@ -123,8 +124,15 @@ function saveDigest(state: string, digest: string): void {
   }
 }
 
-function run(command: string, args: string[], cwd = process.cwd()): void {
-  const result = spawnSync(command, args, { cwd, stdio: "inherit" });
+function run(
+  command: string,
+  args: string[],
+  cwd = process.cwd(),
+  env?: Record<string, string>,
+): void {
+  const result = env
+    ? spawnSync(command, args, { cwd, env: { ...process.env, ...env }, stdio: "inherit" })
+    : spawnSync(command, args, { cwd, stdio: "inherit" });
   if (result.error) {
     throw new Error(`compile-agent-tools: failed to run ${command}: ${result.error.message}`);
   }
@@ -254,6 +262,39 @@ function main(): void {
     saveDigest(state, digest);
   }
 
+  function compileRustHelper(directory: string, name: string): void {
+    const manifest = join(directory, "Cargo.toml");
+    if (!existsSync(manifest)) return;
+    const cargo = commandPath("cargo");
+    const cargoIdentity = `${realpathSync(cargo)}:${commandVersion(cargo)} target=${host}`;
+    const inputs = [manifest, join(directory, "src")];
+    const lockfile = join(directory, "Cargo.lock");
+    if (existsSync(lockfile)) inputs.push(lockfile);
+    const digest = digestInputs(`cargo=${cargoIdentity} profile=release`, inputs);
+    const output = join(localBin, name);
+    const state = join(cacheRoot, `${name}.digest`);
+    if (isExecutable(output) && storedDigest(state) === digest) return;
+
+    const targetDir = join(cacheRoot, `${name}-target`);
+    run(
+      cargo,
+      ["build", "--release", "--manifest-path", manifest],
+      directory,
+      { RUSTC_WRAPPER: "", CARGO_TARGET_DIR: targetDir },
+    );
+    const built = join(targetDir, "release", name);
+    const temporary = `${output}.compile-agent-tools.${process.pid}`;
+    try {
+      if (existsSync(temporary)) unlinkSync(temporary);
+      copyFileSync(built, temporary);
+      chmodSync(temporary, 0o755);
+      renameSync(temporary, output);
+    } finally {
+      if (existsSync(temporary)) unlinkSync(temporary);
+    }
+    saveDigest(state, digest);
+  }
+
   for (const name of [
     "subagent_exec_guard",
     "skills_mgr_inventory",
@@ -296,6 +337,7 @@ function main(): void {
   ]) {
     compileHelper(join(localLib, directory, `${name}.ts`), "bun");
   }
+  compileRustHelper(join(localLib, "cargo-cas-restore"), "cargo-cas-restore");
   compileHelper(join(localLib, "project-public-config", "project-public-config.ts"), "bun", true);
 }
 

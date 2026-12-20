@@ -37,6 +37,10 @@ function savePrefs(prefs) {
 export default class WorkBoard extends View {
   init(_props, cx) {
     const saved = loadPrefs();
+    // A previous watch can live for a minute. Reserve independent capacity for
+    // the first snapshot on a remote source and a one-shot local read.
+    this.watches = new Set();
+    this.snapshots = new Set();
     this.tasks = [];
     this.completed = new Set();
     this.expanded = new Set();
@@ -91,14 +95,24 @@ export default class WorkBoard extends View {
     if (Date.now() < context.retryAt) return;
     // A source on this machine needs no waiting process: Herdr's folder watch wakes a one-shot read.
     const local = context.on === null && !context.watchFailed;
+    const watch = !local && context.token;
+    const active = watch ? this.watches : this.snapshots;
+    const slot = watch ? context.on : Boolean(context.on);
+    // The completing call retries the visible context. Revisit a source with
+    // a fresh snapshot, but keep at most one long poll on each of two sources.
+    if (active.has(slot) || active.size >= 2) return;
     this.loading = true;
     cx.spawn(async cx => {
       try {
         if (local && context.waitNext && context.dir) await this.waitLocal(context, cx);
-        if (!this.current(context)) return;
+        if (!this.current(context) || !shown()) return;
         const revision = context.revision, started = Date.now();
-        const result = await exec("agent-work-watch", local ? ["--timeout", "0"] : ["--after", context.token],
-          { on: context.on, timeout: local ? LOCAL_READ_TIMEOUT : WATCH_TIMEOUT });
+        active.add(slot);
+        let result;
+        try {
+          result = await exec("agent-work-watch", local ? ["--timeout", "0"] : ["--after", context.token],
+            { on: context.on, timeout: local ? LOCAL_READ_TIMEOUT : WATCH_TIMEOUT });
+        } finally { active.delete(slot); }
         if (result.code !== 0) throw new Error(result.stderr || `Command exited ${result.code}`);
         const snapshot = parseSnapshot(JSON.parse(result.stdout));
         if (!this.current(context)) return;

@@ -8,6 +8,36 @@ function spaceLocation(space, panes) {
     on: space?.machine ?? null
   };
 }
+var superseded = new Error("Read superseded");
+function panelReads(exec, limit) {
+  const active = [], waiting = new Set;
+  function drain() {
+    for (const read of waiting) {
+      if (!read.current()) {
+        waiting.delete(read);
+        read.reject(superseded);
+      } else if (active.length < limit && active.filter((key) => key === read.source).length < limit - 1) {
+        waiting.delete(read);
+        read.start();
+      }
+    }
+  }
+  return (current) => (command, args, options) => new Promise((resolve, reject) => {
+    const source = options.on ? null : options.cwd ?? current;
+    waiting.add({ source, current: () => current(options), reject, async start() {
+      active.push(source);
+      try {
+        resolve(await exec(command, args, options));
+      } catch (error) {
+        reject(error);
+      } finally {
+        active.splice(active.indexOf(source), 1);
+        drain();
+      }
+    } });
+    drain();
+  });
+}
 function repositoryFor(cache, location) {
   const key = JSON.stringify(location);
   if (!cache.has(key))
@@ -24,6 +54,10 @@ class Repository {
     this.next = 0;
     this.error = null;
   }
+  matches(space, panes) {
+    const { cwd, on } = spaceLocation(space, panes);
+    return this.location.cwd === cwd && this.location.on === on;
+  }
   async refresh(exec, now) {
     if (!this.location.cwd || this.pending || now < this.next)
       return;
@@ -37,16 +71,22 @@ class Repository {
       this.root = result.code === 0 ? result.stdout.replace(/\r?\n$/, "") : null;
       this.error = null;
     } catch (error) {
+      if (error === superseded) {
+        this.next = 0;
+        return;
+      }
       this.root = null;
       this.error = String(error);
     } finally {
       this.pending = false;
-      this.checked = true;
     }
+    this.checked = true;
   }
 }
 export {
   Repository,
+  panelReads,
   repositoryFor,
-  spaceLocation
+  spaceLocation,
+  superseded
 };

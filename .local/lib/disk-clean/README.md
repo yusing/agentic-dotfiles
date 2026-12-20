@@ -64,6 +64,12 @@ the target. A missing manifest inside a live Git checkout does not qualify. Old
 unproven targets without a worktree record and the shared sccache are retained. Dry-runs
 acquire existing locks without creating lock files or deleting data.
 
+After orphan and dead Rust target removal, when `~/.cache/rust/cas` (or
+`CARGO_CAS_DIR`) and `cargo-cas-restore` are available, `disk-clean` runs
+`cargo-cas-restore gc` (or `cargo-cas-restore gc --dry-run` in preview mode) to
+prune unreferenced or over-budget CAS entries using short-phase `flock` locking
+that spares active builds and readers.
+
 Go caches are retained by default. On Linux, after permanently retiring an older
 compiler release, preview and remove only its package archives:
 

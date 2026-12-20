@@ -116,7 +116,13 @@ change, and the pane immediately opens the next call. The watcher uses inotify,
 falling back to checking file metadata every second when the machine has no
 inotify instances or watches left. Herdr cannot cancel a call, so hiding the
 pane, closing it, or switching its source leaves the open call running until
-its next change or that minute ends. Reopening calls the source at once.
+its next change or that minute ends.
+
+Switching sources requests a fresh snapshot. The pane can wait for changes
+on two sources at once, with one watch per source. If both watches are still
+running when you visit a third source, you can see its first snapshot while
+live updates wait for a watch to finish. Local and remote snapshots have
+separate slots, so a slow remote read leaves the local source available.
 
 When the source is the viewer's own machine, no call waits. Herdr's folder
 watch wakes a one-shot `agent-work-watch --timeout 0` read, and the pane also

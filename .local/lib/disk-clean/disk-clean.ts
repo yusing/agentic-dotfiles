@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { accessSync, constants, statSync, statfsSync } from "node:fs";
+import { accessSync, constants, existsSync, statSync, statfsSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { cleanAppleContainerImages } from "./apple-container";
@@ -8,14 +8,14 @@ import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, 
 import { cleanRetiredGoArchives, retiredGoCache } from "./go-cache";
 import { cleanCacheScratch } from "./scratch-cache";
 
-const VERSION = "1.6.0";
+const VERSION = "1.7.0";
 const help = `disk-clean [--dry-run] [--retired-go goX.Y.Z]
 Remove obsolete tool versions, garbage-collect npm's cache, clear Bun's package
 cache, prune unused Docker
 images and build cache (default host and running Colima profiles; unreachable
 hosts skipped), prune unused Apple container images, and clean dead/orphan Rust targets, idle in-tree Cargo
 targets, abandoned Rust working sessions, stale Rust incremental caches, legacy Cargo artifacts,
-and stale test scratch.
+expired cargo-cas-restore CAS objects, and stale test scratch.
 --dry-run previews without changing caches or tools.
 --retired-go runs only Go archive cleanup for that older compiler release.
 Use only after retiring that release; keep its builds and cache consumers stopped.
@@ -169,6 +169,10 @@ function main(): number {
       failures++;
       console.error(`Cache scratch cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+  const casDir = process.env.CARGO_CAS_DIR || join(homedir(), ".cache", "rust", "cas");
+  if (existsSync(casDir) && commandAvailable("cargo-cas-restore")) {
+    run("cargo-cas-restore", dryRun ? ["gc", "--dry-run"] : ["gc"]);
   }
   return finish();
 }

@@ -1,9 +1,9 @@
 # Shared defaults; project configuration and environment can override these.
 [build]
-rustc-wrapper = ".local/bin/cargo-sccache"
+rustc-wrapper = ".local/bin/cargo-cas-restore"
 
 [profile.dev]
-# Keep sccache by default without blocking project-level package overrides.
+# Keep before-build CAS caching by default without blocking project-level package overrides.
 incremental = false
 
 [target.'cfg(all(target_os = "linux", target_env = "gnu"))']
@@ -15,6 +15,8 @@ rustflags = [
 ]
 
 [env]
+CARGO_CAS_DIR = { value = ".cache/rust/cas", relative = true }
+CARGO_CAS_MAX_SIZE = "20G"
 SCCACHE_DIR = { value = ".cache/rust/sccache", relative = true }
 SCCACHE_CACHE_SIZE = "100G"
 SCCACHE_IDLE_TIMEOUT = "0"

@@ -7,8 +7,9 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.3.0";
+export const VERSION = "2.4.0";
 const claudeProfile = "gemini-web";
+const defaultAgentStallTimeoutMs = 5 * 60 * 1000;
 const disappeared = /does not contain skill|0 matching skills|remote skill name .+ does not match SKILL\.md name|remote skill .+ (?:is missing|has invalid) SKILL\.md|repository not found|repository .+ not found|\b(?:404|410)\b/i;
 const stalePatch = /remote skill patch no longer applies/i;
 let active: ChildProcess | undefined;
@@ -54,10 +55,46 @@ function claudeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 	return next;
 }
 
-async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?: { stdin?: string; mekugiHeadless?: boolean }) {
+function agentStallTimeoutMs(env: NodeJS.ProcessEnv): number {
+	const raw = env.AGENT_STALL_TIMEOUT_MS?.trim();
+	if (!raw) return defaultAgentStallTimeoutMs;
+	const parsed = Number(raw);
+	return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultAgentStallTimeoutMs;
+}
+
+async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?: { stdin?: string; mekugiHeadless?: boolean; stallTimeoutMs?: number }) {
 	if (stopped) throw new Error("maintenance interrupted");
-	const child = spawn(args[0], args.slice(1), { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
+	const useProcessGroup = (options?.stallTimeoutMs ?? 0) > 0 && process.platform !== "win32";
+	const child = spawn(args[0], args.slice(1), { cwd, env, stdio: ["pipe", "pipe", "pipe"], detached: useProcessGroup });
 	active = child;
+	const killTree = (signal: NodeJS.Signals) => {
+		if (useProcessGroup && child.pid) {
+			try { process.kill(-child.pid, signal); return; } catch { /* Fall back to direct child kill. */ }
+		}
+		try { child.kill(signal); } catch { /* Already exited. */ }
+	};
+	let stalled = false;
+	let stallTimer: ReturnType<typeof setTimeout> | undefined;
+	let killTimer: ReturnType<typeof setTimeout> | undefined;
+	const clearTimers = () => {
+		if (stallTimer) clearTimeout(stallTimer);
+		if (killTimer) clearTimeout(killTimer);
+		stallTimer = undefined;
+		killTimer = undefined;
+	};
+	const touch = () => {
+		const timeoutMs = options?.stallTimeoutMs ?? 0;
+		if (timeoutMs <= 0 || stalled) return;
+		if (stallTimer) clearTimeout(stallTimer);
+		stallTimer = setTimeout(() => {
+			stalled = true;
+			killTree("SIGTERM");
+			killTimer = setTimeout(() => {
+				if (child.exitCode === null) killTree("SIGKILL");
+			}, 2_000);
+		}, timeoutMs);
+	};
+	touch();
 	const done = new Promise<number>((resolve, reject) => {
 		child.once("error", reject);
 		child.once("close", code => resolve(code ?? 1));
@@ -68,6 +105,7 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 		let output = "";
 		if (headless) {
 			for await (const line of createInterface({ input: stream })) {
+				touch();
 				try {
 					const event = JSON.parse(line);
 					const item = event.params?.item;
@@ -81,13 +119,21 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 					}
 				} catch { /* Other host output. */ }
 			}
-		} else for await (const chunk of stream.setEncoding("utf8")) output = (output + chunk).slice(-128 * 1024);
+		} else for await (const chunk of stream.setEncoding("utf8")) {
+			touch();
+			output = (output + chunk).slice(-128 * 1024);
+		}
 		return output;
 	};
 	child.stdin!.on("error", () => {}); // A rejected launch can close stdin before reading the prompt.
 	child.stdin!.end(options?.stdin);
 	const [status, stdout, stderr] = await Promise.all([done, collect(child.stdout!, options?.mekugiHeadless), collect(child.stderr!)]);
+	clearTimers();
 	active = undefined;
+	if (stalled) {
+		const reason = `agent stalled with no output for ${options?.stallTimeoutMs}ms`;
+		return { status: status || 1, stdout, stderr: [stderr.trim(), reason].filter(Boolean).join("\n"), completed: false };
+	}
 	return { status, stdout, stderr, completed };
 }
 
@@ -135,13 +181,14 @@ function parseClaudeResult(stdout: string): { completed: boolean; answer?: strin
 }
 
 async function runAgent(cwd: string, env: NodeJS.ProcessEnv, backend: AgentBackend, prompt: string) {
+	const stallTimeoutMs = agentStallTimeoutMs(env);
 	if (backend.kind === "codex") {
-		return run(cwd, env, ["mekugi", "codex", "headless", "--yolo", "-m", "gpt-6.1-terra"], { stdin: prompt, mekugiHeadless: true });
+		return run(cwd, env, ["mekugi", "codex", "headless", "--yolo", "-m", "gpt-6.1-terra"], { stdin: prompt, mekugiHeadless: true, stallTimeoutMs });
 	}
 	const result = await run(
 		cwd, claudeEnvironment(env),
 		["claude", "-p", "--dangerously-skip-permissions", "--no-session-persistence", "--output-format", "json", "--settings", backend.settingsPath],
-		{ stdin: prompt },
+		{ stdin: prompt, stallTimeoutMs },
 	);
 	if (result.status) return { ...result, completed: false };
 	const parsed = parseClaudeResult(result.stdout);

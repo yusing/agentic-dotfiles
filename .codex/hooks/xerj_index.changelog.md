@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+Detect permanent `autoindex execution configuration changed since the committed
+generation` failures in `index.log`. Reset the stale local state directory
+(`xerj autoindex remove`, `journal.ndjson`, `sync-snapshots`, `index.log`)
+so the next pass rebuilds cleanly, and replace the readiness hint with a
+rebuild warning while recovery starts.
+
 ## 2.0.0
 
 Remove the `--devin` mode and its `DEVIN_PROJECT_DIR` workspace fallback with

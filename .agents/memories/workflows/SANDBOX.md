@@ -2,11 +2,14 @@
 
 Use when `SBX` or `SBX KEEP` is requested (composable with `FULL PR` / `HALF PR`).
 
+## Config
+
+Default image `docker.io/yusing/mekugi-dev:latest`, `size: "large"` for Rust or heavy
+builds, `"medium"` otherwise.
+
 ## Triggers
 
-- **`SBX`** (ephemeral): Create a fresh Docker Cloud Sandbox (default image
-  `docker.io/yusing/mekugi-dev:latest`, `size: "large"` for Rust or heavy
-  builds, `"medium"` otherwise), run build/test work inside it, push/PR, and
+- **`SBX`** (ephemeral): Create a fresh Docker Cloud Sandbox, run build/test work inside it, push/PR, and
   delete the sandbox once complete.
 - **`SBX KEEP`** (reusable): Check existing sandboxes first (start if paused,
   or create if absent), run work inside it, and pause it when done.

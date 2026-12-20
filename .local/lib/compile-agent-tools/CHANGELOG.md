@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+Build the Rust `cargo-cas-restore` helper (`.local/lib/cargo-cas-restore`) into
+`.local/bin/cargo-cas-restore` with `cargo build --release` and `RUSTC_WRAPPER=""`.
+
 ## 1.2.2
 
 Build the `kagami_gate` session-baseline and stop-diff hook with scriptc.
