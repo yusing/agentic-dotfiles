@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "826cbb174d57bdcef9da61199528f5d7095f8bb3",
+  "sourceCommit": "4345b905638db49b307c4929a9da3d3c85c5fc01",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3953,7 +3953,7 @@
     {
       "path": ".yabairc",
       "kind": "file",
-      "sha256": "ae9fb1dad23861793d7127e6973eaa4c710d9d6986fa3cac26543f24246c16e3",
+      "sha256": "ae40b6e54fac8b42a7ef819af66fbe8667fdb52b88d00bd415702dc7274feccc",
       "executable": true
     },
     {
