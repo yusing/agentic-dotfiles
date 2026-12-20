@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "33f99ce3cd4155a8c6afa44a956c1f9f0b9e1eb8",
+  "sourceCommit": "826cbb174d57bdcef9da61199528f5d7095f8bb3",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2897,7 +2897,7 @@
     {
       "path": ".config/skhd/move-window.sh",
       "kind": "file",
-      "sha256": "31c2e5492b86f6af9a1c65ed2a59249590d3e80071a13b8b882f1145024d700d",
+      "sha256": "5e430d46721ec590c73625ec8c9cebdf4e2625e363a2d06e514dedbe05e0139c",
       "executable": true
     },
     {
