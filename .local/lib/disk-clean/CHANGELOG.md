@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0
+
+Run `brew cleanup --prune=all` (or `brew cleanup --prune=all --dry-run` in
+dry-run mode) with `HOMEBREW_NO_AUTO_UPDATE=1` and `HOMEBREW_NO_ENV_HINTS=1`
+when `brew` is on `PATH`, reclaiming outdated Homebrew versions and cached
+downloads without triggering auto-updates.
+
 ## 1.7.0
 
 Run `cargo-cas-restore gc` (or `cargo-cas-restore gc --dry-run` in dry-run mode)

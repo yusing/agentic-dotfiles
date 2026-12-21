@@ -3,8 +3,10 @@
 Run `disk-clean --dry-run` to preview, then `disk-clean` to clean. Fish and Zsh use
 the same compiled helper. Rebuild it with `compile-agent-tools` after source changes.
 
-The helper runs `mise prune --tools --yes`, `npm cache verify`, and
-`bun pm cache rm`. Mise protects
+The helper runs `mise prune --tools --yes`, `npm cache verify`,
+`bun pm cache rm`, and `brew cleanup --prune=all` (with
+`HOMEBREW_NO_AUTO_UPDATE=1` and `HOMEBREW_NO_ENV_HINTS=1`, using `--dry-run` in
+preview mode when `brew` is installed). Mise protects
 tracked configurations and running tools. Versions used only
 through ad-hoc `mise exec tool@version` or environment overrides are not protected;
 put required versions in a tracked Mise configuration before cleaning.

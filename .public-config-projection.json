@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a51b25ca76d6465a75d040d056a82092067d9f58",
+  "sourceCommit": "ba4be09529d9757f8cd3534b8726998dcd11e9b5",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3251,13 +3251,13 @@
     {
       "path": ".local/lib/disk-clean/CHANGELOG.md",
       "kind": "file",
-      "sha256": "1e9ff2225ba56cc72895f873ed69e7bf804378975a4b9ec2fd41ce866753e51d",
+      "sha256": "2533494024b506b80490cdfd78dac7bc97c04fff4370eb77a77cc7850c3057f8",
       "executable": false
     },
     {
       "path": ".local/lib/disk-clean/disk-clean.ts",
       "kind": "file",
-      "sha256": "ae7c72df326d6005f9a93ab8febc6fe5516ac474a5868a88597f8605567c1cde",
+      "sha256": "baa55d4335677e8dfab7b9416e4a0c157b684b12f800b01abec0a223457d31e2",
       "executable": false
     },
     {
@@ -3275,7 +3275,7 @@
     {
       "path": ".local/lib/disk-clean/README.md",
       "kind": "file",
-      "sha256": "b958f139e5a08ebfca44836d7cf32f3eb10687b5042cff665b3131f029ae6f47",
+      "sha256": "682a5573555238edadda5e4d50fedb2ce08ac28c068d924a43fdeacad6637326",
       "executable": false
     },
     {

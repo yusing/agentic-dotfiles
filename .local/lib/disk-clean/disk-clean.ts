@@ -8,10 +8,10 @@ import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, 
 import { cleanRetiredGoArchives, retiredGoCache } from "./go-cache";
 import { cleanCacheScratch } from "./scratch-cache";
 
-const VERSION = "1.7.0";
+const VERSION = "1.8.0";
 const help = `disk-clean [--dry-run] [--retired-go goX.Y.Z]
 Remove obsolete tool versions, garbage-collect npm's cache, clear Bun's package
-cache, prune unused Docker
+cache, prune outdated Homebrew versions and download cache, prune unused Docker
 images and build cache (default host and running Colima profiles; unreachable
 hosts skipped), prune unused Apple container images, and clean dead/orphan Rust targets, idle in-tree Cargo
 targets, abandoned Rust working sessions, stale Rust incremental caches, legacy Cargo artifacts,
@@ -72,13 +72,15 @@ function main(): number {
     console.log(`\nAvailable: ${gib(before)} -> ${gib(after)}; net change ${gib(after - before)}${dryRun ? " (preview only)" : " (includes concurrent filesystem activity)"}; ${failures} failed steps.`);
     return failures ? 1 : 0;
   }
-  function run(command: string, commandArgs: string[]): void {
+  function run(command: string, commandArgs: string[], extraEnv?: Record<string, string>): void {
     if (!commandAvailable(command)) {
       console.log(`Skipped unavailable tool: ${command}`);
       return;
     }
     console.log(`\n${dryRun ? "Preview" : "Running"}: ${command} ${commandArgs.join(" ")}`);
-    const result = spawnSync(command, commandArgs, { stdio: "inherit" });
+    const result = extraEnv
+      ? spawnSync(command, commandArgs, { stdio: "inherit", env: { ...process.env, ...extraEnv } })
+      : spawnSync(command, commandArgs, { stdio: "inherit" });
     if (result.error || result.status !== 0) {
       failures++;
       console.error(`Failed: ${command}: ${result.error?.message ?? result.signal ?? `exit ${result.status}`}`);
@@ -104,6 +106,10 @@ function main(): number {
   } else {
     run("bun", ["pm", "cache", "rm"]);
   }
+  run("brew", dryRun ? ["cleanup", "--prune=all", "--dry-run"] : ["cleanup", "--prune=all"], {
+    HOMEBREW_NO_AUTO_UPDATE: "1",
+    HOMEBREW_NO_ENV_HINTS: "1",
+  });
   if (!commandAvailable("docker")) {
     console.log("Skipped unavailable tool: docker");
   } else {
