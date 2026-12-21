@@ -12,7 +12,7 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   and task records. Honor named tools, commands, files, and layers. Resolve
   references in the current project first and cover every member of a class,
   including supported variants that can succeed or fail separately.
-  Prove host limits empirically before proposing a cut; don't cut scope unilaterally.
+  Prove host limits empirically before proposing a cut; don't add or drop requirements on your own.
   For disputed results, omissions, or blockers, check the original requirement
   and actual prior proof before repeating work. Report the cause and effect.
 - `"settle"` means record decisions without implementing. An explicit
@@ -88,6 +88,9 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
 - Never target HOME, `~`, `/`, or a workspace root with a recursive operation
   (my home directory is a Git repo). Pass a literal absolute path to recursive
   `rm` (never a variable, glob, or relative path). Avoid bloating `$TMPDIR`.
+- For task branches, including delegated work, follow the authorized route to a
+  PR or integration into main. Respect explicit stopping points. If blocked,
+  report the remaining work and the specific blocker.
 - Before removing a worktree or branch, run `git cherry` to verify patches are
   upstream (merge ancestry misses cherry-picks and rebases).
 - Always delete the exact merged source branch **locally and remotely and
