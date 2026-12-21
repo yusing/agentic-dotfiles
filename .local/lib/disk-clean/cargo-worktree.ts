@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { cargoTarget, targetKey, ownerFile, targetFlock } from "./rust-cache";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 function directories(path: string): string[] {
   return readdirSync(path, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => join(path, entry.name));
@@ -110,6 +110,11 @@ function seedPaths(args: string[]): string[] {
   if (profile === "bench") profile = "release";
   if (!/^[a-zA-Z0-9_-]+$/.test(profile)) return [];
 
+  // Skip redundant seeding when cargo-cas-restore handles cross-worktree reuse.
+  const casEnabled = process.env.CARGO_CAS_DISABLE !== "1";
+  const envWrapper = process.env.RUSTC_WRAPPER;
+  if (casEnabled && envWrapper && /(?:^|\/)cargo-cas-restore$/.test(envWrapper)) return [];
+
   // Stable Cargo has no public merged-config query. Detect possible configured
   // routing (including includes) conservatively instead of copying a guess.
   const configDirs = new Set([cargoHome]);
@@ -121,7 +126,9 @@ function seedPaths(args: string[]): string[] {
     for (const name of ["config", "config.toml"]) {
       const file = join(dir, name);
       if (!lstatSync(file, { throwIfNoEntry: false })) continue;
-      if (/\b(?:target|build-dir|include)["']?\s*=/.test(readFileSync(file, "utf8"))) return [];
+      const text = readFileSync(file, "utf8");
+      if (/\b(?:target|build-dir|include)["']?\s*=/.test(text)) return [];
+      if (casEnabled && envWrapper === undefined && /\brustc-wrapper["']?\s*=\s*["'][^"']*cargo-cas-restore["']/.test(text)) return [];
     }
   }
   // With --target, Cargo still puts host build dependencies in the host profile.

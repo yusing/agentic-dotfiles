@@ -1,5 +1,11 @@
 # Changelog
 
+## cargo-worktree 1.2.0
+
+Skip worktree dependency seeding when `cargo-cas-restore` is active (via
+`RUSTC_WRAPPER` or Cargo config `rustc-wrapper`, unless `CARGO_CAS_DISABLE=1`),
+avoiding redundant `.rlib`/`.fingerprint` copies that CAS already restores.
+
 ## 1.10.0
 
 Sweep superseded Cargo artifact hashes (`sweepStaleCargoArtifacts`) in active
