@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "85082953bf42e8317b9e803769f69c29aa683ab7",
+  "sourceCommit": "58c3c9467f9667880ac1ec353cb7c2e31822bd1f",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3023,7 +3023,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "3d0c7143829291913c13e9b014299fa405e47cc83815c362f9e14cf9ac9953af",
+      "sha256": "6b82211932f346763dee8b0bf1fb18062f8d6b082ebfe3c7542aad135056748d",
       "executable": false
     },
     {
@@ -3043,18 +3043,6 @@
       "kind": "file",
       "sha256": "d4ab86912209b052824c7d38892e82fd76af9bb4159ad71c143b0b9edb8c277e",
       "executable": true
-    },
-    {
-      "path": ".local/bin/cargo-sccache",
-      "kind": "file",
-      "sha256": "584543f2585404d143d8441c7504dfb2dec434ae7c57906701e71a855fe71d12",
-      "executable": true
-    },
-    {
-      "path": ".local/bin/cargo-sccache.changelog.md",
-      "kind": "file",
-      "sha256": "85c290bfe9476a9236c6e36b24c28e81d43831e2e59af450656297ac61534d18",
-      "executable": false
     },
     {
       "path": ".local/bin/cargo.changelog.md",
@@ -3204,18 +3192,6 @@
       "path": ".local/lib/cargo-cas-restore/src/wrapper.rs",
       "kind": "file",
       "sha256": "4e9ffe8e04b9f5b51900e0dce82ef49c28e66f74f639e611565ec1c2af190976",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-sccache/cargo-sccache-watch.ts",
-      "kind": "file",
-      "sha256": "ad355863cd70d32db6fe8624a2dd66714c95589505a3fdac24c986d21e8cdc6b",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-sccache/CHANGELOG.md",
-      "kind": "file",
-      "sha256": "9bbf6b0a484fe732a93c7114bdc1f049e7a7a315665c19717924c72f5ce78bbb",
       "executable": false
     },
     {

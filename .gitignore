@@ -577,8 +577,6 @@ __pycache__
 !/.local/
 !/.local/bin/
 !/.local/bin/cargo
-!/.local/bin/cargo-sccache
-!/.local/bin/cargo-sccache.changelog.md
 !/.local/bin/cargo.changelog.md
 !/.local/bin/check_project
 !/.local/bin/check_project.changelog.md
@@ -609,9 +607,6 @@ __pycache__
 !/.local/lib/cargo-cas-restore/src/manifest.rs
 !/.local/lib/cargo-cas-restore/src/sha256.rs
 !/.local/lib/cargo-cas-restore/src/wrapper.rs
-!/.local/lib/cargo-sccache/
-!/.local/lib/cargo-sccache/cargo-sccache-watch.ts
-!/.local/lib/cargo-sccache/CHANGELOG.md
 !/.local/lib/cleanup-safety.ts
 !/.local/lib/compile-agent-tools/
 !/.local/lib/compile-agent-tools/CHANGELOG.md
