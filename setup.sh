@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.17.0
+# version: 2.18.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -2423,7 +2423,7 @@ append_tools_spec() {
 # ---------------------------------------------------------------------------
 
 main() {
-  local check_config=0 explicit_config="${SETUP_CONFIG_EXPLICIT:-0}" sbx_path skills_mgr_path pw_path xerj_path
+  local check_config=0 explicit_config="${SETUP_CONFIG_EXPLICIT:-0}" sbx_path skills_mgr_path pw_path patchwright_path cloak_path cloak_root xerj_path
   while [ "$#" -gt 0 ]; do
     case "$1" in
       -h|--help)
@@ -2636,6 +2636,28 @@ main() {
     if ! pw_path="$(mise_tool_path npm:@playwright/cli playwright-cli)" ||
        ! "$pw_path" install-browser chromium </dev/null; then
       warn "Playwright Chromium install failed; retry with playwright-cli install-browser chromium"
+    fi
+  fi
+
+  STEP="install Patchwright Chromium browser"
+  if mise_tool_applies npm:patchwright; then
+    info "$STEP"
+    if ! patchwright_path="$(mise_tool_path npm:patchwright patchwright)" ||
+       ! "$patchwright_path" install chromium </dev/null; then
+      warn "Patchwright Chromium install failed; retry with patchwright install chromium"
+    fi
+  fi
+
+  STEP="install CloakBrowser Chromium browser"
+  if mise_tool_applies npm:cloakbrowser; then
+    info "$STEP"
+    # Bun skips optional peers. Install the default driver beside the wrapper.
+    if ! cloak_path="$(mise_tool_path npm:cloakbrowser cloakbrowser)" ||
+       ! cloak_root="$(mise_cmd where npm:cloakbrowser)" ||
+       ! (cd "$cloak_root" && bun add --ignore-scripts playwright-core@1.66.1); then
+      warn "CloakBrowser driver installation failed; rerun setup.sh"
+    elif ! "$cloak_path" install </dev/null; then
+      warn "CloakBrowser Chromium install failed; retry with cloakbrowser install"
     fi
   fi
 

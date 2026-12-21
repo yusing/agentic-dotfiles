@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.18.0
+
+Add Patchwright and CloakBrowser to the browser group and download their
+Chromium builds during setup. Pin CloakBrowser to 0.6.5 for keyless use.
+
 ## 2.17.0
 
 Register private Penpot MCP definitions with Claude Code and Antigravity CLI

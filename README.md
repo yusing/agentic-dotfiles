@@ -131,10 +131,16 @@ base). Use `agent` plus language groups (such as `--tools=agent,rust` or
 `--tools=agent,rust,browser`) in headless agent sandboxes to install hooks,
 `skills-mgr`, `xerj`, `ast-grep`, `scriptc`, and linters while skipping
 interactive shells (`shell`), host clipboards (`clipboard`), and vendor agent
-CLIs (`agent-clis`). The `browser` group installs `playwright-cli` and Lightpanda,
-and downloads Playwright's Chromium browser during setup; add `chromium` for
-Linux Chromium system libraries (included in `dev` and `full`) or `webkit` for
-WebKitGTK. When `agent-core` is selected, setup also syncs `skills-mgr` and
+CLIs (`agent-clis`).
+
+The `browser` group installs Lightpanda, `playwright-cli`, `patchwright` and
+`cloakbrowser`. Setup downloads Chromium for each of the last three tools.
+CloakBrowser stays on 0.6.5 for keyless Chromium 146. Setup installs its
+Playwright driver inside the managed tool directory. On Linux, use
+`bash setup.sh --tools=browser,chromium` to include system libraries.
+Both `dev` and `full` include them. Add `webkit` for WebKitGTK.
+
+When `agent-core` is selected, setup also syncs `skills-mgr` and
 installs the local `xerj` user service (`~/.local/share/xerj/data`). Codex,
 Claude, and Antigravity hooks index Git checkouts in the background.
 XERJ watches for edits even after the session exits. The home checkout is

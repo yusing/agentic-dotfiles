@@ -338,6 +338,11 @@ version = "2.2.34"
 backend = "npm:ccstatusline"
 specifiers = ["latest"]
 
+[[tools."npm:cloakbrowser"]]
+version = "0.6.5"
+backend = "npm:cloakbrowser"
+specifiers = ["0.6.5"]
+
 [[tools."npm:ctx7"]]
 version = "0.13.6"
 backend = "npm:ctx7"
@@ -351,6 +356,11 @@ specifiers = ["latest"]
 [[tools."npm:oxlint-tsgolint"]]
 version = "7.1.2000"
 backend = "npm:oxlint-tsgolint"
+specifiers = ["latest"]
+
+[[tools."npm:patchwright"]]
+version = "1.65.1"
+backend = "npm:patchwright"
 specifiers = ["latest"]
 
 [[tools."npm:pyright"]]
