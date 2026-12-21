@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "429814911f818270f322ad4686324704c710ce26",
+  "sourceCommit": "5008d47803b9ea4c2821a5ff2e930b8e3759593b",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2693,7 +2693,7 @@
     {
       "path": ".config/herdr-app/mods/status-tabs/status.js",
       "kind": "file",
-      "sha256": "88e3fe41997c1c4cb30cbbe0430a9a78a006a58e231b51efdefbda150097c379",
+      "sha256": "8950d01967fea742b8a701e4f6b8bbb4549b822811683051ace87d280f636f1b",
       "executable": false
     },
     {
@@ -2753,13 +2753,13 @@
     {
       "path": ".config/herdr-app/status.changelog.md",
       "kind": "file",
-      "sha256": "e6b7d2a0704d4faf02af21bb77cd56a0011b7f074cdbf9adb8d80c207646bb03",
+      "sha256": "247cc296b3cde4e3b35b2dbc1a34c827ff09a6e71e950d842dfe40358f351bc0",
       "executable": false
     },
     {
       "path": ".config/herdr-app/status.sh",
       "kind": "file",
-      "sha256": "70ef63316dbe3bfb4eb4622586e5ccd6596fa17db4f8391e6bcedee35b894ebe",
+      "sha256": "34029e5b81288cecc2a312f1e2ee8cd2e21817824949757da297fd45516fcf53",
       "executable": true
     },
     {

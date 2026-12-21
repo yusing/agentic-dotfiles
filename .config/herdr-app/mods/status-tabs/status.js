@@ -1,5 +1,8 @@
 import { superseded } from "./repository.js";
 
+const METRICS = ["cpu", "gpu", "ram", "disk", "net"];
+const CONSUMED = new Set(["cpu", "gpu", "ram", "disk"]);
+
 export class StatusItems {
   constructor(script, machine = null) {
     this.script = script;
@@ -7,13 +10,13 @@ export class StatusItems {
     this.metricsBatch = true;
     this.items = [
       ...["codex", "claude"].map(name => ({ name, interval: 180000, timeout: 10 })),
-      ...["cpu", "ram", "net"].map(name => ({ name, interval: 5000, timeout: 2 })),
+      ...METRICS.map(name => ({ name, interval: 5000, timeout: 2 })),
     ].map(item => ({ ...item, next: 0, pending: false, value: "" }));
   }
 
   async refresh(exec, now) {
     const due = this.items.filter(item => !item.pending && now >= item.next);
-    const metrics = due.filter(item => ["cpu", "ram", "net"].includes(item.name));
+    const metrics = due.filter(item => METRICS.includes(item.name));
     const groups = due.filter(item => !this.metricsBatch || !metrics.includes(item)).map(item => [item]);
     if (this.metricsBatch && metrics.length) groups.push(metrics);
     await Promise.all(groups.map(async items => {
@@ -60,11 +63,21 @@ export function statusParts(address, terminals, values, date) {
     ...values.map(({ name, text }) => {
       if (name === "net") return { text, color: "accent" };
       const percentages = [...text.matchAll(/(\d+(?:\.\d+)?)%/g)].map(match => Number(match[1]));
-      if (!percentages.length) return { text, color: "muted" };
-      const value = name === "cpu" || name === "ram" ? percentages[0] : Math.min(...percentages);
-      // AI quotas show remaining capacity; CPU and RAM show consumed capacity.
-      const consumed = name === "cpu" || name === "ram" ? value : 100 - value;
-      return { text, color: consumed >= 90 ? "ansi1" : consumed >= 70 ? "ansi3" : "ansi2" };
+      const tempMatch = text.match(/(\d+(?:\.\d+)?)°C/);
+      const temp = tempMatch ? Number(tempMatch[1]) : null;
+      if (!percentages.length && temp === null) return { text, color: "muted" };
+      let severity = 0;
+      if (percentages.length) {
+        const value = CONSUMED.has(name) ? percentages[0] : Math.min(...percentages);
+        // AI quotas show remaining capacity; system metrics show consumed capacity.
+        const consumed = CONSUMED.has(name) ? value : 100 - value;
+        severity = consumed >= 90 ? 2 : consumed >= 70 ? 1 : 0;
+      }
+      if (temp !== null) {
+        const tempSeverity = temp >= 85 ? 2 : temp >= 70 ? 1 : 0;
+        severity = Math.max(severity, tempSeverity);
+      }
+      return { text, color: severity === 2 ? "ansi1" : severity === 1 ? "ansi3" : "ansi2" };
     }),
     { text: clock, color: "foreground" },
   ];

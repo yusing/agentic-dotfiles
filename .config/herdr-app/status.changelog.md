@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+Add CPU temperature (inline with `cpu`), `gpu` (usage and/or temperature on Linux NVIDIA/AMD/Intel and macOS), and root `disk` usage modules, included in the `metrics` batch when available.
+
 ## 1.1.0
 
 Remove the Grok usage meter: the `grok` module, its xAI token refresh, and its usage cache.
