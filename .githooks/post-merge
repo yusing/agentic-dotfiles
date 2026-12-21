@@ -1,9 +1,20 @@
 #!/bin/sh
-# version: 1.0.0
+# version: 1.1.0
 
 set -eu
 
 repository_root=$(git rev-parse --show-toplevel)
 cd "$repository_root"
-exec "$repository_root/.local/bin/compile-agent-tools"
+# ORIG_HEAD is the checkout tip before the merge or rebase.
+install_status=0
+if git rev-parse --verify --quiet ORIG_HEAD >/dev/null &&
+    ! git diff --quiet ORIG_HEAD HEAD -- .config/mise/mise.lock .config/mise/locks/; then
+    mise install --locked || {
+        install_status=$?
+        printf '%s\n' 'Mise install failed. Retry with: mise install --locked' >&2
+    }
+fi
+
+"$repository_root/.local/bin/compile-agent-tools"
+exit "$install_status"
 
