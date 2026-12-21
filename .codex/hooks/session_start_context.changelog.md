@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0
+
+Show open and blocked lines on resume. Keep completed work on disk
+and share the inline budget across unfinished tasks. For large tasks,
+show the active line or next pending outcome and current constraints
+when they fit. Point to the file for omitted or unreadable details.
+
 ## 2.3.0
 
 Add `--core`, `--index`, and `--topic` selectors plus `--subagent-start` JSON

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "4aec99b4f5410dabf1f8d2d516a392e32b0ca578",
+  "sourceCommit": "9991ec43da3db8c4c9ce1d36be4f60b9cbccfa3b",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
       "kind": "file",
-      "sha256": "95a43d9686407401fc9a83e9e4da883a5697c8c487d47ba2b41c1d2d090b417a",
+      "sha256": "e92ea1124c77e9bb55a9bf1727c4bf375882cc84144dc2a5c015f13c1e4173f2",
       "executable": false
     },
     {
       "path": ".agents/instructions/TASK-FILE.md",
       "kind": "file",
-      "sha256": "51c9158fcec55c1fc0732536d49e9b8c423692bfd782c6c2032e9d65b5d07157",
+      "sha256": "d46a93fe5a7dd53e478d627d50a9d3e7f43b9dd5924f0f022b0d156a483f28bc",
       "executable": false
     },
     {
@@ -305,13 +305,13 @@
     {
       "path": ".codex/hooks/ledger_stop_gate.changelog.md",
       "kind": "file",
-      "sha256": "3f147c3e27a57f9dced697a7b185bef6b8737108616f87d1a83d1a0d9709aef5",
+      "sha256": "72e1da279111f497f17927cbd6b839151fa00e888b953809bf1492d14f0e5563",
       "executable": false
     },
     {
       "path": ".codex/hooks/ledger_stop_gate.ts",
       "kind": "file",
-      "sha256": "982a3d2091e9461af13d53711e2464a92edc8ebb0e50fd9e35d203d2ba62af8e",
+      "sha256": "4af7d78e40baa59a777f6068ee73b720b0cd3ba654084ddad3404d7491668026",
       "executable": false
     },
     {
@@ -383,13 +383,13 @@
     {
       "path": ".codex/hooks/session_start_context.changelog.md",
       "kind": "file",
-      "sha256": "2ca8536bf6ea82b7514576b0def81267a30d0361bb02b6eca824c3afbc9e2585",
+      "sha256": "96598d17861231cc241310f7e4926cab879b2bb11e2b052a78c9a00d32cf3613",
       "executable": false
     },
     {
       "path": ".codex/hooks/session_start_context.ts",
       "kind": "file",
-      "sha256": "bfe86092f26fe09311b512511a738e9b608989b8b489d8bd5264699297231e6e",
+      "sha256": "a12f598e042a3a7d13227c8d2195db975d250775b9aeb33d8dcde0d1ca519c37",
       "executable": false
     },
     {
@@ -2723,7 +2723,7 @@
     {
       "path": ".config/herdr-app/mods/work-board/README.md",
       "kind": "file",
-      "sha256": "54b37a381f1b40ace2d03c7128658d48c54f21a91bea5fd3561139381a80e765",
+      "sha256": "344a0e5f3d18fd57ffe295efc33b197750f1dd897249304521e80e0ca6b7c6f0",
       "executable": false
     },
     {

@@ -42,24 +42,24 @@ illustrative examples from observed output.
 
 ## Messages during work
 
-A message sent while a unit is unfinished adds to the work instead of replacing or reordering it
-(questions, complaints, observations, ideas, bug reports, new requests, or instructions for later
-steps). Unless I ask for the new item now or it blocks the active unit:
+Messages during unfinished work add to it. Apply corrections and answers
+to the affected work in place. Unless I ask for a new item now or it
+blocks the active unit, keep the delivery order.
 
-- Answer and resume the active unit; keep its line `active`.
-- If the message leaves work to do, track it as a `pending` line in delivery order citing my words.
-  You may delegate independent investigation or fixes that do not touch files or interfaces the
-  active unit depends on.
-- Agreeing an item belongs in scope sets its place in the queue, not an immediate start. Guidance
-  for a later step (such as how to test) applies when that step arrives.
+- Answer and resume the active unit. Keep its line `active`.
+- Queue each new outcome as `pending`, citing my words. You may delegate
+  independent investigation or fixes that do not touch files or interfaces
+  the active unit depends on.
+- Agreeing an item belongs in scope queues it. Apply guidance for a later
+  step (such as how to test) when that step arrives.
 
-Handle corrections to the active unit in place. When I question a scope cut or
-ask why something was scoped or done a certain way, answer the question and
-surface the tradeoff before editing unless I already chose the replacement
-behavior. When I say "still" or "same" after a fix, identify that earlier fix
-and the behavior it targeted, then reproduce through the actual consumer before
-claiming completion. A request to stop or reassess an action redirects that
-action without stopping the rest of the task unless I stop the task itself.
+When I question a scope cut or ask why something was scoped or done a
+certain way, answer the question and surface the tradeoff before editing
+unless I already chose the replacement behavior. When I say "still" or
+"same" after a fix, identify that earlier fix and the behavior it targeted,
+then reproduce through the actual consumer before claiming completion.
+A request to stop or reassess an action redirects that action without
+stopping the rest of the task unless I stop the task itself.
 
 ## Complete
 

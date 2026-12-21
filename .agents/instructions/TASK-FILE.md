@@ -1,90 +1,100 @@
 # Task file
 
-Main keeps a task file for the project task that loaded this document, at
-`${XDG_STATE_HOME:-$HOME/.local/state}/agent-work/<client>-<session>.json`:
+Main keeps one current snapshot per task. Delegates report to main.
+Use `${XDG_STATE_HOME:-$HOME/.local/state}/agent-work/` and the session name
+for this client.
 
-- Codex: `codex-$CODEX_SESSION_ID.json`.
-- Claude: `claude-$CLAUDE_CODE_SESSION_ID.json`.
-- Antigravity CLI: `agy-<conversationId>.json`, using the Antigravity
-  `conversationId` supplied by the SessionStart hook.
+- Codex uses `codex-$CODEX_SESSION_ID.json`.
+- Claude uses `claude-$CLAUDE_CODE_SESSION_ID.json`.
+- Antigravity CLI uses `agy-<conversationId>.json` with the SessionStart ID.
 
-A later unrelated task in the same session adds `-2`, `-3`, and so on before
-`.json`.
+For unrelated work in the same session start fresh with `-2`, `-3`, etc.
+before `.json`. Never delete a task file without authorization.
 
 ## Schema
 
-The file is a JSON object
-`{"title": "...", "cwd": "...", "status": "...", "note": "...", "constraints": [], "resume": [], "lines": []}`
-with no other fields:
+Use only these JSON fields. Keep `cwd` absolute and line IDs stable.
+Tasks and lines use `pending`, `active`, `blocked` or `done`.
+Use two-space indentation and one trailing newline from the first write.
+In JavaScript, use `JSON.stringify(task, null, 2) + "\n"`.
 
-- `cwd`: the task's absolute directory.
-- `note`: one sentence stating the immediate next action while `active` or
-  `pending`, the concrete blocker or question and recommendation while
-  `blocked`, or the delivered end state when `done`.
-- `constraints` (optional array of strings; omit when empty): durable,
-  user-set task-wide requirements, explicit exclusions, red lines, and settled
-  approvals or refusals that apply across lines (for example, `"User: commit
-  locally, no push"`). Preserve verbatim until the user overrides them.
-- `resume` (optional array of strings; omit when empty): live handoff state a
-  later context cannot recover from `lines` or Git, such as worktree/branch
-  paths, unpublished commits, decision or report artifact paths, or live
-  external processes and CI runs. Distinguish settled user decisions from
-  unconfirmed drafts or open hypotheses. Replace or prune resolved items, and
-  omit `resume` once `done` with no remaining handoff state.
-- `lines`: array of entries
-  `{"id": "L1", "outcome": "...", "source": "...", "status": "pending", "evidence": "..."}`
-  with no other fields, listed in delivery order.
+```json
+{
+  "title": "Export formats",
+  "cwd": "/work/app",
+  "status": "active",
+  "note": "Check the CLI export against the sample.",
+  "constraints": [
+    "no push"
+  ],
+  "resume": "The supplied sample is in /tmp/orders.tsv.",
+  "lines": [
+    {
+      "id": "L1",
+      "outcome": "CLI exports TSV",
+      "source": "TSV for the CLI",
+      "status": "active"
+    },
+    {
+      "id": "L2",
+      "outcome": "Web exports CSV",
+      "source": "CSV for the web",
+      "status": "done",
+      "evidence": "Downloaded CSV matched the expected rows."
+    }
+  ]
+}
+```
 
-Never record transient host conditions or tactical workarounds (high CPU/load,
-OOM, `-j N` or CPU caps, `CARGO_INCREMENTAL`, retries, incidental shell flags)
-as standing constraints, and never escalate a one-off interruption, command
-refusal, or host symptom into a task-wide requirement. If a temporary
-constraint or one-turn shortcut (such as skipping tests during a read-only
-review) is still active right now, put it in `resume` with its narrow scope
-and expiry condition (`only while ...; recheck before reusing`), not in
-standing `constraints` carried into a later implementation task. Omit dead
-session-only handles/IDs and chronological history anywhere in the file.
+- `note` gives the next action, the blocker, or the delivered result in one
+  sentence. For a user decision, include the question and recommendation
+  and ask in chat.
+- `constraints` is an optional array of still-binding, task-wide user
+  requirements, exclusions and permissions. Quote each once, with its scope.
+  Scope one-off approvals to their line and retire them once used.
+- `resume` is one short optional string. Replace it as a whole. Include
+  only live facts that change the next action and cannot be recovered from
+  the other fields or Git, such as a worktree, job or artifact path. Give
+  temporary limits an expiry. Drop resolved details, dead handles, command
+  history and guesses. When editing an old array, keep only what still
+  matters in one string. Omit empty optional fields.
+- Give each independently verifiable outcome a line in delivery order,
+  including distinct modes, entry points and open tracker outcomes.
+  Keep routine steps and checks on the outcome they serve.
+- `source` quotes the binding clause or cites a specific spec or tracker
+  item plus the user's current changes verbatim. Preserve conditions and
+  exceptions. Keep proposals, host conditions and workarounds out of
+  requirements.
 
-Each line is one observable outcome. In `source`, quote the binding user
-phrase(s) or constraint(s), or cite the durable project document or tracker
-item plus any verbatim user delta or correction; preserve earlier verbatim
-constraints across rewrites instead of replacing them with summaries or
-placeholders like `"user request"`. Split distinct user-specified modes or
-entry points into separate lines so an unsatisfied mode stays `blocked` rather
-than folded into `done`.
+## Updates and recovery
 
-Line statuses are `pending`, `active`, `blocked`, and `done`: new and queued
-lines start `pending`; at most one line may be `active` at a time (main's
-current focus); finish, block, or return it to `pending` before activating the
-next. Independently delegated items stay `pending` (with their worktree or
-branch noted in `resume`) until main integrates and verifies them. `evidence`
-is required once a line is `done` or `blocked`: the check or observation that
-proved the outcome, or the reason it stopped.
+Update on scope, decision or status changes. Batch related changes together.
+A correction replaces the affected wording in place. Keep unaffected
+requirements verbatim. Remove stale assumptions and superseded quotes from
+every field. Reopen a line and clear invalid proof if the result changed.
+For example, switching only the CLI from CSV to TSV gives the file above.
+The web result and “no push” still hold. For a separate decision document,
+update the decision there and reference it here.
 
-## Lifecycle, resets, and completion
+Queue new outcomes as `pending`. At most one line is `active`, main's current
+focus. Delegated work stays `pending` until integrated and verified. Record
+`evidence` for every `done` or `blocked` line, giving the check and result or
+the concrete blocker. For a cancellation, cite the stop instruction and mark
+the line `blocked`. Resume canceled work only on explicit request.
 
-Main writes the file; delegates report to main. Update it at state transitions
-(new or corrected user requirements or approvals, activating, finishing, or
-blocking a line, and before stopping), not only at task end.
+After a reset, use the matching unfinished file, including its number.
+Hooks may show only open lines. Read the missing details you need and
+patch the file on disk by ID, preserving omitted lines. A session taking
+over the task copies the current file to its own path. Preserve order,
+IDs, scope and statuses unless new evidence changes them. A missing line
+status means `pending`.
 
-After a context reset or compaction, read `<client>-<session>*.json` (the
-unfinished numbered file if `-2`/`-3` exist) before acting if hooks did not
-inject it. Treat the ledger as authoritative over any compaction summary,
-continue the `active` (or next `pending`) line, and verify external state
-before assuming a process is still running.
+The latest applicable user instructions govern. Reconcile conflicts with
+the original sources before relying on the file or a summary. Verify
+mutable facts such as running jobs. Continue the active or next pending
+outcome only when its blockers are resolved.
 
-A session continuing an earlier task adopts that task's file: copy it to this
-session's path, keep its lines, order, statuses, and `constraints` (changing a
-status only on new evidence; a line without a status returns as `pending`), and
-prune expired `resume` items. Keep task state here rather than starting a
-second log. When the user requests a decision artifact, update its affected
-entry as each decision changes, track remaining work here, and point to the
-artifact instead of copying its decisions. When a tracker item governs the
-task, each of its open outcomes has a line.
-
-Mark top-level `status` `done` only when no line is `pending` or `active`, and
-move it off `active` once all lines are settled. Mark the task `blocked` with
-the concrete blocker when it cannot proceed; for a needed user decision, put
-the question and recommendation in `note` and ask the user. Record canceled or
-superseded work as `blocked` with the stopped reason as `evidence`, not as
-`done`; delete task files only when authorized.
+Before stopping, align the task status and note with the lines. Mark the
+task `blocked` when it cannot proceed and `done` only when every remaining
+request is verified and no line is `active` or `pending`. Drop `resume`
+unless there is still something to hand off.

@@ -2,7 +2,7 @@ import * as fs from "fs";
 import { at, handleVersion, isRecord, programArgs, readEvent, runMain, writeJson } from "./lib/hook_runtime.ts";
 import { eventSessionId, sessionTaskFiles, taskDirectory } from "./lib/session_scope.ts";
 
-export const VERSION = "3.5.0";
+export const VERSION = "3.6.0";
 // Task files live outside repositories, where the Herdr Work pane's watcher
 // reads them. Agents address theirs with $CODEX_SESSION_ID, the root session id
 // that hooks receive as session_id; extra tasks in one session add -2, -3, ...
@@ -27,6 +27,10 @@ function nonEmpty(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function stringArray(value: unknown): boolean {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
 function unknownFields(record: Record<string, unknown>, allowed: string[]): string[] {
   return Object.keys(record).filter((name) => !allowed.includes(name));
 }
@@ -36,21 +40,19 @@ function problems(task: Record<string, unknown>): string[] {
   const extra = unknownFields(task, TASK_FIELDS);
   if (extra.length > 0) {
     found.push(
-      `the task has fields the task file does not define: ${extra.join(", ")}. Move what a later ` +
-        'session needs into "constraints", "resume", or a line\'s "evidence" and remove them',
+      `the task has fields the task file does not define: ${extra.join(", ")}. Remove them and keep only ` +
+        'current requirements in "constraints" and live handoff details in "resume"',
     );
   }
   if (task.status !== undefined && !STATUSES.includes(task.status as string)) {
     found.push(`the task status must be one of ${STATUSES.join(", ")}`);
   }
-  if (
-    task.constraints !== undefined &&
-    !(Array.isArray(task.constraints) && task.constraints.every((item) => typeof item === "string"))
-  ) {
+  if (task.constraints !== undefined && !stringArray(task.constraints)) {
     found.push('"constraints" must be an array of strings');
   }
-  if (task.resume !== undefined && !(Array.isArray(task.resume) && task.resume.every((item) => typeof item === "string"))) {
-    found.push('"resume" must be an array of strings');
+  // Stop also checks older, numbered files. Their saved arrays must not trap a later turn.
+  if (task.resume !== undefined && !nonEmpty(task.resume) && !stringArray(task.resume)) {
+    found.push('use one non-empty string for "resume" or omit it');
   }
   const lines = (task.lines ?? []) as unknown[];
   const malformed: string[] = [];
@@ -90,13 +92,13 @@ function problems(task: Record<string, unknown>): string[] {
   if (extraLineFields.length > 0) {
     found.push(
       `lines ${extraLineFields.join(", ")} have fields a line does not define. Keep ` +
-        `${LINE_FIELDS.join(", ")} and move the rest into "evidence" or remove it`,
+        `${LINE_FIELDS.join(", ")}. Use "evidence" for the current proof or blocker`,
     );
   }
   if (unsourced.length > 0) {
     found.push(
-      `lines ${unsourced.join(", ")} lack a source. Set each line's "source" to the user's words, a ` +
-        "project document, or a tracker item, or remove the line",
+      `lines ${unsourced.join(", ")} lack a source. Cite the user's still-applicable words, a project ` +
+        "document, or a tracker item in each line's \"source\"",
     );
   }
   if (unevidenced.length > 0) {

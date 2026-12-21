@@ -43,25 +43,33 @@ even when the newest is dismissed. The retired files stay on the source.
   "title": "Implement login",
   "cwd": "/home/me/projects/app",
   "status": "active",
-  "note": "Adding validation and tests",
+  "note": "Check the error shown for an incorrect password.",
+  "resume": "The test account is in the staging fixture.",
   "lines": [
-    { "id": "L1", "outcome": "Wrong password shows an error", "source": "Issue 12", "status": "active" }
+    {
+      "id": "L1",
+      "outcome": "Wrong password shows an error",
+      "source": "Issue 12",
+      "status": "active"
+    }
   ]
 }
 ```
 
 `status` on the task and on each line is `pending`, `active`, `blocked`, or
-`done`. `cwd` is the task's absolute directory; the pane groups tasks by it.
-`note` and `lines` are optional. A task may also carry `resume`, and a line
-`source` and `evidence`; the pane shows each line's ID, outcome, and status. Each
-task shows its active and blocked lines in full, gives each pending line one
-row (its full text in a tooltip), and hides done lines; the task's **Lines**
-fold shows every line in full. The file's modification time is the task's update time. Only the
-agent's main session writes the file; delegates report to it. Agents publish
-updates explicitly: terminal activity and session closure do not change status.
-The shared `TASK-FILE.md` guidance tells Codex, Claude, and Antigravity CLI
-main agents to keep these files for multi-step project work; short tasks and
-question-only sessions write none.
+`done`. The pane groups tasks by their absolute directory (`cwd`). It can
+display files without `note` or `lines`. The watcher sends the note and
+each line's ID, outcome and status to the viewer. Task-wide `constraints`,
+the optional `resume` string and each line's `source` and `evidence` stay
+on the source machine.
+
+Each task shows active and blocked lines in full. Pending lines get one
+row with a tooltip. Expand **Lines** to see every outcome, including
+completed ones. The file's modification time is the task's update time.
+Only the main session writes the file. Terminal activity and session
+closure leave the status unchanged. The shared `TASK-FILE.md` guidance
+covers multi-step project work in Codex, Claude and Antigravity CLI.
+Short tasks and question-only sessions write no file.
 
 When a task needs a user decision, the agent marks it `blocked`, puts the
 question and recommendation in its note, and asks in chat. It appears under

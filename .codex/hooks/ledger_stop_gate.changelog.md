@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.0
+
+Accept a single non-empty `resume` string. Existing string arrays still
+pass so older task files cannot block a later stop. Direct repairs to
+current requirements, handoff details and proof.
+
 ## 3.5.0
 
 Accept `--client <name>` (default `codex`) so other harnesses such as Claude

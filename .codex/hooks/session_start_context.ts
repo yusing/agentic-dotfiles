@@ -11,9 +11,10 @@ import {
 } from "./lib/hook_runtime.ts";
 import { eventSessionId, sessionTaskFiles } from "./lib/session_scope.ts";
 
-export const VERSION = "2.3.0";
+export const VERSION = "2.4.0";
 const MAX_TRANSCRIPT_BYTES = 256 * 1024;
-const MAX_INLINE_LEDGER_BYTES = 16 * 1024;
+// Leave room below the clients' hook output limits for paths and instructions.
+const MAX_INLINE_LEDGER_BYTES = 8 * 1024;
 const MAX_MEMORY_BYTES = 16 * 1024;
 
 function inheritedStartup(event: unknown): boolean {
@@ -124,46 +125,64 @@ function retainedOutput(event: unknown, output: string): boolean {
   }
 }
 
-function isUnfinishedLedger(raw: string): boolean {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw) as unknown;
-  } catch {
-    return true;
+function ledgerPreview(task: Record<string, unknown>, budget: number): string {
+  // Completed sources and proof stay on disk. Only the parsed view changes.
+  const lines: unknown[] = Array.isArray(task.lines) ? task.lines : [];
+  const open = lines.filter((line) => !isRecord(line) || line.status !== "done");
+  task.lines = open;
+  const body = JSON.stringify(task);
+  if (Buffer.byteLength(body, "utf8") <= budget) return body;
+
+  const warning = "Task file exceeds inline size limit. Read the omitted state from disk before acting.";
+  const room = budget - warning.length - 1;
+  const next = task.status === "blocked" ? "blocked" : "pending";
+  const focus = open.find((line) => isRecord(line) && line.status === "active") ??
+    open.find((line) => isRecord(line) && line.status === next);
+  task.lines = focus ? [focus] : [];
+  let preview = JSON.stringify(task);
+  if (Buffer.byteLength(preview, "utf8") > room) {
+    delete task.resume;
+    preview = JSON.stringify(task);
   }
-  if (!isRecord(parsed)) {
-    return true;
-  }
-  const lines = Array.isArray(parsed.lines) ? parsed.lines : [];
-  const hasUnfinishedLine = lines.some(
-    (line) => isRecord(line) && (line.status === "pending" || line.status === "active"),
-  );
-  return parsed.status !== "done" || hasUnfinishedLine;
+  return Buffer.byteLength(preview, "utf8") <= room ? `${warning}\n${preview}` : warning;
 }
 
 function activeLedgerContext(client: string, sessionId: string | undefined): string | undefined {
-  const files = sessionTaskFiles(client, sessionId);
-  if (files.length === 0) return undefined;
-  const entries: string[] = [];
-  for (const file of files) {
-    let raw: string;
+  const entries: { file: string; task?: Record<string, unknown> }[] = [];
+  for (const file of sessionTaskFiles(client, sessionId)) {
+    let task: unknown;
     try {
-      raw = fs.readFileSync(file, "utf8");
+      task = JSON.parse(fs.readFileSync(file, "utf8")) as unknown;
     } catch {
+      entries.push({ file });
       continue;
     }
-    if (!isUnfinishedLedger(raw)) continue;
-    const body =
-      Buffer.byteLength(raw, "utf8") <= MAX_INLINE_LEDGER_BYTES
-        ? raw.trimEnd()
-        : "Task file exceeds inline size limit; read it directly from disk before acting.";
-    entries.push(`<active_task_file path="${file}">\n${body}\n</active_task_file>`);
+    if (!isRecord(task) || (task.lines !== undefined && !Array.isArray(task.lines))) {
+      entries.push({ file });
+      continue;
+    }
+    if (task.status === "done") {
+      const lines: unknown[] = Array.isArray(task.lines) ? task.lines : [];
+      const unfinished = lines.some(
+        (line) => isRecord(line) && (line.status === "pending" || line.status === "active"),
+      );
+      if (!unfinished) continue;
+    }
+    entries.push({ file, task });
   }
   if (entries.length === 0) return undefined;
+
+  // An older blocked task must leave space for the next numbered task.
+  const budget = Math.floor(MAX_INLINE_LEDGER_BYTES / entries.length);
+  const previews = entries.map(({ file, task }) => {
+    const body = task ? ledgerPreview(task, budget) : "Cannot read this task as JSON. Check the file before acting.";
+    return `<active_task_file path="${file}">\n${body}\n</active_task_file>`;
+  });
   return [
-    "Unfinished task ledger for this session. Resume from its lines, constraints, and resume state rather than relying on a compaction summary, and update the same file at state transitions:",
+    "Unfinished task previews. Reconcile with the latest user instructions and verify live state. " +
+      "Keep blocked work paused until resolved. Update the full file by ID. Completed lines remain on disk.",
     "",
-    entries.join("\n\n"),
+    previews.join("\n\n"),
   ].join("\n");
 }
 
