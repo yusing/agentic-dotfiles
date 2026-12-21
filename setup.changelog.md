@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.20.0
+
+Add Mekugi to the vendor installs (`~/.local/bin/mekugi`) and manage native
+`mekugi-connector` / `mekugi-web` user services (systemd on Linux, LaunchAgent
+on macOS) from `~/.config/mekugi/connector.env`.
+
 ## 2.19.0
 
 Upgrade CloakBrowser to 0.8.1 with a compatible Playwright driver.

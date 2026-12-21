@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.19.0
+# version: 2.20.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -2276,6 +2276,190 @@ configure_xerj_clients() {
   fi
 }
 
+configure_mekugi_services() {
+  local records action unit_name unit_path changed domain systemd_reloaded=0
+  [ -x "$LOCAL_BIN/mekugi" ] || return 0
+  records="$(python3 - "$OS" "$LOCAL_BIN/mekugi" "$(hostname -s)" <<'PY'
+import os
+import plistlib
+import shlex
+import sys
+import tempfile
+from pathlib import Path
+
+platform, executable, short_host = sys.argv[1:]
+home = Path.home()
+config_dir = home / ".config/mekugi"
+env_files = [config_dir / "connector.env", config_dir / "connector.local.env"]
+if not any(path.is_file() for path in env_files):
+    sys.exit(0)
+
+cfg = {}
+for path in env_files:
+    if not path.is_file():
+        continue
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        cfg[key.strip()] = value.strip().strip('"').strip("'")
+
+def write_if_changed(target: Path, content: bytes, mode: int) -> str:
+    if target.exists() and target.read_bytes() == content:
+        os.chmod(target, mode)
+        return "no"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stage:
+        stage.write(content)
+    try:
+        os.chmod(stage.name, mode)
+        os.replace(stage.name, target)
+    finally:
+        Path(stage.name).unlink(missing_ok=True)
+    return "yes"
+
+service_path = ":".join([
+    str(home / ".local/bin"),
+    str(home / ".local/share/mise/shims"),
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+    "/usr/bin",
+    "/bin",
+    "/usr/sbin",
+    "/sbin",
+])
+
+if cfg.get("MEKUGI_CONNECTOR_DISABLED", "") not in ("1", "true", "yes"):
+    origins = [
+        item for item in cfg.get("MEKUGI_CONNECTOR_ORIGINS", "").replace(",", " ").split()
+        if item
+    ]
+    if origins:
+        listen = cfg.get("MEKUGI_CONNECTOR_LISTEN", "127.0.0.1:7778")
+        socket = os.path.expanduser(
+            cfg.get("MEKUGI_CONNECTOR_SOCKET", str(home / ".codex/app-server-control/app-server-control.sock"))
+        )
+        token_file = Path(os.path.expanduser(
+            cfg.get("MEKUGI_CONNECTOR_TOKEN_FILE", str(home / ".local/state/mekugi-connector/token"))
+        ))
+        token_file.parent.mkdir(parents=True, exist_ok=True)
+        os.chmod(token_file.parent, 0o700)
+        args = ["connector", "--listen", listen, "--socket", socket, "--token-file", str(token_file)]
+        for origin in origins:
+            args.extend(["--origin", origin])
+        if platform == "Linux":
+            unit = Path(os.environ.get("XDG_CONFIG_HOME") or str(home / ".config")) / "systemd/user/mekugi-connector.service"
+            exec_cmd = " ".join(shlex.quote(part) for part in [executable, *args])
+            definition = f"""[Unit]
+Description=Mekugi remote connector
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h
+UMask=0077
+Environment=PATH={service_path}
+ExecStart={exec_cmd}
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
+""".encode()
+            changed = write_if_changed(unit, definition, 0o644)
+            print(f"enable|mekugi-connector.service|{unit}|{changed}")
+        else:
+            unit = home / "Library/LaunchAgents/com.mekugi.connector.plist"
+            definition = plistlib.dumps({
+                "Label": "com.mekugi.connector",
+                "ProgramArguments": [executable, *args],
+                "WorkingDirectory": str(home),
+                "EnvironmentVariables": {"PATH": service_path},
+                "Umask": 0o077,
+                "RunAtLoad": True,
+                "KeepAlive": True,
+                "ThrottleInterval": 10,
+                "StandardOutPath": str(token_file.parent / "launchd.out"),
+                "StandardErrorPath": str(token_file.parent / "launchd.err"),
+            })
+            changed = write_if_changed(unit, definition, 0o600)
+            print(f"enable|com.mekugi.connector|{unit}|{changed}")
+
+web_enabled = cfg.get("MEKUGI_WEB_ENABLE", "") in ("1", "true", "yes") or (
+    bool(cfg.get("MEKUGI_WEB_HOST")) and cfg.get("MEKUGI_WEB_HOST") == short_host
+)
+if web_enabled:
+    web_listen = cfg.get("MEKUGI_WEB_LISTEN", "0.0.0.0:7777")
+    web_args = ["web", "--listen", web_listen]
+    if platform == "Linux":
+        unit = Path(os.environ.get("XDG_CONFIG_HOME") or str(home / ".config")) / "systemd/user/mekugi-web.service"
+        exec_cmd = " ".join(shlex.quote(part) for part in [executable, *web_args])
+        definition = f"""[Unit]
+Description=Mekugi web UI host
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h
+Environment=PATH={service_path}
+ExecStart={exec_cmd}
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
+""".encode()
+        changed = write_if_changed(unit, definition, 0o644)
+        print(f"enable|mekugi-web.service|{unit}|{changed}")
+    else:
+        state_dir = home / ".local/state/mekugi-web"
+        state_dir.mkdir(parents=True, exist_ok=True)
+        unit = home / "Library/LaunchAgents/com.mekugi.web.plist"
+        definition = plistlib.dumps({
+            "Label": "com.mekugi.web",
+            "ProgramArguments": [executable, *web_args],
+            "WorkingDirectory": str(home),
+            "EnvironmentVariables": {"PATH": service_path},
+            "RunAtLoad": True,
+            "KeepAlive": True,
+            "ThrottleInterval": 10,
+            "StandardOutPath": str(state_dir / "launchd.out"),
+            "StandardErrorPath": str(state_dir / "launchd.err"),
+        })
+        changed = write_if_changed(unit, definition, 0o600)
+        print(f"enable|com.mekugi.web|{unit}|{changed}")
+PY
+)" || return
+
+  [ -n "$records" ] || return 0
+  if [ "$OS" = Darwin ]; then
+    domain="gui/$(id -u)"
+  fi
+  while IFS='|' read -r action unit_name unit_path changed; do
+    [ -n "$action" ] || continue
+    if [ "$OS" = Linux ]; then
+      if [ "$systemd_reloaded" -eq 0 ]; then
+        systemctl --user daemon-reload || return
+        systemd_reloaded=1
+      fi
+      if [ "$changed" = yes ] && systemctl --user is-active --quiet "$unit_name"; then
+        systemctl --user restart "$unit_name" || return
+      fi
+      systemctl --user enable --now "$unit_name" || return
+    else
+      if launchctl print "$domain/$unit_name" >/dev/null 2>&1; then
+        [ "$changed" = yes ] || continue
+        launchctl bootout "$domain/$unit_name" || return
+        local wait_i=0
+        while launchctl print "$domain/$unit_name" >/dev/null 2>&1 && [ "$wait_i" -lt 15 ]; do
+          sleep 0.2
+          wait_i=$((wait_i + 1))
+        done
+      fi
+      launchctl bootstrap "$domain" "$unit_path" || return
+    fi
+  done <<<"$records"
+}
+
 # ---------------------------------------------------------------------------
 # Verification
 # ---------------------------------------------------------------------------
@@ -2676,6 +2860,14 @@ main() {
       warn "could not start the read-only XERJ MCP user service"
     else
       configure_xerj_clients
+    fi
+  fi
+
+  STEP="configure Mekugi services"
+  if [ -x "$LOCAL_BIN/mekugi" ] && { [ -f "$HOME/.config/mekugi/connector.env" ] || [ -f "$HOME/.config/mekugi/connector.local.env" ]; }; then
+    info "$STEP"
+    if ! configure_mekugi_services; then
+      warn "could not start the Mekugi user services"
     fi
   fi
 
