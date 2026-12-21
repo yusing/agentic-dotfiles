@@ -5,7 +5,7 @@ import { asString, at, handleVersion, isRecord, programArgs, readEvent, runComma
 import { withLockedDir } from "./lib/locked_state.ts";
 import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.0";
 
 const BASELINE_SCHEMA_VERSION = 1;
 const MAX_REPORTED_PER_CATEGORY = 25;
@@ -52,6 +52,7 @@ type StoredBaseline = {
   root: string;
   captured_at: string;
   head?: string;
+  kagami_version?: string;
   dirty_code?: boolean;
   dead_keys: string[];
   similar_keys: string[];
@@ -227,6 +228,14 @@ function resolveKagamiBin(): string | undefined {
     }
   }
   return undefined;
+}
+
+function resolveKagamiVersion(kagamiBin: string): string {
+  const versionRes = runCommand([kagamiBin, "--version"]);
+  if (versionRes.error !== undefined || versionRes.status !== 0) {
+    return "";
+  }
+  return versionRes.stdout.trim();
 }
 
 function parseSpan(value: unknown): Span {
@@ -428,6 +437,7 @@ function readBaseline(filePath: string): StoredBaseline | undefined {
     root: asString(parsed.root) ?? "",
     captured_at: asString(parsed.captured_at) ?? "",
     head: asString(parsed.head) ?? "",
+    kagami_version: asString(parsed.kagami_version) ?? "",
     dirty_code: parsed.dirty_code === true,
     dead_keys: deadKeys,
     similar_keys: similarKeys,
@@ -440,12 +450,14 @@ function writeBaseline(
   snapshot: Snapshot,
   head: string,
   dirtyCode: boolean,
+  kagamiVersion: string,
 ): void {
   const payload: StoredBaseline = {
     version: BASELINE_SCHEMA_VERSION,
     root: repoRoot,
     captured_at: new Date().toISOString(),
     head,
+    kagami_version: kagamiVersion,
     dirty_code: dirtyCode,
     dead_keys: snapshot.deadKeys,
     similar_keys: snapshot.similarKeys,
@@ -517,7 +529,7 @@ function handleSessionStart(event: Record<string, unknown>, sessionId: string, r
     if (snapshot === undefined) {
       return;
     }
-    writeBaseline(filePath, repoRoot, snapshot, resolveGitHead(repoRoot), false);
+    writeBaseline(filePath, repoRoot, snapshot, resolveGitHead(repoRoot), false, resolveKagamiVersion(kagamiBin));
   });
   return 0;
 }
@@ -530,17 +542,21 @@ function handleStop(sessionId: string, repoRoot: string): number {
     return 0;
   }
   let blockReason: string | undefined;
+  const kagamiVersion = resolveKagamiVersion(kagamiBin);
   withLockedDir(rootDir, () => {
     const previous = readBaseline(filePath);
+    const versionChanged = previous !== undefined
+      && kagamiVersion.length > 0
+      && (previous.kagami_version ?? "") !== kagamiVersion;
     const currentHead = resolveGitHead(repoRoot);
     const touched = previous === undefined
       ? undefined
       : collectTouchedFiles(repoRoot, previous.head ?? "", currentHead);
     if (previous !== undefined && touched !== undefined && !hasTouchedCodeFiles(touched)) {
-      if (previous.dirty_code === true || currentHead !== (previous.head ?? "")) {
+      if (previous.dirty_code === true || currentHead !== (previous.head ?? "") || versionChanged) {
         const refreshed = captureSnapshot(kagamiBin, repoRoot);
         if (refreshed !== undefined) {
-          writeBaseline(filePath, repoRoot, refreshed, currentHead, false);
+          writeBaseline(filePath, repoRoot, refreshed, currentHead, false, kagamiVersion);
         }
       }
       return;
@@ -550,8 +566,8 @@ function handleStop(sessionId: string, repoRoot: string): number {
       return;
     }
     const hadTouchedCode = touched !== undefined && hasTouchedCodeFiles(touched);
-    writeBaseline(filePath, repoRoot, current, currentHead, hadTouchedCode);
-    if (previous === undefined) {
+    writeBaseline(filePath, repoRoot, current, currentHead, hadTouchedCode, kagamiVersion);
+    if (previous === undefined || versionChanged) {
       return;
     }
     const prevDead = keySet(previous.dead_keys);
@@ -559,7 +575,9 @@ function handleStop(sessionId: string, repoRoot: string): number {
     const seenNewDead: Record<string, boolean> = {};
     const newDead: DeadFinding[] = [];
     for (const item of current.dead) {
-      if (!prevDead[item.key] && !seenNewDead[item.key]) {
+      const touchesFile = touched === undefined
+        || Boolean(touched[normalizeRepoPath(item.file)]);
+      if (touchesFile && !prevDead[item.key] && !seenNewDead[item.key]) {
         seenNewDead[item.key] = true;
         newDead.push(item);
       }

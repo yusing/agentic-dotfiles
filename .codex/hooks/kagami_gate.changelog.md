@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+Filter `newDead` findings in `handleStop` to paths present in `touched` so
+repo-wide baseline drift in untouched files does not block a session. Record
+`kagami_version` in the stored baseline and silently refresh when the `kagami`
+version changes.
+
 ## 1.0.0
 
 Capture per-session `kagami dead` and `kagami similar` baselines at

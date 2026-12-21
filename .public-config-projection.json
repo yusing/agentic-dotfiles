@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "8eaaa104a4e5a7bc6aa51009106485f51b32c629",
+  "sourceCommit": "8890360f23f88cc756383160da1033805bc4e0c6",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -293,13 +293,13 @@
     {
       "path": ".codex/hooks/kagami_gate.changelog.md",
       "kind": "file",
-      "sha256": "1d1b1e593a2e5e67052d7c8916153d3e2c7cac2274b5cb75359fdfc907215ac9",
+      "sha256": "8fa50ef0191af4450f55979c59402252a5bc1dc2317aa12a8e5cab9e09de4090",
       "executable": false
     },
     {
       "path": ".codex/hooks/kagami_gate.ts",
       "kind": "file",
-      "sha256": "818c8238bc62d8b60d8bce99fd0bbf4868a547fe451df09792f3bcfad6fdc7c0",
+      "sha256": "a89660ad9de70738d169965f49927ca4c49a80e279c41477fdcebd9b4c2eb85a",
       "executable": false
     },
     {
