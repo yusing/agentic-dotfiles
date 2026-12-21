@@ -8,10 +8,11 @@ import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, 
 import { cleanRetiredGoArchives, retiredGoCache } from "./go-cache";
 import { cleanCacheScratch } from "./scratch-cache";
 
-const VERSION = "1.8.0";
+const VERSION = "1.9.0";
 const help = `disk-clean [--dry-run] [--retired-go goX.Y.Z]
 Remove obsolete tool versions, garbage-collect npm's cache, clear Bun's package
-cache, prune outdated Homebrew versions and download cache, prune unused Docker
+cache, prune outdated Homebrew versions and download cache, clear pacman's
+package cache on Linux, prune unused Docker
 images and build cache (default host and running Colima profiles; unreachable
 hosts skipped), prune unused Apple container images, and clean dead/orphan Rust targets, idle in-tree Cargo
 targets, abandoned Rust working sessions, stale Rust incremental caches, legacy Cargo artifacts,
@@ -35,16 +36,18 @@ function gib(bytes: bigint): string {
   return `${(Number(bytes) / 1024 ** 3).toFixed(2)} GiB`;
 }
 
+function executableFile(path: string): boolean {
+  try {
+    accessSync(path, constants.X_OK);
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
 function commandAvailable(command: string): boolean {
-  return (process.env.PATH ?? "").split(delimiter).some(directory => {
-    const path = join(directory, command);
-    try {
-      accessSync(path, constants.X_OK);
-      return statSync(path).isFile();
-    } catch {
-      return false;
-    }
-  });
+  if (command.includes("/")) return executableFile(command);
+  return (process.env.PATH ?? "").split(delimiter).some(directory => executableFile(join(directory, command)));
 }
 
 function main(): number {
@@ -72,15 +75,16 @@ function main(): number {
     console.log(`\nAvailable: ${gib(before)} -> ${gib(after)}; net change ${gib(after - before)}${dryRun ? " (preview only)" : " (includes concurrent filesystem activity)"}; ${failures} failed steps.`);
     return failures ? 1 : 0;
   }
-  function run(command: string, commandArgs: string[], extraEnv?: Record<string, string>): void {
+  function run(command: string, commandArgs: string[], extraEnv?: Record<string, string>, input?: string): void {
     if (!commandAvailable(command)) {
       console.log(`Skipped unavailable tool: ${command}`);
       return;
     }
     console.log(`\n${dryRun ? "Preview" : "Running"}: ${command} ${commandArgs.join(" ")}`);
-    const result = extraEnv
-      ? spawnSync(command, commandArgs, { stdio: "inherit", env: { ...process.env, ...extraEnv } })
-      : spawnSync(command, commandArgs, { stdio: "inherit" });
+    const env = extraEnv ? { ...process.env, ...extraEnv } : process.env;
+    const result = input !== undefined
+      ? spawnSync(command, commandArgs, { stdio: ["pipe", "inherit", "inherit"], env, input })
+      : spawnSync(command, commandArgs, { stdio: "inherit", env });
     if (result.error || result.status !== 0) {
       failures++;
       console.error(`Failed: ${command}: ${result.error?.message ?? result.signal ?? `exit ${result.status}`}`);
@@ -110,6 +114,24 @@ function main(): number {
     HOMEBREW_NO_AUTO_UPDATE: "1",
     HOMEBREW_NO_ENV_HINTS: "1",
   });
+  if (process.platform === "linux" && commandAvailable("pacman")) {
+    const rootHelper = process.env.DISK_CLEAN_ROOT_HELPER || "/etc/agentic-dotfiles-setup-root";
+    // pacman -Scc --noconfirm defaults to [y/N] = No for cache removal; confirm via stdin instead.
+    const pacmanCmd: [string, string[]] | undefined = process.getuid?.() === 0
+      ? ["pacman", ["-Scc"]]
+      : executableFile(rootHelper)
+        ? [rootHelper, ["pacman", "-Scc"]]
+        : commandAvailable("sudo")
+          ? ["sudo", process.stdin.isTTY ? ["pacman", "-Scc"] : ["-n", "pacman", "-Scc"]]
+          : undefined;
+    if (!pacmanCmd) {
+      console.log("Skipped pacman cache cleanup: root privileges or sudo unavailable.");
+    } else if (dryRun) {
+      console.log(`Would run: ${pacmanCmd[0]} ${pacmanCmd[1].join(" ")}`);
+    } else {
+      run(pacmanCmd[0], pacmanCmd[1], undefined, "y\n".repeat(16));
+    }
+  }
   if (!commandAvailable("docker")) {
     console.log("Skipped unavailable tool: docker");
   } else {

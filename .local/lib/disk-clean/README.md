@@ -4,9 +4,12 @@ Run `disk-clean --dry-run` to preview, then `disk-clean` to clean. Fish and Zsh 
 the same compiled helper. Rebuild it with `compile-agent-tools` after source changes.
 
 The helper runs `mise prune --tools --yes`, `npm cache verify`,
-`bun pm cache rm`, and `brew cleanup --prune=all` (with
+`bun pm cache rm`, `brew cleanup --prune=all` (with
 `HOMEBREW_NO_AUTO_UPDATE=1` and `HOMEBREW_NO_ENV_HINTS=1`, using `--dry-run` in
-preview mode when `brew` is installed). Mise protects
+preview mode when `brew` is installed), and on Linux when `pacman` is installed,
+`pacman -Scc` with affirmative stdin confirmation (directly as root, via
+`/etc/agentic-dotfiles-setup-root` when installed, or via `sudo` as fallback,
+previewed without mutating in `--dry-run`). Mise protects
 tracked configurations and running tools. Versions used only
 through ad-hoc `mise exec tool@version` or environment overrides are not protected;
 put required versions in a tracked Mise configuration before cleaning.
@@ -96,7 +99,7 @@ bytes, which can differ from physical space reclaimed.
 Active managed Rust targets (apart from stale incremental caches), shared
 sccache, other compiler caches, and Cargo/Go dependency caches are retained. The helper also preserves installed Rust toolchains,
 Docker and Apple container containers and volumes, session history, and recovery data. It does not perform
-privileged system-log or package cleanup.
+privileged system-log cleanup.
 
 Dry-run does not invoke mutating npm verification or Bun cache removal. Execution continues after an
 individual step fails, reports the failure, and exits nonzero. Available-space

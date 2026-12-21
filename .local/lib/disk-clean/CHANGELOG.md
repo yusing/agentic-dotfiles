@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0
+
+Clear pacman's package cache (`pacman -Scc` with affirmative stdin
+confirmation, avoiding `--noconfirm`'s `[y/N]` default of No) on Linux when
+`pacman` is on `PATH`, using `/etc/agentic-dotfiles-setup-root` when present
+(or `sudo` as fallback) and previewing the command without mutating in
+`--dry-run` mode.
+
 ## 1.8.0
 
 Run `brew cleanup --prune=all` (or `brew cleanup --prune=all --dry-run` in

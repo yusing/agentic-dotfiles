@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.21.0
+
+Allow pacman cache-clean flags (`-Sc`, `-Scc`, `-c`, `--clean`) in
+`/etc/agentic-dotfiles-setup-root` (1.1.0) so `disk-clean` can clear the
+pacman package cache passwordlessly on Arch Linux.
+
 ## 2.20.0
 
 Add Mekugi to the vendor installs (`~/.local/bin/mekugi`) and manage native

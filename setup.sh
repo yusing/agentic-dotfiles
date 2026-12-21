@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.20.0
+# version: 2.21.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -222,14 +222,14 @@ ensure_yay() {
 write_root_helper() {
   cat <<'HELPER'
 #!/bin/sh
-# version: 1.0.0 (changelog: setup.changelog.md)
+# version: 1.1.0 (changelog: setup.changelog.md)
 set -eu
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 [ "$(id -u)" -eq 0 ] || exec /usr/bin/sudo -n /etc/agentic-dotfiles-setup-root "$@"
 reject() { printf 'setup root helper: unsupported operation\n' >&2; exit 1; }
 case "${1:-}" in
-  --version|-v) [ "$#" -eq 1 ] || reject; printf '1.0.0\n'; exit ;;
+  --version|-v) [ "$#" -eq 1 ] || reject; printf '1.1.0\n'; exit ;;
   apt-get|/usr/bin/apt-get)
     shift
     case "${1:-}" in update|install) ;; *) reject ;; esac
@@ -251,7 +251,7 @@ case "${1:-}" in
       fi
       case "$arg" in
         --config) config=1 ;;
-        -S|-Su|-Sy|-Syu|-y|-u|-U|-D|-R|-Rs|-Rns|-s|-n|--sync|--refresh|--sysupgrade|--upgrade|--database|--remove|--recursive|--nosave|--noconfirm|--needed|--asdeps|--asexplicit|--) ;;
+        -S|-Sc|-Scc|-Su|-Sy|-Syu|-c|-y|-u|-U|-D|-R|-Rs|-Rns|-s|-n|--sync|--clean|--refresh|--sysupgrade|--upgrade|--database|--remove|--recursive|--nosave|--noconfirm|--needed|--asdeps|--asexplicit|--) ;;
         ''|-*|*[!a-zA-Z0-9+._:=@/-]*) reject ;;
       esac
     done
