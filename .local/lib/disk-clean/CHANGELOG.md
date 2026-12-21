@@ -1,5 +1,11 @@
 # Changelog
 
+## cargo-worktree 2.0.0
+
+Remove worktree dependency seeding (`seedProfile`, `seedPaths`) now that
+`cargo-cas-restore` handles cross-worktree artifact reuse. Retain only
+`.cargo-worktree-owner` tracking and fd 9 `flock` pinning.
+
 ## cargo-worktree 1.2.0
 
 Skip worktree dependency seeding when `cargo-cas-restore` is active (via

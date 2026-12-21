@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "ef84bdb00fac3020bfbbcdd5a474d0ebdb778919",
+  "sourceCommit": "82f4a74307e4de04c29fc655efdea27e6f70ad2b",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3221,13 +3221,13 @@
     {
       "path": ".local/lib/disk-clean/cargo-worktree.ts",
       "kind": "file",
-      "sha256": "e9091ee951fee07f9416d889bb992a13ca89e2bd15ac7ce213e959e188ae35a6",
+      "sha256": "f58a560ea5b8a094eb3790ee05e42f81bc7d9212e3cfac3838099cd870dabcc6",
       "executable": false
     },
     {
       "path": ".local/lib/disk-clean/CHANGELOG.md",
       "kind": "file",
-      "sha256": "ec52d7479f6f728e45649bacfa480fecc7fb38e5cbc5a0fd2405910c93d5a98a",
+      "sha256": "69db2d2eb1e8c4a70dc9426e525787a994dc023818c06b91c2ab44112ee8d90e",
       "executable": false
     },
     {
