@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "58c3c9467f9667880ac1ec353cb7c2e31822bd1f",
+  "sourceCommit": "d2f9511698dbef2bb469753c1e2454310053d2bf",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -137,7 +137,7 @@
     {
       "path": ".cargo/config.toml",
       "kind": "file",
-      "sha256": "2b9ea734b81497d31555e973adfc8520b1f28807829561fd4e8805fd30cac4e0",
+      "sha256": "ca2d97475807f09f5418cd5b8e92b40dac71fd942f6028a2734f369bb5852123",
       "executable": false
     },
     {
