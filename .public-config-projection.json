@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "57349f267f00404e79bcbf8fdde65aac045550ca",
+  "sourceCommit": "89cb8f679b980d7d2b1e181d145734a085903a93",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2885,7 +2885,7 @@
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "960d80c3c0bf0c31b71528c635086806246f36ad5dfe0b4ded306c131fbffb20",
+      "sha256": "dcf9dba2ddb98acf80e188bf24df4e566502dcf01f4faa6d3deb41c2856409c6",
       "executable": false
     },
     {
@@ -3101,13 +3101,13 @@
     {
       "path": ".local/lib/agent-tools-maintenance/agent-tools-maintenance.ts",
       "kind": "file",
-      "sha256": "0de8e2ab6616874c7815ee74b2fb05a4bb1826a93de58bfeee629a9af323adcb",
+      "sha256": "024693762d56a8c03284c22ca26b02810c747679f9803847bf54afc1d0f62f46",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/CHANGELOG.md",
       "kind": "file",
-      "sha256": "d54cc6a94e373e3079e17c5466d5b799e3c801512f6478cff4bc3d8d1986a127",
+      "sha256": "9b2012139617d47c766327e4ee261385a72a2942647febaea6bf4a336e41dbde",
       "executable": false
     },
     {

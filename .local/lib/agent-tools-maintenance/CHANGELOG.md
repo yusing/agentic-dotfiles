@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.6.0
+
+Send failure diagnostics through `notify-update` when a maintenance cycle fails
+so unresolved `skills-mgr` or upstream maintenance errors do not fail silently.
+Parse Rust `skills-mgr` `refresh.log` lines alongside legacy slog lines, treat
+unresolved remote refresh errors as cycle failures, and parse multi-line
+`skills-mgr sync` errors.
+
 ## 2.5.0
 
 Switch the Codex maintenance backend from hardcoded `gpt-6.1-terra` to

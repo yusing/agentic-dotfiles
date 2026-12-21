@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.5.0";
+export const VERSION = "2.6.0";
 const codexModel = "gpt-6.3-astra";
 const claudeProfile = "gemini-web";
 const incompleteReview = /\b(?:compatibility\s+)?review\s+(?:is|remains)\s+incomplete\b|\b(?:cannot|could not|unable to)\s+complete\s+(?:the\s+)?(?:compatibility\s+)?review\b/i;
@@ -275,6 +275,24 @@ async function lock(path: string): Promise<(() => Promise<void>) | undefined> {
 function field(line: string, name: string): string {
 	const value = line.match(new RegExp(`(?:^| )${name}=("(?:[^"\\\\]|\\\\.)*"|[^ ]+)`))?.[1];
 	return value?.startsWith('"') ? JSON.parse(value) : value ?? "";
+}
+
+function parseRefreshFailure(line: string, started: number): { name: string; error: string } | null {
+	const rust = line.match(/^refresh remote skill "([^"]+)": (.+)$/);
+	if (rust) return { name: rust[1], error: rust[2] };
+	const timestamp = Date.parse(field(line, "time"));
+	if (!Number.isFinite(timestamp) || timestamp < started || !line.includes('msg="remote skill update failed"')) return null;
+	const name = field(line, "name");
+	const error = field(line, "err");
+	return name ? { name, error } : null;
+}
+
+async function notifyFailure(cwd: string, env: NodeJS.ProcessEnv, details: string[]): Promise<void> {
+	const notify = Bun.which("notify-update", { PATH: env.PATH });
+	if (!notify) return;
+	const body = details.map(line => line.trim()).filter(Boolean).join("\n") || "Agent tools maintenance failed.";
+	const result = await run(cwd, env, [notify, "agent-tools-maintenance", "/bin/sh", "-c", 'printf "%s\\n" "$1"; exit 1', "_", body]);
+	if (result.stderr.trim()) console.error(result.stderr.trim());
 }
 
 async function commitBaseInstructions(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
@@ -555,6 +573,13 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 	const cache = join(process.platform === "darwin" ? join(homedir(), "Library/Caches") : process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "skills-mgr");
 	const release = await lock(join(cache, "maintenance.lock"));
 	if (!release) { console.log("Agent tools maintenance already running."); return; }
+	const diagnostics: string[] = [];
+	let failed = false;
+	const recordFailure = (message: string) => {
+		failed = true;
+		diagnostics.push(message);
+		console.error(message);
+	};
 	try {
 		const states = ["MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD"];
 		// One call reports the top level, then each state's path, one per line.
@@ -571,48 +596,45 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 			}
 			throw new Error(`Finish Git ${state} before agent tools maintenance.`);
 		}
-		let failed = false;
 		try { await commitBaseInstructions(cwd, env); } catch (error) {
-			failed = true;
-			console.error(`Base instruction refresh unresolved: ${(error as Error).message}`);
+			recordFailure(`Base instruction refresh unresolved: ${(error as Error).message}`);
 		}
 		const registry = JSON.parse(await readFile(join(cwd, ".skills-mgr/.skills-mgr.json"), "utf8"));
 		const names = Object.entries(registry.skills).filter(([, selection]) => (selection as { remote?: unknown }).remote).map(([name]) => name);
 		try { await updateOpenaiDocs(cwd, env); } catch (error) {
-			failed = true;
-			console.error(`Managed upstream update unresolved: ${(error as Error).message}`);
+			recordFailure(`Managed upstream update unresolved: ${(error as Error).message}`);
 		}
 		try { await updateScriptc(cwd, env); } catch (error) {
-			failed = true;
-			console.error(`scriptc maintenance unresolved: ${(error as Error).message}`);
+			recordFailure(`scriptc maintenance unresolved: ${(error as Error).message}`);
 		}
 		try { await updateHerdrCore(cwd, env); } catch (error) {
-			failed = true;
-			console.error(`herdr-core maintenance unresolved: ${(error as Error).message}`);
+			recordFailure(`herdr-core maintenance unresolved: ${(error as Error).message}`);
 		}
 		try { await reviewPlane(cwd, env); } catch (error) {
-			failed = true;
-			console.error(`Plane maintenance unresolved: ${(error as Error).message}`);
+			recordFailure(`Plane maintenance unresolved: ${(error as Error).message}`);
 		}
 		console.log("Refreshing remote skills (skills-mgr owns cache expiry).");
+		const refreshLogPath = join(cache, "refresh.log");
+		const beforeLog = await readOptional(refreshLogPath);
 		const started = Date.now();
 		const refresh = await run(cwd, env, ["skills-mgr", "refresh-runner"]);
 		if (refresh.status) throw new Error(refresh.stderr);
+		const afterLog = await readOptional(refreshLogPath);
+		const newLog = afterLog.startsWith(beforeLog) ? afterLog.slice(beforeLog.length) : afterLog;
 		const failures = new Map<string, string>();
-		for (const line of (await readOptional(join(cache, "refresh.log"))).split("\n")) {
-			const timestamp = Date.parse(field(line, "time"));
-			if (!Number.isFinite(timestamp) || timestamp < started || !line.includes('msg="remote skill update failed"')) continue;
-			const error = field(line, "err");
-			const name = field(line, "name");
-			if (!names.includes(name)) continue;
-			if (name && disappeared.test(error)) failures.set(name, error);
-			else if (name) console.error(`Remote refresh unresolved for ${name}: ${error}`);
+		for (const line of newLog.split("\n")) {
+			const parsed = parseRefreshFailure(line, started);
+			if (!parsed || !names.includes(parsed.name)) continue;
+			if (disappeared.test(parsed.error)) failures.set(parsed.name, parsed.error);
+			else recordFailure(`Remote refresh unresolved for ${parsed.name}: ${parsed.error}`);
 		}
 		const sync = await run(cwd, env, ["skills-mgr", "sync"]);
 		if (sync.status) {
 			console.error(sync.stderr);
-			const name = sync.stderr.match(/sync remote skill "([^"]+)":/)?.[1];
-			if (name && disappeared.test(sync.stderr)) failures.set(name, sync.stderr);
+			for (const line of sync.stderr.split("\n")) {
+				const name = line.match(/sync remote skill "([^"]+)":/)?.[1];
+				if (name && disappeared.test(line)) failures.set(name, line);
+			}
 		}
 		const inspectPatch = async (name: string) => {
 			const inspection = await run(cwd, env, ["skills-mgr", "inspect", name]);
@@ -634,16 +656,22 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 				`${repairPrompt}\nSkill: ${JSON.stringify(name)}\nDiagnostic: ${JSON.stringify(diagnostic)}\n`,
 			);
 			if (result.status || !result.completed) {
-				failed = true;
-				console.error(`Repair failed for ${name} (exit ${result.status}, completed=${result.completed}). ${result.stderr}`);
+				recordFailure(`Repair failed for ${name} (exit ${result.status}, completed=${result.completed}). ${result.stderr}`);
 			} else if (await inspectPatch(name)) {
-				failed = true;
-				console.error(`Repair left a stale patch for ${name}.`);
+				recordFailure(`Repair left a stale patch for ${name}.`);
 			} else console.log(`Repair agent completed for ${name}.`);
 		}
 		const finalSync = failures.size ? await run(cwd, env, ["skills-mgr", "sync"]) : sync;
+		if (finalSync.status && finalSync.stderr.trim()) diagnostics.push(finalSync.stderr.trim());
 		if (failed || finalSync.status) throw new Error(finalSync.stderr || "Agent tools maintenance remains unresolved; see diagnostics above.");
 		console.log("Agent tools maintenance complete.");
+	} catch (error) {
+		if (!stopped) {
+			const message = (error as Error).message;
+			if (message && !diagnostics.includes(message)) diagnostics.push(message);
+			await notifyFailure(cwd, env, diagnostics);
+		}
+		throw error;
 	} finally {
 		await release();
 	}
