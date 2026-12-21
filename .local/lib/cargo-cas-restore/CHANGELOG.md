@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Add `CARGO_CAS_ALLOW_INCREMENTAL=1` (`1` | `true` | `cache`) so `-C incremental=...` builds check CAS before running `rustc`, sharing action keys with non-incremental builds while preserving local incremental state on cache misses.
+
 ## 0.1.0
 
 Initial production release of `cargo-cas-restore`:

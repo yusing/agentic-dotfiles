@@ -1,8 +1,8 @@
 # Shared defaults; project configuration and environment can override these.
 [build]
 rustc-wrapper = ".local/bin/cargo-cas-restore"
-# Override project/custom profile incremental defaults (such as dev-small) so workspace
-# crates hit cargo-cas-restore across worktrees; opt in per-invocation with CARGO_INCREMENTAL=1.
+
+[profile.dev]
 incremental = false
 
 [target.'cfg(all(target_os = "linux", target_env = "gnu"))']
@@ -16,3 +16,4 @@ rustflags = [
 [env]
 CARGO_CAS_DIR = { value = ".cache/rust/cas", relative = true }
 CARGO_CAS_MAX_SIZE = "20G"
+CARGO_CAS_ALLOW_INCREMENTAL = "1"

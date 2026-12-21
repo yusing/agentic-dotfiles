@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "d390da17a539676abbda5cec00977819a513deb2",
+  "sourceCommit": "ef84bdb00fac3020bfbbcdd5a474d0ebdb778919",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -137,7 +137,7 @@
     {
       "path": ".cargo/config.toml",
       "kind": "file",
-      "sha256": "ca2d97475807f09f5418cd5b8e92b40dac71fd942f6028a2734f369bb5852123",
+      "sha256": "1a928ddc6a53ff6328dce41556c9223ab0435b622de635fb94ee8275a79e18c1",
       "executable": false
     },
     {
@@ -3137,19 +3137,19 @@
     {
       "path": ".local/lib/cargo-cas-restore/Cargo.toml",
       "kind": "file",
-      "sha256": "c3aee2c2587a335a2733b01cefd6bae062a660856cae7063b8d0ca0dbef5128e",
+      "sha256": "d54e475fdaec02ca639234547587aa9b761ade704f1a5af190ad2df14bc3d2ed",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/CHANGELOG.md",
       "kind": "file",
-      "sha256": "f7026fc04c654026c171bfe58efb8dbaae4c848c2bd79adf2debcec1b88bb2d0",
+      "sha256": "8334ec9d6d5427fe47765af0bb3af7289d7319f49506635bdd2ebda8e14d1c6a",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/README.md",
       "kind": "file",
-      "sha256": "a00b967b339e892ab9a26138dff274bf5b5599e32c295b2f5e8447addc698288",
+      "sha256": "27f18db490c68c83c0df06aefb0d54f4053c8617cacf02f1f25c45ea7d98bc3a",
       "executable": false
     },
     {
@@ -3191,7 +3191,7 @@
     {
       "path": ".local/lib/cargo-cas-restore/src/wrapper.rs",
       "kind": "file",
-      "sha256": "4e9ffe8e04b9f5b51900e0dce82ef49c28e66f74f639e611565ec1c2af190976",
+      "sha256": "b68f0924d6fd098d61193b2bb180fde4903a2aa7684b784ccb8946485e68b1cc",
       "executable": false
     },
     {

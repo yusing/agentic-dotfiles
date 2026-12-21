@@ -54,7 +54,8 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
         return passthrough(compiler, nested_compiler, rustc_args, "disabled", start);
     }
 
-    let parsed = match parse_invocation(rustc_args) {
+    let allow_incremental = allow_incremental_cache();
+    let parsed = match parse_invocation(rustc_args, allow_incremental) {
         Ok(p) => p,
         Err(reason) => {
             return passthrough(compiler, nested_compiler, rustc_args, reason, start);
@@ -252,7 +253,22 @@ struct ParsedInvocation {
     extra_filename: Option<String>,
 }
 
-fn parse_invocation(args: &[String]) -> Result<ParsedInvocation, &'static str> {
+fn allow_incremental_cache() -> bool {
+    matches!(
+        env::var("CARGO_CAS_ALLOW_INCREMENTAL")
+            .ok()
+            .as_deref()
+            .map(str::trim)
+            .map(str::to_ascii_lowercase)
+            .as_deref(),
+        Some("1" | "true" | "cache")
+    )
+}
+
+fn parse_invocation(
+    args: &[String],
+    allow_incremental: bool,
+) -> Result<ParsedInvocation, &'static str> {
     let mut crate_name: Option<String> = None;
     let mut out_dir: Option<PathBuf> = None;
     let mut explicit_o: Option<PathBuf> = None;
@@ -271,7 +287,7 @@ fn parse_invocation(args: &[String]) -> Result<ParsedInvocation, &'static str> {
         }
         if a == "-C" && i + 1 < args.len() {
             let val = args[i + 1].as_str();
-            if val.starts_with("incremental=") {
+            if !allow_incremental && val.starts_with("incremental=") {
                 return Err("incremental");
             }
             if let Some(ef) = val.strip_prefix("extra-filename=") {
@@ -281,7 +297,7 @@ fn parse_invocation(args: &[String]) -> Result<ParsedInvocation, &'static str> {
             continue;
         }
         if let Some(val) = a.strip_prefix("-C") {
-            if val.starts_with("incremental=") {
+            if !allow_incremental && val.starts_with("incremental=") {
                 return Err("incremental");
             }
             if let Some(ef) = val.strip_prefix("extra-filename=") {
@@ -597,6 +613,16 @@ fn compute_action_key(
     let mut i = 0;
     while i < args.len() {
         let arg = &args[i];
+        // Ignore -C incremental=<dir> when hashing so incremental and non-incremental
+        // builds share CAS entries; on a miss rustc still receives the original flag.
+        if arg == "-C" && i + 1 < args.len() && args[i + 1].starts_with("incremental=") {
+            i += 2;
+            continue;
+        }
+        if arg.starts_with("-Cincremental=") {
+            i += 1;
+            continue;
+        }
         if arg == "--extern" && i + 1 < args.len() {
             h.update_str("--extern");
             hash_extern_spec(&mut h, &args[i + 1], norm)?;
@@ -668,6 +694,7 @@ fn is_compile_relevant_env(k: &str) -> bool {
                     | "CARGO_MAKEFLAGS"
                     | "CARGO_ENCODED_RUSTFLAGS"
                     | "CARGO_CFG_TARGET_ARCH"
+                    | "CARGO_INCREMENTAL"
                     | "CARGO_MANIFEST_DIR"
                     | "CARGO_MANIFEST_PATH"
             )

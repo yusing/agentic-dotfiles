@@ -9,7 +9,7 @@ Zero-dependency Rust `RUSTC_WRAPPER` that performs before-build exact-key conten
    - On clone-capable filesystems (XFS, Btrfs, APFS), uses `FICLONE` / `clonefile` reflinks.
    - On `ext4` and other non-reflink filesystems, uses hardlinks when the cached object `mtime` is already newer than all `OUT_DIR` / `--extern` inputs, and falls back to a fresh-mtime copy when an older hardlink would invalidate Cargo freshness checks in another target.
 3. On a cache miss, runs `rustc`, records outputs into the CAS atomically, and writes a manifest under `$CARGO_CAS_DIR/manifests`.
-4. Non-cacheable invocations (`-vV`, `--print`, `-C incremental=...`, stdin `-`, etc.) pass directly through to `rustc`.
+4. Non-cacheable invocations (`-vV`, `--print`, stdin `-`, and `-C incremental=...` unless `CARGO_CAS_ALLOW_INCREMENTAL=1`) pass directly through to `rustc`.
 
 ## Subcommands
 
@@ -23,5 +23,6 @@ Zero-dependency Rust `RUSTC_WRAPPER` that performs before-build exact-key conten
 - `CARGO_CAS_MAX_SIZE`: target retention cap for `gc` (default: `20G`).
 - `CARGO_CAS_GRACE_SECS`: grace window in seconds before unreferenced CAS objects are eligible for eviction (default: `3600`).
 - `CARGO_CAS_MATERIALIZE`: materialization mode (`auto` | `reflink` | `hardlink` | `copy`; default: `auto`).
+- `CARGO_CAS_ALLOW_INCREMENTAL=1`: allows `-C incremental=...` invocations (`1` | `true` | `cache`) to check CAS before invoking `rustc`, stripping `-C incremental=...` and `CARGO_INCREMENTAL` from the action key while preserving local incremental compilation on cache misses.
 - `CARGO_CAS_DISABLE=1`: bypasses the cache and executes `rustc` directly.
 - `CARGO_CAS_LOG`: optional path to append JSONL hit/miss/passthrough telemetry.
