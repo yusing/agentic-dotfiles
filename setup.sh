@@ -2586,18 +2586,20 @@ main() {
     fi
   fi
 
-  STEP="resolve home paths in configuration"
-  if { setup_config native-enabled bun && mise_tool_applies npm:scriptc; } || [ -x "${LOCAL_BIN}/rewrite-home-paths" ]; then
-    rewrite_home_paths
-  else
-    info "skipping home-path rewriting (rewrite-home-paths not available)"
-  fi
-
+  # A partial install can reuse a compiled rewriter from an earlier run.
+  # Register its clean filter before expanding any tracked paths.
   STEP="apply git filters"
-  if setup_config native-enabled bun; then
+  if setup_config native-enabled bun || { [ -x "${LOCAL_BIN}/rewrite-home-paths" ] && have bun; }; then
     apply_git_home_filters
+
+    STEP="resolve home paths in configuration"
+    if mise_tool_applies npm:scriptc || [ -x "${LOCAL_BIN}/rewrite-home-paths" ]; then
+      rewrite_home_paths
+    else
+      info "skipping home-path rewriting (rewrite-home-paths not available)"
+    fi
   else
-    info "skipping git home filters (bun not selected)"
+    info "skipping git home filters and path rewriting (Bun unavailable or not selected)"
   fi
 
   STEP="set login shell"
