@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.18.0
+# version: 2.19.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -2533,6 +2533,10 @@ main() {
 
   STEP="setup home git repository"
   setup_home_repo
+  # Git restores the executable bit only. Restrict the private checkout's key.
+  if [ -f "$HOME/.cloakbrowser/license.key" ]; then
+    chmod 600 "$HOME/.cloakbrowser/license.key" || die "cannot restrict CloakBrowser license permissions"
+  fi
 
   local has_mise_tools=0
   if any_selected_mise_tools; then
@@ -2654,10 +2658,10 @@ main() {
     # Bun skips optional peers. Install the default driver beside the wrapper.
     if ! cloak_path="$(mise_tool_path npm:cloakbrowser cloakbrowser)" ||
        ! cloak_root="$(mise_cmd where npm:cloakbrowser)" ||
-       ! (cd "$cloak_root" && bun add --ignore-scripts playwright-core@1.66.1); then
+       ! (cd "$cloak_root" && bun add --ignore-scripts playwright-core@1.65.2); then
       warn "CloakBrowser driver installation failed; rerun setup.sh"
     elif ! "$cloak_path" install </dev/null; then
-      warn "CloakBrowser Chromium install failed; retry with cloakbrowser install"
+      warn "CloakBrowser Chromium install failed; check cloakbrowser login and retry cloakbrowser install"
     fi
   fi
 

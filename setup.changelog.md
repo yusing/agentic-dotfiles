@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.19.0
+
+Upgrade CloakBrowser to 0.8.1 with a compatible Playwright driver.
+Chromium downloads now require a license. Setup restricts access to the
+saved key after checkout.
+
 ## 2.18.0
 
 Add Patchwright and CloakBrowser to the browser group and download their

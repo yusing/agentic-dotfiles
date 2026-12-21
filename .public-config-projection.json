@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "aa2ba45c74eaa805c04cc66bbd9d8b594902a642",
+  "sourceCommit": "c763483c4af3974e16d885ca6a30a55a1e1d2c8c",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2879,13 +2879,13 @@
     {
       "path": ".config/mise/config.toml",
       "kind": "file",
-      "sha256": "f97b25d928cfc0392bd3e6bdbf5092a0ebe955336fc0362e9f076ec7cf710f41",
+      "sha256": "e24a5dc99f0d4b4bc63b1ffeca49c9b3168cdf33ec2950e2c70c1b8e28eb3ea1",
       "executable": false
     },
     {
       "path": ".config/mise/mise.lock",
       "kind": "file",
-      "sha256": "296df9f7f65161552ef8deaf1f63db15681173984f9e83aac7ad06b197f4ff47",
+      "sha256": "960d80c3c0bf0c31b71528c635086806246f36ad5dfe0b4ded306c131fbffb20",
       "executable": false
     },
     {
@@ -3989,25 +3989,25 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "479666c09d55f48499b5b1707a8821dc199864f9c0c5e84a0575a28ac94bc813",
+      "sha256": "adf49fd8e43f2a8efc5fbf6cd297072d261b2458ba63835aa8a71e9221e8178f",
       "executable": false
     },
     {
       "path": "setup.changelog.md",
       "kind": "file",
-      "sha256": "79be3fadf33b6eeab09fe81eef3ae6734756df450bfe341350894800e5fb83b0",
+      "sha256": "3ed338cfa69549ed25f976fe6da2a5faec4ecbe16b0910ee6560f1233ef3cd11",
       "executable": false
     },
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "8f9f87a938dd16ec124e2200e8e1842e3f0d7d18c7200b4c9e369f45bae81189",
+      "sha256": "0a30d713312b8df12694e3aa7ba40d895e88c498dd8ef30ca51dff11e05937a2",
       "executable": false
     },
     {
       "path": "setup.sh",
       "kind": "file",
-      "sha256": "ada009fde179c81423fab0e2fb1931499e0918e70971972e2c55571ea74133a1",
+      "sha256": "d1637a61248568436783de56f99e2dfdfd2038ed437cafa886f5f91b1711b496",
       "executable": true
     }
   ]

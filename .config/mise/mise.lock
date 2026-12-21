@@ -339,9 +339,9 @@ backend = "npm:ccstatusline"
 specifiers = ["latest"]
 
 [[tools."npm:cloakbrowser"]]
-version = "0.6.5"
+version = "0.8.1"
 backend = "npm:cloakbrowser"
-specifiers = ["0.6.5"]
+specifiers = ["latest"]
 
 [[tools."npm:ctx7"]]
 version = "0.13.6"

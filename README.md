@@ -135,8 +135,9 @@ CLIs (`agent-clis`).
 
 The `browser` group installs Lightpanda, `playwright-cli`, `patchwright` and
 `cloakbrowser`. Setup downloads Chromium for each of the last three tools.
-CloakBrowser stays on 0.6.5 for keyless Chromium 146. Setup installs its
-Playwright driver inside the managed tool directory. On Linux, use
+CloakBrowser needs a license key. If setup warns about a missing key,
+run `cloakbrowser login` followed by `cloakbrowser install`. Setup installs
+its Playwright driver inside the managed tool directory. On Linux, use
 `bash setup.sh --tools=browser,chromium` to include system libraries.
 Both `dev` and `full` include them. Add `webkit` for WebKitGTK.
 

@@ -225,7 +225,7 @@
       "npm:@trunkio/launcher": "latest",
       "npm:@playwright/cli": "latest",
       "npm:patchwright": "latest",
-      "npm:cloakbrowser": "0.6.5",
+      "npm:cloakbrowser": "latest",
       "npm:markdownlint-cli": "latest",
       "npm:ccstatusline": "latest",
       "npm:ctx7": "latest",
