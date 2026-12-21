@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "c763483c4af3974e16d885ca6a30a55a1e1d2c8c",
+  "sourceCommit": "8eaaa104a4e5a7bc6aa51009106485f51b32c629",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -233,7 +233,7 @@
     {
       "path": ".codex/config.toml",
       "kind": "file",
-      "sha256": "2363d891e98e75cd6a8906403b517b7afaaad94395eddf2f4947c4ac1afc5056",
+      "sha256": "1d2aec10d5c7a3c28ad15191ceb5e9aab29ba3cd23338deac0bda6465eb68f1c",
       "executable": false
     },
     {
