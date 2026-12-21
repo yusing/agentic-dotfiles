@@ -18,7 +18,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.3.0";
+const VERSION = "1.3.1";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
@@ -328,7 +328,6 @@ function main(): void {
   }
   for (const [directory, name] of [
     ["sync-agent-ports", "sync-agent-ports"],
-    ["cargo-sccache", "cargo-sccache-watch"],
     ["plane", "plane"],
     ["patch-bitwarden-cli-fast-exit", "patch-bitwarden-cli-fast-exit"],
     ["svn-merge", "svn-merge"],

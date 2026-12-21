@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+Stop building the retired `cargo-sccache-watch` watchdog helper.
+
 ## 1.3.0
 
 Build the Rust `cargo-cas-restore` helper (`.local/lib/cargo-cas-restore`) into

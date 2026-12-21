@@ -67,7 +67,7 @@ bash setup.sh --upgrade
 ### Tool sources
 
 Arch prefers Homebrew for standalone tools (including Go, Bun, Fish, rustup,
-rust-analyzer, sccache, Zsh plugins, PostgreSQL 18, and CLI utilities) and uses
+rust-analyzer, Zsh plugins, PostgreSQL 18, and CLI utilities) and uses
 pacman only for packages depended on by other Arch system packages (such as
 Python, Node.js, LLVM/Clang, Git, Bash, Curl, OpenSSH, Docker, core build
 tools, and Chromium/WebKitGTK libraries). Other platforms retain their Homebrew
@@ -91,10 +91,8 @@ Brew supplies elan across platforms in the `lean` group. Manage Lean
 toolchains separately with elan.
 
 With the supplied shell configuration, Cargo keeps each workspace checkout's default build output
-under `~/.cache/rust/targets/`. New Git worktrees copy compatible registry and Git dependency libraries from the main
-checkout's default target without taking its build lock. Workspace code, build scripts and procedural macros rebuild locally,
-along with units that need their outputs. The compiler cache is shared at `~/.cache/rust/sccache`.
-Explicit Cargo target directories still take precedence.
+under `~/.cache/rust/targets/` and reuses compiled artifacts across checkouts and worktrees through
+`cargo-cas-restore` in `~/.cache/rust/cas/`. Explicit Cargo target directories still take precedence.
 
 Arch uses OpenBSD netcat and system Chromium/WebKitGTK 4.1 libraries.
 Other Linux distributions retain GNU netcat and Brew browser libraries. WebKitGTK 6 and

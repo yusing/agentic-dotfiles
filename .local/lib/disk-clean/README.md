@@ -72,7 +72,7 @@ Do not start new builds against this retired path or use its outputs during clea
 Under `~/.cache/rust/targets`, cleanup removes a registered worktree target when
 its checkout path or `.git` marker no longer exists and the wrapper is not using
 the target. A missing manifest inside a live Git checkout does not qualify. Old
-unproven targets without a worktree record and the shared sccache are retained. Dry-runs
+unproven targets without a worktree record are retained. Dry-runs
 acquire existing locks without creating lock files or deleting data.
 
 After orphan and dead Rust target removal, when `~/.cache/rust/cas` (or
@@ -102,8 +102,8 @@ modules stay intact. Using the retired release again requires rebuilding its cac
 Symlinked, foreign-owned and mounted paths are retained. Counts report allocated
 bytes, which can differ from physical space reclaimed.
 
-Active managed Rust targets (apart from stale incremental caches), shared
-sccache, other compiler caches, and Cargo/Go dependency caches are retained. The helper also preserves installed Rust toolchains,
+Active managed Rust targets (apart from stale incremental caches),
+other compiler caches, and Cargo/Go dependency caches are retained. The helper also preserves installed Rust toolchains,
 Docker and Apple container containers and volumes, session history, and recovery data. It does not perform
 privileged system-log cleanup.
 

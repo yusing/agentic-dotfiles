@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.6";
+export const VERSION = "1.4.7";
 
 type TreeEntry = {
 	mode: string;
@@ -219,10 +219,6 @@ const EXACT_PATHS = new Set([
 	".gemini/config/hooks.json",
 	".local/bin/cargo",
 	".local/bin/cargo.changelog.md",
-	".local/lib/cargo-sccache/cargo-sccache-watch.ts",
-	".local/lib/cargo-sccache/CHANGELOG.md",
-	".local/bin/cargo-sccache",
-	".local/bin/cargo-sccache.changelog.md",
 	".local/lib/cargo-cas-restore/Cargo.toml",
 	".local/lib/cargo-cas-restore/CHANGELOG.md",
 	".local/lib/cargo-cas-restore/README.md",

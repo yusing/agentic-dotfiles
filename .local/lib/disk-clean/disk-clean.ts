@@ -21,7 +21,7 @@ expired cargo-cas-restore CAS objects, and stale test scratch.
 --retired-go runs only Go archive cleanup for that older compiler release.
 Use only after retiring that release; keep its builds and cache consumers stopped.
 Current-toolchain archives, opaque Go data, indexes and executables stay intact.
-Otherwise retains active managed build caches, shared sccache, Cargo/Go dependencies,
+Otherwise retains active managed build caches, Cargo/Go dependencies,
 Docker and Apple container containers and volumes, session history, and recovery data.
 Mise protects tracked configurations and running tools, not ad-hoc future pins.
 On Linux, the legacy sweep skips busy profiles regardless of artifact age.
@@ -90,7 +90,7 @@ function main(): number {
       console.error(`Failed: ${command}: ${result.error?.message ?? result.signal ?? `exit ${result.status}`}`);
     }
   }
-  console.log("Preserving active managed build caches, shared sccache, Cargo/Go dependencies, Docker/Apple container containers and volumes, sessions, and recovery data.");
+  console.log("Preserving active managed build caches, Cargo/Go dependencies, Docker/Apple container containers and volumes, sessions, and recovery data.");
   if (retiredGo && goCache) {
     try {
       const result = cleanRetiredGoArchives(goCache, retiredGo, dryRun);

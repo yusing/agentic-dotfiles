@@ -58,7 +58,7 @@ if manifest=$(workspace_manifest "$@") && [ -n "$manifest" ]; then
         mkdir -p "$target" || exit 1
         exec 9<"$target"
         config=$("${0%/*}/cargo-worktree" "$manifest" "$@") || exit 1
-        # Keep checkout-specific paths out of sccache's CARGO_* environment.
+        # Keep checkout-specific paths out of the CARGO_* environment.
         # Later --config options still take precedence; rustup's selector goes first.
         case ${1-} in
             +*) toolchain=$1; shift; set -- "$toolchain" --config "$config" "$@" ;;
