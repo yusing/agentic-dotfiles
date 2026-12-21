@@ -7,8 +7,10 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.4.0";
+export const VERSION = "2.5.0";
+const codexModel = "gpt-6.3-astra";
 const claudeProfile = "gemini-web";
+const incompleteReview = /\b(?:compatibility\s+)?review\s+(?:is|remains)\s+incomplete\b|\b(?:cannot|could not|unable to)\s+complete\s+(?:the\s+)?(?:compatibility\s+)?review\b/i;
 const defaultAgentStallTimeoutMs = 5 * 60 * 1000;
 const disappeared = /does not contain skill|0 matching skills|remote skill name .+ does not match SKILL\.md name|remote skill .+ (?:is missing|has invalid) SKILL\.md|repository not found|repository .+ not found|\b(?:404|410)\b/i;
 const stalePatch = /remote skill patch no longer applies/i;
@@ -100,6 +102,7 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 		child.once("close", code => resolve(code ?? 1));
 	});
 	let completed = false;
+	let finalAnswer = "";
 	const answers = new Map<string, string>();
 	const collect = async (stream: Readable, headless = false) => {
 		let output = "";
@@ -115,7 +118,10 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 					if (event.method === "mekugi/headless/completed") {
 						completed = true;
 						const answer = answers.get(event.params?.threadId);
-						if (answer) console.log(answer);
+						if (answer) {
+							finalAnswer = answer;
+							console.log(answer);
+						}
 					}
 				} catch { /* Other host output. */ }
 			}
@@ -132,9 +138,9 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 	active = undefined;
 	if (stalled) {
 		const reason = `agent stalled with no output for ${options?.stallTimeoutMs}ms`;
-		return { status: status || 1, stdout, stderr: [stderr.trim(), reason].filter(Boolean).join("\n"), completed: false };
+		return { status: status || 1, stdout, stderr: [stderr.trim(), reason].filter(Boolean).join("\n"), completed: false, answer: "" };
 	}
-	return { status, stdout, stderr, completed };
+	return { status, stdout, stderr, completed, answer: finalAnswer };
 }
 
 async function readOptional(path: string): Promise<string> {
@@ -156,7 +162,7 @@ async function hasClaudeProfile(path: string): Promise<boolean> {
 
 async function availableAgents(env: NodeJS.ProcessEnv): Promise<AgentBackend[]> {
 	const backends: AgentBackend[] = [];
-	if (Bun.which("mekugi", { PATH: env.PATH })) backends.push({ kind: "codex", label: "codex (gpt-6.1-terra)" });
+	if (Bun.which("mekugi", { PATH: env.PATH })) backends.push({ kind: "codex", label: `codex (${codexModel})` });
 	const settingsPath = join(homedir(), ".claude", `${claudeProfile}.settings.json`);
 	if (Bun.which("claude", { PATH: env.PATH }) && await hasClaudeProfile(settingsPath)) {
 		backends.push({ kind: "claude", label: `claude (${claudeProfile})`, settingsPath });
@@ -183,7 +189,7 @@ function parseClaudeResult(stdout: string): { completed: boolean; answer?: strin
 async function runAgent(cwd: string, env: NodeJS.ProcessEnv, backend: AgentBackend, prompt: string) {
 	const stallTimeoutMs = agentStallTimeoutMs(env);
 	if (backend.kind === "codex") {
-		return run(cwd, env, ["mekugi", "codex", "headless", "--yolo", "-m", "gpt-6.1-terra"], { stdin: prompt, mekugiHeadless: true, stallTimeoutMs });
+		return run(cwd, env, ["mekugi", "codex", "headless", "--yolo", "-m", codexModel], { stdin: prompt, mekugiHeadless: true, stallTimeoutMs });
 	}
 	const result = await run(
 		cwd, claudeEnvironment(env),
@@ -194,7 +200,7 @@ async function runAgent(cwd: string, env: NodeJS.ProcessEnv, backend: AgentBacke
 	const parsed = parseClaudeResult(result.stdout);
 	if (parsed.completed) {
 		if (parsed.answer) console.log(parsed.answer);
-		return { ...result, completed: true };
+		return { ...result, completed: true, answer: parsed.answer ?? "" };
 	}
 	return { ...result, completed: false, stderr: [result.stderr.trim(), parsed.error].filter(Boolean).join("\n") };
 }
@@ -206,22 +212,34 @@ async function repoSnapshot(cwd: string, env: NodeJS.ProcessEnv): Promise<string
 	return `${head.stdout.trim()}\n${status.stdout}`;
 }
 
-async function dispatchAgent(cwd: string, env: NodeJS.ProcessEnv, taskLabel: string, prompt: string) {
+type AgentResult = { status: number; stdout: string; stderr: string; completed: boolean; answer: string };
+
+async function dispatchAgent(
+	cwd: string,
+	env: NodeJS.ProcessEnv,
+	taskLabel: string,
+	prompt: string,
+	options?: { verify?: (result: AgentResult) => Promise<string | undefined> },
+): Promise<AgentResult> {
 	const backends = await availableAgents(env);
 	if (!backends.length) {
 		return {
-			status: 1, stdout: "", completed: false,
+			status: 1, stdout: "", completed: false, answer: "",
 			stderr: `No maintenance agent backend available (checked codex/mekugi, claude with ${claudeProfile} profile).`,
 		};
 	}
 	const before = await repoSnapshot(cwd, env);
-	let last = { status: 1, stdout: "", stderr: "", completed: false };
+	let last: AgentResult = { status: 1, stdout: "", stderr: "", completed: false, answer: "" };
 	for (let i = 0; i < backends.length; i++) {
 		if (stopped) throw new Error("maintenance interrupted");
 		const backend = backends[i];
 		console.log(`Starting ${backend.label} ${taskLabel}.`);
 		last = await runAgent(cwd, env, backend, prompt);
-		if (!last.status && last.completed) return last;
+		if (!last.status && last.completed) {
+			const failure = options?.verify ? await options.verify(last) : undefined;
+			if (!failure) return last;
+			last = { ...last, completed: false, stderr: [last.stderr.trim(), failure].filter(Boolean).join("\n") };
+		}
 		if (stopped) throw new Error("maintenance interrupted");
 		if (i + 1 < backends.length) {
 			if (await repoSnapshot(cwd, env) !== before) {
@@ -500,7 +518,18 @@ async function reviewPlane(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
 	if (dirty.status) throw new Error(dirty.stderr);
 	if (dirty.stdout) throw new Error("Plane helper, skill or mod has local changes; preserving them.");
 	const result = await dispatchAgent(cwd, env, `Plane compatibility review (${previous} -> ${target})`,
-		`${planeReviewPrompt}\nPreviously reviewed Plane release: ${previous}\nTarget Plane release: ${target}\n`);
+		`${planeReviewPrompt}\nPreviously reviewed Plane release: ${previous}\nTarget Plane release: ${target}\n`, {
+			verify: async (agentResult) => {
+				if (incompleteReview.test(agentResult.answer)) {
+					return `Plane compatibility review reported incomplete for ${target}.`;
+				}
+				const committed = await run(cwd, env, ["git", "show", `HEAD:${skill}`]);
+				if (committed.status || baseline(committed.stdout) !== target) {
+					return `Plane compatibility review did not commit the completed review for ${target}.`;
+				}
+				return undefined;
+			},
+		});
 	if (result.status || !result.completed) {
 		throw new Error(`Plane compatibility review failed (exit ${result.status}, completed=${result.completed}). ${result.stderr}`);
 	}

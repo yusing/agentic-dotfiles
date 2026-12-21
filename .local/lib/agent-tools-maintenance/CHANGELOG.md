@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0
+
+Switch the Codex maintenance backend from hardcoded `gpt-6.1-terra` to
+`gpt-6.3-astra`. Verify completed Plane compatibility reviews against the
+committed baseline and reject incomplete review replies so `dispatchAgent`
+falls back cleanly to the next backend.
+
 ## 2.4.0
 
 Scope `planeReviewPrompt` to fetch tag diffs via `git` or `gh api` (avoiding
