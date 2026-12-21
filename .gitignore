@@ -468,6 +468,9 @@ __pycache__
 !/.config/herdr-app/mods/pane-header/split-right.svg
 !/.config/herdr-app/mods/pane-header/unzoom.svg
 !/.config/herdr-app/mods/pane-header/zoom.svg
+!/.config/herdr-app/mods/personal-spaces/
+!/.config/herdr-app/mods/personal-spaces/main.js
+!/.config/herdr-app/mods/personal-spaces/mod.json
 !/.config/herdr-app/mods/plane/
 !/.config/herdr-app/mods/plane/entry.js
 !/.config/herdr-app/mods/plane/filters.js

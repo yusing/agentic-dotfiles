@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "e20cedca8c154e3109f313b72310bfd3bba66b59",
+  "sourceCommit": "5587739fd18942af775f489cf1c9e63d4bce850a",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -617,7 +617,7 @@
     {
       "path": ".config/herdr-app/layouts/personal.json",
       "kind": "file",
-      "sha256": "5897fb2596acfaa4aafaa4a50b82b08cdd2c7154e50defad57eb310360ded664",
+      "sha256": "e6de78fbf78347419b845f366de910296ef21ad808188ecbb1e7d3aff6c45f40",
       "executable": false
     },
     {
@@ -2535,6 +2535,18 @@
       "executable": false
     },
     {
+      "path": ".config/herdr-app/mods/personal-spaces/main.js",
+      "kind": "file",
+      "sha256": "4d9fb4913666fe101362fc338b0084c0b11f466962d5699fd2edf4a6aec5e9b4",
+      "executable": false
+    },
+    {
+      "path": ".config/herdr-app/mods/personal-spaces/mod.json",
+      "kind": "file",
+      "sha256": "b2e2d2d44feeb61fe37f180539e1e5bc1f6cc988d340a5378998e5939cf57612",
+      "executable": false
+    },
+    {
       "path": ".config/herdr-app/mods/plane/entry.js",
       "kind": "file",
       "sha256": "225a2d2b0812daaede072839c6388ad3d94b596d49bfc2c3cce2d2cdc50e16f9",
@@ -3011,7 +3023,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "ce73943dc39eba5c851c3f326e42fbfb9605e8c38da090705939f0eae481a9f5",
+      "sha256": "3d0c7143829291913c13e9b014299fa405e47cc83815c362f9e14cf9ac9953af",
       "executable": false
     },
     {
