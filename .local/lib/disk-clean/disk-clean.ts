@@ -4,11 +4,11 @@ import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { cleanAppleContainerImages } from "./apple-container";
 import { cleanDockerCache } from "./docker-cache";
-import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, cleanRustWorkingSessions, cleanStaleIncremental, discoverManagedRustTargets, discoverRustTargets, formatBytes, sweepLegacyCargoTarget } from "./rust-cache";
+import { cleanDeadManagedTargets, cleanIdleInTreeTargets, cleanOrphanWorktrees, cleanRustWorkingSessions, cleanStaleIncremental, discoverManagedRustTargets, discoverRustTargets, formatBytes, sweepLegacyCargoTarget, sweepStaleCargoArtifacts } from "./rust-cache";
 import { cleanRetiredGoArchives, retiredGoCache } from "./go-cache";
 import { cleanCacheScratch } from "./scratch-cache";
 
-const VERSION = "1.9.0";
+const VERSION = "1.10.0";
 const help = `disk-clean [--dry-run] [--retired-go goX.Y.Z]
 Remove obsolete tool versions, garbage-collect npm's cache, clear Bun's package
 cache, prune outdated Homebrew versions and download cache, clear pacman's
@@ -182,6 +182,8 @@ function main(): number {
         console.log(`Rust target ${target}: ${result.removed} abandoned sessions ${dryRun ? "eligible" : "removed"}, ${result.locked} locked/indeterminate sessions retained.`);
         const stale = cleanStaleIncremental(target, dryRun);
         console.log(`Rust target ${target}: ${stale.removed} stale incremental caches ${dryRun ? "eligible" : "removed"} (${formatBytes(stale.bytes)}), ${stale.busy} busy/indeterminate profiles retained.`);
+        const swept = sweepStaleCargoArtifacts(target, dryRun);
+        console.log(`Rust target ${target}: ${swept.removed} stale artifact groups ${dryRun ? "eligible" : "removed"} (${formatBytes(swept.bytes)}), ${swept.busy} busy/indeterminate profiles retained.`);
       }
     } catch (error) {
       failures++;

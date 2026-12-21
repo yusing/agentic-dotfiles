@@ -53,6 +53,12 @@ Cargo locks, which Cargo holds for a whole build. A busy profile, or one without
 `.cargo-lock`, is skipped. A
 wrongly removed directory costs one non-incremental rebuild of that crate variant.
 
+`disk-clean` also sweeps superseded Cargo artifact groups (`deps/`, `build/`,
+`native/`, `examples/`, `.fingerprint/`) in active targets while holding all
+profile Cargo locks, retaining the newest hash per `(crate, unit)` and any hash
+used within 24 hours so stale duplicate `.rlib`/`.rmeta`/binary hashes are
+reclaimed and stop pinning old `cargo-cas-restore` hardlinks.
+
 On Linux, `disk-clean` also removes stale unreferenced `~/.cache/mekugi-*` test
 scratch directories (`mekugi-session-storage.*`, `mekugi-core-tests.*`,
 `mekugi-native-acceptance.*`, `mekugi-protocol-tests.*`, `mekugi-native-test-tmp*`)

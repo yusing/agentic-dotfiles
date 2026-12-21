@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.0
+
+Sweep superseded Cargo artifact hashes (`sweepStaleCargoArtifacts`) in active
+managed and in-tree targets on Linux before running `cargo-cas-restore gc`:
+retains the newest fingerprint hash per `(crate, unit)` and any hash used
+within 24 hours, removing older duplicate `.rlib`/`.rmeta`/binary/build-script
+groups while holding all profile Cargo locks so stale CAS hardlinks can also be
+reclaimed.
+
 ## 1.9.0
 
 Clear pacman's package cache (`pacman -Scc` with affirmative stdin

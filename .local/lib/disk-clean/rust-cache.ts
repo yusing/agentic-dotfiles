@@ -270,6 +270,119 @@ export function sweepLegacyCargoTarget(target: string, dryRun: boolean): void {
   }
 }
 
+function allocatedTreeBytes(path: string): number {
+  const st = lstatSync(path);
+  let bytes = st.blocks * 512;
+  if (st.isDirectory()) {
+    for (const name of readdirSync(path)) {
+      bytes += allocatedTreeBytes(join(path, name));
+    }
+  }
+  return bytes;
+}
+
+// Keep the newest fingerprint hash per (crate, unit kind) and anything used
+// within maxAgeMs; prune older superseded hashes so active targets do not
+// accumulate duplicate .rlib/.rmeta/test binaries or pin stale CAS hardlinks.
+export function sweepStaleCargoArtifacts(
+  target: string,
+  dryRun: boolean,
+  maxAgeMs = 24 * 60 * 60 * 1000,
+): { removed: number; bytes: number; busy: number } {
+  if (realpathSync(target) !== resolve(target) || !cargoTarget(target)) {
+    throw new Error(`Refusing non-Cargo target: ${target}`);
+  }
+  const root = lstatSync(target);
+  const uid = process.getuid!();
+  const result = { removed: 0, bytes: 0, busy: 0 };
+  if (!root.isDirectory() || root.uid !== uid) return result;
+  if (process.platform === "linux" && statfsSync(target).type === 0x6969) return result;
+  const device = root.dev;
+  const cutoff = Date.now() - maxAgeMs;
+  const hashRe = /-([0-9a-f]{16})(?:\..*)?$/;
+  const unitRe = /^(?:lib|bin|test|bench|example|build-script|run-build-script)-.+$/;
+  const mounted = (path: string) =>
+    process.platform === "linux" && intersectsMounts(target, path, readFileSync("/proc/self/mountinfo", "utf8"));
+
+  const first = directories(target);
+  for (const profile of [...first, ...first.flatMap(directories)]) {
+    const fingerprint = join(profile, ".fingerprint");
+    if (!lstatSync(fingerprint, { throwIfNoEntry: false })?.isDirectory()) continue;
+    const names = readdirSync(profile);
+    const buckets = [".fingerprint", "build", "deps", "native", "examples"]
+      .filter(name => names.includes(name))
+      .map(name => join(profile, name));
+    if (realpathSync(profile) !== profile || [profile, ...buckets].some(path => {
+      const stat = lstatSync(path);
+      return !stat.isDirectory() || stat.uid !== uid || stat.dev !== device;
+    })) continue;
+    const locks = lockProfile(profile, uid, device);
+    if (!locks) { result.busy++; continue; }
+    try {
+      const byUnit = new Map<string, { hash: string; fpPath: string; lastUse: number }[]>();
+      const fpByHash = new Map<string, string[]>();
+      for (const entry of readdirSync(fingerprint, { withFileTypes: true })) {
+        const match = /^([\w-]+)-([0-9a-f]{16})$/.exec(entry.name);
+        if (!match || !entry.isDirectory()) continue;
+        const crate = match[1], hash = match[2];
+        const fpPath = join(fingerprint, entry.name);
+        const directTs = lstatSync(join(fpPath, "invoked.timestamp"), { throwIfNoEntry: false });
+        const buildTs = lstatSync(join(profile, "build", entry.name, "invoked.timestamp"), { throwIfNoEntry: false });
+        const fpEntries = readdirSync(fpPath);
+        const tsStat = directTs?.isFile()
+          ? directTs
+          : (buildTs?.isFile() && fpEntries.some(n => n.startsWith("run-build-script-") && lstatSync(join(fpPath, n), { throwIfNoEntry: false })?.isFile()))
+            ? buildTs
+            : undefined;
+        if (!tsStat) continue;
+        const unitKey = `${crate}\0${fpEntries.filter(n => unitRe.test(n)).sort().join(",")}`;
+        const list = byUnit.get(unitKey) ?? [];
+        list.push({ hash, fpPath, lastUse: tsStat.mtimeMs });
+        byUnit.set(unitKey, list);
+        const fps = fpByHash.get(hash) ?? [];
+        fps.push(fpPath);
+        fpByHash.set(hash, fps);
+      }
+
+      const keptHashes = new Set<string>();
+      const staleHashes = new Set<string>();
+      for (const variants of byUnit.values()) {
+        variants.sort((a, b) => b.lastUse - a.lastUse);
+        for (let i = 0; i < variants.length; i++) {
+          if (i === 0 || variants[i].lastUse >= cutoff) keptHashes.add(variants[i].hash);
+          else staleHashes.add(variants[i].hash);
+        }
+      }
+      for (const hash of keptHashes) staleHashes.delete(hash);
+      if (staleHashes.size === 0) continue;
+
+      const groups = new Map<string, string[]>();
+      for (const hash of staleHashes) groups.set(hash, [...(fpByHash.get(hash) ?? [])]);
+      for (const bucket of [profile, ...buckets.filter(path => path !== fingerprint)]) {
+        const allowsDirectories = bucket === join(profile, "build") || bucket === join(profile, "native");
+        for (const entry of readdirSync(bucket, { withFileTypes: true })) {
+          const key = hashRe.exec(entry.name)?.[1];
+          if (!key || !groups.has(key)) continue;
+          if (entry.isDirectory() && !allowsDirectories) groups.delete(key);
+          else groups.get(key)!.push(join(bucket, entry.name));
+        }
+      }
+      if (mounted(profile)) continue;
+      for (const group of groups.values()) {
+        if (!group.every(path => removableTree(path, uid, device) && !mounted(path))) continue;
+        let groupBytes = 0;
+        for (const path of group) groupBytes += allocatedTreeBytes(path);
+        for (const path of group.toReversed()) {
+          if (!dryRun) rmSync(path, { recursive: true });
+        }
+        result.removed++;
+        result.bytes += groupBytes;
+      }
+    } finally { for (const fd of locks) closeSync(fd); }
+  }
+  return result;
+}
+
 export function cleanRustWorkingSessions(target: string, dryRun: boolean): { removed: number; locked: number } {
   if (realpathSync(target) !== resolve(target) || !cargoTarget(target)) throw new Error(`Refusing non-Cargo target: ${target}`);
   const uid = process.getuid!();
