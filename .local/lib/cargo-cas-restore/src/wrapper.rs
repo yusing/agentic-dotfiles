@@ -89,7 +89,13 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
     };
 
     let stat_cache = StatHashCache::open(&cas_dir);
-    let action_key = match compute_action_key(&compiler_id, &effective_args, &norm, &stat_cache) {
+    let action_key = match compute_action_key(
+        &compiler_id,
+        &effective_args,
+        &norm,
+        &stat_cache,
+        parsed.uses_extern_metadata_only,
+    ) {
         Ok(k) => k,
         Err(reason) => {
             return passthrough(compiler, nested_compiler, &effective_args, reason, start);
@@ -253,6 +259,7 @@ struct ParsedInvocation {
     out_dir: Option<PathBuf>,
     explicit_o: Option<PathBuf>,
     extra_filename: Option<String>,
+    uses_extern_metadata_only: bool,
 }
 
 fn allow_incremental_cache() -> bool {
@@ -276,7 +283,10 @@ fn parse_invocation(
     let mut explicit_o: Option<PathBuf> = None;
     let mut extra_filename: Option<String> = None;
     let mut has_dep_info_emit = false;
+    let mut has_link_emit = false;
     let mut has_json_artifacts = false;
+    let mut has_test_flag = false;
+    let mut crate_types: Vec<String> = Vec::new();
 
     let mut i = 0;
     while i < args.len() {
@@ -286,6 +296,29 @@ fn parse_invocation(
         }
         if a == "--print" || a.starts_with("--print=") || a == "--explain" || a.starts_with("--explain=") {
             return Err("print_flag");
+        }
+        if a == "--test" {
+            has_test_flag = true;
+            i += 1;
+            continue;
+        }
+        if a == "--crate-type" && i + 1 < args.len() {
+            for ct in args[i + 1].split(',') {
+                if !ct.is_empty() {
+                    crate_types.push(ct.to_string());
+                }
+            }
+            i += 2;
+            continue;
+        }
+        if let Some(v) = a.strip_prefix("--crate-type=") {
+            for ct in v.split(',') {
+                if !ct.is_empty() {
+                    crate_types.push(ct.to_string());
+                }
+            }
+            i += 1;
+            continue;
         }
         if a == "-C" && i + 1 < args.len() {
             let val = args[i + 1].as_str();
@@ -328,15 +361,22 @@ fn parse_invocation(
             continue;
         }
         if let Some(v) = a.strip_prefix("--emit=") {
-            if v.split(',').any(|p| p == "dep-info" || p.starts_with("dep-info=")) {
-                has_dep_info_emit = true;
+            for part in v.split(',') {
+                if part == "dep-info" || part.starts_with("dep-info=") {
+                    has_dep_info_emit = true;
+                }
+                if part == "link" || part.starts_with("link=") {
+                    has_link_emit = true;
+                }
             }
         } else if a == "--emit" && i + 1 < args.len() {
-            if args[i + 1]
-                .split(',')
-                .any(|p| p == "dep-info" || p.starts_with("dep-info="))
-            {
-                has_dep_info_emit = true;
+            for part in args[i + 1].split(',') {
+                if part == "dep-info" || part.starts_with("dep-info=") {
+                    has_dep_info_emit = true;
+                }
+                if part == "link" || part.starts_with("link=") {
+                    has_link_emit = true;
+                }
             }
             i += 2;
             continue;
@@ -367,11 +407,18 @@ fn parse_invocation(
     if out_dir.is_none() && explicit_o.is_none() {
         return Err("no_out_dir");
     }
+    // Non-linking library/check compilations only read metadata from upstream --extern
+    // crates (the same invariant Cargo's pipelining relies on).
+    let uses_extern_metadata_only = !has_test_flag
+        && (!has_link_emit
+            || (!crate_types.is_empty()
+                && crate_types.iter().all(|ct| ct == "lib" || ct == "rlib")));
     Ok(ParsedInvocation {
         crate_name,
         out_dir,
         explicit_o,
         extra_filename,
+        uses_extern_metadata_only,
     })
 }
 
@@ -608,6 +655,7 @@ fn compute_action_key(
     args: &[String],
     norm: &PathNorm,
     stat_cache: &StatHashCache,
+    prefer_rmeta: bool,
 ) -> Result<String, &'static str> {
     let mut h = Sha256::new();
     h.update_str("cargo-cas-restore-v1");
@@ -628,13 +676,13 @@ fn compute_action_key(
         }
         if arg == "--extern" && i + 1 < args.len() {
             h.update_str("--extern");
-            hash_extern_spec(&mut h, &args[i + 1], norm, stat_cache)?;
+            hash_extern_spec(&mut h, &args[i + 1], norm, stat_cache, prefer_rmeta)?;
             i += 2;
             continue;
         }
         if let Some(spec) = arg.strip_prefix("--extern=") {
             h.update_str("--extern");
-            hash_extern_spec(&mut h, spec, norm, stat_cache)?;
+            hash_extern_spec(&mut h, spec, norm, stat_cache, prefer_rmeta)?;
             i += 1;
             continue;
         }
@@ -675,11 +723,29 @@ fn hash_extern_spec(
     spec: &str,
     norm: &PathNorm,
     stat_cache: &StatHashCache,
+    prefer_rmeta: bool,
 ) -> Result<(), &'static str> {
     if let Some((lhs, path_str)) = spec.split_once('=') {
         h.update_str(lhs);
+        let path = Path::new(path_str);
+        // For library/check compilations that only consume upstream metadata, hash the
+        // sibling .rmeta when Cargo passes a .rlib so pipelined (.rmeta) and non-pipelined
+        // (.rlib) builds share keys and non-deterministic incremental .rlib archives do not
+        // cascade cache misses downstream.
+        let hash_path = if prefer_rmeta
+            && path.extension().and_then(|e| e.to_str()) == Some("rlib")
+        {
+            let rmeta = path.with_extension("rmeta");
+            if rmeta.is_file() {
+                rmeta
+            } else {
+                path.to_path_buf()
+            }
+        } else {
+            path.to_path_buf()
+        };
         let (file_hash, _) = stat_cache
-            .hash_file(Path::new(path_str), true)
+            .hash_file(&hash_path, true)
             .map_err(|_| "extern_missing")?;
         h.update_str(&file_hash);
     } else {
@@ -694,6 +760,9 @@ fn is_compile_relevant_env(k: &str) -> bool {
     }
     if k.starts_with("CARGO_") {
         // Exclude non-compile Cargo orchestration / terminal / wrapper env vars.
+        // CARGO_PRIMARY_PACKAGE flips between -p selection and transitive dependency
+        // builds; any crate reading option_env!("CARGO_PRIMARY_PACKAGE") is still
+        // tracked via rustc's # env-dep in verify_manifest.
         if k.starts_with("CARGO_CAS_")
             || k.starts_with("CARGO_TERM_")
             || matches!(
@@ -707,6 +776,7 @@ fn is_compile_relevant_env(k: &str) -> bool {
                     | "CARGO_INCREMENTAL"
                     | "CARGO_MANIFEST_DIR"
                     | "CARGO_MANIFEST_PATH"
+                    | "CARGO_PRIMARY_PACKAGE"
             )
         {
             return false;
@@ -908,6 +978,26 @@ fn try_restore(
     None
 }
 
+fn normalize_env_dep_value(norm: &PathNorm, k: &str, val: &str) -> String {
+    if k == "OUT_DIR" {
+        return norm.normalize(val);
+    }
+    // Normalize build.rs-generated file paths inside OUT_DIR (e.g. MIME_TYPES_GENERATED_PATH)
+    // while keeping runtime paths like CARGO_MANIFEST_DIR and CARGO_BIN_EXE_* exact so tests
+    // restored across worktrees never point at another worktree's checkout.
+    if let Some(ref od) = norm.out_dir_env {
+        if val == od {
+            return "<OUT_DIR>".to_string();
+        }
+        if let Some(rest) = val.strip_prefix(od.as_str()) {
+            if rest.starts_with('/') {
+                return format!("<OUT_DIR>{rest}");
+            }
+        }
+    }
+    val.to_string()
+}
+
 fn verify_manifest(
     manifest: &Manifest,
     cas_dir: &Path,
@@ -916,13 +1006,9 @@ fn verify_manifest(
 ) -> bool {
     // Verify every # env-dep recorded by rustc.
     for (k, expected) in &manifest.env_deps {
-        let actual = env::var(k).ok().map(|v| {
-            if k == "OUT_DIR" {
-                norm.normalize(&v)
-            } else {
-                v
-            }
-        });
+        let actual = env::var(k)
+            .ok()
+            .map(|v| normalize_env_dep_value(norm, k, &v));
         if actual != *expected {
             return false;
         }
@@ -982,13 +1068,7 @@ fn publish_artifacts(
 
     let mut env_deps: Vec<(String, Option<String>)> = Vec::with_capacity(dep_parsed.env_deps.len());
     for (k, v) in dep_parsed.env_deps {
-        let stored_v = v.map(|val| {
-            if k == "OUT_DIR" {
-                norm.normalize(&val)
-            } else {
-                val
-            }
-        });
+        let stored_v = v.map(|val| normalize_env_dep_value(norm, &k, &val));
         inputs_hasher.update_str(&k);
         inputs_hasher.update_str(stored_v.as_deref().unwrap_or("<UNSET>"));
         env_deps.push((k, stored_v));
@@ -1088,5 +1168,148 @@ fn log_event(
     );
     if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(log_path) {
         let _ = f.write_all(line.as_bytes());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn s(args: &[&str]) -> Vec<String> {
+        args.iter().map(|a| (*a).to_string()).collect()
+    }
+
+    #[test]
+    fn uses_extern_metadata_only_matches_target_kind() {
+        let lib = parse_invocation(
+            &s(&[
+                "--crate-name", "foo", "--crate-type", "lib",
+                "--emit=dep-info,metadata,link", "--json=artifacts", "--out-dir", "/tmp/out",
+            ]),
+            true,
+        )
+        .unwrap();
+        assert!(lib.uses_extern_metadata_only);
+
+        let check = parse_invocation(
+            &s(&[
+                "--crate-name", "foo", "--crate-type", "bin",
+                "--emit=dep-info,metadata", "--json=artifacts", "--out-dir", "/tmp/out",
+            ]),
+            true,
+        )
+        .unwrap();
+        assert!(check.uses_extern_metadata_only);
+
+        let bin = parse_invocation(
+            &s(&[
+                "--crate-name", "foo", "--crate-type", "bin",
+                "--emit=dep-info,link", "--json=artifacts", "--out-dir", "/tmp/out",
+            ]),
+            true,
+        )
+        .unwrap();
+        assert!(!bin.uses_extern_metadata_only);
+
+        let test = parse_invocation(
+            &s(&[
+                "--crate-name", "foo", "--test", "--crate-type", "lib",
+                "--emit=dep-info,link", "--json=artifacts", "--out-dir", "/tmp/out",
+            ]),
+            true,
+        )
+        .unwrap();
+        assert!(!test.uses_extern_metadata_only);
+
+        let pm = parse_invocation(
+            &s(&[
+                "--crate-name", "pm", "--crate-type", "proc-macro",
+                "--emit=dep-info,link", "--json=artifacts", "--out-dir", "/tmp/out",
+            ]),
+            true,
+        )
+        .unwrap();
+        assert!(!pm.uses_extern_metadata_only);
+    }
+
+    #[test]
+    fn normalize_env_dep_only_rewrites_out_dir_paths() {
+        let norm = PathNorm {
+            target_root: Some("/cache/targets/aaa".to_string()),
+            workspace_root: Some("/work/wt1".to_string()),
+            out_dir_env: Some("/cache/targets/aaa/dev-small/build/mime-123/out".to_string()),
+            cargo_home: Some("/home/u/.cargo".to_string()),
+            remap_workspace_arg: None,
+            remap_out_dir_arg: None,
+            pairs_desc: vec![
+                ("/cache/targets/aaa/dev-small/build/mime-123/out".to_string(), "<OUT_DIR>"),
+                ("/cache/targets/aaa".to_string(), "<TARGET_ROOT>"),
+                ("/work/wt1".to_string(), "<WORKSPACE_ROOT>"),
+            ],
+        };
+        assert_eq!(
+            normalize_env_dep_value(&norm, "OUT_DIR", "/cache/targets/aaa/dev-small/build/mime-123/out"),
+            "<OUT_DIR>"
+        );
+        assert_eq!(
+            normalize_env_dep_value(
+                &norm,
+                "MIME_TYPES_GENERATED_PATH",
+                "/cache/targets/aaa/dev-small/build/mime-123/out/mime_types_generated.rs"
+            ),
+            "<OUT_DIR>/mime_types_generated.rs"
+        );
+        // Runtime paths outside OUT_DIR must remain exact.
+        assert_eq!(
+            normalize_env_dep_value(&norm, "CARGO_MANIFEST_DIR", "/work/wt1/crates/core"),
+            "/work/wt1/crates/core"
+        );
+        assert_eq!(
+            normalize_env_dep_value(&norm, "CARGO_BIN_EXE_app", "/cache/targets/aaa/dev-small/app"),
+            "/cache/targets/aaa/dev-small/app"
+        );
+    }
+
+    #[test]
+    fn hash_extern_spec_prefers_sibling_rmeta_when_requested() {
+        let dir = env::temp_dir().join(format!("cas-rmeta-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let rmeta = dir.join("libdep-123.rmeta");
+        let rlib = dir.join("libdep-123.rlib");
+        fs::write(&rmeta, b"same-metadata").unwrap();
+        fs::write(&rlib, b"rlib-build-a").unwrap();
+
+        let cas = dir.join("cas");
+        fs::create_dir_all(&cas).unwrap();
+        let stat_cache = StatHashCache::open(&cas);
+        let norm = PathNorm {
+            target_root: None,
+            workspace_root: None,
+            out_dir_env: None,
+            cargo_home: None,
+            remap_workspace_arg: None,
+            remap_out_dir_arg: None,
+            pairs_desc: Vec::new(),
+        };
+        let spec = format!("dep={}", rlib.display());
+
+        let mut h_meta_a = Sha256::new();
+        hash_extern_spec(&mut h_meta_a, &spec, &norm, &stat_cache, true).unwrap();
+        let mut h_link_a = Sha256::new();
+        hash_extern_spec(&mut h_link_a, &spec, &norm, &stat_cache, false).unwrap();
+
+        // Mutate the .rlib bytes while keeping .rmeta identical.
+        fs::write(&rlib, b"rlib-build-b-different").unwrap();
+
+        let mut h_meta_b = Sha256::new();
+        hash_extern_spec(&mut h_meta_b, &spec, &norm, &stat_cache, true).unwrap();
+        let mut h_link_b = Sha256::new();
+        hash_extern_spec(&mut h_link_b, &spec, &norm, &stat_cache, false).unwrap();
+
+        assert_eq!(h_meta_a.finalize_hex(), h_meta_b.finalize_hex());
+        assert_ne!(h_link_a.finalize_hex(), h_link_b.finalize_hex());
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }
