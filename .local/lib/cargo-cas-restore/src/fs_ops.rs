@@ -1,7 +1,7 @@
 use std::fs::{self, File, OpenOptions};
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 #[cfg(unix)]
@@ -10,6 +10,7 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::os::unix::io::AsRawFd;
 
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
+static REFLINK_UNSUPPORTED: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MaterializePref {
@@ -234,8 +235,44 @@ pub fn touch_mtime(path: &Path) {
     }
 }
 
+#[cfg(unix)]
+fn reflink_marker_path(src: &Path, dst_dir: &Path) -> Option<PathBuf> {
+    use std::os::unix::fs::MetadataExt;
+    let src_dev = fs::metadata(src).ok()?.dev();
+    let dst_dev = fs::metadata(dst_dir).ok()?.dev();
+    // Derive CAS root when src is <cas_dir>/objects/<xx>/<sha> or dst_dir is <cas_dir>/tmp.
+    let cas_root = if let Some(p) = src.parent().and_then(Path::parent).and_then(Path::parent) {
+        if p.join("objects").is_dir() {
+            Some(p)
+        } else {
+            dst_dir.parent().filter(|d| d.join("objects").is_dir())
+        }
+    } else {
+        dst_dir.parent().filter(|d| d.join("objects").is_dir())
+    }?;
+    Some(cas_root.join(format!(".no-reflink-{src_dev}-{dst_dev}")))
+}
+
+#[cfg(target_os = "linux")]
+fn is_permanent_reflink_err(err: &io::Error) -> bool {
+    matches!(
+        err.raw_os_error(),
+        Some(1 | 18 | 22 | 38 | 95) // EPERM, EXDEV, EINVAL, ENOSYS, EOPNOTSUPP
+    )
+}
+
 #[cfg(target_os = "linux")]
 fn try_reflink(src: &Path, dst: &Path, executable: bool) -> io::Result<()> {
+    if REFLINK_UNSUPPORTED.load(Ordering::Relaxed) {
+        return Err(io::Error::new(io::ErrorKind::Unsupported, "reflink cached unsupported"));
+    }
+    let marker = dst.parent().and_then(|d| reflink_marker_path(src, d));
+    if let Some(ref m) = marker {
+        if m.exists() {
+            REFLINK_UNSUPPORTED.store(true, Ordering::Relaxed);
+            return Err(io::Error::new(io::ErrorKind::Unsupported, "reflink cached unsupported"));
+        }
+    }
     const FICLONE: std::ffi::c_ulong = 0x4004_9409;
     let src_file = File::open(src)?;
     let dst_file = OpenOptions::new().create_new(true).write(true).open(dst)?;
@@ -248,6 +285,12 @@ fn try_reflink(src: &Path, dst: &Path, executable: bool) -> io::Result<()> {
         let err = io::Error::last_os_error();
         drop(dst_file);
         let _ = fs::remove_file(dst);
+        if is_permanent_reflink_err(&err) {
+            REFLINK_UNSUPPORTED.store(true, Ordering::Relaxed);
+            if let Some(ref m) = marker {
+                let _ = OpenOptions::new().create(true).write(true).open(m);
+            }
+        }
         Err(err)
     }
 }

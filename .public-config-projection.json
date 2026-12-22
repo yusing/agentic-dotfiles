@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "c7c7ebf62d68c4d5e59d5bc8eff4d1a0cdef2afd",
+  "sourceCommit": "6401b5e8444218d58addc6320fc5b0e66e16ed52",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3161,7 +3161,7 @@
     {
       "path": ".local/lib/cargo-cas-restore/src/fs_ops.rs",
       "kind": "file",
-      "sha256": "88a259c925abd4db3813492522653744e4e95922035d8ba9bd56eb986fdb4f8e",
+      "sha256": "5afe16dcb79f887c33fa0986bb1c9900ae646c0126035e35ab61d269e65a5dac",
       "executable": false
     },
     {
