@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- Skip publishing linked test executables larger than 128 MiB.
+
 ## 0.3.0
 
 - Cache unsupported Linux `FICLONE` per `(src_dev, dst_dev)` pair to skip repeated failed ioctls on non-reflink filesystems.

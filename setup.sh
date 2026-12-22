@@ -2774,6 +2774,13 @@ main() {
     fi
   fi
 
+  if [ "$OS" = Linux ] && [ -x "${LOCAL_BIN}/cargo-cas-restore" ] &&
+    [ -f "$HOME/.config/systemd/user/cargo-cas-gc.timer" ] && have systemctl; then
+    STEP="schedule Rust cache garbage collection"
+    systemctl --user daemon-reload && systemctl --user enable --now cargo-cas-gc.timer ||
+      warn "could not enable cargo-cas-gc.timer in the user session"
+  fi
+
   # A partial install can reuse a compiled rewriter from an earlier run.
   # Register its clean filter before expanding any tracked paths.
   STEP="apply git filters"

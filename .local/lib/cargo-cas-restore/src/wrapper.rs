@@ -259,6 +259,7 @@ struct ParsedInvocation {
     out_dir: Option<PathBuf>,
     explicit_o: Option<PathBuf>,
     extra_filename: Option<String>,
+    is_test: bool,
     uses_extern_metadata_only: bool,
 }
 
@@ -418,6 +419,7 @@ fn parse_invocation(
         out_dir,
         explicit_o,
         extra_filename,
+        is_test: has_test_flag,
         uses_extern_metadata_only,
     })
 }
@@ -1048,6 +1050,15 @@ fn publish_artifacts(
     if msgs.is_empty() {
         return Err("no_artifacts_emitted");
     }
+    // Skip the entire entry before hashing or publishing any of its outputs.
+    if parsed.is_test {
+        for msg in msgs.iter().filter(|msg| msg.emit == "link") {
+            let size = fs::metadata(&msg.path).map_err(|_| "artifact_missing")?.len();
+            if size > 128 * 1024 * 1024 {
+                return Err("large_test_binary");
+            }
+        }
+    }
     let dep_msg = msgs
         .iter()
         .find(|m| m.emit == "dep-info")
@@ -1268,6 +1279,35 @@ mod tests {
             normalize_env_dep_value(&norm, "CARGO_BIN_EXE_app", "/cache/targets/aaa/dev-small/app"),
             "/cache/targets/aaa/dev-small/app"
         );
+    }
+
+    #[test]
+    fn large_test_skips_publication_before_reading_dep_info() {
+        let dir = env::temp_dir().join(format!("cas-large-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let binary = dir.join("suite");
+        let file = fs::File::create(&binary).unwrap();
+        let messages = format!(
+            r#"{{"$message_type":"artifact","artifact":"{}","emit":"link"}}"#,
+            binary.display()
+        );
+        let cache = StatHashCache::open(&dir);
+        let publish = |kind: &str| {
+            let parsed = parse_invocation(&s(&[
+                "--crate-name", "suite", kind, "--emit=dep-info,link",
+                "--json=artifacts", "--out-dir", dir.to_str().unwrap(),
+            ]), true).unwrap();
+            publish_artifacts(
+                &dir, &dir, &parsed, &PathNorm::detect(&parsed), "", &messages,
+                MaterializePref::Copy, &cache,
+            )
+        };
+        file.set_len(128 * 1024 * 1024 + 1).unwrap();
+        assert_eq!(publish("--test"), Err("large_test_binary"));
+        assert_eq!(publish("--crate-type=bin"), Err("no_dep_info_artifact"));
+        file.set_len(128 * 1024 * 1024).unwrap();
+        assert_eq!(publish("--test"), Err("no_dep_info_artifact"));
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

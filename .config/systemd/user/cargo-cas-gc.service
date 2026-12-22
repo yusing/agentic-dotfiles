@@ -1,0 +1,9 @@
+[Unit]
+Description=Trim the Rust compiler artifact cache
+ConditionFileIsExecutable=%h/.local/bin/cargo-cas-restore
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/cargo-cas-restore gc --cas-dir %h/.cache/rust/cas
+Nice=15
+IOSchedulingClass=idle

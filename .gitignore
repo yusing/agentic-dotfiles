@@ -546,6 +546,10 @@ __pycache__
 !/.config/skhd/
 !/.config/skhd/move-window.sh
 !/.config/skhd/skhdrc
+!/.config/systemd/
+!/.config/systemd/user/
+!/.config/systemd/user/cargo-cas-gc.service
+!/.config/systemd/user/cargo-cas-gc.timer
 !/.config/wezterm/
 !/.config/wezterm/wezterm.lua
 !/.config/zed/

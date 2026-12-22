@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "4e6a423807e7692e406560c40d7f2327bd47aa88",
+  "sourceCommit": "3cb63d0c7c40cb0e6848ea968f0cb7df451ccbfd",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2919,6 +2919,18 @@
       "executable": false
     },
     {
+      "path": ".config/systemd/user/cargo-cas-gc.service",
+      "kind": "file",
+      "sha256": "533da39fdc0161e815f08d5a425dcea0daaabf5ecdbef2c7b01ab1d92bed9a5d",
+      "executable": false
+    },
+    {
+      "path": ".config/systemd/user/cargo-cas-gc.timer",
+      "kind": "file",
+      "sha256": "0f1b3f95534a7c65989d0fb70bbba6d807b19418857a7dbb6001e8d5a87c407b",
+      "executable": false
+    },
+    {
       "path": ".config/wezterm/wezterm.lua",
       "kind": "file",
       "sha256": "e7d158390415c834bae36c9ca1431860dcc785c3cfee69e543f1ea291289d37a",
@@ -3023,7 +3035,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "f9e4ac40fb609389be8ee2011d648b081d5572d987230e47180ca560ae47509a",
+      "sha256": "144950d26981513f621bc6b9150f191912f19903c8d40856cc652944210e5816",
       "executable": false
     },
     {
@@ -3137,19 +3149,19 @@
     {
       "path": ".local/lib/cargo-cas-restore/Cargo.toml",
       "kind": "file",
-      "sha256": "e28566bf28cf108a20f188066d94d1e182fe00298bb87e31a307905706059945",
+      "sha256": "78cec1cc4e4fbf5fb2d951ea9e5d7ef817faf33de6732c55f8db3c0adcd8c595",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/CHANGELOG.md",
       "kind": "file",
-      "sha256": "c0c62f087e09664079393ec63d63fa40c3df5c590d284ef777bb63398ee985e1",
+      "sha256": "93de5290bef257fe005a26c997089f4efb2d959224a3d94ba5baa6893887650b",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/README.md",
       "kind": "file",
-      "sha256": "7ce93b00ddbfe57aa5056878dd42f401e0dea59f9f0f3f7bb5637cf1f32bd455",
+      "sha256": "5f09df0cdbea6950e8df707cef3fd7145ae958907908366028dc3762651b972e",
       "executable": false
     },
     {
@@ -3197,7 +3209,7 @@
     {
       "path": ".local/lib/cargo-cas-restore/src/wrapper.rs",
       "kind": "file",
-      "sha256": "2c29a4ff61a90a81673ab576128173d1710bd9e5ce1090d65a83bc43f599f050",
+      "sha256": "f7f743bf5f84c75b32f3171228b3ce04000e2eec87142b0607a9533ec8988dcf",
       "executable": false
     },
     {
@@ -4001,7 +4013,7 @@
     {
       "path": "setup.sh",
       "kind": "file",
-      "sha256": "885db119d65ff36e46f16d51e09b55c7d902554cf09e2a4810a96bd4ba199b16",
+      "sha256": "73bada06897cf1d6a440c27831d85eaa690d78eb8f18c0e66b268deff34096ae",
       "executable": true
     }
   ]

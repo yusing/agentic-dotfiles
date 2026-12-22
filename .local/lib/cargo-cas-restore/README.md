@@ -8,7 +8,9 @@ Zero-dependency Rust `RUSTC_WRAPPER` that performs before-build exact-key conten
 2. On a cache hit, materializes outputs from `$CARGO_CAS_DIR/objects` into the Cargo target directory before invoking `rustc`:
    - On clone-capable filesystems (XFS, Btrfs, APFS), uses `FICLONE` / `clonefile` reflinks.
    - On `ext4` and other non-reflink filesystems, uses hardlinks when the cached object `mtime` is already newer than all `OUT_DIR` / `--extern` inputs, and falls back to a fresh-mtime copy when an older hardlink would invalidate Cargo freshness checks in another target.
-3. On a cache miss, runs `rustc`, records outputs into the CAS atomically, and writes a manifest under `$CARGO_CAS_DIR/manifests`.
+3. On a miss, runs `rustc` and publishes the outputs and manifest.
+   If a `--test` executable exceeds 128 MiB, the wrapper skips publishing
+   that invocation. Existing entries can still be restored.
 4. Non-cacheable invocations (`-vV`, `--print`, stdin `-`, and `-C incremental=...` unless `CARGO_CAS_ALLOW_INCREMENTAL=1`) pass directly through to `rustc`.
 
 ## Subcommands
@@ -21,6 +23,8 @@ Zero-dependency Rust `RUSTC_WRAPPER` that performs before-build exact-key conten
 
 - `CARGO_CAS_DIR`: CAS root directory (default: `$XDG_CACHE_HOME/rust/cas` or `~/.cache/rust/cas`).
 - `CARGO_CAS_MAX_SIZE`: target retention cap for `gc` (default: `20G`).
+  On Linux, setup enables `cargo-cas-gc.timer` to trim `~/.cache/rust/cas`
+  hourly. Live hardlinks and the grace period can keep usage above the cap.
 - `CARGO_CAS_GRACE_SECS`: grace window in seconds before unreferenced CAS objects are eligible for eviction (default: `3600`).
 - `CARGO_CAS_MATERIALIZE`: materialization mode (`auto` | `reflink` | `hardlink` | `copy`; default: `auto`).
 - `CARGO_CAS_ALLOW_INCREMENTAL=1`: allows `-C incremental=...` invocations (`1` | `true` | `cache`) to check CAS before invoking `rustc`, stripping `-C incremental=...` and `CARGO_INCREMENTAL` from the action key while preserving local incremental compilation on cache misses.
