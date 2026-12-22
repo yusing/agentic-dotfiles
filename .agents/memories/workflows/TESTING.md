@@ -8,6 +8,10 @@
   end-to-end.
 - Avoid tautological, change-detector, or path-bypassing tests, and test-only
   production code.
+- After removing a feature or behavior, delete tests whose subject was the
+  removed behavior rather than renaming or rewriting them to assert what
+  remains. Edit a test only when its subject survives and the removal changes a
+  value it asserts.
 - Git fixtures must disable inherited global and system settings before their
   first command while keeping fixture-local settings under test.
 - Cite the ledger line behind any new or changed expected value, snapshot, or

@@ -24,11 +24,7 @@ establishes it.
   collapse single-case switches. In repositories with languages supported by
   `kagami`, run `kagami dead` scoped to affected paths after removals or
   restructuring.
-- After removing a feature or behavior, delete tests whose subject was the
-  removed behavior rather than renaming or rewriting them to assert what
-  remains. Edit a test only when its subject survives and the removal changes a
-  value it asserts.
-- `TESTING.md` owns validation selection.
+- `TESTING.md` owns validation selection and test lifecycle rules.
 
 ## Stack and observable behavior
 

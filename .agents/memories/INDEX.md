@@ -18,17 +18,21 @@ external topology, and standing rules, never changelogs, PR recaps, or wiki docs
   changes (skip for pure lookup, diagnosis, settled support tests, and
   mechanical wording edits). On GPT models only, also load
   `$HOME/.codex/GPT-GUARDRAILS.md`.
-- `TESTING.md`: writing tests or fixtures, or selecting validation; projects
-  own runner details.
+- `TESTING.md`: load before writing tests or fixtures, or selecting validation
+  (git fixture isolation, Cargo serialization, consumer-boundary checks, and
+  deleting removed-behavior tests; projects own runner details).
 - `GITHUB.md`: monitoring CI or PR findings, preparing GitHub text, or
   opening, reviewing, addressing feedback on, clearing, publishing, or merging
   PRs.
 - `FRONTEND.md`: building, restyling, or reviewing a web UI.
-- `KANTEI.md`: run Kantei after substantial changes, whether pushing directly
-  or via a PR; also use it for requested or question-specific change review.
-- `KAGAMI.md`: before changing, removing, or assessing impact on shared
-  symbols, cross-language boundaries, or Markdown headings; before adding
-  non-trivial helpers; and after removing or restructuring code or docs.
+- `KANTEI.md`: load before running Kantei after substantial changes (direct
+  push or PR) or for requested/question-specific reviews (base/head flags,
+  `--pr-context`/`--decision-log`, fail-closed exit code 3, no silent backend
+  fallback).
+- `KAGAMI.md`: load before running Kagami or changing/removing shared symbols,
+  cross-language boundaries, or Markdown headings, adding non-trivial helpers,
+  or post-removal cleanup (`blast-radius`/`similar`/`dead`, worktree
+  re-rooting, `--path` scoping).
 - `XERJ.md`: before searching a Git checkout for symbols, relevant code, or
   references, or before querying XERJ (skip for hidden paths/dotfiles).
 - `SANDBOX.md`: when `SBX` or `SBX KEEP` is requested (ephemeral or reusable
