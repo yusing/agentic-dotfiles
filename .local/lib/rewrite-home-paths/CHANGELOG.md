@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.7
+
+Fall back to text home-path rewriting in `git-home-filter.ts` when a
+structured JSON or TOML file contains Git merge conflict markers, so
+`git stash pop`, `git merge`, and `git diff` do not abort on conflicted
+configs.
+
 ## 1.0.6
 
 Stop selecting Grok and Devin CLI configuration for home-path expansion,

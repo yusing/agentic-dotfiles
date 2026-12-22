@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "2e309131e5bb3bdd23c78fab6adc6839387141af",
+  "sourceCommit": "6225846e376bc8e2998c2434f8b6867eedac2bfe",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3371,13 +3371,13 @@
     {
       "path": ".local/lib/rewrite-home-paths/CHANGELOG.md",
       "kind": "file",
-      "sha256": "f20fdeb901a108686542fd700dc42abf133c2c7dbecbfe799c14977758ef2eaf",
+      "sha256": "756fcb945b1a2231448b293a46f15bb107b65598db536b0acddb14084c1f2f53",
       "executable": false
     },
     {
       "path": ".local/lib/rewrite-home-paths/git-home-filter.ts",
       "kind": "file",
-      "sha256": "328d7ebadb4ffe6b5a284161ef0f9413511981e3373fb36f6cc8135ab9370932",
+      "sha256": "e58903329261b57abe7a125682d7425fde829d26023ab4cc21ae2c4fc74bced7",
       "executable": false
     },
     {
@@ -3389,7 +3389,7 @@
     {
       "path": ".local/lib/rewrite-home-paths/rewrite-home-paths.ts",
       "kind": "file",
-      "sha256": "2de7bb4c3643ebe709b6faeb6604bd9ded1ec772824e1e1ec9445d8f9d463e18",
+      "sha256": "6d47a0db5444e0df5e6768ca1c65187ea8c751746a23007545c2652415bd1f27",
       "executable": false
     },
     {

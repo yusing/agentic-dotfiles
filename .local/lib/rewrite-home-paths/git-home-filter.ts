@@ -1,6 +1,14 @@
 
 import { extname } from "node:path";
-import { expandsHome, rewriteConfig } from "./rewrite-home-paths.ts";
+import { expandsHome, homeReplacer, rewriteConfig } from "./rewrite-home-paths.ts";
+
+function hasConflictMarkers(text: string): boolean {
+  return (
+    /^<{7,}(?: |\r?$)/m.test(text) &&
+    /^={7,}\r?$/m.test(text) &&
+    /^>{7,}(?: |\r?$)/m.test(text)
+  );
+}
 
 const [mode, filename] = Bun.argv.slice(2);
 
@@ -17,6 +25,12 @@ const expandHome =
 
 const input = await Bun.stdin.text();
 
-process.stdout.write(
-  rewriteConfig(input, extname(filename), home, expandHome)
-);
+let output: string;
+try {
+  output = rewriteConfig(input, extname(filename), home, expandHome);
+} catch (error) {
+  if (!hasConflictMarkers(input)) throw error;
+  output = homeReplacer(home, expandHome)(input);
+}
+
+process.stdout.write(output);
