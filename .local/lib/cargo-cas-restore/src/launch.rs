@@ -57,7 +57,10 @@ pub fn run_launch(args: &[String]) -> i32 {
         }
     }
 
-    let err = Command::new(&real_cargo).args(&final_args).exec();
+    let mut cmd = Command::new(&real_cargo);
+    cmd.args(&final_args);
+    maybe_enable_ccache(&mut cmd);
+    let err = cmd.exec();
     drop(held_lock_dir);
     eprintln!("cargo: failed to exec {}: {err}", real_cargo.display());
     127
@@ -527,4 +530,27 @@ fn is_cargo_target(target: &Path) -> bool {
         }
     }
     false
+}
+
+fn maybe_enable_ccache(cmd: &mut Command) {
+    if env::var("CARGO_CAS_DISABLE").ok().as_deref() == Some("1")
+        || env::var("CARGO_CAS_NO_CCACHE").ok().as_deref() == Some("1")
+    {
+        return;
+    }
+    if find_on_path("ccache").is_none() {
+        return;
+    }
+    if env::var_os("CC").is_none() && find_on_path("cc").is_some() {
+        cmd.env("CC", "ccache cc");
+    }
+    if env::var_os("CXX").is_none() && find_on_path("c++").is_some() {
+        cmd.env("CXX", "ccache c++");
+    }
+    if env::var_os("CMAKE_C_COMPILER_LAUNCHER").is_none() {
+        cmd.env("CMAKE_C_COMPILER_LAUNCHER", "ccache");
+    }
+    if env::var_os("CMAKE_CXX_COMPILER_LAUNCHER").is_none() {
+        cmd.env("CMAKE_CXX_COMPILER_LAUNCHER", "ccache");
+    }
 }
