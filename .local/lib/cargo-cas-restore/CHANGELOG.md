@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Cache unsupported Linux `FICLONE` per `(src_dev, dst_dev)` pair to skip repeated failed ioctls on non-reflink filesystems.
+- Add lock-free `(dev, ino, size, mtime) -> sha256` stat-hash cache (`$CARGO_CAS_DIR/stat-cache.v1`) for `--extern`, `.d`, and `OUT_DIR` inputs.
+- Skip leftover `OUT_DIR/*.rmeta` build-script probe artifacts when hashing keys so crates like `eyre` hit across worktrees.
+- Add native `launch` subcommand (`cargo-cas-launch`) that replaces shell/Node launcher overhead and auto-enables `ccache` for C/C++ `build.rs` builds when installed.
+
 ## 0.2.0
 
 - Add `CARGO_CAS_ALLOW_INCREMENTAL=1` (`1` | `true` | `cache`) so `-C incremental=...` builds check CAS before running `rustc`, sharing action keys with non-incremental builds while preserving local incremental state on cache misses.

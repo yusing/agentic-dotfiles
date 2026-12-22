@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+Delegate target resolution, worktree pinning, and optional `ccache` setup to
+the native `cargo-cas-launch` binary when available, keeping the POSIX shell
+path as fallback.
+
 ## 1.1.2
 
 Find the `cargo` proxy beside the resolved `rustup` binary when the `rustup` on

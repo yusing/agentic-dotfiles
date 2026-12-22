@@ -25,4 +25,5 @@ Zero-dependency Rust `RUSTC_WRAPPER` that performs before-build exact-key conten
 - `CARGO_CAS_MATERIALIZE`: materialization mode (`auto` | `reflink` | `hardlink` | `copy`; default: `auto`).
 - `CARGO_CAS_ALLOW_INCREMENTAL=1`: allows `-C incremental=...` invocations (`1` | `true` | `cache`) to check CAS before invoking `rustc`, stripping `-C incremental=...` and `CARGO_INCREMENTAL` from the action key while preserving local incremental compilation on cache misses.
 - `CARGO_CAS_DISABLE=1`: bypasses the cache and executes `rustc` directly.
+- `CARGO_CAS_NO_CCACHE=1`: disables automatic `ccache` wiring in `cargo-cas-launch`.
 - `CARGO_CAS_LOG`: optional path to append JSONL hit/miss/passthrough telemetry.
