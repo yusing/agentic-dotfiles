@@ -27190,7 +27190,7 @@ function documentView(html) {
 function toMarkdown(html) {
   return documentView(html).markdown;
 }
-function canonicalChildren(parent, verbatim = false) {
+function canonicalChildren(parent, verbatim = false, comment = false) {
   const result = [];
   for (const node of parent.childNodes) {
     if (node.nodeName === "#text") {
@@ -27211,9 +27211,9 @@ function canonicalChildren(parent, verbatim = false) {
     const tag = { b: "strong", i: "em", s: "del", strike: "del" }[node.tagName] ?? node.tagName;
     const task = tag === "li" && attr(node, "data-type") === "taskItem";
     const checkbox = tag === "input" && attr(node, "type") === "checkbox";
-    const attrs = node.attrs.filter(({ name, value }) => !(supportedTags.has(node.tagName) && editorAttribute(name, value)) && !(name === "data-type" && (task || tag === "ul" && value === "taskList")) && !(task && name === "data-checked") && !(checkbox && name === "disabled")).map(({ name, value }) => [name, checkbox && name === "checked" ? "" : value]).sort(([a], [b]) => a.localeCompare(b));
+    const attrs = node.attrs.filter(({ name, value }) => !(supportedTags.has(node.tagName) && editorAttribute(name, value)) && !(comment && tag === "a" && name === "rel" && value === "noopener noreferrer") && !(name === "data-type" && (task || tag === "ul" && value === "taskList")) && !(task && name === "data-checked") && !(checkbox && name === "disabled")).map(({ name, value }) => [name, checkbox && name === "checked" ? "" : value]).sort(([a], [b]) => a.localeCompare(b));
     const sensitive = verbatim || ["pre", "code", "textarea", "script", "style"].includes(tag) || /(?:^|;)\s*white-space(?:-collapse)?\s*:\s*(?:pre(?:-wrap|-line)?|break-spaces|preserve(?:-breaks|-spaces)?)(?:\s*!important)?\s*(?:;|$)/i.test(attr(node, "style") ?? "");
-    const children = canonicalChildren(task ? { ...node, childNodes: taskChildren(node) } : node, sensitive);
+    const children = canonicalChildren(task ? { ...node, childNodes: taskChildren(node) } : node, sensitive, comment);
     if (task)
       children.unshift({ tag: "input", attrs: attr(node, "data-checked") === "true" ? [["checked", ""], ["type", "checkbox"]] : [["type", "checkbox"]], children: [] });
     if (!sensitive && (blockTags.has(tag) || ["li", "th", "td"].includes(tag))) {
@@ -27237,8 +27237,9 @@ function canonicalChildren(parent, verbatim = false) {
   }
   return result;
 }
-function equivalentHtml(expected, actual) {
-  return JSON.stringify(canonicalChildren(parseFragment(expected))) === JSON.stringify(canonicalChildren(parseFragment(actual)));
+function equivalentHtml(expected, actual, kind) {
+  const canonical = (html) => JSON.stringify(canonicalChildren(parseFragment(html), false, kind === "comment"));
+  return canonical(expected) === canonical(actual);
 }
 
 // .local/lib/plane/work-items.ts

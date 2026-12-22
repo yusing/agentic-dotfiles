@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "8a5e8ef08b44c3f45d9a5aa7e0420544d8c2a47d",
+  "sourceCommit": "4d883fb175650484caac418b3a729db95b03762d",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2645,7 +2645,7 @@
     {
       "path": ".config/herdr-app/mods/plane/main.js",
       "kind": "file",
-      "sha256": "a16128d9fb229015833d0da82aafec42d71251489428db9e43bc897a0a86337b",
+      "sha256": "0a5affc967e0a03e51f517a4f8b223a77b8950bd66b70a1ac6fa1d22f66d69a1",
       "executable": false
     },
     {
