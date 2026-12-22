@@ -136,12 +136,7 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
         parsed.extra_filename.as_deref(),
     );
 
-    let mut cmd = Command::new(compiler);
-    if let Some(nested) = nested_compiler {
-        cmd.arg(nested);
-    }
-    cmd.args(&effective_args);
-    let output = match cmd.output() {
+    let output = match compiler_command(compiler, nested_compiler, &effective_args).output() {
         Ok(o) => o,
         Err(e) => {
             eprintln!("cargo-cas-restore: failed to spawn {compiler}: {e}");
@@ -205,6 +200,24 @@ fn is_rustc_binary(path: &str) -> bool {
     name == "rustc" || name == "rustc.exe"
 }
 
+fn compiler_command(compiler: &str, nested: Option<&str>, args: &[String]) -> Command {
+    let mut cmd = Command::new(compiler);
+    cmd.args(nested).args(args);
+    // Link scheduling belongs outside both Cargo fingerprints and CAS keys.
+    // Respect the last linker selection and explicit thread settings.
+    if args.iter().rev().find_map(|arg| {
+        arg.strip_prefix("link-arg=-fuse-ld=")
+            .or_else(|| arg.strip_prefix("-Clink-arg=-fuse-ld="))
+    }) == Some("mold")
+        && !args.iter().any(|arg| {
+            arg.contains("--thread-count") || arg.contains("--threads") || arg.contains("--no-threads")
+        })
+    {
+        cmd.arg("-Clink-arg=-Wl,--thread-count=4");
+    }
+    cmd
+}
+
 fn passthrough(
     compiler: &str,
     nested_compiler: Option<&str>,
@@ -213,12 +226,8 @@ fn passthrough(
     start: Instant,
 ) -> i32 {
     let crate_name = extract_crate_name(args).unwrap_or_else(|| "unknown".to_string());
-    let mut cmd = Command::new(compiler);
-    if let Some(nested) = nested_compiler {
-        cmd.arg(nested);
-    }
-    cmd.args(args)
-        .stdin(Stdio::inherit())
+    let mut cmd = compiler_command(compiler, nested_compiler, args);
+    cmd.stdin(Stdio::inherit())
         .stdout(Stdio::inherit())
         .stderr(Stdio::inherit());
     let code = match cmd.status() {
@@ -1188,6 +1197,25 @@ mod tests {
 
     fn s(args: &[&str]) -> Vec<String> {
         args.iter().map(|a| (*a).to_string()).collect()
+    }
+
+    #[test]
+    fn mold_limit_only_applies_to_implicit_thread_counts() {
+        let mold = "-Clink-arg=-fuse-ld=mold";
+        let cmd = compiler_command("clippy-driver", Some("rustc"), &s(&[mold]));
+        assert_eq!(
+            cmd.get_args().collect::<Vec<_>>(),
+            ["rustc", mold, "-Clink-arg=-Wl,--thread-count=4"]
+        );
+        for args in [
+            vec!["--version"],
+            vec![mold, "-C", "link-arg=-fuse-ld=lld"],
+            vec![mold, "-Clink-arg=-Wl,--threads=2"],
+            vec![mold, "-Clink-arg=-Wl,--no-threads"],
+        ] {
+            let cmd = compiler_command("rustc", None, &s(&args));
+            assert_eq!(cmd.get_args().collect::<Vec<_>>(), args);
+        }
     }
 
     #[test]

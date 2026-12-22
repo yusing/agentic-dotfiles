@@ -11,7 +11,10 @@ Zero-dependency Rust `RUSTC_WRAPPER` that performs before-build exact-key conten
 3. On a miss, runs `rustc` and publishes the outputs and manifest.
    If a `--test` executable exceeds 128 MiB, the wrapper skips publishing
    that invocation. Existing entries can still be restored.
-4. Non-cacheable invocations (`-vV`, `--print`, stdin `-`, and `-C incremental=...` unless `CARGO_CAS_ALLOW_INCREMENTAL=1`) pass directly through to `rustc`.
+4. When rustc selects mold with `-C link-arg=-fuse-ld=mold`, the wrapper
+   limits mold to four threads at launch. Explicit thread flags win.
+   Keep this scheduling default out of Cargo rustflags to preserve reuse.
+5. Non-cacheable invocations (`-vV`, `--print`, stdin `-`, and `-C incremental=...` unless `CARGO_CAS_ALLOW_INCREMENTAL=1`) pass directly through to `rustc`.
 
 ## Subcommands
 

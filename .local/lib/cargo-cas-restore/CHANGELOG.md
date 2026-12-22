@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Limit mold to four threads at compiler launch so Cargo fingerprints
+  and cache keys stay stable.
+
 ## 0.4.0
 
 - Skip publishing linked test executables larger than 128 MiB.
