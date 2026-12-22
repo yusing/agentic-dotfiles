@@ -14,7 +14,7 @@ use crate::fs_ops::{
 use crate::manifest::{
     json_escape, parse_artifact_messages, Manifest, OutputEntry, MANIFEST_VERSION,
 };
-use crate::sha256::{hash_bytes, hash_file, Sha256};
+use crate::sha256::{hash_bytes, hash_file, Sha256, StatHashCache};
 
 const MAX_OUT_DIR_HASH_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_OUT_DIR_HASH_FILES: usize = 2048;
@@ -88,7 +88,8 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
         }
     };
 
-    let action_key = match compute_action_key(&compiler_id, &effective_args, &norm) {
+    let stat_cache = StatHashCache::open(&cas_dir);
+    let action_key = match compute_action_key(&compiler_id, &effective_args, &norm, &stat_cache) {
         Ok(k) => k,
         Err(reason) => {
             return passthrough(compiler, nested_compiler, &effective_args, reason, start);
@@ -105,7 +106,7 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
     {
         let _lock = FileLock::shared(&lock_path).ok();
         if let Some((mat_count, mat_mode)) =
-            try_restore(&cas_dir, &manifest_dir, &norm, pref, newest_input_mtime)
+            try_restore(&cas_dir, &manifest_dir, &norm, pref, newest_input_mtime, &stat_cache)
         {
             log_event(
                 "hit",
@@ -171,6 +172,7 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
             &stdout_str,
             &stderr_str,
             pref,
+            &stat_cache,
         )
     };
     let note = match publish_res {
@@ -605,6 +607,7 @@ fn compute_action_key(
     compiler_id: &str,
     args: &[String],
     norm: &PathNorm,
+    stat_cache: &StatHashCache,
 ) -> Result<String, &'static str> {
     let mut h = Sha256::new();
     h.update_str("cargo-cas-restore-v1");
@@ -625,13 +628,13 @@ fn compute_action_key(
         }
         if arg == "--extern" && i + 1 < args.len() {
             h.update_str("--extern");
-            hash_extern_spec(&mut h, &args[i + 1], norm)?;
+            hash_extern_spec(&mut h, &args[i + 1], norm, stat_cache)?;
             i += 2;
             continue;
         }
         if let Some(spec) = arg.strip_prefix("--extern=") {
             h.update_str("--extern");
-            hash_extern_spec(&mut h, spec, norm)?;
+            hash_extern_spec(&mut h, spec, norm, stat_cache)?;
             i += 1;
             continue;
         }
@@ -661,16 +664,23 @@ fn compute_action_key(
 
     // Hash OUT_DIR generated files (build.rs outputs) so changes invalidate the key.
     if let Some(ref out_dir) = norm.out_dir_env {
-        hash_out_dir_contents(&mut h, Path::new(out_dir))?;
+        hash_out_dir_contents(&mut h, Path::new(out_dir), stat_cache)?;
     }
 
     Ok(h.finalize_hex())
 }
 
-fn hash_extern_spec(h: &mut Sha256, spec: &str, norm: &PathNorm) -> Result<(), &'static str> {
+fn hash_extern_spec(
+    h: &mut Sha256,
+    spec: &str,
+    norm: &PathNorm,
+    stat_cache: &StatHashCache,
+) -> Result<(), &'static str> {
     if let Some((lhs, path_str)) = spec.split_once('=') {
         h.update_str(lhs);
-        let (file_hash, _) = hash_file(Path::new(path_str)).map_err(|_| "extern_missing")?;
+        let (file_hash, _) = stat_cache
+            .hash_file(Path::new(path_str), true)
+            .map_err(|_| "extern_missing")?;
         h.update_str(&file_hash);
     } else {
         h.update_str(&norm.normalize(spec));
@@ -709,7 +719,11 @@ fn is_compile_relevant_env(k: &str) -> bool {
     )
 }
 
-fn hash_out_dir_contents(h: &mut Sha256, out_dir: &Path) -> Result<(), &'static str> {
+fn hash_out_dir_contents(
+    h: &mut Sha256,
+    out_dir: &Path,
+    stat_cache: &StatHashCache,
+) -> Result<(), &'static str> {
     if !out_dir.is_dir() {
         return Ok(());
     }
@@ -723,7 +737,7 @@ fn hash_out_dir_contents(h: &mut Sha256, out_dir: &Path) -> Result<(), &'static 
             .strip_prefix(out_dir)
             .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let (digest, size) = hash_file(&f).map_err(|_| "out_dir_read")?;
+        let (digest, size) = stat_cache.hash_file(&f, false).map_err(|_| "out_dir_read")?;
         total_bytes = total_bytes.saturating_add(size);
         if total_bytes > MAX_OUT_DIR_HASH_BYTES {
             return Err("out_dir_too_large");
@@ -795,6 +809,7 @@ fn try_restore(
     norm: &PathNorm,
     pref: MaterializePref,
     newest_input_mtime: Option<SystemTime>,
+    stat_cache: &StatHashCache,
 ) -> Option<(usize, Option<MaterializeMode>)> {
     let entries = fs::read_dir(manifest_dir).ok()?;
     for entry in entries.flatten() {
@@ -808,7 +823,7 @@ fn try_restore(
         let Ok(manifest) = Manifest::deserialize(&raw) else {
             continue;
         };
-        if !verify_manifest(&manifest, cas_dir, norm) {
+        if !verify_manifest(&manifest, cas_dir, norm, stat_cache) {
             continue;
         }
         // All inputs and env-deps match! Materialize every output.
@@ -857,6 +872,7 @@ fn try_restore(
                         if mode != MaterializeMode::Hardlink {
                             touch_mtime(&dst);
                         }
+                        stat_cache.record_hex(&dst, &out.sha256);
                         mat_count += 1;
                         last_mode = Some(mode);
                     }
@@ -886,7 +902,12 @@ fn try_restore(
     None
 }
 
-fn verify_manifest(manifest: &Manifest, cas_dir: &Path, norm: &PathNorm) -> bool {
+fn verify_manifest(
+    manifest: &Manifest,
+    cas_dir: &Path,
+    norm: &PathNorm,
+    stat_cache: &StatHashCache,
+) -> bool {
     // Verify every # env-dep recorded by rustc.
     for (k, expected) in &manifest.env_deps {
         let actual = env::var(k).ok().map(|v| {
@@ -911,7 +932,7 @@ fn verify_manifest(manifest: &Manifest, cas_dir: &Path, norm: &PathNorm) -> bool
         let Some(real_path) = norm.denormalize(norm_path) else {
             return false;
         };
-        let Ok((actual_hash, _)) = hash_file(Path::new(&real_path)) else {
+        let Ok((actual_hash, _)) = stat_cache.hash_file(Path::new(&real_path), false) else {
             return false;
         };
         if actual_hash != *expected_hash {
@@ -929,6 +950,7 @@ fn publish_artifacts(
     stdout_str: &str,
     stderr_str: &str,
     pref: MaterializePref,
+    stat_cache: &StatHashCache,
 ) -> Result<(), &'static str> {
     let msgs = parse_artifact_messages(stderr_str);
     if msgs.is_empty() {
@@ -945,7 +967,7 @@ fn publish_artifacts(
     let mut inputs_hasher = Sha256::new();
     for dep in &dep_parsed.deps {
         let dep_path = Path::new(dep);
-        let (digest, _) = hash_file(dep_path).map_err(|_| "dep_file_missing")?;
+        let (digest, _) = stat_cache.hash_file(dep_path, false).map_err(|_| "dep_file_missing")?;
         let norm_dep = norm.normalize(dep);
         inputs_hasher.update_str(&norm_dep);
         inputs_hasher.update_str(&digest);
@@ -994,6 +1016,7 @@ fn publish_artifacts(
             let exec = is_executable(p);
             let obj = cas_object_path(cas_dir, &sha);
             publish_object(p, &obj, &cas_tmp, exec, pref).map_err(|_| "publish_failed")?;
+            stat_cache.record_hex(p, &sha);
             outputs.push(OutputEntry {
                 path: norm.normalize(&msg.path),
                 sha256: sha,

@@ -1,6 +1,7 @@
-use std::fs::File;
+use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read};
 use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 const K: [u32; 64] = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -157,7 +158,7 @@ pub fn hash_bytes(data: &[u8]) -> String {
     h.finalize_hex()
 }
 
-pub fn hash_file(path: &Path) -> io::Result<(String, u64)> {
+pub fn hash_file_raw(path: &Path) -> io::Result<([u8; 32], u64)> {
     let mut file = File::open(path)?;
     let mut h = Sha256::new();
     let mut buf = [0u8; 65536];
@@ -170,7 +171,199 @@ pub fn hash_file(path: &Path) -> io::Result<(String, u64)> {
         h.update(&buf[..n]);
         total += n as u64;
     }
-    Ok((h.finalize_hex(), total))
+    Ok((h.finalize(), total))
+}
+
+pub fn hash_file(path: &Path) -> io::Result<(String, u64)> {
+    let (digest, total) = hash_file_raw(path)?;
+    Ok((to_hex(&digest), total))
+}
+
+pub fn from_hex32(hex: &str) -> Option<[u8; 32]> {
+    let b = hex.as_bytes();
+    if b.len() != 64 {
+        return None;
+    }
+    let mut out = [0u8; 32];
+    for i in 0..32 {
+        let hi = hex_nibble(b[i * 2])?;
+        let lo = hex_nibble(b[i * 2 + 1])?;
+        out[i] = (hi << 4) | lo;
+    }
+    Some(out)
+}
+
+fn hex_nibble(c: u8) -> Option<u8> {
+    match c {
+        b'0'..=b'9' => Some(c - b'0'),
+        b'a'..=b'f' => Some(c - b'a' + 10),
+        b'A'..=b'F' => Some(c - b'A' + 10),
+        _ => None,
+    }
+}
+
+const STAT_CACHE_SLOTS: usize = 16384;
+const STAT_CACHE_SLOT_SIZE: usize = 72;
+
+pub struct StatHashCache {
+    #[cfg(unix)]
+    file: Option<File>,
+}
+
+impl StatHashCache {
+    pub fn open(cas_dir: &Path) -> Self {
+        #[cfg(unix)]
+        {
+            let _ = fs::create_dir_all(cas_dir);
+            let path = cas_dir.join("stat-cache.v1");
+            let file = OpenOptions::new().read(true).write(true).create(true).open(path).ok();
+            Self { file }
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = cas_dir;
+            Self {}
+        }
+    }
+
+    pub fn hash_file(&self, path: &Path, allow_recent: bool) -> io::Result<(String, u64)> {
+        #[cfg(unix)]
+        {
+            if let Some(ref f) = self.file {
+                use std::os::unix::fs::{FileExt, MetadataExt};
+                if let Ok(meta) = fs::metadata(path) {
+                    let dev = meta.dev();
+                    let ino = meta.ino();
+                    let size = meta.size();
+                    let mtime_sec = meta.mtime();
+                    let mtime_nsec = meta.mtime_nsec() as u32;
+                    let can_cache = allow_recent || {
+                        let now_sec = SystemTime::now()
+                            .duration_since(UNIX_EPOCH)
+                            .map(|d| d.as_secs() as i64)
+                            .unwrap_or(i64::MAX);
+                        mtime_sec < now_sec
+                    };
+                    if can_cache {
+                        let offset = slot_offset(dev, ino);
+                        let mut buf = [0u8; STAT_CACHE_SLOT_SIZE];
+                        if f.read_at(&mut buf, offset).ok() == Some(STAT_CACHE_SLOT_SIZE) {
+                            if let Some(digest) = decode_slot(&buf, dev, ino, size, mtime_sec, mtime_nsec) {
+                                return Ok((to_hex(&digest), size));
+                            }
+                        }
+                        let (digest, total) = hash_file_raw(path)?;
+                        if total == size {
+                            let enc = encode_slot(dev, ino, size, mtime_sec, mtime_nsec, &digest);
+                            let _ = f.write_at(&enc, offset);
+                        }
+                        return Ok((to_hex(&digest), total));
+                    }
+                }
+            }
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = allow_recent;
+        }
+        hash_file(path)
+    }
+
+    pub fn record_hex(&self, path: &Path, sha256_hex: &str) {
+        #[cfg(unix)]
+        {
+            let Some(ref f) = self.file else { return };
+            let Some(digest) = from_hex32(sha256_hex) else { return };
+            use std::os::unix::fs::{FileExt, MetadataExt};
+            if let Ok(meta) = fs::metadata(path) {
+                let dev = meta.dev();
+                let ino = meta.ino();
+                let enc = encode_slot(
+                    dev,
+                    ino,
+                    meta.size(),
+                    meta.mtime(),
+                    meta.mtime_nsec() as u32,
+                    &digest,
+                );
+                let _ = f.write_at(&enc, slot_offset(dev, ino));
+            }
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = (path, sha256_hex);
+        }
+    }
+}
+
+#[cfg(unix)]
+fn slot_offset(dev: u64, ino: u64) -> u64 {
+    let mut z = dev.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ ino.rotate_left(17);
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    z ^= z >> 31;
+    ((z as usize) & (STAT_CACHE_SLOTS - 1)) as u64 * (STAT_CACHE_SLOT_SIZE as u64)
+}
+
+#[cfg(unix)]
+fn slot_checksum(buf: &[u8; STAT_CACHE_SLOT_SIZE]) -> u32 {
+    let mut h: u32 = 0x811c_9dc5;
+    for &b in &buf[0..36] {
+        h ^= b as u32;
+        h = h.wrapping_mul(0x0100_0193);
+    }
+    for &b in &buf[40..72] {
+        h ^= b as u32;
+        h = h.wrapping_mul(0x0100_0193);
+    }
+    if h == 0 { 1 } else { h }
+}
+
+#[cfg(unix)]
+fn encode_slot(
+    dev: u64,
+    ino: u64,
+    size: u64,
+    mtime_sec: i64,
+    mtime_nsec: u32,
+    digest: &[u8; 32],
+) -> [u8; STAT_CACHE_SLOT_SIZE] {
+    let mut buf = [0u8; STAT_CACHE_SLOT_SIZE];
+    buf[0..8].copy_from_slice(&dev.to_le_bytes());
+    buf[8..16].copy_from_slice(&ino.to_le_bytes());
+    buf[16..24].copy_from_slice(&size.to_le_bytes());
+    buf[24..32].copy_from_slice(&mtime_sec.to_le_bytes());
+    buf[32..36].copy_from_slice(&mtime_nsec.to_le_bytes());
+    buf[40..72].copy_from_slice(digest);
+    let cksum = slot_checksum(&buf);
+    buf[36..40].copy_from_slice(&cksum.to_le_bytes());
+    buf
+}
+
+#[cfg(unix)]
+fn decode_slot(
+    buf: &[u8; STAT_CACHE_SLOT_SIZE],
+    dev: u64,
+    ino: u64,
+    size: u64,
+    mtime_sec: i64,
+    mtime_nsec: u32,
+) -> Option<[u8; 32]> {
+    let stored_cksum = u32::from_le_bytes(buf[36..40].try_into().ok()?);
+    if stored_cksum == 0 || stored_cksum != slot_checksum(buf) {
+        return None;
+    }
+    if u64::from_le_bytes(buf[0..8].try_into().ok()?) != dev
+        || u64::from_le_bytes(buf[8..16].try_into().ok()?) != ino
+        || u64::from_le_bytes(buf[16..24].try_into().ok()?) != size
+        || i64::from_le_bytes(buf[24..32].try_into().ok()?) != mtime_sec
+        || u32::from_le_bytes(buf[32..36].try_into().ok()?) != mtime_nsec
+    {
+        return None;
+    }
+    let mut digest = [0u8; 32];
+    digest.copy_from_slice(&buf[40..72]);
+    Some(digest)
 }
 
 #[cfg(test)]
@@ -191,5 +384,22 @@ mod tests {
             hash_bytes(b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
             "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
         );
+    }
+
+    #[test]
+    fn stat_cache_roundtrip() {
+        let dir = std::env::temp_dir().join(format!("cas-stat-cache-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let fpath = dir.join("sample.bin");
+        fs::write(&fpath, b"hello stat cache").unwrap();
+
+        let cache = StatHashCache::open(&dir);
+        let (h1, sz1) = cache.hash_file(&fpath, true).unwrap();
+        let (h2, sz2) = cache.hash_file(&fpath, true).unwrap();
+        assert_eq!(h1, h2);
+        assert_eq!(sz1, sz2);
+        assert_eq!(h1, hash_bytes(b"hello stat cache"));
+        let _ = fs::remove_dir_all(&dir);
     }
 }
