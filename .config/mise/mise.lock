@@ -376,12 +376,12 @@ backend = "npm:scriptc"
 specifiers = ["0.6.0"]
 
 [[tools."npm:vercel"]]
-version = "69.6.0"
+version = "69.6.1"
 backend = "npm:vercel"
 specifiers = ["latest"]
 
 [[tools."npm:vite"]]
-version = "8.4.4"
+version = "8.4.5"
 backend = "npm:vite"
 specifiers = ["latest"]
 
