@@ -1,7 +1,9 @@
 use std::fs::{self, File, OpenOptions};
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+#[cfg(target_os = "linux")]
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 #[cfg(unix)]
@@ -10,6 +12,7 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::os::unix::io::AsRawFd;
 
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
+#[cfg(target_os = "linux")]
 static REFLINK_UNSUPPORTED: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -180,28 +183,20 @@ pub fn allocated_bytes(meta: &fs::Metadata) -> u64 {
     }
 }
 
-pub fn set_readonly_cas_mode(path: &Path, executable: bool) -> io::Result<()> {
+fn set_file_mode(path: &Path, writable: bool, executable: bool) -> io::Result<()> {
     #[cfg(unix)]
     {
-        let mode = if executable { 0o555 } else { 0o444 };
+        let mode = match (writable, executable) {
+            (true, true) => 0o755,
+            (true, false) => 0o644,
+            (false, true) => 0o555,
+            (false, false) => 0o444,
+        };
         fs::set_permissions(path, fs::Permissions::from_mode(mode))
     }
     #[cfg(not(unix))]
     {
-        let _ = (path, executable);
-        Ok(())
-    }
-}
-
-pub fn set_writable_mode(path: &Path, executable: bool) -> io::Result<()> {
-    #[cfg(unix)]
-    {
-        let mode = if executable { 0o755 } else { 0o644 };
-        fs::set_permissions(path, fs::Permissions::from_mode(mode))
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = (path, executable);
+        let _ = (path, writable, executable);
         Ok(())
     }
 }
@@ -235,9 +230,8 @@ pub fn touch_mtime(path: &Path) {
     }
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn reflink_marker_path(src: &Path, dst_dir: &Path) -> Option<PathBuf> {
-    use std::os::unix::fs::MetadataExt;
     let src_dev = fs::metadata(src).ok()?.dev();
     let dst_dev = fs::metadata(dst_dir).ok()?.dev();
     // Derive CAS root when src is <cas_dir>/objects/<xx>/<sha> or dst_dir is <cas_dir>/tmp.
@@ -279,7 +273,7 @@ fn try_reflink(src: &Path, dst: &Path, executable: bool) -> io::Result<()> {
     let rc = unsafe { ioctl(dst_file.as_raw_fd(), FICLONE, src_file.as_raw_fd()) };
     if rc == 0 {
         drop(dst_file);
-        let _ = set_writable_mode(dst, executable);
+        let _ = set_file_mode(dst, true, executable);
         Ok(())
     } else {
         let err = io::Error::last_os_error();
@@ -305,7 +299,7 @@ fn try_reflink(src: &Path, dst: &Path, executable: bool) -> io::Result<()> {
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "nul in dst path"))?;
     let rc = unsafe { clonefile(c_src.as_ptr(), c_dst.as_ptr(), 0) };
     if rc == 0 {
-        let _ = set_writable_mode(dst, executable);
+        let _ = set_file_mode(dst, true, executable);
         Ok(())
     } else {
         Err(io::Error::last_os_error())
@@ -337,7 +331,7 @@ pub fn materialize_object(
                 Ok(MaterializeMode::Hardlink)
             } else {
                 fs::copy(src, &tmp)?;
-                let _ = set_writable_mode(&tmp, executable);
+                let _ = set_file_mode(&tmp, true, executable);
                 Ok(MaterializeMode::Copy)
             }
         }
@@ -346,7 +340,7 @@ pub fn materialize_object(
                 Ok(MaterializeMode::Reflink)
             } else {
                 fs::copy(src, &tmp)?;
-                let _ = set_writable_mode(&tmp, executable);
+                let _ = set_file_mode(&tmp, true, executable);
                 Ok(MaterializeMode::Copy)
             }
         }
@@ -355,13 +349,13 @@ pub fn materialize_object(
                 Ok(MaterializeMode::Hardlink)
             } else {
                 fs::copy(src, &tmp)?;
-                let _ = set_writable_mode(&tmp, executable);
+                let _ = set_file_mode(&tmp, true, executable);
                 Ok(MaterializeMode::Copy)
             }
         }
         MaterializePref::Copy => {
             fs::copy(src, &tmp)?;
-            let _ = set_writable_mode(&tmp, executable);
+            let _ = set_file_mode(&tmp, true, executable);
             Ok(MaterializeMode::Copy)
         }
     };
@@ -397,7 +391,7 @@ pub fn publish_object(
         if try_reflink(src, &tmp, executable).is_err() {
             fs::copy(src, &tmp)?;
         }
-        let _ = set_readonly_cas_mode(&tmp, executable);
+        let _ = set_file_mode(&tmp, false, executable);
         if fs::hard_link(&tmp, cas_obj).is_err() && !cas_obj.exists() {
             let _ = fs::rename(&tmp, cas_obj);
         }

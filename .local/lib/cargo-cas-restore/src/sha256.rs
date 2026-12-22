@@ -333,8 +333,7 @@ pub fn inspect_stat_cache(cas_dir: &Path) -> Option<(u64, usize, usize)> {
         let meta = fs::metadata(&path).ok()?;
         let data = fs::read(&path).ok()?;
         let mut used = 0usize;
-        for chunk in data.chunks_exact(STAT_CACHE_SLOT_SIZE) {
-            let slot: &[u8; STAT_CACHE_SLOT_SIZE] = chunk.try_into().ok()?;
+        for slot in data.as_chunks::<STAT_CACHE_SLOT_SIZE>().0 {
             let stored_cksum = u32::from_le_bytes(slot[36..40].try_into().ok()?);
             if stored_cksum != 0 && stored_cksum == slot_checksum(slot) {
                 used += 1;
