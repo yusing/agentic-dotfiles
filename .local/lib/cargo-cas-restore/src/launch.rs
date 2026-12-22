@@ -532,25 +532,112 @@ fn is_cargo_target(target: &Path) -> bool {
     false
 }
 
+fn is_ccache_masquerade(path: &Path) -> bool {
+    if !is_executable_file(path) {
+        return false;
+    }
+    fs::canonicalize(path)
+        .ok()
+        .and_then(|p| p.file_name().map(|n| n == "ccache"))
+        .unwrap_or(false)
+}
+
+fn find_ccache_masquerade_dir(ccache_bin: &Path) -> Option<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    for bin_path in [
+        Some(ccache_bin.to_path_buf()),
+        fs::canonicalize(ccache_bin).ok(),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        if let Some(prefix) = bin_path.parent().and_then(Path::parent) {
+            candidates.push(prefix.join("libexec"));
+            candidates.push(prefix.join("lib/ccache/bin"));
+            candidates.push(prefix.join("lib/ccache"));
+        }
+    }
+    for dir in [
+        "/usr/lib/ccache/bin",
+        "/usr/lib/ccache",
+        "/usr/lib64/ccache",
+        "/opt/homebrew/opt/ccache/libexec",
+        "/usr/local/opt/ccache/libexec",
+        "/home/linuxbrew/.linuxbrew/opt/ccache/libexec",
+    ] {
+        candidates.push(PathBuf::from(dir));
+    }
+    for dir in candidates {
+        if is_ccache_masquerade(&dir.join("cc")) || is_ccache_masquerade(&dir.join("c++")) {
+            return Some(dir);
+        }
+    }
+    None
+}
+
 fn maybe_enable_ccache(cmd: &mut Command) {
     if env::var("CARGO_CAS_DISABLE").ok().as_deref() == Some("1")
         || env::var("CARGO_CAS_NO_CCACHE").ok().as_deref() == Some("1")
     {
         return;
     }
-    if find_on_path("ccache").is_none() {
+    let Some(ccache_bin) = find_on_path("ccache") else {
+        return;
+    };
+
+    // Prefer single-word ccache masquerade symlinks (e.g., /usr/lib/ccache/bin/cc or
+    // Homebrew's ccache/libexec/cc) so CMake, openssl-src, and autotools build scripts
+    // never trip over multi-word CC or double-wrap with CMAKE_*_COMPILER_LAUNCHER.
+    if let Some(masq_dir) = find_ccache_masquerade_dir(&ccache_bin) {
+        let cc_masq = masq_dir.join("cc");
+        let cxx_masq = masq_dir.join("c++");
+        if env::var_os("CC").is_none() && is_ccache_masquerade(&cc_masq) {
+            cmd.env("CC", &cc_masq);
+        }
+        if env::var_os("CXX").is_none() && is_ccache_masquerade(&cxx_masq) {
+            cmd.env("CXX", &cxx_masq);
+        }
         return;
     }
+
     if env::var_os("CC").is_none() && find_on_path("cc").is_some() {
         cmd.env("CC", "ccache cc");
+    } else if env::var_os("CMAKE_C_COMPILER_LAUNCHER").is_none() {
+        cmd.env("CMAKE_C_COMPILER_LAUNCHER", "ccache");
     }
     if env::var_os("CXX").is_none() && find_on_path("c++").is_some() {
         cmd.env("CXX", "ccache c++");
-    }
-    if env::var_os("CMAKE_C_COMPILER_LAUNCHER").is_none() {
-        cmd.env("CMAKE_C_COMPILER_LAUNCHER", "ccache");
-    }
-    if env::var_os("CMAKE_CXX_COMPILER_LAUNCHER").is_none() {
+    } else if env::var_os("CMAKE_CXX_COMPILER_LAUNCHER").is_none() {
         cmd.env("CMAKE_CXX_COMPILER_LAUNCHER", "ccache");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::symlink;
+
+    #[test]
+    fn detects_prefix_relative_ccache_masquerade_dir() {
+        let root = env::temp_dir().join(format!("cas-launch-ccache-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let bin_dir = root.join("bin");
+        let libexec_dir = root.join("libexec");
+        fs::create_dir_all(&bin_dir).unwrap();
+        fs::create_dir_all(&libexec_dir).unwrap();
+
+        let fake_ccache = bin_dir.join("ccache");
+        fs::write(&fake_ccache, "#!/bin/sh
+exit 0
+").unwrap();
+        fs::set_permissions(&fake_ccache, fs::Permissions::from_mode(0o755)).unwrap();
+
+        let cc_link = libexec_dir.join("cc");
+        symlink(&fake_ccache, &cc_link).unwrap();
+
+        assert!(is_ccache_masquerade(&cc_link));
+        assert_eq!(find_ccache_masquerade_dir(&fake_ccache), Some(libexec_dir));
+
+        let _ = fs::remove_dir_all(&root);
     }
 }

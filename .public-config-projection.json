@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "249c673ede9b783581c994592f3101bcbeedb32a",
+  "sourceCommit": "dff7fb3853da0feaf85802aba00b0243ccf60f67",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3173,7 +3173,7 @@
     {
       "path": ".local/lib/cargo-cas-restore/src/launch.rs",
       "kind": "file",
-      "sha256": "ff75e48584164a673f453a44798d1b49ed64ff48f310cd7e8f2334f4be797951",
+      "sha256": "0d1437e0465db46e03a0a20a037d33e2fba7a1c1e1a0a6e983b3af69f6ef146a",
       "executable": false
     },
     {
