@@ -82,9 +82,14 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   task-created worktree and report them; elsewhere, report them separately so I
   decide whether to revert.
 - Create PR worktrees under `./.worktrees/<branch>` (never edit `main` for
-  PRs); keep parallel Rust subagents in separate worktrees. Use Conventional
-  Commits (`type(scope): summary`) and fold local fixups instead of stacking
-  fix-on-fix commits.
+  PRs); keep parallel Rust subagents in separate worktrees.
+- Commits: use Conventional Commits (`type(scope): summary`, <=72 chars) and
+  keep GPG signing. Fold fixes into any unpublished local commit (whether made
+  by you or another agent/session) instead of stacking follow-up fix commits.
+  Keep generated code and artifacts in separate commits from handwritten edits
+  (never combine them in a commit, squash, or merge). Push only when requested
+  (or fast-forward follow-ups on a PR you opened), and never rewrite published
+  history without explicit authorization.
 - Never target HOME, `~`, `/`, or a workspace root with a recursive operation
   (my home directory is a Git repo). Pass a literal absolute path to recursive
   `rm` (never a variable, glob, or relative path). Avoid bloating `$TMPDIR`.

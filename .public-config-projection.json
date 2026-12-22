@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "913c3fc2983962ff49f39f9babd9086507764ee7",
+  "sourceCommit": "1f652b4c06137f1fbdbe2fe6793e9ea2e46daae2",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -17,7 +17,7 @@
     {
       "path": ".agents/memories/CORE.md",
       "kind": "file",
-      "sha256": "1e2179622cba755df2ab3fdc11ae8aa483e04ed27936c94ecb1f0f68a7690a4f",
+      "sha256": "b31025a5e979919c034610d948d8fe937e69d6a3fa654778d89544f4d47194f8",
       "executable": false
     },
     {
@@ -3527,7 +3527,7 @@
     {
       "path": ".skills-mgr/skills/commit/references/fix.md",
       "kind": "file",
-      "sha256": "bb2f8da4cd6861e80fc44c840e256e78f0be6a0d995a5841ef259b9dce9beb88",
+      "sha256": "dfb12c8ccde22916b563f4b4f9544eca63fd2127c123a3d9109f1425a8008349",
       "executable": false
     },
     {
@@ -3551,7 +3551,7 @@
     {
       "path": ".skills-mgr/skills/commit/SKILL.md",
       "kind": "file",
-      "sha256": "11ab79e52913d337be55809160602a6539d23f4fc8c48ff05f3182efccdbe4be",
+      "sha256": "eb60b38e18eba84d3e6e86b85f86fd96e764e37a5b08cce78a3714ece55315e9",
       "executable": false
     },
     {
