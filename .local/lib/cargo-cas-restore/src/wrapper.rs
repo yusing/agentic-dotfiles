@@ -733,6 +733,12 @@ fn hash_out_dir_contents(
     let mut total_bytes = 0u64;
     h.update_str("OUT_DIR_FILES");
     for f in files {
+        // Build scripts like eyre/autocfg compile probe.rs into $OUT_DIR/*.rmeta
+        // without --remap-path-prefix, embedding the worktree path into a leftover
+        // artifact that rustc never reads. Skip .rmeta so those crates hit across worktrees.
+        if f.extension().and_then(|e| e.to_str()) == Some("rmeta") {
+            continue;
+        }
         let rel = f
             .strip_prefix(out_dir)
             .map(|p| p.to_string_lossy().into_owned())
