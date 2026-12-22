@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "2f3fa8a45ac89a96d57e5d87d53ec5b31d953757",
+  "sourceCommit": "8a5e8ef08b44c3f45d9a5aa7e0420544d8c2a47d",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
       "kind": "file",
-      "sha256": "e92ea1124c77e9bb55a9bf1727c4bf375882cc84144dc2a5c015f13c1e4173f2",
+      "sha256": "be854a85a548788c7f84d878c5540c69ef9e94f969e5107fdc57635cdcdead01",
       "executable": false
     },
     {
@@ -3551,7 +3551,7 @@
     {
       "path": ".skills-mgr/skills/commit/SKILL.md",
       "kind": "file",
-      "sha256": "eb60b38e18eba84d3e6e86b85f86fd96e764e37a5b08cce78a3714ece55315e9",
+      "sha256": "97886d6b36e9ce731c6f30b0182b0752c80b124083dbfaba14c352a28562f1bd",
       "executable": false
     },
     {
@@ -3953,7 +3953,7 @@
     {
       "path": ".skills-mgr/skills/writing-readme/SKILL.md",
       "kind": "file",
-      "sha256": "be1482956026c6102dbbc50e07986890f88fec6ddddf74b98d1e718fc0bba38b",
+      "sha256": "58e19d186fd7fb3a511053ca17911216942fe1ecd11aaa9fbd0ecb478159f94a",
       "executable": false
     },
     {

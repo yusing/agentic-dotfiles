@@ -5,89 +5,44 @@ description: Load when creating, rewriting, restructuring, or reviewing a README
 
 # Writing README
 
-A README helps readers judge the project and reach a useful outcome without
-session history. Its quality depends on useful, accurate content, not its length.
-Preserve explanations and examples that serve those decisions.
+Write for a reader without session history deciding whether to use, run, or contribute. Preserve
+useful explanations and examples rather than chasing brevity.
 
 ## Reader and evidence
 
-Identify the reader, the software's operator, and the scope of each action. They
-can differ: a human may read about a command invoked by an agent. Name the agent,
-thread, workspace, or account whose state the command uses instead of calling all
-of it "your" state. Preserve the project's established voice and terminology.
+- Distinguish the reader from the operator (e.g., a human reading about an agent-invoked command):
+  name the specific agent, thread, workspace, or account whose state a command uses instead of
+  calling everything "your" state.
+- Ground changed claims in authoritative source and public interfaces; distinguish available
+  behavior from planned work. Narrow edits do not require a repo-wide audit.
+- For catch-up updates since a prior commit, separate new capabilities, improvements, fixes, and
+  inherited upstream behavior; use that list to select content, not as the README's structure.
 
-Ground affected claims in supported behavior, authoritative source, public
-interfaces, and user-facing specifications. Distinguish available behavior from
-planned work. Gather evidence for the requested change; a narrow README edit does
-not require a repository-wide audit.
+## Content and structure
 
-When asked what changed since a README update or commit, establish that baseline,
-the relevant changes, and what the README already covers before proposing
-additions. Separate new capabilities, improvements to existing ones, fixes, and
-inherited upstream behavior. A chronological change list is evidence for the
-selection, not the README's structure.
-
-## Features that help readers choose
-
-Make the purpose, meaningful capabilities, and first useful action clear. When
-Features is present or requested, keep it useful for attraction: concrete benefits
-with enough detail to judge fit, linked to usage where needed. When reviewing
-capability coverage or catching up documentation, check for missing meaningful
-capabilities, not only whether existing bullets need different wording.
-
-Describe ordinary or inherited behavior where readers need it for use. Present
-it as a distinctive feature only when the project adds a meaningful benefit.
-Use mode names and comparisons only for supported alternatives that help readers
-choose; internal adapter names do not establish separate user-facing modes.
-
-## Usage at the reader's level
-
-Give commands and non-obvious options a use case, the affected scope, and an
-expected result. A flag table alone does not explain when to use the flag. Keep
-prerequisites, important defaults, limitations, and side effects beside the claim
-or example they qualify, especially before commands that change state.
-
-Describe observable behavior and consequences. Put calculation inputs, tuning
-thresholds, event ordering, storage identities, and other implementation contract
-detail in their existing technical owners, with a focused link when useful.
-Retain a technical detail in the README when it changes a reader's choice, action,
-or interpretation of the result. A shorter paragraph that hides a necessary
-limitation or removes a useful example is not an improvement.
-
-## Maintenance without accumulation
-
-Integrate each change at its existing topic. Keep one complete setup or workflow
-explanation and link to it from summaries and related sections. Features can
-summarize a benefit without repeating its configuration and caveats. Update
-affected summaries, examples, navigation, and links together; remove superseded
-claims rather than append the latest implementation story.
-
-Place content by who uses it: everyday controls, launch, resume, and configuration
-belong with usage even when added during development. Development sections serve
-contributors. Internal changes with no reader-visible effect may need no README
-edit. Keep agent rules and implementation contracts with their existing owners.
-
-## Reader check
-
-Read the changed topics with their affected summaries and examples as the intended
-reader. Can they judge the capability, choose the right path, identify whose state
-is affected, and understand the result? Check changed claims and runnable examples
-against their authoritative sources. Verify links after moving content. A passing
-link check establishes navigation, not accuracy, completeness, or usability.
+- Lead with purpose, meaningful capabilities, and the first useful action. Present ordinary or
+  inherited behavior where needed for use, not as a distinctive feature. Use mode names only for
+  supported user-facing alternatives, never internal adapter names.
+- Give commands and non-obvious options a concrete use case, affected scope, and expected result
+  (a flag table alone is not enough). Keep prerequisites, defaults, limitations, and side effects
+  beside the command or claim they qualify, especially before state-changing commands.
+- Describe observable behavior and consequences; keep implementation contracts (thresholds, event
+  ordering, storage IDs) in technical owners with a link unless they change a reader's choice or
+  interpretation.
+- Integrate updates into existing sections rather than appending release-note history; update
+  affected summaries, examples, and links together and remove superseded claims.
+- Place everyday controls, launch, resume, and config in usage sections even when added during
+  development; reserve development sections for contributors. Internal changes with no
+  reader-visible effect need no README edit.
+- Verify changed claims, runnable examples, and moved links against authoritative source (passing
+  link checks prove navigation, not accuracy or usability).
 
 ## Audience references
 
-Choose by the reader's primary task, not the implementation language, package
-manager, or presence of an executable. An interactive terminal application is not
-a command utility just because it launches from a shell. For mixed repositories,
-combine only the guidance that serves the affected reader path. The outlines are
-options, not required section lists or whole-repository evidence checklists.
-
-The guides link real project READMEs and explain useful patterns to borrow. When
-choosing an unfamiliar structure, inspect a relevant example's actual README,
-including its media, section order, examples, and documentation links. Use web
-search when a fitting example is missing or an external comparison is requested.
-Popularity helps find examples; accuracy and reader fit determine what to adopt.
+Choose by the reader's primary task, not the implementation language or presence of a binary (e.g.,
+an interactive TUI workbench is not a CLI utility). Combine only relevant sections for mixed repos;
+outlines are options, not mandatory checklists. Inspect linked real READMEs when choosing an
+unfamiliar structure.
 
 - [Interactive developer tool, editor, or TUI workbench](references/developer-tool.md), including coding-agent frontends such as Mekugi
 - [End-user application](references/application.md), including desktop, web, and mobile apps
