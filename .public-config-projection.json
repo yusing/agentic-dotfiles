@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "dff7fb3853da0feaf85802aba00b0243ccf60f67",
+  "sourceCommit": "fbb63d7997eb8e988eeae25ca72dc0e37e7eb0c8",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3467,7 +3467,7 @@
     {
       "path": ".skills-mgr/skills/.remote-patches/55ca10b17f012041b9b287e8bc1062008fecdd117025bb7d00bb31b50191aafa.patch",
       "kind": "file",
-      "sha256": "e4c9eb859a54fbba688baaf31195b2d88496040a27c07e9e8b8f10d29fb4fb75",
+      "sha256": "ac61fb0c221a5a0bb351d0bc5e537c9c5c46b4a8c48450661545b16df75c0767",
       "executable": false
     },
     {
