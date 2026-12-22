@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a8b0ce95378d7b9de0f0be039aaab24a8233f672",
+  "sourceCommit": "f0df31c5fa830d32451d208411ec2b827ac155a6",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3023,7 +3023,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "6b82211932f346763dee8b0bf1fb18062f8d6b082ebfe3c7542aad135056748d",
+      "sha256": "f9e4ac40fb609389be8ee2011d648b081d5572d987230e47180ca560ae47509a",
       "executable": false
     },
     {
@@ -3041,7 +3041,7 @@
     {
       "path": ".local/bin/cargo",
       "kind": "file",
-      "sha256": "87c827cf02a7c7c9d1fb400045cfe1498593168d91ba41873a1dd81768a92c62",
+      "sha256": "c5f6b30a15224730c888d64dd4414d47d40ec04e69e8bd0bfc32410c1914b5f6",
       "executable": true
     },
     {
@@ -3171,9 +3171,15 @@
       "executable": false
     },
     {
+      "path": ".local/lib/cargo-cas-restore/src/launch.rs",
+      "kind": "file",
+      "sha256": "6bd4fc8bd829d7079297205757c06657d77b54dac4a22b33fe255632033ef45a",
+      "executable": false
+    },
+    {
       "path": ".local/lib/cargo-cas-restore/src/main.rs",
       "kind": "file",
-      "sha256": "96dad2f414411d8fe73998df61df084e9753f4e01473a50b0d77a52f74decf03",
+      "sha256": "102414d65b8370dd23378e972a4b0be5c5227d7ee5ce131f4bb7549b2e39fabc",
       "executable": false
     },
     {
@@ -3209,7 +3215,7 @@
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "4aa24b01e93a3f60ed9d21538c24c85051c1bc75b1e16b270d34931c461725aa",
+      "sha256": "94b06039d156eed7a189bd9e290c981b7400eda4591d60ce31a80015ac7d57da",
       "executable": false
     },
     {
@@ -3335,7 +3341,7 @@
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "4d85c4e8e53ce7755952dcf19fbe5e136598cae77a9edc1e898946c0f640638b",
+      "sha256": "1f3fb032fb0a2eeb7baa70daf11a28b2a0273253011c6a0cff0ddac86989fb39",
       "executable": true
     },
     {

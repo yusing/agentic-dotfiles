@@ -225,6 +225,7 @@ const EXACT_PATHS = new Set([
 	".local/lib/cargo-cas-restore/src/depinfo.rs",
 	".local/lib/cargo-cas-restore/src/fs_ops.rs",
 	".local/lib/cargo-cas-restore/src/gc.rs",
+	".local/lib/cargo-cas-restore/src/launch.rs",
 	".local/lib/cargo-cas-restore/src/main.rs",
 	".local/lib/cargo-cas-restore/src/manifest.rs",
 	".local/lib/cargo-cas-restore/src/sha256.rs",

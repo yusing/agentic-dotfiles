@@ -11,6 +11,7 @@ import {
   readdirSync,
   realpathSync,
   renameSync,
+  symlinkSync,
   statSync,
   unlinkSync,
   writeFileSync,
@@ -337,6 +338,10 @@ function main(): void {
     compileHelper(join(localLib, directory, `${name}.ts`), "bun");
   }
   compileRustHelper(join(localLib, "cargo-cas-restore"), "cargo-cas-restore");
+  const launchLink = join(localBin, "cargo-cas-launch");
+  if (isExecutable(join(localBin, "cargo-cas-restore")) && !existsSync(launchLink)) {
+    try { symlinkSync("cargo-cas-restore", launchLink); } catch {}
+  }
   compileHelper(join(localLib, "project-public-config", "project-public-config.ts"), "bun", true);
 }
 

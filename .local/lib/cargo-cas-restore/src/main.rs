@@ -1,6 +1,7 @@
 mod depinfo;
 mod fs_ops;
 mod gc;
+mod launch;
 mod manifest;
 mod sha256;
 mod wrapper;
@@ -31,7 +32,16 @@ ENVIRONMENT:
 ";
 
 fn main() {
-    let args: Vec<String> = env::args().skip(1).collect();
+    let mut raw = env::args();
+    let argv0 = raw.next().unwrap_or_default();
+    let args: Vec<String> = raw.collect();
+    if std::path::Path::new(&argv0)
+        .file_name()
+        .and_then(|s| s.to_str())
+        == Some("cargo-cas-launch")
+    {
+        process::exit(launch::run_launch(&args));
+    }
     if args.is_empty() {
         eprintln!("{HELP}");
         process::exit(2);
@@ -47,6 +57,7 @@ fn main() {
         }
         "gc" => gc::run_gc_cli(&args[1..]),
         "stats" => gc::run_stats_cli(&args[1..]),
+        "launch" => launch::run_launch(&args[1..]),
         _ => wrapper::run_wrapper(&args),
     };
     process::exit(code);
