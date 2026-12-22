@@ -21,6 +21,10 @@ palette, or font recommendations, so they never compete for the same decision.
 
 For component-only changes, match the surrounding design.
 
+Montages and thumbnails are fine for overviews. Never count a scaled-down
+image as visual verification. Inspect the affected area at native resolution
+or crop it without resizing. Keep adjacent elements in view for alignment.
+
 When the user rejects the existing visual direction, treat it as a baseline, not a target.
 
 Prefer elevation and visual separation without borders or large gaps.
