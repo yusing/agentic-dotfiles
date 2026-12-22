@@ -387,7 +387,7 @@ export function patchHtml(html: string, source: string): string {
 
 type Canonical = string | { tag: string; attrs: [string, string][]; children: Canonical[] };
 
-function canonicalChildren(parent: Tree.ParentNode, verbatim = false): Canonical[] {
+function canonicalChildren(parent: Tree.ParentNode, verbatim = false, comment = false): Canonical[] {
   const result: Canonical[] = [];
   for (const node of parent.childNodes) {
     if (node.nodeName === "#text") {
@@ -404,11 +404,13 @@ function canonicalChildren(parent: Tree.ParentNode, verbatim = false): Canonical
     const task = tag === "li" && attr(node, "data-type") === "taskItem";
     const checkbox = tag === "input" && attr(node, "type") === "checkbox";
     const attrs = node.attrs.filter(({ name, value }) => !(supportedTags.has(node.tagName) && editorAttribute(name, value)) &&
+      // Plane v1.5.3 sanitizes comment writes with nh3, which adds this link policy.
+      !(comment && tag === "a" && name === "rel" && value === "noopener noreferrer") &&
       !(name === "data-type" && (task || tag === "ul" && value === "taskList")) && !(task && name === "data-checked") && !(checkbox && name === "disabled"))
       .map(({ name, value }): [string, string] => [name, checkbox && name === "checked" ? "" : value]).sort(([a], [b]) => a.localeCompare(b));
     const sensitive = verbatim || ["pre", "code", "textarea", "script", "style"].includes(tag) ||
       /(?:^|;)\s*white-space(?:-collapse)?\s*:\s*(?:pre(?:-wrap|-line)?|break-spaces|preserve(?:-breaks|-spaces)?)(?:\s*!important)?\s*(?:;|$)/i.test(attr(node, "style") ?? "");
-    const children = canonicalChildren(task ? { ...node, childNodes: taskChildren(node) } : node, sensitive);
+    const children = canonicalChildren(task ? { ...node, childNodes: taskChildren(node) } : node, sensitive, comment);
     if (task) children.unshift({ tag: "input", attrs: attr(node, "data-checked") === "true" ? [["checked", ""], ["type", "checkbox"]] : [["type", "checkbox"]], children: [] });
     if (!sensitive && (blockTags.has(tag) || ["li", "th", "td"].includes(tag))) {
       if (typeof children[0] === "string") children[0] = children[0].replace(/^[\t\n\f\r ]+/, "");
@@ -428,6 +430,7 @@ function canonicalChildren(parent: Tree.ParentNode, verbatim = false): Canonical
   return result;
 }
 
-export function equivalentHtml(expected: string, actual: string): boolean {
-  return JSON.stringify(canonicalChildren(parseFragment(expected))) === JSON.stringify(canonicalChildren(parseFragment(actual)));
+export function equivalentHtml(expected: string, actual: string, kind?: "comment"): boolean {
+  const canonical = (html: string) => JSON.stringify(canonicalChildren(parseFragment(html), false, kind === "comment"));
+  return canonical(expected) === canonical(actual);
 }
