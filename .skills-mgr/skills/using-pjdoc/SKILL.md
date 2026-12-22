@@ -1,6 +1,6 @@
 ---
 name: using-pjdoc
-description: Inspect or validate pjdoc-indexed specifications, architecture, subprojects, stable IDs, and links.
+description: Load before running pjdoc or editing pjdoc-indexed specs, architecture docs, subprojects, stable IDs, or governed links (covers scope resolution and index schema).
 ---
 
 # Validate pjdoc documents

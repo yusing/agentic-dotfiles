@@ -1,6 +1,6 @@
 ---
 name: writing-readme
-description: Write, rewrite, update, or review README.md files for the repository's actual audience and use case, including README edits that accompany a code change.
+description: Load when creating, rewriting, restructuring, or reviewing a README.md for its actual audience and use case (skip for tiny one-line flag or version updates).
 ---
 
 # Writing README

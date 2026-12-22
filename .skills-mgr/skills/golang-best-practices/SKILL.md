@@ -1,6 +1,6 @@
 ---
 name: golang-best-practices
-description: Apply go local conventions during implementation finishing or explicit Go quality review.
+description: Load when finishing Go changes or reviewing Go code for local build-output, porting attribution, and Go 1.26+ tooling conventions (bin/ output, deadcode, go fix, golangci-lint).
 ---
 
 ## Local conventions

@@ -1,6 +1,6 @@
 ---
 name: shadowtree
-description: Run, inspect, author, or migrate workflows to Shadowtree recipes in .shadowtree.toml.
+description: Load before running, inspecting, authoring, or migrating .shadowtree.toml recipes (covers runner selection, pre/cmd/post lifecycle, and migration rules).
 ---
 
 # Shadowtree

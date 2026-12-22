@@ -1,6 +1,6 @@
 ---
 name: postgres-17-18-features
-description: Choose version-compatible PostgreSQL 17/18 features for SQL, schema, or local-server work.
+description: Load before using PostgreSQL 17 or 18 SQL, schema, migration, or local-server features (covers version detection, feature references, and compatibility gating).
 ---
 
 # PostgreSQL 17 and 18 features

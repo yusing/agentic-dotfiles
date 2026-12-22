@@ -1,6 +1,6 @@
 ---
 name: go-json-v2
-description: Use encoding/json/v2 for new or migrated JSON in Go 1.27+.
+description: Load before writing new or migrated JSON code in Go 1.27+ (covers encoding/json/v2 imports, v1 compatibility options, jsontext streaming, and behavior differences).
 ---
 
 # Go JSON v2

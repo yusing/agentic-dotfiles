@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "1f652b4c06137f1fbdbe2fe6793e9ea2e46daae2",
+  "sourceCommit": "4ed483c4413d19b7a7f3ecbef4c7fcdfdcc64c97",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3605,7 +3605,7 @@
     {
       "path": ".skills-mgr/skills/go-json-v2/SKILL.md",
       "kind": "file",
-      "sha256": "9604e0a7eeae6a56d462fcfc79bdc05b42f9fd5d07897d752385c4266b99e602",
+      "sha256": "676f44f9775aad34ac6d5f6c4e9ed8d47e30a045c763adfa46c8ec41d65427ab",
       "executable": false
     },
     {
@@ -3635,7 +3635,7 @@
     {
       "path": ".skills-mgr/skills/golang-best-practices/SKILL.md",
       "kind": "file",
-      "sha256": "f5a1ea19e8963904812050be54b12debe8574ee904c14018789704e2ae72a157",
+      "sha256": "4d8c7adbe439d7d6914348f7165131d8d0e23508aae6600a4aea1022d3535292",
       "executable": false
     },
     {
@@ -3707,7 +3707,7 @@
     {
       "path": ".skills-mgr/skills/postgres-17-18-features/SKILL.md",
       "kind": "file",
-      "sha256": "85fe1a997d7af6c19f4132675b69bdffc4138849ef004ba6d278e5fc6e29cf93",
+      "sha256": "7e974ecf077e0d744c7b8732df07378880872a3b4858928ef52901414f37adf8",
       "executable": false
     },
     {
@@ -3785,7 +3785,7 @@
     {
       "path": ".skills-mgr/skills/shadowtree/SKILL.md",
       "kind": "file",
-      "sha256": "ce50140cff2a1f91fc1bd614199f80d5a010a09ade80951d83f554f17614b683",
+      "sha256": "8d00a433b3e3bcd91dc63c1f072615a3d60c7e4806b36dfbe15bfa873a7b0a9e",
       "executable": false
     },
     {
@@ -3881,7 +3881,7 @@
     {
       "path": ".skills-mgr/skills/using-pjdoc/SKILL.md",
       "kind": "file",
-      "sha256": "ccfea35539023754a7967b7c21dcf7b454727df03918176728429db364e31d95",
+      "sha256": "423dbeff31414923849faf8e22152cf447e44e58ed6262f5125124edebd194ab",
       "executable": false
     },
     {
@@ -3953,7 +3953,7 @@
     {
       "path": ".skills-mgr/skills/writing-readme/SKILL.md",
       "kind": "file",
-      "sha256": "7c8db045280a771065f7c8b7e315e718dad0ab53da68d935af55e37f9f9b5fa5",
+      "sha256": "be1482956026c6102dbbc50e07986890f88fec6ddddf74b98d1e718fc0bba38b",
       "executable": false
     },
     {
