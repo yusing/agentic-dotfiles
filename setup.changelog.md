@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.22.0
+
+Enable hourly Rust cache collection for Linux users with systemd and
+`cargo-cas-restore` installed.
+
 ## 2.21.0
 
 Allow pacman cache-clean flags (`-Sc`, `-Scc`, `-c`, `--clean`) in

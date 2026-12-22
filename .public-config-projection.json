@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "6af105400e46f9a65badd60de2bb091566744782",
+  "sourceCommit": "f9e21752384f1cf608bf1fd501cd2f009f06e99a",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3347,13 +3347,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "2190e33273ced461c7b1c05b1dd32f2b9983d4940bc91382aaa28538cd08a7c7",
+      "sha256": "481f45abea34301a4284b192f62ea13e60e039b4714926b5d2ebb83e4d5b068f",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "c021626e994b7dd972ba96f3afd7340ebf1c8b7b398563253cf8aabfcd4e41f7",
+      "sha256": "2a19dd4a4dfa4f351cabed7fa7d3ece96c4ea76291a58a6025a33d59ef0506e8",
       "executable": true
     },
     {
@@ -4007,7 +4007,7 @@
     {
       "path": "setup.changelog.md",
       "kind": "file",
-      "sha256": "eef4dfc1befd70c8e5b6e3a5bd1508068b758e3a94d8587baa017da019e23460",
+      "sha256": "6757272126cf8fd621b8c7e4db8e4e8f4969049819ee21cf4fd871717c3f9b69",
       "executable": false
     },
     {
@@ -4019,7 +4019,7 @@
     {
       "path": "setup.sh",
       "kind": "file",
-      "sha256": "73bada06897cf1d6a440c27831d85eaa690d78eb8f18c0e66b268deff34096ae",
+      "sha256": "fba2638b965a1b13ca4b300322dc3eff0328929eeae1ac26183b1c77ca66ce43",
       "executable": true
     }
   ]

@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.8";
+export const VERSION = "1.4.9";
 
 type TreeEntry = {
 	mode: string;
@@ -208,6 +208,8 @@ const EXACT_PATHS = new Set([
 	".config/mise/config.toml",
 	".config/mise/mise.lock",
 	".config/skhd/move-window.sh",
+	".config/systemd/user/cargo-cas-gc.service",
+	".config/systemd/user/cargo-cas-gc.timer",
 	".config/skhd/skhdrc",
 	".config/zed/keymap.json",
 	".config/zed/settings.json",

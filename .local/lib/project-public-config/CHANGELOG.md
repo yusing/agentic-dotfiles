@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.9
+
+Include the Rust cache collection service and timer used by Linux setup.
+
 ## 1.4.8
 
 Include the `workflow-optimize` shared skill in the public projection.
