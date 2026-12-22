@@ -6,10 +6,11 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use crate::fs_ops::{allocated_bytes, nlink_count, FileLock};
 use crate::manifest::Manifest;
+use crate::stats::{record_gc, GcRecord};
 use crate::wrapper::{cas_object_path, default_cas_dir};
 
-const DEFAULT_MAX_SIZE_BYTES: u64 = 20 * 1024 * 1024 * 1024; // 20 GiB
-const DEFAULT_GRACE_SECS: u64 = 3600; // 1 hour
+pub const DEFAULT_MAX_SIZE_BYTES: u64 = 20 * 1024 * 1024 * 1024; // 20 GiB
+pub const DEFAULT_GRACE_SECS: u64 = 3600; // 1 hour
 
 #[derive(Debug)]
 pub struct GcOptions {
@@ -382,6 +383,17 @@ pub fn run_gc(opts: &GcOptions) -> i32 {
     }
 
     let elapsed_ms = start.elapsed().as_millis() as u64;
+    if !opts.dry_run {
+        record_gc(
+            &opts.cas_dir,
+            &GcRecord {
+                manifests_removed: manifests_to_remove.len() as u64,
+                objects_removed: objects_to_remove.len() as u64,
+                bytes_reclaimed,
+                elapsed_ms,
+            },
+        );
+    }
     if opts.json {
         println!(
             "{{\"manifests_removed\":{},\"objects_removed\":{},\"bytes_reclaimed\":{},\"bytes_remaining\":{},\"dry_run\":{},\"elapsed_ms\":{}}}",
@@ -404,81 +416,6 @@ pub fn run_gc(opts: &GcOptions) -> i32 {
             format_bytes(bytes_reclaimed),
             format_bytes(bytes_remaining),
             elapsed_ms
-        );
-    }
-    0
-}
-
-pub fn run_stats_cli(args: &[String]) -> i32 {
-    let mut cas_dir = default_cas_dir();
-    let mut json = false;
-    let mut i = 0;
-    while i < args.len() {
-        match args[i].as_str() {
-            "--cas-dir" if i + 1 < args.len() => {
-                cas_dir = PathBuf::from(&args[i + 1]);
-                i += 2;
-            }
-            "--json" => {
-                json = true;
-                i += 1;
-            }
-            other => {
-                eprintln!("cargo-cas-restore stats: unknown argument: {other}");
-                return 2;
-            }
-        }
-    }
-
-    let mut object_count = 0u64;
-    let mut shared_objects = 0u64;
-    let mut total_bytes = 0u64;
-    let objects_root = cas_dir.join("objects");
-    if objects_root.is_dir() {
-        for shard in read_dirs(&objects_root) {
-            for f in read_files(&shard) {
-                if let Ok(meta) = fs::metadata(&f) {
-                    object_count += 1;
-                    total_bytes = total_bytes.saturating_add(allocated_bytes(&meta));
-                    if nlink_count_from_meta(&meta) > 1 {
-                        shared_objects += 1;
-                    }
-                }
-            }
-        }
-    }
-
-    let mut manifest_count = 0u64;
-    let manifests_root = cas_dir.join("manifests");
-    if manifests_root.is_dir() {
-        for shard in read_dirs(&manifests_root) {
-            for key_dir in read_dirs(&shard) {
-                for f in read_files(&key_dir) {
-                    if f.extension().and_then(|s| s.to_str()) == Some("manifest") {
-                        manifest_count += 1;
-                    }
-                }
-            }
-        }
-    }
-
-    if json {
-        println!(
-            "{{\"cas_dir\":\"{}\",\"manifests\":{},\"objects\":{},\"shared_objects\":{},\"allocated_bytes\":{}}}",
-            cas_dir.display(),
-            manifest_count,
-            object_count,
-            shared_objects,
-            total_bytes
-        );
-    } else {
-        println!(
-            "CAS {}: {} manifests, {} objects ({} linked in live targets), {}",
-            cas_dir.display(),
-            manifest_count,
-            object_count,
-            shared_objects,
-            format_bytes(total_bytes)
         );
     }
     0
@@ -515,7 +452,7 @@ fn read_files(dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-fn format_bytes(bytes: u64) -> String {
+pub fn format_bytes(bytes: u64) -> String {
     const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
     const MIB: f64 = 1024.0 * 1024.0;
     const KIB: f64 = 1024.0;

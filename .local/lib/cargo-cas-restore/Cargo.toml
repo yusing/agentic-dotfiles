@@ -1,6 +1,6 @@
 [package]
 name = "cargo-cas-restore"
-version = "0.4.1"
+version = "0.5.0"
 edition = "2021"
 description = "Before-build exact-key CAS restoration RUSTC_WRAPPER with reflink/hardlink materialization and concurrent-safe GC"
 publish = false

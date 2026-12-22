@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0
+
+- Expand `cargo-cas-restore stats` into an `sccache --show-stats`-style
+  diagnostic report with `--detail`, `--zero`, and `--json`, plus top-level
+  `--show-stats` and `--zero-stats` aliases.
+- Persist invocation, materialization, miss-cause, publish, passthrough,
+  stat-hash cache, timing, mold thread-limiting, and GC counters in
+  `$CARGO_CAS_DIR/stats.v1` and record per-manifest `compile_ms` for measured
+  compile time saved.
+- Report store utilization vs. `CARGO_CAS_MAX_SIZE`, deduplication ratio,
+  live/cold/reclaimable/grace-window object breakdown, corrupt manifests,
+  `stat-cache.v1` slot occupancy, reflink status, cached toolchains, and top
+  crates by physical footprint (`--detail`).
+
 ## 0.4.1
 
 - Limit mold to four threads at compiler launch so Cargo fingerprints

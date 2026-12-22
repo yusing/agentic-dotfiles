@@ -567,12 +567,9 @@ fn find_ccache_masquerade_dir(ccache_bin: &Path) -> Option<PathBuf> {
     ] {
         candidates.push(PathBuf::from(dir));
     }
-    for dir in candidates {
-        if is_ccache_masquerade(&dir.join("cc")) || is_ccache_masquerade(&dir.join("c++")) {
-            return Some(dir);
-        }
-    }
-    None
+    candidates
+        .into_iter()
+        .find(|dir| is_ccache_masquerade(&dir.join("cc")) || is_ccache_masquerade(&dir.join("c++")))
 }
 
 fn maybe_enable_ccache(cmd: &mut Command) {

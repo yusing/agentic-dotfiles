@@ -1,6 +1,7 @@
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read};
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const K: [u32; 64] = [
@@ -208,6 +209,9 @@ const STAT_CACHE_SLOT_SIZE: usize = 72;
 pub struct StatHashCache {
     #[cfg(unix)]
     file: Option<File>,
+    hits: AtomicU64,
+    misses: AtomicU64,
+    bypasses: AtomicU64,
 }
 
 impl StatHashCache {
@@ -216,14 +220,37 @@ impl StatHashCache {
         {
             let _ = fs::create_dir_all(cas_dir);
             let path = cas_dir.join("stat-cache.v1");
-            let file = OpenOptions::new().read(true).write(true).create(true).open(path).ok();
-            Self { file }
+            let file = OpenOptions::new()
+                .read(true)
+                .write(true)
+                .create(true)
+                .truncate(false)
+                .open(path)
+                .ok();
+            Self {
+                file,
+                hits: AtomicU64::new(0),
+                misses: AtomicU64::new(0),
+                bypasses: AtomicU64::new(0),
+            }
         }
         #[cfg(not(unix))]
         {
             let _ = cas_dir;
-            Self {}
+            Self {
+                hits: AtomicU64::new(0),
+                misses: AtomicU64::new(0),
+                bypasses: AtomicU64::new(0),
+            }
         }
+    }
+
+    pub fn stats(&self) -> (u64, u64, u64) {
+        (
+            self.hits.load(Ordering::Relaxed),
+            self.misses.load(Ordering::Relaxed),
+            self.bypasses.load(Ordering::Relaxed),
+        )
     }
 
     pub fn hash_file(&self, path: &Path, allow_recent: bool) -> io::Result<(String, u64)> {
@@ -249,9 +276,11 @@ impl StatHashCache {
                         let mut buf = [0u8; STAT_CACHE_SLOT_SIZE];
                         if f.read_at(&mut buf, offset).ok() == Some(STAT_CACHE_SLOT_SIZE) {
                             if let Some(digest) = decode_slot(&buf, dev, ino, size, mtime_sec, mtime_nsec) {
+                                self.hits.fetch_add(1, Ordering::Relaxed);
                                 return Ok((to_hex(&digest), size));
                             }
                         }
+                        self.misses.fetch_add(1, Ordering::Relaxed);
                         let (digest, total) = hash_file_raw(path)?;
                         if total == size {
                             let enc = encode_slot(dev, ino, size, mtime_sec, mtime_nsec, &digest);
@@ -259,6 +288,7 @@ impl StatHashCache {
                         }
                         return Ok((to_hex(&digest), total));
                     }
+                    self.bypasses.fetch_add(1, Ordering::Relaxed);
                 }
             }
         }
@@ -293,6 +323,29 @@ impl StatHashCache {
         {
             let _ = (path, sha256_hex);
         }
+    }
+}
+
+pub fn inspect_stat_cache(cas_dir: &Path) -> Option<(u64, usize, usize)> {
+    #[cfg(unix)]
+    {
+        let path = cas_dir.join("stat-cache.v1");
+        let meta = fs::metadata(&path).ok()?;
+        let data = fs::read(&path).ok()?;
+        let mut used = 0usize;
+        for chunk in data.chunks_exact(STAT_CACHE_SLOT_SIZE) {
+            let slot: &[u8; STAT_CACHE_SLOT_SIZE] = chunk.try_into().ok()?;
+            let stored_cksum = u32::from_le_bytes(slot[36..40].try_into().ok()?);
+            if stored_cksum != 0 && stored_cksum == slot_checksum(slot) {
+                used += 1;
+            }
+        }
+        Some((meta.len(), used, STAT_CACHE_SLOTS))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = cas_dir;
+        None
     }
 }
 

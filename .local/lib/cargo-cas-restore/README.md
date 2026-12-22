@@ -20,7 +20,7 @@ Zero-dependency Rust `RUSTC_WRAPPER` that performs before-build exact-key conten
 
 - `cargo-cas-restore --version`: prints the version.
 - `cargo-cas-restore gc [--dry-run] [--max-size 20G] [--grace-secs 3600] [--purge-unreferenced]`: garbage-collects unreferenced or LRU-evicted CAS entries using short-phase `flock` locking so active builds and readers are spared.
-- `cargo-cas-restore stats`: prints manifest/object counts and physical disk usage.
+- `cargo-cas-restore stats [--detail] [--zero] [--json]` (aliases: `--show-stats`, `--zero-stats`): prints an `sccache`-style summary of invocation hit/miss/passthrough counters, materialization modes, miss causes, timing and compile time saved, `stat-cache.v1` hit rate and occupancy, GC status, cache cap utilization, deduplication, and (`--detail`) top crates by physical CAS footprint.
 
 ## Environment variables
 

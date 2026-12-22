@@ -15,6 +15,10 @@ use crate::manifest::{
     json_escape, parse_artifact_messages, Manifest, OutputEntry, MANIFEST_VERSION,
 };
 use crate::sha256::{hash_bytes, hash_file, Sha256, StatHashCache};
+use crate::stats::{
+    record_invocation, InvocationKind, InvocationRecord, MissCause, PassthroughKind,
+    PublishOutcome,
+};
 
 const MAX_OUT_DIR_HASH_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_OUT_DIR_HASH_FILES: usize = 2048;
@@ -50,19 +54,19 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
         (None, &raw_args[1..])
     };
 
+    let cas_dir = default_cas_dir();
     if env::var("CARGO_CAS_DISABLE").ok().as_deref() == Some("1") {
-        return passthrough(compiler, nested_compiler, rustc_args, "disabled", start);
+        return passthrough(&cas_dir, compiler, nested_compiler, rustc_args, "disabled", start, None);
     }
 
     let allow_incremental = allow_incremental_cache();
     let parsed = match parse_invocation(rustc_args, allow_incremental) {
         Ok(p) => p,
         Err(reason) => {
-            return passthrough(compiler, nested_compiler, rustc_args, reason, start);
+            return passthrough(&cas_dir, compiler, nested_compiler, rustc_args, reason, start, None);
         }
     };
 
-    let cas_dir = default_cas_dir();
     let lock_path = cas_dir.join("gc.lock");
     let pref = MaterializePref::from_env();
     let norm = PathNorm::detect(&parsed);
@@ -81,10 +85,11 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
     }
     effective_args.extend(rustc_args.iter().cloned());
 
+    let key_start = Instant::now();
     let compiler_id = match get_compiler_identity(&cas_dir, compiler, nested_compiler) {
         Ok(id) => id,
         Err(_) => {
-            return passthrough(compiler, nested_compiler, &effective_args, "compiler_id", start);
+            return passthrough(&cas_dir, compiler, nested_compiler, &effective_args, "compiler_id", start, None);
         }
     };
 
@@ -98,9 +103,18 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
     ) {
         Ok(k) => k,
         Err(reason) => {
-            return passthrough(compiler, nested_compiler, &effective_args, reason, start);
+            return passthrough(
+                &cas_dir,
+                compiler,
+                nested_compiler,
+                &effective_args,
+                reason,
+                start,
+                Some(&stat_cache),
+            );
         }
     };
+    let key_ms = key_start.elapsed().as_millis() as u64;
 
     let manifest_dir = cas_dir
         .join("manifests")
@@ -109,23 +123,43 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
 
     // Phase 1: Short shared-lock lookup and materialization.
     let newest_input_mtime = compute_newest_input_mtime(&effective_args, &norm);
-    {
+    let miss_cause = {
         let _lock = FileLock::shared(&lock_path).ok();
-        if let Some((mat_count, mat_mode)) =
-            try_restore(&cas_dir, &manifest_dir, &norm, pref, newest_input_mtime, &stat_cache)
-        {
-            log_event(
-                "hit",
-                parsed.crate_name.as_deref().unwrap_or("unknown"),
-                &action_key,
-                mat_count,
-                mat_mode.map(|m| m.as_str()).unwrap_or("none"),
-                "",
-                start.elapsed().as_millis() as u64,
-            );
-            return 0;
+        match try_restore(&cas_dir, &manifest_dir, &norm, pref, newest_input_mtime, &stat_cache) {
+            Ok(hit) => {
+                let elapsed_ms = start.elapsed().as_millis() as u64;
+                let (sc_hits, sc_misses, sc_bypasses) = stat_cache.stats();
+                record_invocation(
+                    &cas_dir,
+                    &InvocationRecord {
+                        kind: InvocationKind::Hit {
+                            mode: hit.mat_mode,
+                            fresh_mtime_fallbacks: hit.fresh_mtime_fallbacks,
+                            files: hit.mat_count as u64,
+                            bytes: hit.mat_bytes,
+                            saved_compile_ms: hit.saved_compile_ms,
+                            key_ms,
+                            elapsed_ms,
+                        },
+                        stat_cache_hits: sc_hits,
+                        stat_cache_misses: sc_misses,
+                        stat_cache_bypasses: sc_bypasses,
+                    },
+                );
+                log_event(
+                    "hit",
+                    parsed.crate_name.as_deref().unwrap_or("unknown"),
+                    &action_key,
+                    hit.mat_count,
+                    hit.mat_mode.map(|m| m.as_str()).unwrap_or("none"),
+                    "",
+                    elapsed_ms,
+                );
+                return 0;
+            }
+            Err(cause) => cause,
         }
-    }
+    };
 
     // Phase 2: Cache miss. Unlink any pre-existing read-only or multi-linked outputs so rustc
     // never hits EACCES or mutates a shared CAS inode in place. Lock is NOT held during rustc.
@@ -136,18 +170,38 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
         parsed.extra_filename.as_deref(),
     );
 
-    let output = match compiler_command(compiler, nested_compiler, &effective_args).output() {
+    let rustc_start = Instant::now();
+    let (mut cmd, mold_limited) = compiler_command(compiler, nested_compiler, &effective_args);
+    let output = match cmd.output() {
         Ok(o) => o,
         Err(e) => {
             eprintln!("cargo-cas-restore: failed to spawn {compiler}: {e}");
             return 1;
         }
     };
+    let rustc_ms = rustc_start.elapsed().as_millis() as u64;
 
     let _ = io::stdout().write_all(&output.stdout);
     let _ = io::stderr().write_all(&output.stderr);
     let code = output.status.code().unwrap_or(1);
     if code != 0 {
+        let elapsed_ms = start.elapsed().as_millis() as u64;
+        let (sc_hits, sc_misses, sc_bypasses) = stat_cache.stats();
+        record_invocation(
+            &cas_dir,
+            &InvocationRecord {
+                kind: InvocationKind::MissFail {
+                    cause: miss_cause,
+                    key_ms,
+                    rustc_ms,
+                    elapsed_ms,
+                    mold_limited,
+                },
+                stat_cache_hits: sc_hits,
+                stat_cache_misses: sc_misses,
+                stat_cache_bypasses: sc_bypasses,
+            },
+        );
         log_event(
             "miss_fail",
             parsed.crate_name.as_deref().unwrap_or("unknown"),
@@ -155,7 +209,7 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
             0,
             "none",
             "rustc_failed",
-            start.elapsed().as_millis() as u64,
+            elapsed_ms,
         );
         return code;
     }
@@ -163,6 +217,7 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
     // Phase 3: Short shared-lock publish of newly built artifacts.
     let stdout_str = String::from_utf8_lossy(&output.stdout);
     let stderr_str = String::from_utf8_lossy(&output.stderr);
+    let publish_start = Instant::now();
     let publish_res = {
         let _lock = FileLock::shared(&lock_path).ok();
         publish_artifacts(
@@ -174,12 +229,36 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
             &stderr_str,
             pref,
             &stat_cache,
+            rustc_ms,
         )
     };
-    let note = match publish_res {
-        Ok(()) => "published",
-        Err(reason) => reason,
+    let publish_ms = publish_start.elapsed().as_millis() as u64;
+    let (note, publish_outcome, published_bytes) = match publish_res {
+        Ok(bytes) => ("published", PublishOutcome::Published, bytes),
+        Err("large_test_binary") => ("large_test_binary", PublishOutcome::SkippedLargeTest, 0),
+        Err("no_artifacts_emitted") => ("no_artifacts_emitted", PublishOutcome::SkippedNoArtifacts, 0),
+        Err(reason) => (reason, PublishOutcome::Error, 0),
     };
+    let elapsed_ms = start.elapsed().as_millis() as u64;
+    let (sc_hits, sc_misses, sc_bypasses) = stat_cache.stats();
+    record_invocation(
+        &cas_dir,
+        &InvocationRecord {
+            kind: InvocationKind::Miss {
+                cause: miss_cause,
+                publish: publish_outcome,
+                published_bytes,
+                key_ms,
+                rustc_ms,
+                publish_ms,
+                elapsed_ms,
+                mold_limited,
+            },
+            stat_cache_hits: sc_hits,
+            stat_cache_misses: sc_misses,
+            stat_cache_bypasses: sc_bypasses,
+        },
+    );
     log_event(
         "miss",
         parsed.crate_name.as_deref().unwrap_or("unknown"),
@@ -187,7 +266,7 @@ pub fn run_wrapper(raw_args: &[String]) -> i32 {
         0,
         "none",
         note,
-        start.elapsed().as_millis() as u64,
+        elapsed_ms,
     );
     0
 }
@@ -200,33 +279,35 @@ fn is_rustc_binary(path: &str) -> bool {
     name == "rustc" || name == "rustc.exe"
 }
 
-fn compiler_command(compiler: &str, nested: Option<&str>, args: &[String]) -> Command {
+fn compiler_command(compiler: &str, nested: Option<&str>, args: &[String]) -> (Command, bool) {
     let mut cmd = Command::new(compiler);
     cmd.args(nested).args(args);
     // Link scheduling belongs outside both Cargo fingerprints and CAS keys.
     // Respect the last linker selection and explicit thread settings.
-    if args.iter().rev().find_map(|arg| {
+    let mold_limited = args.iter().rev().find_map(|arg| {
         arg.strip_prefix("link-arg=-fuse-ld=")
             .or_else(|| arg.strip_prefix("-Clink-arg=-fuse-ld="))
     }) == Some("mold")
         && !args.iter().any(|arg| {
             arg.contains("--thread-count") || arg.contains("--threads") || arg.contains("--no-threads")
-        })
-    {
+        });
+    if mold_limited {
         cmd.arg("-Clink-arg=-Wl,--thread-count=4");
     }
-    cmd
+    (cmd, mold_limited)
 }
 
 fn passthrough(
+    cas_dir: &Path,
     compiler: &str,
     nested_compiler: Option<&str>,
     args: &[String],
     reason: &str,
     start: Instant,
+    stat_cache: Option<&StatHashCache>,
 ) -> i32 {
     let crate_name = extract_crate_name(args).unwrap_or_else(|| "unknown".to_string());
-    let mut cmd = compiler_command(compiler, nested_compiler, args);
+    let (mut cmd, mold_limited) = compiler_command(compiler, nested_compiler, args);
     cmd.stdin(Stdio::inherit())
         .stdout(Stdio::inherit())
         .stderr(Stdio::inherit());
@@ -237,6 +318,19 @@ fn passthrough(
             1
         }
     };
+    let (sc_hits, sc_misses, sc_bypasses) = stat_cache.map(|s| s.stats()).unwrap_or((0, 0, 0));
+    record_invocation(
+        cas_dir,
+        &InvocationRecord {
+            kind: InvocationKind::Passthrough {
+                kind: PassthroughKind::from_reason(reason),
+                mold_limited,
+            },
+            stat_cache_hits: sc_hits,
+            stat_cache_misses: sc_misses,
+            stat_cache_bypasses: sc_bypasses,
+        },
+    );
     log_event(
         "passthrough",
         &crate_name,
@@ -890,6 +984,14 @@ fn compute_newest_input_mtime(args: &[String], norm: &PathNorm) -> Option<System
     newest
 }
 
+struct RestoreHit {
+    mat_count: usize,
+    mat_mode: Option<MaterializeMode>,
+    fresh_mtime_fallbacks: u64,
+    mat_bytes: u64,
+    saved_compile_ms: u64,
+}
+
 fn try_restore(
     cas_dir: &Path,
     manifest_dir: &Path,
@@ -897,8 +999,11 @@ fn try_restore(
     pref: MaterializePref,
     newest_input_mtime: Option<SystemTime>,
     stat_cache: &StatHashCache,
-) -> Option<(usize, Option<MaterializeMode>)> {
-    let entries = fs::read_dir(manifest_dir).ok()?;
+) -> Result<RestoreHit, MissCause> {
+    let Ok(entries) = fs::read_dir(manifest_dir) else {
+        return Err(MissCause::NoActionKey);
+    };
+    let mut last_cause = MissCause::NoActionKey;
     for entry in entries.flatten() {
         let m_path = entry.path();
         if m_path.extension().and_then(|s| s.to_str()) != Some("manifest") {
@@ -910,11 +1015,14 @@ fn try_restore(
         let Ok(manifest) = Manifest::deserialize(&raw) else {
             continue;
         };
-        if !verify_manifest(&manifest, cas_dir, norm, stat_cache) {
+        if let Err(cause) = verify_manifest(&manifest, cas_dir, norm, stat_cache) {
+            last_cause = cause;
             continue;
         }
         // All inputs and env-deps match! Materialize every output.
         let mut mat_count = 0usize;
+        let mut mat_bytes = 0u64;
+        let mut fresh_mtime_fallbacks = 0u64;
         let mut last_mode: Option<MaterializeMode> = None;
         let mut ok = true;
         for out in &manifest.outputs {
@@ -959,8 +1067,12 @@ fn try_restore(
                         if mode != MaterializeMode::Hardlink {
                             touch_mtime(&dst);
                         }
+                        if needs_fresh_mtime && mode == MaterializeMode::Copy {
+                            fresh_mtime_fallbacks += 1;
+                        }
                         stat_cache.record_hex(&dst, &out.sha256);
                         mat_count += 1;
+                        mat_bytes = mat_bytes.saturating_add(out.size);
                         last_mode = Some(mode);
                     }
                     Err(_) => {
@@ -971,6 +1083,7 @@ fn try_restore(
             }
         }
         if !ok {
+            last_cause = MissCause::MaterializeError;
             continue;
         }
         touch_mtime(&m_path);
@@ -984,9 +1097,15 @@ fn try_restore(
                 let _ = io::stderr().write_all(s.as_bytes());
             }
         }
-        return Some((mat_count, last_mode));
+        return Ok(RestoreHit {
+            mat_count,
+            mat_mode: last_mode,
+            fresh_mtime_fallbacks,
+            mat_bytes,
+            saved_compile_ms: manifest.compile_ms,
+        });
     }
-    None
+    Err(last_cause)
 }
 
 fn normalize_env_dep_value(norm: &PathNorm, k: &str, val: &str) -> String {
@@ -1014,37 +1133,38 @@ fn verify_manifest(
     cas_dir: &Path,
     norm: &PathNorm,
     stat_cache: &StatHashCache,
-) -> bool {
+) -> Result<(), MissCause> {
     // Verify every # env-dep recorded by rustc.
     for (k, expected) in &manifest.env_deps {
         let actual = env::var(k)
             .ok()
             .map(|v| normalize_env_dep_value(norm, k, &v));
         if actual != *expected {
-            return false;
+            return Err(MissCause::EnvDepMismatch);
         }
     }
     // Verify all CAS objects exist before checking input hashes.
     for out in &manifest.outputs {
         if !cas_object_path(cas_dir, &out.sha256).is_file() {
-            return false;
+            return Err(MissCause::MissingObject);
         }
     }
     // Verify every input file recorded in .d dep-info has identical SHA-256.
     for (norm_path, expected_hash) in &manifest.dep_files {
         let Some(real_path) = norm.denormalize(norm_path) else {
-            return false;
+            return Err(MissCause::DepFileMismatch);
         };
         let Ok((actual_hash, _)) = stat_cache.hash_file(Path::new(&real_path), false) else {
-            return false;
+            return Err(MissCause::DepFileMismatch);
         };
         if actual_hash != *expected_hash {
-            return false;
+            return Err(MissCause::DepFileMismatch);
         }
     }
-    true
+    Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn publish_artifacts(
     cas_dir: &Path,
     manifest_dir: &Path,
@@ -1054,7 +1174,8 @@ fn publish_artifacts(
     stderr_str: &str,
     pref: MaterializePref,
     stat_cache: &StatHashCache,
-) -> Result<(), &'static str> {
+    compile_ms: u64,
+) -> Result<u64, &'static str> {
     let msgs = parse_artifact_messages(stderr_str);
     if msgs.is_empty() {
         return Err("no_artifacts_emitted");
@@ -1138,9 +1259,11 @@ fn publish_artifacts(
         .map(|d| d.as_secs())
         .unwrap_or(0);
 
+    let published_bytes: u64 = outputs.iter().map(|o| o.size).sum();
     let manifest = Manifest {
         version: MANIFEST_VERSION,
         created_secs: now_secs,
+        compile_ms,
         crate_name: parsed
             .crate_name
             .clone()
@@ -1154,7 +1277,7 @@ fn publish_artifacts(
     let manifest_path = manifest_dir.join(format!("{}.manifest", &inputs_id[..32]));
     write_file_atomic(&manifest_path, manifest.serialize().as_bytes())
         .map_err(|_| "manifest_write")?;
-    Ok(())
+    Ok(published_bytes)
 }
 
 pub fn cas_object_path(cas_dir: &Path, sha256: &str) -> PathBuf {
@@ -1202,7 +1325,8 @@ mod tests {
     #[test]
     fn mold_limit_only_applies_to_implicit_thread_counts() {
         let mold = "-Clink-arg=-fuse-ld=mold";
-        let cmd = compiler_command("clippy-driver", Some("rustc"), &s(&[mold]));
+        let (cmd, limited) = compiler_command("clippy-driver", Some("rustc"), &s(&[mold]));
+        assert!(limited);
         assert_eq!(
             cmd.get_args().collect::<Vec<_>>(),
             ["rustc", mold, "-Clink-arg=-Wl,--thread-count=4"]
@@ -1213,7 +1337,8 @@ mod tests {
             vec![mold, "-Clink-arg=-Wl,--threads=2"],
             vec![mold, "-Clink-arg=-Wl,--no-threads"],
         ] {
-            let cmd = compiler_command("rustc", None, &s(&args));
+            let (cmd, limited) = compiler_command("rustc", None, &s(&args));
+            assert!(!limited);
             assert_eq!(cmd.get_args().collect::<Vec<_>>(), args);
         }
     }
@@ -1327,7 +1452,7 @@ mod tests {
             ]), true).unwrap();
             publish_artifacts(
                 &dir, &dir, &parsed, &PathNorm::detect(&parsed), "", &messages,
-                MaterializePref::Copy, &cache,
+                MaterializePref::Copy, &cache, 100,
             )
         };
         file.set_len(128 * 1024 * 1024 + 1).unwrap();

@@ -4,6 +4,7 @@ mod gc;
 mod launch;
 mod manifest;
 mod sha256;
+mod stats;
 mod wrapper;
 
 use std::env;
@@ -19,7 +20,9 @@ USAGE:
   cargo-cas-restore gc [--cas-dir DIR] [--max-size SIZE] [--max-age-secs N]
                        [--grace-secs N] [--purge-unreferenced] [--live-target DIR]
                        [--dry-run] [--json]
-  cargo-cas-restore stats [--cas-dir DIR] [--json]
+  cargo-cas-restore stats [--cas-dir DIR] [--max-size SIZE] [--grace-secs N]
+                          [--detail] [--zero] [--json]
+  cargo-cas-restore --show-stats [...] | --zero-stats [...]
   cargo-cas-restore --version | --help
 
 ENVIRONMENT:
@@ -56,7 +59,13 @@ fn main() {
             0
         }
         "gc" => gc::run_gc_cli(&args[1..]),
-        "stats" => gc::run_stats_cli(&args[1..]),
+        "stats" | "--show-stats" => stats::run_stats_cli(&args[1..]),
+        "--zero-stats" => {
+            let mut z_args = Vec::with_capacity(args.len());
+            z_args.push("--zero".to_string());
+            z_args.extend(args[1..].iter().cloned());
+            stats::run_stats_cli(&z_args)
+        }
         "launch" => launch::run_launch(&args[1..]),
         _ => wrapper::run_wrapper(&args),
     };

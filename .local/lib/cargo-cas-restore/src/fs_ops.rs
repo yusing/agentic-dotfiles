@@ -288,7 +288,7 @@ fn try_reflink(src: &Path, dst: &Path, executable: bool) -> io::Result<()> {
         if is_permanent_reflink_err(&err) {
             REFLINK_UNSUPPORTED.store(true, Ordering::Relaxed);
             if let Some(ref m) = marker {
-                let _ = OpenOptions::new().create(true).write(true).open(m);
+                let _ = OpenOptions::new().create(true).write(true).truncate(false).open(m);
             }
         }
         Err(err)

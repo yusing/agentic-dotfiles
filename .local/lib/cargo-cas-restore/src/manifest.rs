@@ -15,6 +15,7 @@ pub struct OutputEntry {
 pub struct Manifest {
     pub version: u32,
     pub created_secs: u64,
+    pub compile_ms: u64,
     pub crate_name: String,
     pub dep_files: Vec<(String, String)>,
     pub env_deps: Vec<(String, Option<String>)>,
@@ -28,6 +29,9 @@ impl Manifest {
         let mut out = String::new();
         out.push_str(&format!("V\t{}\n", self.version));
         out.push_str(&format!("T\t{}\n", self.created_secs));
+        if self.compile_ms > 0 {
+            out.push_str(&format!("M\t{}\n", self.compile_ms));
+        }
         out.push_str(&format!("C\t{}\n", escape_field(&self.crate_name)));
         for (path, hash) in &self.dep_files {
             out.push_str(&format!("D\t{}\t{}\n", escape_field(path), hash));
@@ -56,6 +60,7 @@ impl Manifest {
     pub fn deserialize(text: &str) -> io::Result<Self> {
         let mut version = 0u32;
         let mut created_secs = 0u64;
+        let mut compile_ms = 0u64;
         let mut crate_name = String::new();
         let mut dep_files = Vec::new();
         let mut env_deps = Vec::new();
@@ -74,6 +79,9 @@ impl Manifest {
                 }
                 "T" if parts.len() == 2 => {
                     created_secs = parts[1].parse().map_err(|_| bad_manifest("timestamp"))?;
+                }
+                "M" if parts.len() == 2 => {
+                    compile_ms = parts[1].parse().map_err(|_| bad_manifest("compile_ms"))?;
                 }
                 "C" if parts.len() == 2 => {
                     crate_name = unescape_field(parts[1])?;
@@ -116,6 +124,7 @@ impl Manifest {
         Ok(Self {
             version,
             created_secs,
+            compile_ms,
             crate_name,
             dep_files,
             env_deps,
@@ -254,6 +263,7 @@ mod tests {
         let m = Manifest {
             version: MANIFEST_VERSION,
             created_secs: 1_700_000_000,
+            compile_ms: 1234,
             crate_name: "demo".to_string(),
             dep_files: vec![("<WORKSPACE_ROOT>/src/lib.rs".to_string(), "abc".to_string())],
             env_deps: vec![

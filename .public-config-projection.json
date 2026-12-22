@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "f686a3991cce12ef190bf36ccd4ae32440a9ddd6",
+  "sourceCommit": "be69103b11322b9bd96028d9a9c2b4b8b892aee3",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3035,7 +3035,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "6e77e888b155f08bb8316262c3127cf16a30d4bbb13fe30afd855ed91a8221d5",
+      "sha256": "34c5f63e3e3e7c0f016af7f036bef8f97f32c1d0590e863b9b1dc9781c79e411",
       "executable": false
     },
     {
@@ -3149,19 +3149,19 @@
     {
       "path": ".local/lib/cargo-cas-restore/Cargo.toml",
       "kind": "file",
-      "sha256": "ba6af74f56a5520bb94656a4b11b4ea6f3a58725c85830eb2c285fc318af0ae1",
+      "sha256": "ae6c487381813cf516e95b16d0cb8d7a17b9c04a99d26c9396c2851f2140be34",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/CHANGELOG.md",
       "kind": "file",
-      "sha256": "eba8e3c100e3b90c6e126c2beb6f23dd526074b57083335b0e83348e0515a8ae",
+      "sha256": "1d1263ad7e18f9839b1b220e26ba2f45bffca25383c8350298bf2c3ca77856a1",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/README.md",
       "kind": "file",
-      "sha256": "7b94826b51fa17fb063ba78a7de61af7c5579c6b9c6ae2d038a0eca7d55181f1",
+      "sha256": "9ffaf0cc4b3af7c30b23f615ee9e22de2bfe119b9e20625693e6cb3dbab6c24e",
       "executable": false
     },
     {
@@ -3173,43 +3173,49 @@
     {
       "path": ".local/lib/cargo-cas-restore/src/fs_ops.rs",
       "kind": "file",
-      "sha256": "5afe16dcb79f887c33fa0986bb1c9900ae646c0126035e35ab61d269e65a5dac",
+      "sha256": "01c4486f23ebc039b9e80e257d3122662643c02d066d3aeb838a9833e1667789",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/src/gc.rs",
       "kind": "file",
-      "sha256": "b3884174be6bbecb18984c2de3f9a856c8d4e3dd5a452649ff8d56f9798b08a3",
+      "sha256": "c26689dfd74509bfec289960f78c9e8d3f5ade7028c9d5915a5429891744a924",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/src/launch.rs",
       "kind": "file",
-      "sha256": "0d1437e0465db46e03a0a20a037d33e2fba7a1c1e1a0a6e983b3af69f6ef146a",
+      "sha256": "2a95e67da43dae43067fa5af8143d580917f212f91ab8c6c574c083202f172e2",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/src/main.rs",
       "kind": "file",
-      "sha256": "102414d65b8370dd23378e972a4b0be5c5227d7ee5ce131f4bb7549b2e39fabc",
+      "sha256": "311516a621fe1641baa6c084487093fc10c1e0376aac45c32139a6c82c12633a",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/src/manifest.rs",
       "kind": "file",
-      "sha256": "6ca3d72a8c89f2294fd1947e49042cda6d56d87b73d563116d4bdbb9771cd1b2",
+      "sha256": "a603d50fc64800e5fe010bca36ce12a8bbd1b75a79ae3cfff90952d88423dd80",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/src/sha256.rs",
       "kind": "file",
-      "sha256": "3d54b2d3d19d67a3ea01ff35a06fd371c45bd55307579f4b7c6d3eaadf071f31",
+      "sha256": "840666e9e102511f876f0084cfa2bc7c73b1628e6947921cca1542e7060a6b6a",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/cargo-cas-restore/src/stats.rs",
+      "kind": "file",
+      "sha256": "2c6d362e3b46363ff500b7bacf73e40bce48bdc1526972f708e79f28e21ec695",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/src/wrapper.rs",
       "kind": "file",
-      "sha256": "1a1931c53f3c03adb5846ff740894f81da7fe30462f651340d2786256df0cf8f",
+      "sha256": "48f9839e45ba28016c48fb10b1167634d913b6f5c44ce0937d2e30def09bbbe7",
       "executable": false
     },
     {
@@ -3353,7 +3359,7 @@
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "2a19dd4a4dfa4f351cabed7fa7d3ece96c4ea76291a58a6025a33d59ef0506e8",
+      "sha256": "c74f6756408c7b2a7803c6788712e1a12e7e71df7207dd2be15c5715d02d1da5",
       "executable": true
     },
     {
