@@ -19,13 +19,13 @@ Zero-dependency Rust `RUSTC_WRAPPER` that performs before-build exact-key conten
 ## Subcommands
 
 - `cargo-cas-restore --version`: prints the version.
-- `cargo-cas-restore gc [--dry-run] [--max-size 20G] [--grace-secs 3600] [--purge-unreferenced]`: garbage-collects unreferenced or LRU-evicted CAS entries using short-phase `flock` locking so active builds and readers are spared.
+- `cargo-cas-restore gc [--dry-run] [--max-size 40G] [--grace-secs 3600] [--purge-unreferenced]`: garbage-collects unreferenced or LRU-evicted CAS entries using short-phase `flock` locking so active builds and readers are spared.
 - `cargo-cas-restore stats [--detail] [--zero] [--json]` (aliases: `--show-stats`, `--zero-stats`): prints an `sccache`-style summary of invocation hit/miss/passthrough counters, materialization modes, miss causes, timing and compile time saved, `stat-cache.v1` hit rate and occupancy, GC status, cache cap utilization, deduplication, and (`--detail`) top crates by physical CAS footprint.
 
 ## Environment variables
 
 - `CARGO_CAS_DIR`: CAS root directory (default: `$XDG_CACHE_HOME/rust/cas` or `~/.cache/rust/cas`).
-- `CARGO_CAS_MAX_SIZE`: target retention cap for `gc` (default: `20G`).
+- `CARGO_CAS_MAX_SIZE`: target retention cap for `gc` (default: `40G`).
   On Linux, setup enables `cargo-cas-gc.timer` to trim `~/.cache/rust/cas`
   hourly. Live hardlinks and the grace period can keep usage above the cap.
 - `CARGO_CAS_GRACE_SECS`: grace window in seconds before unreferenced CAS objects are eligible for eviction (default: `3600`).

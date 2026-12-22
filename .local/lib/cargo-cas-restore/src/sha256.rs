@@ -203,7 +203,7 @@ fn hex_nibble(c: u8) -> Option<u8> {
     }
 }
 
-const STAT_CACHE_SLOTS: usize = 16384;
+const STAT_CACHE_SLOTS: usize = 131_072;
 const STAT_CACHE_SLOT_SIZE: usize = 72;
 
 pub struct StatHashCache {
@@ -453,6 +453,9 @@ mod tests {
         assert_eq!(h1, h2);
         assert_eq!(sz1, sz2);
         assert_eq!(h1, hash_bytes(b"hello stat cache"));
+        let (_, used, total) = inspect_stat_cache(&dir).unwrap();
+        assert_eq!(used, 1);
+        assert_eq!(total, STAT_CACHE_SLOTS);
         let _ = fs::remove_dir_all(&dir);
     }
 }

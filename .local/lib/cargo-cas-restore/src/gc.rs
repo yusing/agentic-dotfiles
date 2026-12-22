@@ -9,7 +9,7 @@ use crate::manifest::Manifest;
 use crate::stats::{record_gc, GcRecord};
 use crate::wrapper::{cas_object_path, default_cas_dir};
 
-pub const DEFAULT_MAX_SIZE_BYTES: u64 = 20 * 1024 * 1024 * 1024; // 20 GiB
+pub const DEFAULT_MAX_SIZE_BYTES: u64 = 40 * 1024 * 1024 * 1024; // 40 GiB
 pub const DEFAULT_GRACE_SECS: u64 = 3600; // 1 hour
 
 #[derive(Debug)]

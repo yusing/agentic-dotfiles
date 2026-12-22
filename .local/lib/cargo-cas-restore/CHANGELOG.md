@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+
+- Increase default `CARGO_CAS_MAX_SIZE` retention cap from 20 GiB to 40 GiB so
+  hourly GC retains more cold cross-worktree entries alongside pinned targets.
+- Increase `stat-cache.v1` capacity from 16,384 to 131,072 slots (9.00 MiB max)
+  to reduce direct-mapped hash collisions across multi-worktree builds.
+
 ## 0.5.0
 
 - Expand `cargo-cas-restore stats` into an `sccache --show-stats`-style

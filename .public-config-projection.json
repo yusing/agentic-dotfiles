@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "be69103b11322b9bd96028d9a9c2b4b8b892aee3",
+  "sourceCommit": "913c3fc2983962ff49f39f9babd9086507764ee7",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3149,19 +3149,19 @@
     {
       "path": ".local/lib/cargo-cas-restore/Cargo.toml",
       "kind": "file",
-      "sha256": "ae6c487381813cf516e95b16d0cb8d7a17b9c04a99d26c9396c2851f2140be34",
+      "sha256": "3d8fe150fd519633b8f5ff8724f18e2e984e7ee8dba18134a5386baa72cdf142",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/CHANGELOG.md",
       "kind": "file",
-      "sha256": "1d1263ad7e18f9839b1b220e26ba2f45bffca25383c8350298bf2c3ca77856a1",
+      "sha256": "bfb8d2013bab8724e27aa178cf17e351bcc93b7fdb0930fce12821e6fd15efcb",
       "executable": false
     },
     {
       "path": ".local/lib/cargo-cas-restore/README.md",
       "kind": "file",
-      "sha256": "9ffaf0cc4b3af7c30b23f615ee9e22de2bfe119b9e20625693e6cb3dbab6c24e",
+      "sha256": "1459d04840f55b4552b3220dab30d61f3d04ee22c47585d47039885d0a74dc77",
       "executable": false
     },
     {
@@ -3179,7 +3179,7 @@
     {
       "path": ".local/lib/cargo-cas-restore/src/gc.rs",
       "kind": "file",
-      "sha256": "c26689dfd74509bfec289960f78c9e8d3f5ade7028c9d5915a5429891744a924",
+      "sha256": "f49b73c3bf9a25201ef07bca7229e48e79a94d53a850b74b400f3ccefb56a31b",
       "executable": false
     },
     {
@@ -3191,7 +3191,7 @@
     {
       "path": ".local/lib/cargo-cas-restore/src/main.rs",
       "kind": "file",
-      "sha256": "311516a621fe1641baa6c084487093fc10c1e0376aac45c32139a6c82c12633a",
+      "sha256": "4e541066556da5612a1ef0ed4c2b79e7a03039968edac78ca82d9d8ce5752361",
       "executable": false
     },
     {
@@ -3203,7 +3203,7 @@
     {
       "path": ".local/lib/cargo-cas-restore/src/sha256.rs",
       "kind": "file",
-      "sha256": "840666e9e102511f876f0084cfa2bc7c73b1628e6947921cca1542e7060a6b6a",
+      "sha256": "2979b4cc684f9235112c314906f414f295b2c642af98de2da2c1d636e8a84248",
       "executable": false
     },
     {
