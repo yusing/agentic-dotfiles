@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.8
+
+Include the `workflow-optimize` shared skill in the public projection.
+
 ## 1.4.7
 
 Drop the retired `cargo-sccache` wrapper and watchdog from the public projection.

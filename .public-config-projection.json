@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "3cb63d0c7c40cb0e6848ea968f0cb7df451ccbfd",
+  "sourceCommit": "6af105400e46f9a65badd60de2bb091566744782",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3035,7 +3035,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "144950d26981513f621bc6b9150f191912f19903c8d40856cc652944210e5816",
+      "sha256": "6e77e888b155f08bb8316262c3127cf16a30d4bbb13fe30afd855ed91a8221d5",
       "executable": false
     },
     {
@@ -3347,13 +3347,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "553b7c8acb122abd92134696b67f9e52bd4bbc9e8a8d8198d9ca4a126eec1105",
+      "sha256": "2190e33273ced461c7b1c05b1dd32f2b9983d4940bc91382aaa28538cd08a7c7",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "1f3fb032fb0a2eeb7baa70daf11a28b2a0273253011c6a0cff0ddac86989fb39",
+      "sha256": "c021626e994b7dd972ba96f3afd7340ebf1c8b7b398563253cf8aabfcd4e41f7",
       "executable": true
     },
     {
@@ -3455,7 +3455,7 @@
     {
       "path": ".skills-mgr/.skills-mgr.json",
       "kind": "file",
-      "sha256": "2692f4069df721b1892aba7e7645acae9a2cc92c0c13641b27a5b07114210a38",
+      "sha256": "23ba5134f48956ef4960a6d382ee0bc14cb498e1e4902249b215b9aeb9b5b0ff",
       "executable": false
     },
     {
@@ -3876,6 +3876,12 @@
       "path": ".skills-mgr/skills/using-pjdoc/SKILL.md",
       "kind": "file",
       "sha256": "ccfea35539023754a7967b7c21dcf7b454727df03918176728429db364e31d95",
+      "executable": false
+    },
+    {
+      "path": ".skills-mgr/skills/workflow-optimize/SKILL.md",
+      "kind": "file",
+      "sha256": "e218a600499f881b99d23befe6a6a3c7e25c9040412b737440af5e26938a13e5",
       "executable": false
     },
     {
