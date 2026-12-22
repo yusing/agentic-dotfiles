@@ -21,9 +21,11 @@ palette, or font recommendations, so they never compete for the same decision.
 
 For component-only changes, match the surrounding design.
 
-Montages and thumbnails are fine for overviews. Never count a scaled-down
-image as visual verification. Inspect the affected area at native resolution
-or crop it without resizing. Keep adjacent elements in view for alignment.
+Crop unnecessary whitespace from screenshots. Keep neighboring elements
+and the spacing needed to judge alignment. When combining images, pack
+the crops tightly without scaling them down. Montages and thumbnails are
+fine for overviews. Only native-resolution images count as visual
+verification.
 
 When the user rejects the existing visual direction, treat it as a baseline, not a target.
 
