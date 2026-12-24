@@ -10,6 +10,7 @@ export PLAYWRIGHT_MCP_BROWSER=chromium
 if [ -z "${PLAYWRIGHT_CORE_PATH:-}" ] && [ -d "$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core" ]; then
   export PLAYWRIGHT_CORE_PATH="$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core"
 fi
+export AGY_CLI_AUTO_COMPACT_OVERRIDE=320000
 
 if [ -r "$HOME/.local/share/dotfiles-setup/brew-paths" ]; then
   while IFS= read -r brew_path; do

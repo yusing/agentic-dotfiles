@@ -23,6 +23,7 @@ set -gx PLAYWRIGHT_MCP_BROWSER chromium
 if not set -q PLAYWRIGHT_CORE_PATH; and test -d "$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core"
   set -gx PLAYWRIGHT_CORE_PATH "$HOME/.local/share/mise/installs/npm-playwright-cli/latest/node_modules/playwright-core"
 end
+set -gx AGY_CLI_AUTO_COMPACT_OVERRIDE 320000
 
 set -x NODE_OPTIONS "--max-old-space-size=8192"
 
