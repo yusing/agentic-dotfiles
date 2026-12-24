@@ -67,6 +67,7 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   `PATH`; call them directly without defensive `command -v`/`which` probes. Use
   `uv run --with <pkg>` for ad-hoc Python dependencies instead of probing
   `~/.cache/uv`. Use `rtk` for noisy output (raw when exact output matters).
+  Use `rg` over `grep`.
 - Verify bugs/gaps and every referenced file, directory, or symbol explicitly
   exist in current local or remote code (never trusting an empty `git grep` on
   a guessed path) before filing or updating Plane tickets. Bump and commit `~/.config/mise/mise.lock` after releasing
