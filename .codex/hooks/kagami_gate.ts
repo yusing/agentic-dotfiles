@@ -5,7 +5,7 @@ import { asString, at, handleVersion, isRecord, programArgs, readEvent, runComma
 import { withLockedDir } from "./lib/locked_state.ts";
 import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "1.3.0";
+export const VERSION = "1.4.0";
 
 const BASELINE_SCHEMA_VERSION = 2;
 const MAX_REPORTED_PER_CATEGORY = 25;
@@ -322,8 +322,53 @@ function analyzeTranscriptActivity(transcriptPath: string, offset: number, repoR
   const files: Record<string, boolean> = {};
   let sawExplicitFiles = false;
   let sawBroadMutation = false;
+  let sawFsMutationCall = false;
+  let sawToolOutput = false;
   let sawExecWithoutCommandEvent = false;
   let sawCommandEvent = false;
+
+  const extractOutputChangePaths = (output: unknown): number => {
+    const chunks: string[] = [];
+    if (typeof output === "string") {
+      chunks.push(output);
+    } else if (Array.isArray(output)) {
+      for (const item of output) {
+        if (isRecord(item) && typeof item.text === "string") {
+          chunks.push(item.text);
+        }
+      }
+    }
+    let added = 0;
+    for (const chunk of chunks) {
+      for (const rawLine of chunk.split("\n")) {
+        const match = rawLine.match(/^([AMD])\s+(.+)$/);
+        if (!match) {
+          continue;
+        }
+        const rawPath = (match[2] ?? "").trim();
+        if (rawPath.length === 0) {
+          continue;
+        }
+        const rel = toRepoRelativePath(repoRoot, rawPath);
+        if (rel !== undefined) {
+          files[rel] = true;
+          added += 1;
+        }
+      }
+    }
+    return added;
+  };
+
+  const isPathWithinRepo = (rawCwd: string): boolean => {
+    const cleaned = rawCwd.startsWith("file://") ? rawCwd.slice("file://".length) : rawCwd;
+    const resolved = path.resolve(cleaned);
+    const rootResolved = path.resolve(repoRoot);
+    return (
+      resolved === rootResolved ||
+      resolved.startsWith(rootResolved + path.sep) ||
+      rootResolved.startsWith(resolved + path.sep)
+    );
+  };
   const lines = content.split("\n");
   for (const line of lines) {
     const trimmed = line.trim();
@@ -355,13 +400,18 @@ function analyzeTranscriptActivity(transcriptPath: string, offset: number, repoR
             sawExplicitFiles = true;
           }
           if (/\bfs\.(?:writeFile|appendFile|rm|rename|copyFile|mkdir)\b/.test(inputStr)) {
-            sawBroadMutation = true;
+            sawFsMutationCall = true;
           }
           if (/\btools\.(?:exec_command|write_stdin)\b/.test(inputStr)) {
             sawExecWithoutCommandEvent = true;
           }
         } else if (name === "exec_command" || name === "shell" || name === "write_stdin") {
           sawExecWithoutCommandEvent = true;
+        }
+      } else if (pType === "custom_tool_call_output" || pType === "function_call_output") {
+        sawToolOutput = true;
+        if (extractOutputChangePaths(payload.output) > 0) {
+          sawExplicitFiles = true;
         }
       }
     } else if (topType === "event_msg" && isRecord(parsed.payload)) {
@@ -379,7 +429,9 @@ function analyzeTranscriptActivity(transcriptPath: string, offset: number, repoR
           const shellCmd = cmdParts.length >= 3 && (cmdParts[1] === "-lc" || cmdParts[1] === "-c")
             ? (cmdParts[2] ?? "")
             : cmdParts.join(" ");
-          if (!isReadOnlyShellCommand(shellCmd)) {
+          const cmdCwd = asString(item.cwd);
+          const targetsRepo = cmdCwd === undefined || isPathWithinRepo(cmdCwd) || shellCmd.includes(repoRoot);
+          if (targetsRepo && !isReadOnlyShellCommand(shellCmd)) {
             sawBroadMutation = true;
           }
         }
@@ -407,7 +459,7 @@ function analyzeTranscriptActivity(transcriptPath: string, offset: number, repoR
       }
     }
   }
-  if (sawBroadMutation || (sawExecWithoutCommandEvent && !sawCommandEvent)) {
+  if (sawBroadMutation || (sawFsMutationCall && !sawToolOutput) || (sawExecWithoutCommandEvent && !sawCommandEvent)) {
     return { mode: "broad", files };
   }
   if (sawExplicitFiles) {

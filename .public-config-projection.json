@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "257f8b55c93d34d1a9aa290bc4db30233cf1f8c5",
+  "sourceCommit": "824593bd70a4e273a6d35e0ef62c4afa88ded2b1",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -299,7 +299,7 @@
     {
       "path": ".codex/hooks/kagami_gate.ts",
       "kind": "file",
-      "sha256": "6cf66cb6b9c2437ab0d4ea8f7b60888fa1046f612502a264222d585b9567e375",
+      "sha256": "fc919beeef1521f1d0a53a32661f8f6b0f03d9a5a35585f3c780356be5b9fe71",
       "executable": false
     },
     {
@@ -311,7 +311,7 @@
     {
       "path": ".codex/hooks/ledger_stop_gate.ts",
       "kind": "file",
-      "sha256": "4af7d78e40baa59a777f6068ee73b720b0cd3ba654084ddad3404d7491668026",
+      "sha256": "961ca6c91fc84e9803ef528f26baeb93525315abec1071018e20e38ab55e2da1",
       "executable": false
     },
     {

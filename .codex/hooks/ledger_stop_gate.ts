@@ -2,7 +2,7 @@ import * as fs from "fs";
 import { at, handleVersion, isRecord, programArgs, readEvent, runMain, writeJson } from "./lib/hook_runtime.ts";
 import { eventSessionId, sessionTaskFiles, taskDirectory } from "./lib/session_scope.ts";
 
-export const VERSION = "3.6.0";
+export const VERSION = "3.7.0";
 // Task files live outside repositories, where the Herdr Work pane's watcher
 // reads them. Agents address theirs with $CODEX_SESSION_ID, the root session id
 // that hooks receive as session_id; extra tasks in one session add -2, -3, ...
@@ -63,9 +63,12 @@ function problems(task: Record<string, unknown>): string[] {
   const unfinished: string[] = [];
   lines.forEach((line: unknown, index: number) => {
     const label = entryLabel(line, index);
-    if (!isRecord(line) || !nonEmpty(line.id) || !nonEmpty(line.outcome) || !STATUSES.includes(line.status as string)) {
+    if (!isRecord(line)) {
       malformed.push(label);
       return;
+    }
+    if (!nonEmpty(line.id) || !nonEmpty(line.outcome) || !STATUSES.includes(line.status as string)) {
+      malformed.push(label);
     }
     const extraFields = unknownFields(line, LINE_FIELDS);
     if (extraFields.length > 0) {
@@ -74,7 +77,15 @@ function problems(task: Record<string, unknown>): string[] {
     if (!nonEmpty(line.source)) {
       unsourced.push(label);
     }
-    if ((line.status === "done" || line.status === "blocked") && !nonEmpty(line.evidence)) {
+    const statusStr = typeof line.status === "string" ? line.status.toLowerCase() : "";
+    if (
+      (statusStr === "done" ||
+        statusStr === "blocked" ||
+        statusStr === "completed" ||
+        statusStr === "complete" ||
+        statusStr === "finished") &&
+      !nonEmpty(line.evidence)
+    ) {
       unevidenced.push(label);
     }
     if (line.status === "active") {
@@ -86,7 +97,7 @@ function problems(task: Record<string, unknown>): string[] {
   });
   if (malformed.length > 0) {
     found.push(
-      `lines ${malformed.join(", ")} need an "id", an "outcome", and a "status" of ${STATUSES.join(", ")}`,
+      `lines ${malformed.join(", ")} need an "id", an "outcome", and a "status" of ${STATUSES.join(", ")} (valid shape: {"id":"L1","outcome":"...","source":"...","status":"done","evidence":"..."})`,
     );
   }
   if (extraLineFields.length > 0) {
