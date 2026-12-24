@@ -9,6 +9,8 @@ import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeDeployPrompt, plane
 
 export const VERSION = "2.7.0";
 const codexModel = "gpt-6.3-astra";
+const codexLowUsageProfile = "gemini-web";
+const codexLowUsageThreshold = 20;
 const claudeProfile = "gemini-web";
 const incompleteReview = /\b(?:compatibility\s+)?review\s+(?:is|remains)\s+incomplete\b|\b(?:cannot|could not|unable to)\s+complete\s+(?:the\s+)?(?:compatibility\s+)?review\b/i;
 const defaultAgentStallTimeoutMs = 5 * 60 * 1000;
@@ -18,7 +20,7 @@ let active: ChildProcess | undefined;
 let stopped = false;
 
 type AgentBackend =
-	| { kind: "codex"; label: string }
+	| { kind: "codex"; label: string; profile?: string }
 	| { kind: "claude"; label: string; settingsPath: string };
 
 function normalizeHost(name: string): string {
@@ -168,9 +170,28 @@ async function hasClaudeProfile(path: string): Promise<boolean> {
 	} catch { return false; }
 }
 
-async function availableAgents(env: NodeJS.ProcessEnv): Promise<AgentBackend[]> {
+async function codexUsageLow(cwd: string, env: NodeJS.ProcessEnv): Promise<boolean> {
+	if (!Bun.which("herdr-ai-usage", { PATH: env.PATH })) return false;
+	const res = await run(cwd, env, ["herdr-ai-usage", "codex"]);
+	if (res.status || !res.stdout.trim()) return false;
+	const matches = [...res.stdout.matchAll(/\b(\d+(?:\.\d+)?)%/g)];
+	return matches.some(match => Number(match[1]) < codexLowUsageThreshold);
+}
+
+async function hasCodexProfile(env: NodeJS.ProcessEnv, profile: string): Promise<boolean> {
+	const codexHome = env.CODEX_HOME?.trim() || join(homedir(), ".codex");
+	return Bun.file(join(codexHome, `${profile}.config.toml`)).exists();
+}
+
+async function availableAgents(cwd: string, env: NodeJS.ProcessEnv): Promise<AgentBackend[]> {
 	const backends: AgentBackend[] = [];
-	if (Bun.which("mekugi", { PATH: env.PATH })) backends.push({ kind: "codex", label: `codex (${codexModel})` });
+	if (Bun.which("mekugi", { PATH: env.PATH })) {
+		if (await codexUsageLow(cwd, env) && await hasCodexProfile(env, codexLowUsageProfile)) {
+			backends.push({ kind: "codex", label: `codex (${codexLowUsageProfile})`, profile: codexLowUsageProfile });
+		} else {
+			backends.push({ kind: "codex", label: `codex (${codexModel})` });
+		}
+	}
 	const settingsPath = join(homedir(), ".claude", `${claudeProfile}.settings.json`);
 	if (Bun.which("claude", { PATH: env.PATH }) && await hasClaudeProfile(settingsPath)) {
 		backends.push({ kind: "claude", label: `claude (${claudeProfile})`, settingsPath });
@@ -197,7 +218,10 @@ function parseClaudeResult(stdout: string): { completed: boolean; answer?: strin
 async function runAgent(cwd: string, env: NodeJS.ProcessEnv, backend: AgentBackend, prompt: string) {
 	const stallTimeoutMs = agentStallTimeoutMs(env);
 	if (backend.kind === "codex") {
-		return run(cwd, env, ["mekugi", "codex", "headless", "--yolo", "-m", codexModel], { stdin: prompt, mekugiHeadless: true, stallTimeoutMs });
+		const args = backend.profile
+			? ["mekugi", "codex", "headless", "--yolo", "-p", backend.profile]
+			: ["mekugi", "codex", "headless", "--yolo", "-m", codexModel];
+		return run(cwd, env, args, { stdin: prompt, mekugiHeadless: true, stallTimeoutMs });
 	}
 	const result = await run(
 		cwd, claudeEnvironment(env),
@@ -229,7 +253,7 @@ async function dispatchAgent(
 	prompt: string,
 	options?: { verify?: (result: AgentResult) => Promise<string | undefined> },
 ): Promise<AgentResult> {
-	const backends = await availableAgents(env);
+	const backends = await availableAgents(cwd, env);
 	if (!backends.length) {
 		return {
 			status: 1, stdout: "", completed: false, answer: "",

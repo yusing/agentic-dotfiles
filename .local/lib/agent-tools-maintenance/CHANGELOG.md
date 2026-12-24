@@ -11,6 +11,10 @@ Add automated Plane fork maintenance (`maintainPlaneFork`) when
 `custom`, push to trigger GHCR CI, wait for `build-custom.yml` to succeed, and
 bump/redeploy Plane CE on `Oracle_US` via SSH.
 
+Switch the Mekugi Codex backend to `-p gemini-web` whenever `herdr-ai-usage
+codex` detects weekly or 5-hour remaining quota below 20% and the
+`gemini-web` profile is configured.
+
 ## 2.6.0
 
 Send failure diagnostics through `notify-update` when a maintenance cycle fails
