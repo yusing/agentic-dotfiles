@@ -5,9 +5,9 @@ import { asString, at, handleVersion, isRecord, programArgs, readEvent, runComma
 import { withLockedDir } from "./lib/locked_state.ts";
 import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "1.2.0";
+export const VERSION = "1.3.0";
 
-const BASELINE_SCHEMA_VERSION = 1;
+const BASELINE_SCHEMA_VERSION = 2;
 const MAX_REPORTED_PER_CATEGORY = 25;
 
 type Span = {
@@ -54,6 +54,7 @@ type StoredBaseline = {
   head?: string;
   kagami_version?: string;
   dirty_code?: boolean;
+  transcript_offset?: number;
   dead_keys: string[];
   similar_keys: string[];
 };
@@ -183,12 +184,13 @@ function collectTouchedFiles(repoRoot: string, previousHead: string, currentHead
     }
   }
   if (previousHead.length > 0 && currentHead.length > 0 && previousHead !== currentHead) {
-    const diff = runCommand(["git", "diff", "--name-only", "-z", previousHead + ".." + currentHead], {
+    const diff = runCommand(["git", "log", "--first-parent", "--no-merges", "--name-only", "--pretty=format:", "-z", previousHead + ".." + currentHead], {
       cwd: repoRoot,
     });
     if (diff.error === undefined && diff.status === 0) {
       for (const rawPath of diff.stdout.split("\0")) {
-        const filePath = normalizeRepoPath(rawPath);
+        const trimmed = rawPath.replace(/^\n+|\n+$/g, "");
+        const filePath = normalizeRepoPath(trimmed);
         if (filePath.length > 0) {
           touched[filePath] = true;
         }
@@ -196,6 +198,222 @@ function collectTouchedFiles(repoRoot: string, previousHead: string, currentHead
     }
   }
   return touched;
+}
+
+function fileByteSize(filePath: string | undefined): number | undefined {
+  if (filePath === undefined || filePath.length === 0) {
+    return undefined;
+  }
+  try {
+    return fs.statSync(filePath).size;
+  } catch {
+    return undefined;
+  }
+}
+
+function toRepoRelativePath(repoRoot: string, rawPath: string): string | undefined {
+  const trimmed = rawPath.trim();
+  if (trimmed.length === 0) {
+    return undefined;
+  }
+  const resolved = path.isAbsolute(trimmed) ? path.resolve(trimmed) : path.resolve(repoRoot, trimmed);
+  const rel = path.relative(repoRoot, resolved);
+  if (rel.length === 0 || rel === ".." || rel.startsWith("../") || path.isAbsolute(rel)) {
+    return undefined;
+  }
+  return normalizeRepoPath(rel);
+}
+
+function extractPatchPaths(text: string, repoRoot: string, files: Record<string, boolean>): number {
+  let count = 0;
+  const regex = /^\*\*\* (?:Update|Add|Delete|Move to) File: (.+)$/gm;
+  let match = regex.exec(text);
+  while (match !== null) {
+    const rel = toRepoRelativePath(repoRoot, match[1] ?? "");
+    if (rel !== undefined) {
+      files[rel] = true;
+      count += 1;
+    }
+    match = regex.exec(text);
+  }
+  return count;
+}
+
+function isReadOnlyShellCommand(cmd: string): boolean {
+  const trimmed = cmd.trim();
+  if (trimmed.length === 0) {
+    return true;
+  }
+  if (/(^|[^0-9&])>>?\s*[^&]|\btee\b|\bsed\s+-i\b|\bperl\s+-i\b/.test(trimmed)) {
+    return false;
+  }
+  const segments = trimmed.split(/\s*(?:&&|\|\||;|\|)\s*/);
+  const readOnlyBins: Record<string, boolean> = {
+    rg: true, grep: true, egrep: true, fgrep: true, mcat: true, cat: true, bat: true,
+    head: true, tail: true, ls: true, eza: true, find: true, fd: true, tree: true,
+    wc: true, file: true, stat: true, which: true, pwd: true, echo: true, printf: true,
+    env: true, ps: true, ss: true, df: true, du: true, free: true, uptime: true,
+    date: true, uname: true, id: true, whoami: true, hostname: true, true: true,
+    kagami: true, kantei: true, plane: true, gh: true, jq: true, yq: true, sort: true,
+    uniq: true, cut: true, tr: true, awk: true, nl: true, diff: true, ssh: true,
+    curl: true, sqlite3: true, readlink: true, realpath: true, dirname: true, basename: true,
+  };
+  const readOnlyGitSubs: Record<string, boolean> = {
+    status: true, log: true, diff: true, show: true, branch: true, tag: true,
+    "rev-parse": true, "ls-files": true, "ls-tree": true, remote: true,
+    describe: true, blame: true, "rev-list": true, "merge-base": true, config: true,
+  };
+  for (const rawSeg of segments) {
+    const seg = rawSeg.trim();
+    if (seg.length === 0) {
+      continue;
+    }
+    const tokens = seg.split(/\s+/);
+    let idx = 0;
+    while (idx < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[idx] ?? "")) {
+      idx += 1;
+    }
+    const bin = path.basename(tokens[idx] ?? "");
+    if (bin.length === 0) {
+      continue;
+    }
+    if (bin === "cd") {
+      continue;
+    }
+    if (bin === "sed") {
+      if (seg.indexOf(" -n") >= 0 || seg.indexOf(" --quiet") >= 0) {
+        continue;
+      }
+      return false;
+    }
+    if (bin === "git") {
+      let subIdx = idx + 1;
+      while (subIdx < tokens.length && (tokens[subIdx] ?? "").startsWith("-")) {
+        const flag = tokens[subIdx] ?? "";
+        subIdx += (flag === "-C" || flag === "-c" || flag === "--git-dir" || flag === "--work-tree") ? 2 : 1;
+      }
+      const sub = tokens[subIdx] ?? "";
+      if (readOnlyGitSubs[sub] === true) {
+        continue;
+      }
+      return false;
+    }
+    if (readOnlyBins[bin] !== true) {
+      return false;
+    }
+  }
+  return true;
+}
+
+type TranscriptActivity = {
+  mode: "none" | "files" | "broad";
+  files: Record<string, boolean>;
+};
+
+function analyzeTranscriptActivity(transcriptPath: string, offset: number, repoRoot: string): TranscriptActivity | undefined {
+  let content: string;
+  try {
+    const raw = fs.readFileSync(transcriptPath);
+    const start = offset >= 0 && offset <= raw.length ? offset : 0;
+    content = raw.subarray(start).toString("utf8");
+  } catch {
+    return undefined;
+  }
+  const files: Record<string, boolean> = {};
+  let sawExplicitFiles = false;
+  let sawBroadMutation = false;
+  let sawExecWithoutCommandEvent = false;
+  let sawCommandEvent = false;
+  const lines = content.split("\n");
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) {
+      continue;
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed) as unknown;
+    } catch {
+      continue;
+    }
+    if (!isRecord(parsed)) {
+      continue;
+    }
+    const topType = asString(parsed.type) ?? "";
+    if (topType === "response_item" && isRecord(parsed.payload)) {
+      const payload = parsed.payload;
+      const pType = asString(payload.type) ?? "";
+      if (pType === "custom_tool_call" || pType === "function_call") {
+        const name = asString(payload.name) ?? "";
+        const inputStr = asString(payload.input) ?? asString(payload.arguments) ?? "";
+        if (name === "apply_patch") {
+          if (extractPatchPaths(inputStr, repoRoot, files) > 0) {
+            sawExplicitFiles = true;
+          }
+        } else if (name === "exec") {
+          if (extractPatchPaths(inputStr, repoRoot, files) > 0) {
+            sawExplicitFiles = true;
+          }
+          if (/\bfs\.(?:writeFile|appendFile|rm|rename|copyFile|mkdir)\b/.test(inputStr)) {
+            sawBroadMutation = true;
+          }
+          if (/\btools\.(?:exec_command|write_stdin)\b/.test(inputStr)) {
+            sawExecWithoutCommandEvent = true;
+          }
+        } else if (name === "exec_command" || name === "shell" || name === "write_stdin") {
+          sawExecWithoutCommandEvent = true;
+        }
+      }
+    } else if (topType === "event_msg" && isRecord(parsed.payload)) {
+      const payload = parsed.payload;
+      if (asString(payload.type) === "item_completed" && isRecord(payload.item)) {
+        const item = payload.item;
+        if (asString(item.type) === "CommandExecution" && Array.isArray(item.command)) {
+          sawCommandEvent = true;
+          const cmdParts: string[] = [];
+          for (const part of item.command) {
+            if (typeof part === "string") {
+              cmdParts.push(part);
+            }
+          }
+          const shellCmd = cmdParts.length >= 3 && (cmdParts[1] === "-lc" || cmdParts[1] === "-c")
+            ? (cmdParts[2] ?? "")
+            : cmdParts.join(" ");
+          if (!isReadOnlyShellCommand(shellCmd)) {
+            sawBroadMutation = true;
+          }
+        }
+      }
+    } else if (topType === "assistant" && isRecord(parsed.message) && Array.isArray(parsed.message.content)) {
+      for (const block of parsed.message.content) {
+        if (!isRecord(block) || asString(block.type) !== "tool_use") {
+          continue;
+        }
+        const name = asString(block.name) ?? "";
+        const input = isRecord(block.input) ? block.input : undefined;
+        if (name === "Write" || name === "Edit" || name === "MultiEdit" || name === "NotebookEdit") {
+          const rawPath = asString(input?.file_path) ?? asString(input?.notebook_path);
+          const rel = rawPath !== undefined ? toRepoRelativePath(repoRoot, rawPath) : undefined;
+          if (rel !== undefined) {
+            files[rel] = true;
+            sawExplicitFiles = true;
+          }
+        } else if (name === "Bash") {
+          const cmd = asString(input?.command) ?? "";
+          if (!isReadOnlyShellCommand(cmd)) {
+            sawBroadMutation = true;
+          }
+        }
+      }
+    }
+  }
+  if (sawBroadMutation || (sawExecWithoutCommandEvent && !sawCommandEvent)) {
+    return { mode: "broad", files };
+  }
+  if (sawExplicitFiles) {
+    return { mode: "files", files };
+  }
+  return { mode: "none", files: {} };
 }
 
 function hasTouchedCodeFiles(touched: Record<string, boolean>): boolean {
@@ -383,7 +601,7 @@ function captureSnapshot(kagamiBin: string, repoRoot: string): Snapshot | undefi
     return undefined;
   }
 
-  const similarRes = runCommand([kagamiBin, "similar", "--root", repoRoot, "--format", "json", "--limit", "0"], {
+  const similarRes = runCommand([kagamiBin, "similar", "--root", repoRoot, "--no-tests", "--format", "json", "--limit", "0"], {
     cwd: repoRoot,
   });
   if (similarRes.error !== undefined || similarRes.status !== 0) {
@@ -439,6 +657,7 @@ function readBaseline(filePath: string): StoredBaseline | undefined {
     head: asString(parsed.head) ?? "",
     kagami_version: asString(parsed.kagami_version) ?? "",
     dirty_code: parsed.dirty_code === true,
+    transcript_offset: typeof parsed.transcript_offset === "number" ? parsed.transcript_offset : undefined,
     dead_keys: deadKeys,
     similar_keys: similarKeys,
   };
@@ -451,6 +670,7 @@ function writeBaseline(
   head: string,
   dirtyCode: boolean,
   kagamiVersion: string,
+  transcriptOffset?: number,
 ): void {
   const payload: StoredBaseline = {
     version: BASELINE_SCHEMA_VERSION,
@@ -459,6 +679,7 @@ function writeBaseline(
     head,
     kagami_version: kagamiVersion,
     dirty_code: dirtyCode,
+    ...(transcriptOffset !== undefined ? { transcript_offset: transcriptOffset } : {}),
     dead_keys: snapshot.deadKeys,
     similar_keys: snapshot.similarKeys,
   };
@@ -529,12 +750,13 @@ function handleSessionStart(event: Record<string, unknown>, sessionId: string, r
     if (snapshot === undefined) {
       return;
     }
-    writeBaseline(filePath, repoRoot, snapshot, resolveGitHead(repoRoot), false, resolveKagamiVersion(kagamiBin));
+    const transcriptOffset = fileByteSize(asString(event.transcript_path));
+    writeBaseline(filePath, repoRoot, snapshot, resolveGitHead(repoRoot), false, resolveKagamiVersion(kagamiBin), transcriptOffset);
   });
   return 0;
 }
 
-function handleStop(sessionId: string, repoRoot: string): number {
+function handleStop(event: Record<string, unknown>, sessionId: string, repoRoot: string): number {
   const rootDir = stateRoot();
   const filePath = baselineFile(rootDir, sessionId, repoRoot);
   const kagamiBin = resolveKagamiBin();
@@ -543,20 +765,38 @@ function handleStop(sessionId: string, repoRoot: string): number {
   }
   let blockReason: string | undefined;
   const kagamiVersion = resolveKagamiVersion(kagamiBin);
+  const transcriptPath = asString(event.transcript_path);
+  const currentTranscriptOffset = fileByteSize(transcriptPath);
   withLockedDir(rootDir, () => {
     const previous = readBaseline(filePath);
     const versionChanged = previous !== undefined
       && kagamiVersion.length > 0
       && (previous.kagami_version ?? "") !== kagamiVersion;
     const currentHead = resolveGitHead(repoRoot);
-    const touched = previous === undefined
+    let touched = previous === undefined
       ? undefined
       : collectTouchedFiles(repoRoot, previous.head ?? "", currentHead);
+    if (previous !== undefined && touched !== undefined && transcriptPath !== undefined && previous.transcript_offset !== undefined) {
+      const activity = analyzeTranscriptActivity(transcriptPath, previous.transcript_offset, repoRoot);
+      if (activity !== undefined) {
+        if (activity.mode === "none") {
+          touched = {};
+        } else if (activity.mode === "files") {
+          const filtered: Record<string, boolean> = {};
+          for (const key of Object.keys(touched)) {
+            if (activity.files[key] === true) {
+              filtered[key] = true;
+            }
+          }
+          touched = filtered;
+        }
+      }
+    }
     if (previous !== undefined && touched !== undefined && !hasTouchedCodeFiles(touched)) {
       if (previous.dirty_code === true || currentHead !== (previous.head ?? "") || versionChanged) {
         const refreshed = captureSnapshot(kagamiBin, repoRoot);
         if (refreshed !== undefined) {
-          writeBaseline(filePath, repoRoot, refreshed, currentHead, false, kagamiVersion);
+          writeBaseline(filePath, repoRoot, refreshed, currentHead, false, kagamiVersion, currentTranscriptOffset);
         }
       }
       return;
@@ -566,7 +806,7 @@ function handleStop(sessionId: string, repoRoot: string): number {
       return;
     }
     const hadTouchedCode = touched !== undefined && hasTouchedCodeFiles(touched);
-    writeBaseline(filePath, repoRoot, current, currentHead, hadTouchedCode, kagamiVersion);
+    writeBaseline(filePath, repoRoot, current, currentHead, hadTouchedCode, kagamiVersion, currentTranscriptOffset);
     if (previous === undefined || versionChanged) {
       return;
     }
@@ -653,7 +893,7 @@ function main(): number {
     return handleSessionStart(event, sessionId, repoRoot);
   }
   if (effectiveMode === "stop") {
-    return handleStop(sessionId, repoRoot);
+    return handleStop(event, sessionId, repoRoot);
   }
   return 0;
 }

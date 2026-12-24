@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "0f97aae72415af47941df415927a620f696a65f9",
+  "sourceCommit": "739d519519def18e332ab4ce996f6ece0191898f",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -299,7 +299,7 @@
     {
       "path": ".codex/hooks/kagami_gate.ts",
       "kind": "file",
-      "sha256": "a89660ad9de70738d169965f49927ca4c49a80e279c41477fdcebd9b4c2eb85a",
+      "sha256": "6cf66cb6b9c2437ab0d4ea8f7b60888fa1046f612502a264222d585b9567e375",
       "executable": false
     },
     {
