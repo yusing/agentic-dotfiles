@@ -198,27 +198,27 @@ url = "https://github.com/mekugi-harness/kagami/releases/download/v0.13.1/kagami
 url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/909773567"
 
 [[tools."github:mekugi-harness/kantei"]]
-version = "0.8.1"
+version = "0.9.0"
 backend = "github:mekugi-harness/kantei"
 specifiers = ["latest"]
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-arm64"]
-checksum = "sha256:f9a8ab6d951d320919f89aadd1aa13a26313e1b22797a83cf1cb769d26ea610e"
+checksum = "sha256:d86f19b2891dd626d5c90e11e9c66a736bf3062fc849d47e6cd5d3d0d87efd9e"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.8.1/kantei-v0.8.1-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/915004010"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.9.0/kantei-v0.9.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/923539767"
 
 [tools."github:mekugi-harness/kantei"."platforms.linux-x64"]
-checksum = "sha256:9f1ead1c736e5eb8c0c5e7b2d05b969ef2cdc21ba8567eba2680fb3bfcc7c49b"
+checksum = "sha256:ebf3a325432334566b102c65255f0fdf9acfb8566780ff27fbb26ae859bcc342"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.8.1/kantei-v0.8.1-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/915004014"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.9.0/kantei-v0.9.0-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/923539753"
 
 [tools."github:mekugi-harness/kantei"."platforms.macos-arm64"]
-checksum = "sha256:446b87bfcf843cf18115db7847d932c4cb3d98fbc5868a46f95e4a4a90d9f74e"
+checksum = "sha256:adb5fcc99c166b281d8d4c8bb3c888fe73adccf8a5cef20499671a0788f30552"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.8.1/kantei-v0.8.1-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/915004013"
+url = "https://github.com/mekugi-harness/kantei/releases/download/v0.9.0/kantei-v0.9.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/923539763"
 
 [[tools."github:tonistiigi/binfmt"]]
 version = "10.2.3-68"
@@ -301,12 +301,12 @@ backend = "go:github.com/yusing/git-agent/cmd/git-agent"
 specifiers = ["latest"]
 
 [[tools."go:github.com/yusing/shadowtree/cmd/shadowtree"]]
-version = "0.0.0-20261214062406-ed22e805925a"
+version = "0.0.0-20261219173900-3f30f985afc3"
 backend = "go:github.com/yusing/shadowtree/cmd/shadowtree"
 specifiers = ["latest"]
 
 [[tools."go:github.com/yusing/shadowtree/cmd/shadowtree-lsp"]]
-version = "0.0.0-20261214062406-ed22e805925a"
+version = "0.0.0-20261219173900-3f30f985afc3"
 backend = "go:github.com/yusing/shadowtree/cmd/shadowtree-lsp"
 specifiers = ["latest"]
 
@@ -346,7 +346,7 @@ backend = "npm:cloakbrowser"
 specifiers = ["latest"]
 
 [[tools."npm:ctx7"]]
-version = "0.13.6"
+version = "0.13.8"
 backend = "npm:ctx7"
 specifiers = ["latest"]
 
@@ -376,7 +376,7 @@ backend = "npm:scriptc"
 specifiers = ["0.6.0"]
 
 [[tools."npm:vercel"]]
-version = "69.6.1"
+version = "69.7.0"
 backend = "npm:vercel"
 specifiers = ["latest"]
 
