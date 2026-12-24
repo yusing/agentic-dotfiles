@@ -16,6 +16,11 @@ when the base is `origin/main` and the completed change is at `HEAD`:
 kantei run --base origin/main --head HEAD --format markdown
 ```
 
+- Pass `--patch <path|->` to review a unified diff file or piped stdin (such as Mekugi
+  `mchanges`) without requiring a full commit; conflicts with `--staged`/`--working-tree`.
+  When `--base` is omitted and forward apply onto `HEAD` fails on a dirty working tree,
+  `kantei` reverse-applies the patch onto an ephemeral working-tree snapshot
+  (`PATCH_BASE..WORKTREE`).
 - Pass `--pr-context <path>` when PR intent, intentional removals, or stacked-PR boundaries
   matter so the Falsifier does not flag intentional scope cutoffs.
 - Pass `--decision-log <path>` across multi-round PR updates to prevent round-to-round
@@ -32,9 +37,13 @@ kantei run --base origin/main --head HEAD --format markdown
   `gpt-6.1-terra`, `--thinking-effort xhigh` (`medium` for older models), and
   `--service-tier fast` (`priority`); `claude` uses `opus`, `--thinking-effort high`, and
   `--service-tier default` (`fast` is supported, `flex` is not; pass `--claude-bin` if needed).
-  Override per stage with `--model`, `--falsifier-model`, `--auditor-model`,
-  `--thinking-effort`, or `--service-tier <fast|default|flex>`. Run
-  `kantei doctor [--backend <openai|claude>]` when preflight or auth fails.
+  Pass `-p`/`--profile <name>` (or set `[inference].profile` in `.kantei.toml`) to load
+  harness-style provider/model/auth settings from `${CODEX_HOME:-~/.codex}/<profile>.config.toml`
+  and `${CLAUDE_CONFIG_DIR:-~/.claude}/<profile>.settings.json` (custom OpenAI providers
+  default to `service_tier = "default"`). Override per stage with `--model`,
+  `--falsifier-model`, `--auditor-model`, `--thinking-effort`, or
+  `--service-tier <fast|default|flex>`. Run `kantei doctor [-p <name>] [--backend <openai|claude>]`
+  when preflight or auth fails.
   Do not enable or inherit an automatic fallback without explicit permission.
   If the effective configuration enables it, report that before running.
 - Repository `.kantei.toml` sections run automatically when applicable: `[ui]` runs Stage 0
