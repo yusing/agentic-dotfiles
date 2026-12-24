@@ -1,6 +1,6 @@
 # Shared defaults; project configuration and environment can override these.
 [build]
-jobs = 6
+jobs = 8
 rustc-wrapper = ".local/bin/cargo-cas-restore"
 
 [profile.dev]
