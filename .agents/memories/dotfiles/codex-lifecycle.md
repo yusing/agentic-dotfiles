@@ -17,7 +17,7 @@
    `.codex/hooks/bin/session_start_context`. Resume skips this project check.
    Thread-spawn startup runs SubagentStart instead of root SessionStart and delivers project context
    through the same wrapper. The skill catalog comes from the host, not these hooks.
-   `hooks-and-helpers.md` owns the fork and retained-context
+   `hooks.md` owns the fork and retained-context
    suppression rules. Hook refresh is separate from the cached static `AGENTS.md` discovery.
 3. **Tool loop.** Codex does not register `subagent_exec_guard`; role prompts still
    state the spawned-agent container and orchestration command boundary. Role guidance is

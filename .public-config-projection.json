@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "271b5faf5ae297540162d4338f2fcdf4e244fb76",
+  "sourceCommit": "a6e0d42d08e23b26103c4369533a33f90d849c39",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -29,7 +29,7 @@
     {
       "path": ".agents/memories/dotfiles/codex-lifecycle.md",
       "kind": "file",
-      "sha256": "cd7a5869ab1408c90aa94b1fbc34c044765b8f579c58026bc5591c6056a385ee",
+      "sha256": "4fd4a7c96d3b187395e1754b7eadd72f1eb84bc534e8756e91c779e45e7cf293",
       "executable": false
     },
     {
