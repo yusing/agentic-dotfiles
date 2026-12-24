@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "9635991e3d7bfc45d1c5f9108bbe2342bf1e2f6f",
+  "sourceCommit": "257f8b55c93d34d1a9aa290bc4db30233cf1f8c5",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3941,7 +3941,7 @@
     {
       "path": "setup.changelog.md",
       "kind": "file",
-      "sha256": "6757272126cf8fd621b8c7e4db8e4e8f4969049819ee21cf4fd871717c3f9b69",
+      "sha256": "8b11417d162e502b1e58bc347a575e93fcc1c6d741b237814975c62c1f7004c7",
       "executable": false
     },
     {
@@ -3953,7 +3953,7 @@
     {
       "path": "setup.sh",
       "kind": "file",
-      "sha256": "fba2638b965a1b13ca4b300322dc3eff0328929eeae1ac26183b1c77ca66ce43",
+      "sha256": "3f4324e8b881147751fe98469808e793109dc0a4d113632df1de702b814372d4",
       "executable": true
     }
   ]

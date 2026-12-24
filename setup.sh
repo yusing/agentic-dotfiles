@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.22.0
+# version: 2.23.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -2764,6 +2764,12 @@ main() {
 
   STEP="refresh Homebrew command paths"
   load_brew_prefix_env
+
+  if [ "$UPGRADE" -eq 1 ] && setup_config native-enabled rustup && have rustup; then
+    STEP="upgrade Rust toolchains"
+    info "upgrading Rust toolchains via rustup"
+    rustup update
+  fi
 
   STEP="compile user-owned helpers and hooks"
   if [ -x "${LOCAL_BIN}/compile-agent-tools" ]; then

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.23.0
+
+Run `rustup update` during `setup.sh --upgrade` when `rustup` is enabled and
+installed.
+
 ## 2.22.0
 
 Enable hourly Rust cache collection for Linux users with systemd and
