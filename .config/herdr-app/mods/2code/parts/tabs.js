@@ -2,8 +2,9 @@
 // Local edit for the personal layout, which has no top bar: the strip clears
 // the macOS window buttons when the sidebar is hidden or a rail, draws the
 // window buttons where the platform needs them, and offers to reopen the
-// closed side panel, whose switch closes with it. Tabs reorder by dragging one
-// onto another, and a "+" after the last tab opens a new terminal directly.
+// closed side panel, whose switch closes with it. Tabs share the strip's width
+// evenly and reorder by dragging: the held tab follows the pointer while the
+// others slide aside. A "+" after the last tab opens a new terminal directly.
 import { div, svg, image } from "gpui-kit";
 import { h_flex, Scrollbar, ScrollHandle } from "gpui-base";
 import { spaces, panes, run, hc, theme, settings, openOverlay, shared, layout, window } from "herdr";
@@ -14,6 +15,10 @@ import { readProjectConfig } from "../lib/config.js";
 import { repoOf, here } from "../lib/git.js";
 import { icon, dot, find, stop } from "../lib/ui.js";
 import { openDiffDialog } from "./changes.js";
+
+const DRAG_START = 5; // px of movement that turns a press into a drag
+const clamp = (n, low, high) => Math.min(Math.max(n, low), high);
+const orderOf = (tabs) => tabs.map((c) => c.id).join("\n");
 
 export class Tabs {
   static COMMANDS = ["newTerminal", "diff", "find"];
@@ -28,7 +33,7 @@ export class Tabs {
   }
 
   init(_props, cx) {
-    this.pressed = null;
+    this.drag = null;
     this.scroll = ScrollHandle.new();
     cx.timer.every(5000, () => pruneEditors());
   }
@@ -79,7 +84,45 @@ export class Tabs {
     openOverlay({ mod: "2code", kind: "popup", width: 300, height: 360, props: { part: "templates", space: space?.id, cwd, on } });
   }
 
-  tab(c, i, tabs, th) {
+  // A press on a tab: a click until it moves far enough, then a drag. Lengths
+  // are in layout px (events report window px), measured along the whole strip.
+  press(e, tabs, from) {
+    const zoom = settings().zoom ?? 1;
+    this.drag = { id: tabs[from].id, order: orderOf(tabs), last: tabs.length - 1, from, to: from, at: e.position,
+      grab: (e.local_position?.x ?? 0) / zoom, width: (e.bounds?.width ?? 0) / zoom, left: 0, live: false, dropped: false };
+  }
+
+  move(e, cx) {
+    const d = this.drag;
+    if (!d || d.dropped) return;
+    // Released outside the window: put the tab back.
+    if (e.pressed_button !== "left") { this.drag = null; cx.notify(); return; }
+    if (!d.live && Math.max(Math.abs(e.position.x - d.at.x), Math.abs(e.position.y - d.at.y)) < DRAG_START) return;
+    if (!d.width) return;
+    d.live = true;
+    const pointer = e.local_position.x / (settings().zoom ?? 1) + this.scroll.offset().x;
+    d.left = clamp(pointer - d.grab, 0, d.last * d.width);
+    const to = Math.round(d.left / d.width);
+    // Reveal the tab past the landing place, so a crowded strip scrolls along.
+    if (to !== d.to) { this.scroll.scroll_to_item(clamp(to + Math.sign(to - d.to), 0, d.last)); d.to = to; }
+    cx.notify();
+  }
+
+  release(cx) {
+    const d = this.drag;
+    if (!d || d.dropped) return;
+    if (!d.live) run("tab.select", { id: d.id });
+    if (d.to === d.from) { this.drag = null; cx.notify(); return; }
+    // Hold the new arrangement until the host lists it, so nothing jumps back.
+    d.dropped = true;
+    d.left = d.to * d.width;
+    run("tab.move", { id: d.id, index: d.to + 1 });
+    cx.spawn(async (cx) => { await cx.sleep(1000); if (this.drag === d) { this.drag = null; cx.notify(); } });
+    cx.notify();
+  }
+
+  // What a tab looks like; `held` is the copy that follows the pointer.
+  face(c, th, held = false) {
     const file = editorOf(c.id);
     const pane = panes().find((p) => p.tab === c.id && p.program?.agent) ?? panes().find((p) => p.tab === c.id);
     const program = pane?.program;
@@ -89,35 +132,42 @@ export class Tabs {
         ? (program.tint ? svg(program.icon).size(14).flex_none().text_color(th.muted) : image(program.icon).size(14).flex_none())
         : icon("terminal", 14);
     const unsaved = Boolean(file && isDirty(file.path, file.on));
-    return h_flex().id(`tab-${c.id}`).h_full().px(8).gap(5).items_center().flex_initial().min_w(120).max_w(220).cursor_pointer()
-      .border_b(2).border_color(c.active ? th.foreground : th.background)
-      .text_color(c.active ? th.foreground : th.dim).hover((s) => s.text_color(th.foreground))
-      // Local edit: press on one tab and release on another to move it there, as
-      // Herdr's own tab bar does. The press is stopped so the strip's window drag
-      // doesn't take it.
-      .on_mouse_down("left", (_e, cx) => { cx.stop_propagation(); this.pressed = i; })
-      .on_mouse_up("left", () => {
-        const from = this.pressed; this.pressed = null;
-        if (from === null) return;
-        if (from !== i && tabs[from]) run("tab.move", { id: tabs[from].id, index: i + 1 });
-        else run("tab.select", { id: c.id });
-      })
-      .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: here().space?.id } } }); })
+    const lit = c.active || held;
+    return h_flex().id(held ? "tab-held-face" : `tab-face-${c.id}`).w_full().h(32).min_w(0).pl(10).pr(6).gap(6).items_center().rounded(7)
+      .border_1().border_color(held ? th.input : "#00000000").bg(lit ? th.raised : th.hover).text_color(lit ? th.foreground : th.dim)
+      .when(!lit, (el) => el.hover((s) => s.bg(th.selected).text_color(th.foreground)))
+      .when(c.active && !held, (el) => el.shadow_sm())
+      .when(held, (el) => el.shadow_lg())
       .child(glyph)
-      .child(div().min_w(0).truncate().child(name))
+      .child(div().flex_1().min_w(0).truncate().child(name))
       .when(Boolean(dot(c.status, th)), (el) => el.child(dot(c.status, th)))
       .when(unsaved, (el) => el.child(div().size(7).rounded(4).bg(th.foreground).flex_none()))
-      .child(div().id(`tab-close-${c.id}`).size(16).flex_none().flex().items_center().justify_center().rounded(4).text_color(th.dim)
+      .child(div().id(held ? "tab-held-close" : `tab-close-${c.id}`).size(18).flex_none().flex().items_center().justify_center().rounded(4).text_color(th.dim)
         .hover((s) => s.bg(th.hover).text_color(th.foreground))
-        .on_mouse_down("left", (_e, cx) => { cx.stop_propagation(); this.pressed = null; })
+        .on_mouse_down("left", stop)
         .on_click((_e, cx) => { cx.stop_propagation(); this.close(c); })
         .child(icon("x", 11)));
+  }
+
+  tab(c, i, tabs, th) {
+    const d = this.drag?.live ? this.drag : null;
+    const shift = !d ? 0 : i > d.from && i <= d.to ? -d.width : i < d.from && i >= d.to ? d.width : 0;
+    // The press is stopped so the strip's window drag doesn't take it.
+    return h_flex().id(`tab-${c.id}`).h_full().px(2).items_center().flex_1().min_w(120).cursor_pointer()
+      .when(Boolean(d), (el) => el.relative().left(shift).transition("left", { duration: 140, easing: "ease-out" }))
+      .when(d?.id === c.id, (el) => el.opacity(0))
+      .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.press(e, tabs, i); })
+      .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: here().space?.id } } }); })
+      .child(this.face(c, th));
   }
 
   render(cx) {
     const th = theme();
     shared("2code.locale"); shared("2code.editors"); shared("2code.dirty");
     const tabs = here().space?.tabs ?? [];
+    // The move landed, or tabs came or went under the pointer.
+    if (this.drag && this.drag.order !== orderOf(tabs)) this.drag = null;
+    const drag = this.drag?.live ? this.drag : null, held = drag && tabs[drag.from];
     // Keep the shown tab in view when it changes (a new file or terminal).
     const active = tabs.findIndex((c) => c.active), activeId = tabs[active]?.id;
     if (activeId !== this.activeId) { this.activeId = activeId; if (active >= 0) this.scroll.scroll_to_item(active); }
@@ -132,19 +182,22 @@ export class Tabs {
       .text_color(th.dim).hover((s) => s.bg(th.hover).text_color(th.foreground)).on_mouse_down("left", stop).tooltip(tip)
       .on_click(action).child(icon(glyph, 14));
     return h_flex().size_full().pl(lightsPad).gap(2).items_end().bg(th.background).border_b(1).border_color(th.border).text_size(13)
-      .on_mouse_up("left", () => { this.pressed = null; })
       .when(Boolean(side?.hidden), (el) => el.child(h_flex().h_full().flex_none().pr(4).items_center()
         .child(div().id("side-show").size(26).flex().items_center().justify_center().rounded(6).cursor_pointer().text_color(th.dim)
           .hover((s) => s.bg(th.hover).text_color(th.foreground)).on_mouse_down("left", stop).tooltip("Show side panel")
           .on_click(() => run("layout.show", { id: "side" }))
           .child(icon("sidebar", 14)))))
-      // Let the strip shrink to the space left by the controls. A named
-      // scrollbar keeps the thumb visible when tabs hit their minimum width.
-      .child(div().relative().flex_initial().h_full().min_w(0)
-        .child(h_flex().id("tab-strip").h_full().min_w(0).items_end()
+      // The strip takes the space left by the controls. A named scrollbar
+      // keeps the thumb visible when tabs hit their minimum width.
+      .child(div().relative().flex_1().h_full().min_w(0)
+        .child(h_flex().id("tab-strip").relative().w_full().h_full().min_w(0).items_end()
           .overflow_x_scroll().track_scroll(this.scroll)
           .on_size_change((_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } })
-          .children(tabs.map((c, i) => this.tab(c, i, tabs, th))))
+          .on_window_mouse_move((e, cx) => this.move(e, cx))
+          .on_window_mouse_up("left", (_e, cx) => this.release(cx))
+          .children(tabs.map((c, i) => this.tab(c, i, tabs, th)))
+          .when(Boolean(held), (el) => el.child(h_flex().id("tab-held").absolute().top(0).left(drag.left).w(drag.width).h_full().px(2)
+            .items_center().cursor_grabbing().child(this.face(held, th, true)))))
         .child(Scrollbar.horizontal("tab-strip").mode("always").absolute().inset_0()))
       .child(h_flex().h_full().flex_none().pl(4).items_center()
         .child(div().id("tab-new").size(26).flex().items_center().justify_center().rounded(6).cursor_pointer().text_color(th.dim)
