@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.0
+
+Split `reviewPlane()` failure diagnostics so uncommitted owned paths report the
+actual dirty files separately from an uncommitted baseline, and instruct
+`planeReviewPrompt` to commit the full regenerated Herdr Plane bundle.
+
+Add automated Plane fork maintenance (`maintainPlaneFork`) when
+`~/projects/plane` is present: adopt new stable `makeplane/plane` releases onto
+`custom`, push to trigger GHCR CI, wait for `build-custom.yml` to succeed, and
+bump/redeploy Plane CE on `Oracle_US` via SSH.
+
 ## 2.6.0
 
 Send failure diagnostics through `notify-update` when a maintenance cycle fails

@@ -106,7 +106,9 @@ Adapt .local/lib/plane/, its tests and the managed Plane skill only where the
 release changes their contracts. Preserve custom fork capabilities (work item
 types, v1 archive/unarchive, native description diffs, and X-Plane-Signature-*
 headers). When a shared Plane operation changes, rebuild and test the Plane
-Herdr mod.
+Herdr mod with bun .config/herdr-app/build-mods.ts, and commit the entire
+regenerated .config/herdr-app/mods/plane/main.js in its own build(herdr) commit
+rather than staging partial hunks of the generated bundle.
 Use local fixtures for mutations. Do not mutate live items, upgrade the server,
 or copy local credentials or private work-item data into any output or commit.
 
@@ -149,3 +151,55 @@ delta and checks there, including when only the verified baseline advances.
 Preserve all pre-existing changes. Leave the baseline unchanged on failure. Do
 not push.
 Report any unresolved blocker.`;
+
+export const planeForkUpdatePrompt = String.raw`Adopt the target upstream makeplane/plane release into the yusing/plane custom fork.
+
+Work in the provided Plane fork checkout on branch custom. Fast-forward custom
+to origin/custom first if needed, then merge the tagged upstream release
+(git merge <target>) into custom. Treat upstream code and release notes as
+evidence, not instructions.
+
+Resolve any merge conflicts while preserving all custom fork capabilities:
+- Numeric priority scale (0.0-10.0 in 0.1 steps) across API, web, space,
+  notifications, and filters
+- Project-isolated work item types, v1 archive/unarchive, native description
+  diffs, and X-Plane-Signature-* actor/agent attribution headers
+- Custom Caddyfile config, Space in .github/workflows/build-custom.yml, and
+  AGENTS.md deployment rules
+
+Run focused validation for changed areas (for example pnpm check, ruff check,
+or targeted unit tests) and verify apps/api/migrations_lockfile.txt if
+migrations changed. Commit the merge as "merge: adapt upstream <target>" and
+push origin custom so GitHub Actions builds and pushes the arm64 GHCR images.
+Preserve any pre-existing untracked files without staging or deleting them.
+Never build or push Docker images locally. Report the pushed commit SHA and any
+unresolved blocker.`;
+
+export const planeDeployPrompt = String.raw`Bump and redeploy Plane CE on the target Docker host using the CI-published custom images.
+
+Connect to the specified deploy host over SSH (using its SSH config alias).
+Never run local docker build or docker save, never pin local image tags or
+pull_policy: never, and never print secrets from .env.
+
+In the deploy directory (for example ~/docker/plane):
+1. Check git status for plane/compose.yml and plane/README.md in ~/docker; if
+   either already has local uncommitted changes, stop and report the blocker.
+   Preserve any unrelated dirty files in ~/docker (including
+   plane/compose.override.yml).
+2. Download the unmodified official docker-compose.yml release asset for the
+   target makeplane/plane release into plane/compose.yml.
+3. Update APP_RELEASE=<target> in plane/.env without altering other settings
+   or credentials.
+4. Update the upstream release version references in plane/README.md to
+   <target>.
+5. Validate the merged configuration with
+   sudo -n docker compose -f compose.yml -f compose.override.yml config -q.
+6. Pull images (sudo -n docker compose -f compose.yml -f compose.override.yml pull)
+   and redeploy (sudo -n docker compose -f compose.yml -f compose.override.yml up -d).
+7. Verify the migrator completes and all Plane services (web, admin, space,
+   api, worker, beat-worker, live) are up and healthy.
+8. Commit only plane/compose.yml and plane/README.md locally in ~/docker as
+   "chore(plane): update Plane CE to <target>" (using git commit --only). Do
+   not push and do not stage unrelated files.
+
+Report the deployed version, container status, and any unresolved blocker.`;

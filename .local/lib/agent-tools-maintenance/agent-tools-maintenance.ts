@@ -5,9 +5,9 @@ import { homedir, hostname, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
-import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
+import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeDeployPrompt, planeForkUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.6.0";
+export const VERSION = "2.7.0";
 const codexModel = "gpt-6.3-astra";
 const claudeProfile = "gemini-web";
 const incompleteReview = /\b(?:compatibility\s+)?review\s+(?:is|remains)\s+incomplete\b|\b(?:cannot|could not|unable to)\s+complete\s+(?:the\s+)?(?:compatibility\s+)?review\b/i;
@@ -57,11 +57,19 @@ function claudeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 	return next;
 }
 
+function positiveMs(raw: string | undefined, fallback: number): number {
+	const trimmed = raw?.trim();
+	if (!trimmed) return fallback;
+	const parsed = Number(trimmed);
+	return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
 function agentStallTimeoutMs(env: NodeJS.ProcessEnv): number {
-	const raw = env.AGENT_STALL_TIMEOUT_MS?.trim();
-	if (!raw) return defaultAgentStallTimeoutMs;
-	const parsed = Number(raw);
-	return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultAgentStallTimeoutMs;
+	return positiveMs(env.AGENT_STALL_TIMEOUT_MS, defaultAgentStallTimeoutMs);
+}
+
+function dirtyPaths(porcelain: string): string {
+	return porcelain.trimEnd().split("\n").filter(Boolean).map(line => line.slice(3).trim()).filter(Boolean).join(", ");
 }
 
 async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?: { stdin?: string; mekugiHeadless?: boolean; stallTimeoutMs?: number }) {
@@ -516,7 +524,15 @@ async function updateHerdrCore(cwd: string, env: NodeJS.ProcessEnv): Promise<voi
 	console.log(`herdr-core ${target} skill maintenance committed and checked.`);
 }
 
-async function reviewPlane(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
+async function latestPlaneRelease(cwd: string, env: NodeJS.ProcessEnv): Promise<string> {
+	const release = await run(cwd, env, ["gh", "api", "repos/makeplane/plane/releases/latest", "--jq", ".tag_name"]);
+	if (release.status) throw new Error(`Plane release lookup failed: ${release.stderr || release.stdout}`);
+	const target = release.stdout.trim();
+	if (!/^v\d+\.\d+\.\d+$/.test(target)) throw new Error("Plane latest did not resolve to a stable release.");
+	return target;
+}
+
+async function reviewPlane(cwd: string, env: NodeJS.ProcessEnv, getTarget: () => Promise<string>): Promise<void> {
 	const skill = ".skills-mgr/skills/plane/SKILL.md";
 	const owned = [skill, ".local/lib/plane", ".config/herdr-app/mods/plane"];
 	if (!await Bun.file(join(cwd, skill)).exists()) return;
@@ -526,15 +542,12 @@ async function reviewPlane(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
 	const previous = baseline(committedSkill.stdout);
 	if (!previous) throw new Error("Missing Plane compatibility baseline.");
 
-	const release = await run(cwd, env, ["gh", "api", "repos/makeplane/plane/releases/latest", "--jq", ".tag_name"]);
-	if (release.status) throw new Error(`Plane release lookup failed: ${release.stderr || release.stdout}`);
-	const target = release.stdout.trim();
-	if (!/^v\d+\.\d+\.\d+$/.test(target)) throw new Error("Plane latest did not resolve to a stable release.");
+	const target = await getTarget();
 	if (Bun.semver.order(target.slice(1), previous.slice(1)) <= 0) return;
 
 	const dirty = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", ...owned]);
 	if (dirty.status) throw new Error(dirty.stderr);
-	if (dirty.stdout) throw new Error("Plane helper, skill or mod has local changes; preserving them.");
+	if (dirty.stdout) throw new Error(`Plane helper, skill or mod has local changes (${dirtyPaths(dirty.stdout)}); preserving them.`);
 	const result = await dispatchAgent(cwd, env, `Plane compatibility review (${previous} -> ${target})`,
 		`${planeReviewPrompt}\nPreviously reviewed Plane release: ${previous}\nTarget Plane release: ${target}\n`, {
 			verify: async (agentResult) => {
@@ -552,13 +565,161 @@ async function reviewPlane(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
 		throw new Error(`Plane compatibility review failed (exit ${result.status}, completed=${result.completed}). ${result.stderr}`);
 	}
 	const committed = await run(cwd, env, ["git", "show", `HEAD:${skill}`]);
-	const pending = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", ...owned]);
-	if (committed.status || baseline(committed.stdout) !== target || pending.status || pending.stdout) {
+	if (committed.status || baseline(committed.stdout) !== target) {
 		throw new Error(`Plane compatibility review did not commit the completed review for ${target}.`);
+	}
+	const pending = await run(cwd, env, ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", ...owned]);
+	if (pending.status) throw new Error(pending.stderr);
+	if (pending.stdout) {
+		throw new Error(`Plane compatibility review committed ${target} but left uncommitted changes in owned paths: ${dirtyPaths(pending.stdout)}.`);
 	}
 	const checked = await run(cwd, env, ["skills-mgr", "check", "plane"]);
 	if (checked.status) throw new Error(`Plane skill resource check failed: ${checked.stderr || checked.stdout}`);
 	console.log(`Plane compatibility review for ${target} committed and checked.`);
+}
+
+async function readDeployedPlaneRelease(cwd: string, env: NodeJS.ProcessEnv, host: string, deployDir: string): Promise<string> {
+	const res = await run(cwd, env, [
+		"ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host,
+		`grep -m1 '^APP_RELEASE=' ${deployDir}/.env`,
+	]);
+	if (res.status) throw new Error(`Plane deploy version lookup failed on ${host}: ${res.stderr || res.stdout}`);
+	const version = res.stdout.trim().match(/^APP_RELEASE=(v\d+\.\d+\.\d+)\b/m)?.[1];
+	if (!version) throw new Error(`Cannot parse Plane APP_RELEASE on ${host}.`);
+	return version;
+}
+
+async function waitForPlaneImages(cwd: string, env: NodeJS.ProcessEnv, headSha: string): Promise<void> {
+	const pollMs = positiveMs(env.PLANE_CI_POLL_MS, 15_000);
+	const timeoutMs = positiveMs(env.PLANE_CI_TIMEOUT_MS, 30 * 60 * 1000);
+	const deadline = Date.now() + timeoutMs;
+	const shortSha = headSha.slice(0, 10);
+	while (true) {
+		if (stopped) throw new Error("maintenance interrupted");
+		const res = await run(cwd, env, [
+			"gh", "run", "list", "-R", "yusing/plane",
+			"--workflow", "build-custom.yml", "--commit", headSha, "--limit", "5",
+			"--json", "databaseId,status,conclusion,url",
+		]);
+		if (res.status) throw new Error(`Plane CI status lookup failed for ${shortSha}: ${res.stderr || res.stdout}`);
+		let runs: Array<{ databaseId?: number; status?: string; conclusion?: string; url?: string }> = [];
+		try { runs = JSON.parse(res.stdout); } catch {
+			throw new Error(`Invalid JSON from Plane CI status lookup for ${shortSha}.`);
+		}
+		const completedRun = runs.find(r => r.status === "completed");
+		if (completedRun) {
+			if (completedRun.conclusion === "success") return;
+			const detail = completedRun.url ? `, ${completedRun.url}` : "";
+			throw new Error(`Plane custom image build failed for ${shortSha} (conclusion=${completedRun.conclusion ?? "unknown"}${detail}).`);
+		}
+		if (Date.now() >= deadline) {
+			throw new Error(`Timed out waiting for Plane custom image build for ${shortSha}.`);
+		}
+		await Bun.sleep(Math.min(pollMs, Math.max(10, deadline - Date.now())));
+	}
+}
+
+async function maintainPlaneFork(cwd: string, env: NodeJS.ProcessEnv, getTarget: () => Promise<string>): Promise<void> {
+	const forkDir = env.PLANE_FORK_DIR?.trim() || join(cwd, "projects/plane");
+	try { await access(join(forkDir, ".git")); } catch (error) {
+		if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+		throw error;
+	}
+	const target = await getTarget();
+	const states = ["MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD"];
+	const gitState = await run(forkDir, env, ["git", "rev-parse", "--abbrev-ref", "HEAD", ...states.flatMap(state => ["--git-path", state])]);
+	const [branch, ...statePaths] = gitState.stdout.trim().split("\n").map(line => line.trim());
+	if (gitState.status || statePaths.length !== states.length) {
+		throw new Error(`Cannot inspect Plane fork repository: ${gitState.stderr || gitState.stdout}`);
+	}
+	for (const [i, state] of states.entries()) {
+		try { await access(resolve(forkDir, statePaths[i])); } catch (error) {
+			if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+			throw error;
+		}
+		throw new Error(`Finish Git ${state} in Plane fork before maintenance.`);
+	}
+	if (branch !== "custom") throw new Error(`Plane fork checkout is on branch ${branch}, expected custom.`);
+
+	const fetchOrigin = await run(forkDir, env, ["git", "fetch", "origin", "custom"]);
+	if (fetchOrigin.status) throw new Error(`Plane fork fetch origin failed: ${fetchOrigin.stderr || fetchOrigin.stdout}`);
+	const fetchUpstream = await run(forkDir, env, ["git", "fetch", "upstream", "--tags"]);
+	if (fetchUpstream.status) throw new Error(`Plane fork fetch upstream failed: ${fetchUpstream.stderr || fetchUpstream.stdout}`);
+
+	const hasTarget = async (ref: string) => (await run(forkDir, env, ["git", "merge-base", "--is-ancestor", target, ref])).status === 0;
+	if (!await hasTarget("HEAD") || !await hasTarget("origin/custom")) {
+		const dirty = await run(forkDir, env, ["git", "status", "--porcelain=v1", "--untracked-files=no"]);
+		if (dirty.status) throw new Error(dirty.stderr);
+		if (dirty.stdout) throw new Error(`Plane fork checkout has local tracked changes (${dirtyPaths(dirty.stdout)}); preserving them.`);
+		const adopt = await dispatchAgent(forkDir, env, `Plane fork adoption (${target})`,
+			`${planeForkUpdatePrompt}\nTarget Plane release: ${target}\nFork directory: ${forkDir}\n`, {
+				verify: async (agentResult) => {
+					if (incompleteReview.test(agentResult.answer)) {
+						return `Plane fork adoption reported incomplete for ${target}.`;
+					}
+					if (!await hasTarget("HEAD") || !await hasTarget("origin/custom")) {
+						return `Plane fork adoption did not merge and push ${target} to origin/custom.`;
+					}
+					const pending = await run(forkDir, env, ["git", "status", "--porcelain=v1", "--untracked-files=no"]);
+					if (pending.status || pending.stdout) {
+						return `Plane fork adoption left tracked changes: ${dirtyPaths(pending.stdout)}.`;
+					}
+					return undefined;
+				},
+			});
+		if (adopt.status || !adopt.completed) {
+			throw new Error(`Plane fork adoption failed (exit ${adopt.status}, completed=${adopt.completed}). ${adopt.stderr}`);
+		}
+		if (!await hasTarget("HEAD") || !await hasTarget("origin/custom")) {
+			throw new Error(`Plane fork adoption did not merge and push ${target} to origin/custom.`);
+		}
+		const pending = await run(forkDir, env, ["git", "status", "--porcelain=v1", "--untracked-files=no"]);
+		if (pending.status) throw new Error(pending.stderr);
+		if (pending.stdout) throw new Error(`Plane fork adoption left tracked changes: ${dirtyPaths(pending.stdout)}.`);
+		console.log(`Plane fork adopted and pushed ${target}.`);
+	}
+
+	const deployHost = env.PLANE_DEPLOY_HOST?.trim() || "Oracle_US";
+	if (deployHost === "none") return;
+	const deployDir = env.PLANE_DEPLOY_DIR?.trim() || "~/docker/plane";
+	const deployed = await readDeployedPlaneRelease(forkDir, env, deployHost, deployDir);
+	if (Bun.semver.order(target.slice(1), deployed.slice(1)) <= 0) return;
+
+	const headRes = await run(forkDir, env, ["git", "rev-parse", "origin/custom"]);
+	if (headRes.status || !headRes.stdout.trim()) throw new Error(`Cannot resolve origin/custom SHA: ${headRes.stderr}`);
+	const headSha = headRes.stdout.trim();
+	console.log(`Waiting for Plane custom image build for ${headSha.slice(0, 10)} before deploying ${target} to ${deployHost}.`);
+	await waitForPlaneImages(forkDir, env, headSha);
+
+	const deploy = await dispatchAgent(forkDir, env, `Plane deploy (${deployed} -> ${target} on ${deployHost})`,
+		`${planeDeployPrompt}\nTarget Plane release: ${target}\nCustom image commit: ${headSha}\nDeploy host: ${deployHost}\nDeploy directory: ${deployDir}\nPreviously deployed APP_RELEASE: ${deployed}\n`, {
+			verify: async (agentResult) => {
+				if (incompleteReview.test(agentResult.answer)) {
+					return `Plane deploy reported incomplete for ${target}.`;
+				}
+				const current = await readDeployedPlaneRelease(forkDir, env, deployHost, deployDir);
+				if (current !== target) {
+					return `Plane deploy did not update APP_RELEASE on ${deployHost} to ${target} (found ${current}).`;
+				}
+				return undefined;
+			},
+		});
+	if (deploy.status || !deploy.completed) {
+		throw new Error(`Plane deploy failed (exit ${deploy.status}, completed=${deploy.completed}). ${deploy.stderr}`);
+	}
+	const current = await readDeployedPlaneRelease(forkDir, env, deployHost, deployDir);
+	if (current !== target) {
+		throw new Error(`Plane deploy did not update APP_RELEASE on ${deployHost} to ${target} (found ${current}).`);
+	}
+	const remoteDirty = await run(forkDir, env, [
+		"ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", deployHost,
+		`cd ${deployDir}/.. && git status --porcelain=v1 -- plane/compose.yml plane/README.md`,
+	]);
+	if (remoteDirty.status) throw new Error(`Plane deploy git status check failed on ${deployHost}: ${remoteDirty.stderr}`);
+	if (remoteDirty.stdout.trim()) {
+		throw new Error(`Plane deploy updated ${target} on ${deployHost} but left uncommitted changes: ${dirtyPaths(remoteDirty.stdout)}.`);
+	}
+	console.log(`Plane ${target} deployed and verified on ${deployHost}.`);
 }
 
 export async function maintain(cwd = homedir(), options: { leader?: string } = {}): Promise<void> {
@@ -610,8 +771,13 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 		try { await updateHerdrCore(cwd, env); } catch (error) {
 			recordFailure(`herdr-core maintenance unresolved: ${(error as Error).message}`);
 		}
-		try { await reviewPlane(cwd, env); } catch (error) {
+		let planeTarget: Promise<string> | undefined;
+		const getPlaneTarget = () => (planeTarget ??= latestPlaneRelease(cwd, env));
+		try { await reviewPlane(cwd, env, getPlaneTarget); } catch (error) {
 			recordFailure(`Plane maintenance unresolved: ${(error as Error).message}`);
+		}
+		try { await maintainPlaneFork(cwd, env, getPlaneTarget); } catch (error) {
+			recordFailure(`Plane fork maintenance unresolved: ${(error as Error).message}`);
 		}
 		console.log("Refreshing remote skills (skills-mgr owns cache expiry).");
 		const refreshLogPath = join(cache, "refresh.log");
