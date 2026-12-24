@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "b937af875c0a20fe2d395f9e24bf31d584770efe",
+  "sourceCommit": "ca2cf1c116cd244a2e34e1ad2dd53332e54b9617",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2645,7 +2645,7 @@
     {
       "path": ".config/herdr-app/mods/plane/main.js",
       "kind": "file",
-      "sha256": "0a5affc967e0a03e51f517a4f8b223a77b8950bd66b70a1ac6fa1d22f66d69a1",
+      "sha256": "db62f096a4dfa205adc9c5c4621fc9b805fdae4aa553cfccdb8bc54400a04217",
       "executable": false
     },
     {
@@ -3035,7 +3035,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "34c5f63e3e3e7c0f016af7f036bef8f97f32c1d0590e863b9b1dc9781c79e411",
+      "sha256": "d1edee89dbc1f74466920b9e71f2efb0699831eaedf6f035fffe139323fa524a",
       "executable": false
     },
     {
@@ -3144,78 +3144,6 @@
       "path": ".local/lib/agent-work/contract.ts",
       "kind": "file",
       "sha256": "2b3a0d12a3cc28805783b1c7ad176d8569f46689f114f1924634b74998ab081d",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/Cargo.toml",
-      "kind": "file",
-      "sha256": "3d8fe150fd519633b8f5ff8724f18e2e984e7ee8dba18134a5386baa72cdf142",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/CHANGELOG.md",
-      "kind": "file",
-      "sha256": "bfb8d2013bab8724e27aa178cf17e351bcc93b7fdb0930fce12821e6fd15efcb",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/README.md",
-      "kind": "file",
-      "sha256": "1459d04840f55b4552b3220dab30d61f3d04ee22c47585d47039885d0a74dc77",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/src/depinfo.rs",
-      "kind": "file",
-      "sha256": "06f9f902ac88c1814358646da1a0f2462f4661463b60d79dea7f4947a12d61d9",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/src/fs_ops.rs",
-      "kind": "file",
-      "sha256": "e7ff57ab7d71e9ce87f753daf94cc8c28e13732332d8c9082e1f3e65665c7111",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/src/gc.rs",
-      "kind": "file",
-      "sha256": "f49b73c3bf9a25201ef07bca7229e48e79a94d53a850b74b400f3ccefb56a31b",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/src/launch.rs",
-      "kind": "file",
-      "sha256": "2a95e67da43dae43067fa5af8143d580917f212f91ab8c6c574c083202f172e2",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/src/main.rs",
-      "kind": "file",
-      "sha256": "4e541066556da5612a1ef0ed4c2b79e7a03039968edac78ca82d9d8ce5752361",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/src/manifest.rs",
-      "kind": "file",
-      "sha256": "a603d50fc64800e5fe010bca36ce12a8bbd1b75a79ae3cfff90952d88423dd80",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/src/sha256.rs",
-      "kind": "file",
-      "sha256": "75e169205f2b464b9e5c040c318df8e87233724d23a6dba90f83fe41114a70b0",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/src/stats.rs",
-      "kind": "file",
-      "sha256": "2c6d362e3b46363ff500b7bacf73e40bce48bdc1526972f708e79f28e21ec695",
-      "executable": false
-    },
-    {
-      "path": ".local/lib/cargo-cas-restore/src/wrapper.rs",
-      "kind": "file",
-      "sha256": "48f9839e45ba28016c48fb10b1167634d913b6f5c44ce0937d2e30def09bbbe7",
       "executable": false
     },
     {

@@ -16658,6 +16658,11 @@ var MAX_RATE_RETRIES = 3;
 var MAX_RATE_WAIT_MS = 120000;
 
 class ClientError extends Error {
+  status;
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
 }
 function record(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -16774,7 +16779,7 @@ class PlaneNetwork {
         const redirect = [301, 302, 303, 307, 308].includes(response.status);
         if (!response.ok && !(allowRedirect && redirect)) {
           await response.body?.cancel();
-          throw new ClientError(`${label}: HTTP ${response.status}${redirect ? " unexpected redirect" : ""}.`);
+          throw new ClientError(`${label}: HTTP ${response.status}${redirect ? " unexpected redirect" : ""}.`, response.status);
         }
         return await read(response);
       } catch (error) {
