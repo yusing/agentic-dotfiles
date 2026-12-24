@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+Preserve the Cargo launcher name when a compiler is a rustup multicall symlink.
+
 ## 1.3.1
 
 Stop building the retired `cargo-sccache-watch` watchdog helper.

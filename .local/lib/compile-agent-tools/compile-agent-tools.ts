@@ -19,7 +19,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.3.1";
+const VERSION = "1.3.2";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
@@ -37,12 +37,14 @@ function commandPath(name: string): string {
     }
     const executable = realpathSync(candidate);
     // Mise shims resolve to mise itself, not to the selected compiler.
-    if (basename(executable) !== "mise") return executable;
+    // Keep the invocation name: multicall tools such as cargo -> rustup
+    // dispatch on argv[0]. Build keys independently canonicalize identity.
+    if (basename(executable) !== "mise") return candidate;
     const result = spawnSync(executable, ["which", name], { encoding: "utf8" });
     if (result.status !== 0 || result.error) {
       throw new Error(`compile-agent-tools: cannot resolve mise compiler: ${name}`);
     }
-    return realpathSync(result.stdout.trim());
+    return resolve(result.stdout.trim());
   }
   throw new Error(`compile-agent-tools: command not found: ${name}`);
 }
