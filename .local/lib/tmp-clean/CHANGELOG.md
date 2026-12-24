@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.5
+
+Allow NUL-padded `(sd-pam)` cmdlines under `systemd --user` and verified
+non-dumpable GnuPG user daemons (`gpg-agent` and its `scdaemon` child) during
+same-user `/proc` inspection while continuing to refuse unknown inaccessible
+processes. Index process references by root prefix and reuse `mountinfo`
+during preview scans so large `/tmp` directories finish quickly.
+
 ## 1.0.4
 
 Allow verified non-dumpable Linux login/session daemons (`systemd --user`,

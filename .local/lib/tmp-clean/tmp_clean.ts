@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { intersectsMounts } from "../cleanup-safety";
 
-const VERSION = "1.0.4";
+const VERSION = "1.0.5";
 const recognized = /^(go-build\d+|gopls-tempmod\d+|mekugi-tools-\d+-[a-f0-9]+|mekugi-native-trace-\d+|mekugi-proxy-tests-\d+|mekugi-exec-test-\d+|mekugi-test-state-\d+|mekugi-session-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|mekugi-(?:prefork|sol|gap|workflow|sccache|uninstall-checks|frozen-checks)[A-Za-z0-9._-]+|TestNativeExecResultFinalizesAfterReplayProxyReconstruction\d+|mekugi-host-perf\.[A-Za-z0-9]+|mekugi-sustained(?:-(?:before|after))?\.[A-Za-z0-9]+|agent-tools-(?:published-runtime|login-fixture)\.[A-Za-z0-9]+|sidebar-baseline-[A-Za-z0-9]+|task-run-[A-Za-z0-9]+|codex-ab-[A-Za-z0-9._-]+|opus-ab-[A-Za-z0-9._-]+)$/;
 
 export function cleanupUid(): number {
@@ -38,6 +38,15 @@ function isUserSystemd(pid: number): boolean {
   return cmd.startsWith("/usr/lib/systemd/systemd\0--user") || cmd.startsWith("/lib/systemd/systemd\0--user");
 }
 
+function isGpgAgent(pid: number): boolean {
+  const base = join("/proc", String(pid));
+  const info = procInfo(base);
+  if (!info || (info.ppid !== 1 && !isUserSystemd(info.ppid))) return false;
+  if (readFileSync(join(base, "comm"), "utf8").trim() !== "gpg-agent") return false;
+  const argv0 = readFileSync(join(base, "cmdline"), "utf8").split("\0", 1)[0];
+  return argv0 === "gpg-agent" || argv0.endsWith("/gpg-agent");
+}
+
 function isIgnorableInaccessible(pid: number, base: string, cmdline: string): boolean {
   try {
     const info = procInfo(base);
@@ -45,9 +54,11 @@ function isIgnorableInaccessible(pid: number, base: string, cmdline: string): bo
     if (info.state === "Z" || info.state === "X") return true;
     const comm = readFileSync(join(base, "comm"), "utf8").trim();
     if (isUserSystemd(pid)) return true;
-    if (comm === "(sd-pam)" && cmdline === "(sd-pam)\0" && isUserSystemd(info.ppid)) return true;
+    if (comm === "(sd-pam)" && /^\(sd-pam\)\0*$/.test(cmdline) && isUserSystemd(info.ppid)) return true;
     const argv0 = cmdline.split("\0", 1)[0];
     if (comm === "ssh-agent" && (argv0 === "ssh-agent" || argv0.endsWith("/ssh-agent")) && (info.ppid === 1 || isUserSystemd(info.ppid))) return true;
+    if (isGpgAgent(pid)) return true;
+    if (comm === "scdaemon" && (argv0 === "scdaemon" || argv0.endsWith("/scdaemon")) && isGpgAgent(info.ppid)) return true;
     if ((comm === "sshd-session" || comm === "sshd")
       && (cmdline.startsWith("sshd-session:") || cmdline.startsWith("sshd:"))
       && lstatSync(join("/proc", String(info.ppid))).uid === 0) return true;
@@ -104,24 +115,44 @@ function inspect(path: string, uid: number, cutoff: number, device: number): num
   return bytes;
 }
 
+function relevantReferences(root: string, refs: string[], maxNameLen: number): string[] {
+  const normalized = join(root, "");
+  const prefix = normalized.endsWith("/") ? normalized : `${normalized}/`;
+  const width = prefix.length + maxNameLen;
+  const snippets: string[] = [];
+  for (const ref of refs) {
+    let idx = 0;
+    while ((idx = ref.indexOf(prefix, idx)) !== -1) {
+      snippets.push(ref.slice(idx, idx + width));
+      idx += prefix.length;
+    }
+  }
+  return snippets;
+}
+
 export function clean(root: string, refs: string[], dryRun: boolean): { count: number; bytes: number; failures: number } {
   const uid = cleanupUid();
   const cutoff = Date.now() - 2 * 60 * 60 * 1000;
   let count = 0, bytes = 0, failures = 0;
   const initial = dryRun ? null : statfsSync(root);
   const before = initial ? initial.bfree * initial.bsize : 0;
-  for (const name of readdirSync(root)) {
-    if (!recognized.test(name)) continue;
+  const candidates = readdirSync(root).filter(name => recognized.test(name));
+  const maxNameLen = candidates.reduce((max, name) => Math.max(max, name.length), 0);
+  const rootRefs = candidates.length ? relevantReferences(root, refs, maxNameLen) : [];
+  const mountInfo = candidates.length ? readFileSync("/proc/self/mountinfo", "utf8") : "";
+  for (const name of candidates) {
     const path = join(root, name);
     try {
       const stat = lstatSync(path);
-      if (!stat.isDirectory() || stat.uid !== uid || refs.some(ref => ref.includes(path))) continue;
+      if (!stat.isDirectory() || stat.uid !== uid || rootRefs.some(ref => ref.startsWith(path))) continue;
       // The cleanup root may itself be a mounted filesystem; child mounts may not.
-      if (intersectsMounts(root, path, readFileSync("/proc/self/mountinfo", "utf8"), false)) continue;
+      if (intersectsMounts(root, path, mountInfo, false)) continue;
       const size = inspect(path, uid, cutoff, stat.dev);
       if (size === null) continue;
-      if (intersectsMounts(root, path, readFileSync("/proc/self/mountinfo", "utf8"), false)) continue;
-      if (!dryRun) rmSync(path, { recursive: true });
+      if (!dryRun) {
+        if (intersectsMounts(root, path, readFileSync("/proc/self/mountinfo", "utf8"), false)) continue;
+        rmSync(path, { recursive: true });
+      }
       console.log(`${dryRun ? "Would remove" : "Removed"}: ${path}`);
       count++;
       bytes += size;
