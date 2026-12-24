@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.1
+
+Roll back unsuccessful catalog snapshot refreshes, preserving independent edits and the index.
+
 ## 2.7.0
 
 Split `reviewPlane()` failure diagnostics so uncommitted owned paths report the

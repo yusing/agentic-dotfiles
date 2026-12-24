@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { access, lstat, mkdir, mkdtemp, open, readFile, realpath, rm, unlink, writeFile } from "node:fs/promises";
+import { access, lstat, mkdir, mkdtemp, open, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { dlopen, read } from "bun:ffi";
 import { homedir, hostname, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeDeployPrompt, planeForkUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.7.0";
+export const VERSION = "2.7.1";
 const codexModel = "gpt-6.3-astra";
 const codexLowUsageProfile = "gemini-web";
 const codexLowUsageThreshold = 20;
@@ -377,11 +377,67 @@ async function commitBaseInstructions(cwd: string, env: NodeJS.ProcessEnv): Prom
 	const removed = [...tracked].filter(path => !desired.has(path));
 	const paths = [...updated.keys(), ...added, ...removed];
 	if (!paths.length) return;
-	for (const path of added) await writeFile(join(cwd, path), desired.get(path)!, { flag: "wx" });
-	for (const [path, body] of updated) await writeFile(join(cwd, path), body);
-	for (const path of removed) await unlink(join(cwd, path));
-	if (added.length) await git("add", "--intent-to-add", "--", ...added);
-	await git("commit", "--only", "-m", "chore(codex): refresh base instruction snapshots", "--", ...paths);
+	// Prepare the desired tree without touching either the worktree or its
+	// index. Git applies the complete patch only if its preimages still match.
+	const base = (await git("rev-parse", "HEAD")).trim();
+	const before = (await git("rev-parse", `${base}:${owner}`)).trim();
+	const entries = new Map((await git("ls-tree", "-z", before)).split("\0").filter(Boolean).map(row => {
+		const [object, name] = row.split("\t");
+		return [name, object] as const;
+	}));
+	const gitInput = async (args: string[], stdin: string) => {
+		const result = await run(cwd, env, ["git", ...args], { stdin });
+		if (result.status) throw new Error(result.stderr || result.stdout);
+		return result.stdout.trim();
+	};
+	for (const path of paths) {
+		const name = path.slice(owner.length + 1);
+		const body = desired.get(path);
+		if (body === undefined) { entries.delete(name); continue; }
+		const mode = entries.get(name)?.split(" ")[0] ?? "100644";
+		const blob = await gitInput(["hash-object", "-w", "--stdin"], body);
+		entries.set(name, `${mode} blob ${blob}`);
+	}
+	const after = await gitInput(["mktree", "-z"], [...entries].map(([name, entry]) => `${entry}\t${name}\0`).join(""));
+	const scratch = await mkdtemp(join(tmpdir(), "base-instruction-refresh-"));
+	try {
+		const patch = join(scratch, "changes.patch");
+		// Write directly to disk: a full catalog exceeds the command log limit.
+		await git("diff", "--binary", "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color",
+			"--src-prefix=a/", "--dst-prefix=b/", "--unified=2147483647", `--output=${patch}`, before, after);
+		const apply = ["apply", `--directory=${owner}`, "--whitespace=nowarn"];
+		await git(...apply, "--intent-to-add", patch);
+		try {
+			await git("commit", "--only", "-m", "chore(codex): refresh base instruction snapshots", "--", ...paths);
+		} catch (error) {
+			// Replay the inverse per file so a hook or editor changing one path
+			// cannot block recovery of its neighbors or have its edits discarded.
+			const staged = new Set((await git("diff", "--cached", "--ita-invisible-in-index", "--name-only", "-z", base, "--", ...paths)).split("\0"));
+			const retained: string[] = [];
+			for (const path of paths) {
+				const body = desired.get(path);
+				const file = join(cwd, path);
+				const entry = await lstat(file).catch((cause: NodeJS.ErrnoException) => {
+					if (cause.code === "ENOENT") return undefined;
+					throw cause;
+				});
+				const mode = entries.get(path.slice(owner.length + 1))?.split(" ")[0];
+				if (staged.has(path) || (body === undefined ? entry !== undefined :
+					!entry?.isFile() || Boolean(entry.mode & 0o100) !== (mode === "100755") || await readFile(file, "utf8") !== body)) {
+					retained.push(path);
+					continue;
+				}
+				const undo = await run(cwd, env, ["git", ...apply, "--reverse", `--include=${path}`, patch]);
+				if (undo.status) retained.push(path);
+			}
+			const intents = added.filter(path => !staged.has(path));
+			if (intents.length) await git("restore", "--source", base, "--staged", "--", ...intents);
+			if (retained.length) throw new Error(`${error}; preserved concurrent snapshot changes: ${retained.join(", ")}`);
+			throw error;
+		}
+	} finally {
+		await rm(scratch, { recursive: true, force: true });
+	}
 	console.log(`Committed ${paths.length} base instruction snapshot change(s).`);
 }
 
