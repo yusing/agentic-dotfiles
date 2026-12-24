@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "d1d71655d11cead0ca895e0398b166bae81e5dcb",
+  "sourceCommit": "9635991e3d7bfc45d1c5f9108bbe2342bf1e2f6f",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3287,7 +3287,7 @@
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "c74f6756408c7b2a7803c6788712e1a12e7e71df7207dd2be15c5715d02d1da5",
+      "sha256": "724ef0ff9f75441bfa86ba51597938b2be57e9c2003e786f18af21a142007734",
       "executable": true
     },
     {
