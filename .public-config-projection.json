@@ -405,6 +405,18 @@
       "executable": false
     },
     {
+      "path": ".codex/hooks/tmp_storage_warn.changelog.md",
+      "kind": "file",
+      "sha256": "b8bb25b54c106534fadc1cab48dd243b4ff1d0eb077c39d63aafb1eb708a22b7",
+      "executable": false
+    },
+    {
+      "path": ".codex/hooks/tmp_storage_warn.ts",
+      "kind": "file",
+      "sha256": "4c856be211fd84fff1ab8bc394265107f1235f285438b763507b85f76a21524f",
+      "executable": false
+    },
+    {
       "path": ".codex/hooks/xerj_index.changelog.md",
       "kind": "file",
       "sha256": "bfce6f10db7d34122af5f9ce2217cc017c0ceb49f32a41882275c97ae2cad8fd",
@@ -2981,7 +2993,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "6ac1242410f208fd91c71c4a46a8b11208c371d50098d8511088b03473b1fb36",
+      "sha256": "1b366bf76554ed27e5c7c3ce11e8acc532d11543169bd24f94f54b9c3d058e83",
       "executable": false
     },
     {

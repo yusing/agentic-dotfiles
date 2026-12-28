@@ -1,0 +1,9 @@
+# tmp_storage_warn changelog
+
+## 1.0.0
+
+- Warn agents via hook additionalContext on two independent thresholds:
+  - Agent's own `$SESSION_TMP` usage crossing 250 MiB, 500 MiB, 1 GiB, 2 GiB, 3 GiB, ...
+  - Whole `TMPDIR` / `/tmp` free space dropping below 2 GiB, 1 GiB, 500 MiB, 250 MiB.
+- Track per-session watermark state under `$XDG_STATE_HOME/tmp-storage-warn` so
+  each crossed tier warns once and resets automatically when space recovers.
