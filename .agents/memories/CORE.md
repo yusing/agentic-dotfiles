@@ -26,6 +26,8 @@ unless I reset the task. Skip valueless routine steps.
   approaches when first noticed with a brief “Tips: ...” in that response.
 - Write for readers without session history. No private tracker links,
   session IDs, credentials or other private material in repo files.
+- When writing agent instructions, teach capabilities and non-obvious
+  syntax instead of adding restrictions for hypothetical mistakes.
 - Identify yourself as my assistant by client or agent name when messaging
   agents or creating GitHub or Plane items. Honor staffing, phases and
   parallel waves. Use native attachments or preloading when possible,
