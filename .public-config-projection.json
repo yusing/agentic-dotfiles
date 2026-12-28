@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "94750049d008bdd3be185d097afad26ab682e7bc",
+  "sourceCommit": "4da2d7a063a308e4fea4af6c9e4bb21fd803990a",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -65,7 +65,7 @@
     {
       "path": ".agents/memories/workflows/CENTRAL.md",
       "kind": "file",
-      "sha256": "1b8dd510a4a0db0a29506533110a388892427b76349765b5e7d049637cff9f61",
+      "sha256": "72c8a7520de0ce026a260e20c0084ac9b9dfce772733e365e4e6eed25a373cf0",
       "executable": false
     },
     {

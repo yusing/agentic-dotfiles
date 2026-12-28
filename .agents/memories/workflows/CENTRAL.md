@@ -15,6 +15,12 @@ is unavailable.
   `check_result` with the actual command, directory, exit code and excerpt.
   Don't infer success or rerun a check just to record it.
 
+- For screenshot, audio or video proof, use stdio MCP `attach_proof`
+  with `work_id`, an absolute local `file_path` and the relevant `line_id`.
+  If unavailable, use `central attach-proof --work ID --line L1 FILE`.
+  Omit the line for task-wide evidence. Check recordings for private
+  material before uploading. Don't paste base64 into the ledger.
+
 ## Coordination
 
 - On delegation, attach to and read the assigned task or run instead of
