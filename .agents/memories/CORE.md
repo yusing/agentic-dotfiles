@@ -15,9 +15,11 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   Prove host limits empirically before proposing a cut; don't add or drop requirements on your own.
   For disputed results, omissions, or blockers, check the original requirement
   and actual prior proof before repeating work. Report the cause and effect.
-- `"settle"` means record decisions without implementing. An explicit
-  cancellation stops that operation until I ask to resume (report any
-  underlying process still running).
+- Criticism or asking why is not permission to stop. Address the feedback
+  and continue the task. If I cancel one operation, stop it until I ask to
+  resume, report any process still running, and continue the rest. Reassessing
+  one action also leaves the rest of the task in scope.
+- `"settle"` means record decisions without implementing.
 
 ## Delivery & reading
 

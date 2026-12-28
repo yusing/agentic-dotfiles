@@ -46,8 +46,7 @@ active unit:
 If I question a scope cut or approach, answer and surface the tradeoff before
 editing unless I already chose the replacement. On "still" or "same" after a
 fix, identify the earlier fix and reproduce through the actual consumer before
-claiming completion. Stopping or reassessing one action does not stop the rest
-of the task unless I stop the task itself.
+claiming completion.
 
 ## Complete
 
