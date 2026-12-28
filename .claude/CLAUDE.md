@@ -1,7 +1,7 @@
 # Claude Code Harness Adapter
 
-Universal standing rules (`.agents/memories/CORE.md`), shared workflow routing,
-and the matched repo memory are injected on SessionStart from `~/.agents/memories/`.
+Use `~/.agents/memories/CORE.md` and `~/.agents/memories/INDEX.md`.
+Read only what's missing from context.
 
 ### In ~/.claude/instructions
 
@@ -9,11 +9,6 @@ and the matched repo memory are injected on SessionStart from `~/.agents/memorie
 - `DELEGATION.md`: any agent, including subagents, before delegating or coordinating agents.
   - In Mekugi, read `~/.codex/MODEL-ROUTING.md` before delegation (shared across Claude/Codex).
   - For Claude Code's native Agent tool, read `MODEL-ROUTING.md` before delegation.
-### Task tracking
-
-- `~/.agents/memories/workflows/CENTRAL.md`: main, before starting multi-step project work,
-  continuing/resuming a session, or handling delegated/long-horizon tasks. Skip single-step edits,
-  lookups, and answers.
 
 ## Skills
 

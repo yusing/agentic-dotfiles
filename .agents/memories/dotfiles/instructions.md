@@ -74,8 +74,8 @@ maintenance records.
 ### Antigravity
 
 Antigravity loads its own standing guidance from `.gemini/AGENTS.md`. It routes
-only the main agent to `.agents/instructions/MAIN.md` and directs multi-step
-task tracking to Central (MCP or `central` CLI).
+only the main agent to `.agents/instructions/MAIN.md`. The shared memory
+index routes task tracking.
 The generator embeds `.gemini/SUBAGENT.md` in the named subagent prompts, not
 in the standing instructions or session hook. `.gemini/DELEGATION.md` owns
 native subagent invocation. CLI settings live in

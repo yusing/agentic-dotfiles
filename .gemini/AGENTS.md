@@ -1,14 +1,10 @@
 # Antigravity CLI Harness Adapter
 
-Universal standing rules (`.agents/memories/CORE.md`), shared workflow routing,
-and the matched repo memory are injected on SessionStart from
-`$HOME/.agents/memories/`.
+Use `~/.agents/memories/CORE.md` and `~/.agents/memories/INDEX.md`.
+Read only what's missing from context.
 
 - If you are the main agent for this conversation, read `~/.agents/instructions/MAIN.md` at
   startup. Do not load it when carrying out a delegated task.
-- When project work needs tracking, read
-  `~/.agents/memories/workflows/CENTRAL.md` before starting and use Central as
-  the sole task ledger. Do not use Antigravity CLI's built-in task/todo tool.
 - Use project facts and the skills inventory from SessionStart. If missing,
   run `$HOME/.codex/hooks/bin/check_project` and `skills-mgr list` as needed.
   Acquire bodies with `skills-mgr get <skill> [start:end]`, references with
@@ -24,9 +20,3 @@ and the matched repo memory are injected on SessionStart from
 
 - `INSTRUCTION-AUTHORING.md`: authoring or auditing instructions and their
   consumers.
-
-### In $HOME/.agents/memories/workflows
-
-- `CENTRAL.md`: main only, before starting multi-step project work,
-  continuing/resuming a session, or handling delegated/long-horizon tasks. Skip
-  single-step edits, lookups, and answers.
