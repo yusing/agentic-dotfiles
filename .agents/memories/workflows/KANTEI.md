@@ -55,11 +55,14 @@ kantei run --base origin/main --head HEAD --format markdown \
   config/preflight error, `3` = `incomplete` or runtime error (fail-closed: treat `incomplete`
   as unreviewed, not clean).
 - **Failed or incomplete runs:** Immediately report the backend, reason,
-  intended revision, and what is blocked. Do not retry, switch backends,
-  schedule another attempt, or waive the review without explicit permission
-  for that action. Stop only the blocked step and continue independent
-  authorized work. Record an authorized skip as skipped, not passed. This
-  applies to review execution failures, not findings from a completed review.
+  intended revision, and what is blocked. For a transient execution
+  failure such as a network timeout or HTTP 503, retry the same review
+  once on the same backend. Cancellations, access denials, quota limits
+  and circuit breakers are not transient failures. Any other retry,
+  backend switch, scheduled attempt or waiver needs explicit permission
+  for that action. Continue independent work while review is blocked.
+  Record an authorized skip as skipped, not passed. This rule covers
+  execution failures, not findings from a completed review.
 - An unexecuted test proposal is not a failing test. Check the cited
   code path before acting on an unverified finding.
 - **Blocking findings (`blocking_findings`):** Fix established in-scope defects at their owners,

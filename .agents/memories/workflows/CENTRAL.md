@@ -1,7 +1,10 @@
 # Central
 
-Keep one ledger in Central. Use MCP, falling back to the CLI only when MCP
-is unavailable.
+Keep one ledger in Central and attach required proof there. Use MCP,
+falling back to the CLI only when MCP is unavailable, not when access
+is denied. If delivery fails, resolve what you can, ask only for missing
+access and continue independent work. Keep the task open until you
+verify the record and proof in Central.
 
 - Resume from the attached task. For missing context, look up the session
   or search Central and read the task before digging through transcripts.

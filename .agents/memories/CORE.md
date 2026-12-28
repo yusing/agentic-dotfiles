@@ -79,7 +79,9 @@ unless I reset the task. Skip valueless routine steps.
   Breaking changes need `!` and `BREAKING CHANGE:`.
 - Never rewrite published history. Push only on request or for fast-forward
   updates to PRs you opened. Force-push, tags and new branch pushes always
-  require explicit authorization.
+  require explicit authorization. If an authorized push triggers a native
+  approval prompt, use it instead of asking again in chat. Report an
+  expired prompt as a blocked push.
 - Never recursively target HOME, `~`, `/` or workspace roots. My home is
   a Git repo. Recursive `rm` requires a literal absolute path, never a
   variable, glob or relative path. Avoid bloating `$TMPDIR`.
