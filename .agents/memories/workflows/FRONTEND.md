@@ -5,7 +5,15 @@ the visual and interaction decisions for the surfaces they cover: tokens, spacin
 components, and control patterns. Generic defaults erode an established app's conventions.
 
 For component-only changes and screens people work in (dashboards, lists, detail views, editors),
-match the surrounding design.
+match the surrounding design. Compose from existing kit variants; when none fits, add a variant to
+the kit rather than a one-off badge, button or card. A restyle covers every component on the
+surface, including docks, prompts, queues and dialogs that still carry the old look.
+
+Change only what was asked. Before replacing or migrating UI, list what the current one does
+(fields, icons, prefills, URLs, grouping, scrolling) and check each item afterward. Don't add tabs,
+sections or controls, or drop a familiar layout, without being asked.
+
+When the user reports a visual defect, search the app for the same defect and fix every instance.
 
 For implementation review, show the full affected component in its real
 story or running screen, including neighboring controls. Label studies and
@@ -21,7 +29,14 @@ are for orientation only.
 
 When the user rejects the existing visual direction, treat it as a baseline, not a target.
 
-Prefer elevation and visual separation without borders or large gaps.
+Prefer elevation and visual separation without borders or large gaps. Never stack a border, a
+background and elevation on one element.
+
+Focus borders are forbidden: no outline, ring, border change or shadow imitating one, on any
+element or its container, in any color, for pointer, keyboard or programmatic focus. Remove them
+from browser defaults, global `:focus-visible` rules and kit classes such as `ring-*`. Show
+keyboard focus with the background or text change used for hover or selection; a text field's
+caret is enough. Keep focus order and focus return working.
 
 ## Larger UI work
 
@@ -59,6 +74,28 @@ Compare the running UI with the reviewed version at matching states, themes and 
 sizes. Provide real captures or runnable stories and verify the affected behavior and
 accessibility separately; green tests do not establish visual quality.
 
+## Layout and density
+
+Check these with the longest realistic text, many items, one item and none, at desktop and phone
+widths:
+
+- Scrolling: app screens fill the viewport and each pane scrolls on its own. The page itself does
+  not scroll, and hints, composers and actions stay in view.
+- Long content: nothing overflows, overlaps, or wraps one character per line. Truncated text has a
+  visible way to read it in full; a `title` attribute is not one. Bound long lists.
+- Empty content: render no empty rows, bordered empty boxes or reserved blank space.
+- Alignment: labels, icons, controls and indents line up with sibling rows, and paired controls
+  share one font and icon size. Measure edges when a new row joins existing ones.
+- Row economy: keep a label, its value and its actions on one row where they fit. Don't give one
+  button its own row or let timestamps and actions squeeze the content; on phones, stack them.
+- Actions: prefer icon buttons with accessible names over text buttons in dense UI. Make the row
+  itself clickable instead of adding an info button.
+- Control scope: place a control beside the only thing it affects. One control must not silently
+  change two views.
+- Touch: disable hover styling, and use gestures such as swipe where they replace overlay arrows.
+- Logos: use the official brand asset with a transparent background. Never draw an imitation; if
+  the asset can't be found, say so.
+
 ## Reviewable states
 
 Make every condition a UI can show reachable on its own, so the user and agents can review and
@@ -72,6 +109,8 @@ only when Storybook does not support the project's stack or build versions.
 - Write one story per real condition (loading, empty, error, each mode, each step of a flow), named
   for the condition, with args editable through Controls. Supply data as fixtures at the story
   boundary, such as a seeded query cache, rather than as network mocks.
+- Make stories informative: realistic, internally consistent data in the real container and app
+  styles, with times relative to now. A set of mostly skeletons is not coverage.
 - Run stories as render tests in the project's test command (Storybook's Vitest addon), so reviewed
   states are tested states, and enable Storybook's MCP addon so agents can list and preview them.
 - Check a state by opening its story (a story URL carrying `args` and `globals`, or the MCP addon)
@@ -85,6 +124,12 @@ only when Storybook does not support the project's stack or build versions.
 - Liveness: Displayed state stays current continuously as data, connections, or other users change,
   without manual reloads or stale snapshots; when a live channel drops or reconnects, show
   freshness and recovery state clearly.
+- Honest state: Pending, running, done, stalled and disconnected look different, and nothing pending
+  looks finished. Progress bars match the number shown and never jump back. The server owns
+  long-running work, so a page refresh still shows it.
+- Stability: Nothing opens, closes, moves or loses content unless the user acts on it. Background
+  updates and navigation don't reopen panels, status changes don't shift the layout, and a text
+  selection dragged outside a dialog doesn't close it.
 - Low perceived latency: Interactions respond immediately so waiting does not stall the user's
   flow; give instant input feedback, preload or prefetch likely next views, use layout-matched
   skeletons for unavoidable waits, and keep unrelated controls interactive during background work.
@@ -97,12 +142,17 @@ only when Storybook does not support the project's stack or build versions.
 - Information scent: Labels, navigation, controls, and previews indicate clearly what lies behind
   them and what an action will do, using the user's domain language so users choose the right path
   without guessing or trial clicks.
+- Triage: Let users step through items that need attention in one place with Next, instead of
+  opening each from a long list.
+- Content tools: Give code, commands and messages a copy button. Open images in the page with zoom
+  and pan.
 - Progressive disclosure: Present the primary task, data, and frequent actions upfront, and reveal
   secondary options, advanced controls, and supporting detail on demand where they become relevant,
   keeping each layer understandable on its own.
 
 ## Unaccepted UI approaches
 
+- Focus borders, rings and outlines: see the rule at the top.
 - Refresh buttons: Keep displayed data up to date automatically; do not make users click to refresh.
 - "Load More": Loading should be automatic when near the edge.
 - "Loading" text: Use a skeleton to represent loading instead.
@@ -110,7 +160,8 @@ only when Storybook does not support the project's stack or build versions.
 - UI clutter: small secondary text scattered across a screen, sentences that describe what the
   screen is or is not ("These are", "are not", "does not"), and unsolicited lists of what the app
   does not require or support. Use one body text size.
-- Implementation details in the UI: internal names, pipeline stages, and data-source mechanics.
+- Implementation details in the UI: internal names, raw IDs, full paths, pipeline stages, and
+  data-source mechanics. Tell duplicates apart with a meaningful label, such as the machine name.
 
 ## Content discipline
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "9189681cae1d8f788d8ea8668ed8e3ba91775a02",
+  "sourceCommit": "97aac7d618ad8bf137a08f5a438f13581d4dd9dd",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -71,7 +71,7 @@
     {
       "path": ".agents/memories/workflows/FRONTEND.md",
       "kind": "file",
-      "sha256": "b7c507f5cd391549677fe980f29ecaab15b0492af0bccf5ed0b13478674702e8",
+      "sha256": "261a775434e972c7898285fb192f039ae936b9070b54c272e4259f42131ce49d",
       "executable": false
     },
     {
