@@ -94,10 +94,11 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   unpublished local commit (yours or another agent/session's) instead of
   stacking separate follow-up commits; drop failed attempts and their reverts
   from unpublished history. Keep distinct changes (e.g. pre-existing published
-  bugs) separate. A commit is published if any remote branch contains it
-  (`git branch -r --contains <sha>` after fetch). Push only when requested (or
-  fast-forward follow-ups on a PR you opened); never rewrite published history,
-  force-push, tag, or push new remote branches without explicit authorization.
+  bugs) separate. Check local remote-tracking refs and the reflog for
+  publication. Fetch only when local evidence is ambiguous. Never rewrite
+  published history. Push only when requested (or for fast-forward follow-ups
+  on a PR you opened). Never force-push, tag, or push new remote branches
+  without explicit authorization.
 - Commit format & signing: Conventional Commits (`type(scope): summary`,
   imperative, lowercase, no trailing period, <=72 chars; project conventions
   win; `!` + `BREAKING CHANGE:` when breaking) with GPG signing (report signing
