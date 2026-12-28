@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "9400ff0222eda7aad8556ab92e649969fb144a54",
+  "sourceCommit": "44fc4d5f1a09cc99d4e586425742e9fe33b2aad4",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -65,7 +65,7 @@
     {
       "path": ".agents/memories/workflows/CENTRAL.md",
       "kind": "file",
-      "sha256": "2f318fde267d494e77d258f6e1c792d8c4f10f2537695b1c46ff7917cc1efdfd",
+      "sha256": "5a91937750b3bc2d321dee4926dc74d4dc09d56ba3fb8849f93536566414dd70",
       "executable": false
     },
     {
@@ -197,7 +197,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "0090f4984894f41a7e4d5b3692d2eb8cd6518d1e64bedc3bea0d1066e36d25da",
+      "sha256": "3df5f1e85ff7c5e987afe4004b242512b577de9cfa01b60e65345d2fba7c4de7",
       "executable": false
     },
     {

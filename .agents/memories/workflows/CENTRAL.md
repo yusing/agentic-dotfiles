@@ -4,6 +4,11 @@ Central is the sole task ledger and single source of truth across machines for
 multi-step project work, session continuations, verifiable proof, and handoffs.
 Skip Central for single-step edits, pure lookups, and direct answers.
 
+Use Central MCP for every ledger operation. Use the CLI only when MCP is
+unavailable, never to wrap commands. If tools are deferred, discover them
+first. For delegated work, use `attach_session` with `target_type` (work_item
+or run), `target_id`, and your injected `session_ref`, then read the target.
+
 ## Before starting work
 
 1. **Continuing or resuming a prior session**: query Central FIRST before
@@ -39,13 +44,15 @@ Skip Central for single-step edits, pure lookups, and direct answers.
 
 ## Verifiable proof & handoffs
 
-- Wrap key verification commands so output and pass/fail counts attach as a
-  machine-verifiable `check_result` artifact:
-  - CLI: `central check --work <work_id> -- <cmd...>`
-  - Or MCP: `add_artifact(work_id, kind="check_result", title, status, payload)`
-- Capture git commits/diffstat/patch snapshots before finishing or handing off:
-  - CLI: `central capture-git --work <work_id>` (the `Stop` hook also captures
-    deduplicated snapshots automatically when `session_ref` is attached).
+- Run each check directly with the tool's working directory set. Never
+  wrap it in Bash, another shell, or `central check`. Use separate calls
+  for separate commands. Example: run `bun test` in `mekugi-webui/app`.
+- Hooks capture recognized test, build, lint and review commands, linked
+  runs, logs and exit status automatically. Stop also captures git changes.
+  Do not repeat checks to collect proof.
+- If a check is missing from `get_work`, use MCP `add_artifact` with
+  `kind="check_result"`, the actual command, cwd, exit code and output
+  excerpt. Never infer success from output or invent missing results.
 - **Final replies auto-route to Central (do not duplicate)**:
   - On `Stop`, the Central hook automatically routes your final assistant reply
     as a `note` comment onto your attached work item/run (or threads it onto
