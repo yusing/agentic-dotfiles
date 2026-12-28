@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "4bd8300453e479a4babf1d182db42fe4014726fa",
+  "sourceCommit": "90cdd26b29c1c6259262830bb47ef190d8908739",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3047,7 +3047,7 @@
     {
       "path": ".local/lib/agent-tools-maintenance/CHANGELOG.md",
       "kind": "file",
-      "sha256": "746f8262e5c15b24a9c38d237e9eba5503e5ad6c54d0efe4f8a89cf8f4daad47",
+      "sha256": "6a6f17dc1db9e2e7271fbbdc8eabc2c7d3f0c7b992803d328172cb192ba673aa",
       "executable": false
     },
     {

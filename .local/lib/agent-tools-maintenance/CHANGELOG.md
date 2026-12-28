@@ -47,7 +47,7 @@ codex` detects weekly or 5-hour remaining quota below 20% and the
 
 ## 2.6.0
 
-Send failure diagnostics through `notify-update` when a maintenance cycle fails
+Report diagnostics when a maintenance cycle fails
 so unresolved `skills-mgr` or upstream maintenance errors do not fail silently.
 Parse Rust `skills-mgr` `refresh.log` lines alongside legacy slog lines, treat
 unresolved remote refresh errors as cycle failures, and parse multi-line
