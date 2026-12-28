@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "117c347b32bec0d53c49e7f37a27852b561c92cf",
+  "sourceCommit": "83b5954c4cf3563ebce9c0983f104ab27ab30736",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -17,13 +17,13 @@
     {
       "path": ".agents/memories/dotfiles/agent-ports.md",
       "kind": "file",
-      "sha256": "4878e0f9c1680553e881d91125c7db85a2730213eef97a346b3dd813026f23eb",
+      "sha256": "9b00c2c8fce8f4c0f77bc5a1e6b56d379cafe0e123eedfb9c931ae7f85d5f81b",
       "executable": false
     },
     {
       "path": ".agents/memories/dotfiles/codex-lifecycle.md",
       "kind": "file",
-      "sha256": "94e7c53a54b49f03e6c9f58e2aa55d8c3673fb73e47a4f8bd194a98a9cef8e66",
+      "sha256": "992eac21005cc066a963a7e27d5180c9c142f33aff830ffe6ec169b02f0348b6",
       "executable": false
     },
     {

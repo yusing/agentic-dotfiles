@@ -5,8 +5,8 @@
    communication, turn and tool-use mechanics, and safety; `.codex/config.toml` does not set
    `model_instructions_file`. The selected base is the highest-priority of these configurable
    instruction layers; runtime and platform instructions remain separate inputs.
-   Codex loads `.codex/AGENTS.md` for durable workflow guidance and the root `AGENTS.md` for repository context
-   routing. The routed context maps and skill bodies are loaded only when their triggers match.
+   Codex loads `.codex/AGENTS.md` globally. Home has no root `AGENTS.md`.
+   The dotfiles topic routes maintenance to `dotfiles/README.md`.
    Codex also discovers `.codex/agents/*.toml`; each role description guides role selection,
    while the spawning client or tool owns invocation mechanics. The assembly, inheritance,
    and cache boundaries are detailed below.
@@ -26,21 +26,14 @@
    Guards are silent when their policies do not apply.
 4. **Turn end.** All matching hooks from active configuration sources run for their lifecycle
    event. Inspect effective enabled plugin manifests alongside `.codex/hooks.json`.
-5. **Context reset.** `SessionStart` (`resume`, `clear`, `compact`) runs
-   `session_start_context --active-ledger codex` to inject any unfinished
-   session task file directly into root context. Main resumes from the task
-   ledger and loads the guidance needed for remaining work. `MAIN.md`
-   coordinates outcome-level delivery and mid-turn work. `IMPLEMENTATION.md`
-   owns implementation workflow, contract checks, and structural constraints.
-   Main or an assigned coordinator reads
-   `KANTEI.md` after substantial changes (direct push or PR) or for an
-   independent change review.
-   Routine local work does not require task-size documents.
-   No hook-specific state rotation runs at compaction.
+5. **Context reset.** Root `SessionStart` registers `MAIN.md` and the
+   Central session hook on resume, clear and compact. Shared memories
+   refresh on clear and compact, not resume. Use `INDEX.md` for workflow
+   routes and read only missing guidance.
 
 Registration and implementation stay separate throughout this flow: each active configuration
 source decides when its hook runs, the registered command, script, or MCP tool owns its output
-and behavior, and `.codex/AGENTS.md` owns whole-task invariants outside hook coverage.
+and behavior, and `CORE.md` owns cross-client standing rules.
 
 ## Assembly and verification
 
@@ -77,7 +70,7 @@ the local implementation with the official
   project file, without cross-source path deduplication. This is a conditional source-level overlap,
   not proof of duplicate delivery by the installed client. Verify delivered context before adding
   suppression or changing the standing owner. Project traversal stops at its selected root, so
-  an independent nested repository do not receive home repository maintenance guidance (`dotfiles/README.md`).
+  independent nested repositories do not inherit `dotfiles/README.md`.
 - **Skills and hooks:** Skill catalogs expose metadata, not the selected body. Native catalog
   guidance, hook-injected inventories, and skill bodies are separate instruction surfaces.
   Check the client's parser and effective settings; similarly named frontmatter fields are not
