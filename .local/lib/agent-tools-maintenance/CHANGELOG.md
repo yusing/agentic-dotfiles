@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.2
+
+Run the scriptc version check without JIT so hardened cron can start
+the launcher. Keep other maintenance commands unchanged.
+
 ## 2.8.1
 
 Use system flock on Linux so cron can lock maintenance runs without JIT.

@@ -6,7 +6,7 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeDeployPrompt, planeForkUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.8.1";
+export const VERSION = "2.8.2";
 const codexModel = "gpt-6.3-astra";
 const codexLowUsageProfile = "gemini-web";
 const codexLowUsageThreshold = 20;
@@ -557,7 +557,9 @@ async function updateScriptc(cwd: string, env: NodeJS.ProcessEnv): Promise<void>
 		}
 	}
 	// Cron's original mise exec can leave the old version first on PATH.
-	const installed = await run(cwd, env, ["mise", "exec", "--", "scriptc", "--version"]);
+	// Cron's MemoryDenyWriteExecute blocks V8's JIT in the scriptc launcher.
+	const probeEnv = { ...env, NODE_OPTIONS: `${env.NODE_OPTIONS ?? ""} --jitless`.trim() };
+	const installed = await run(cwd, probeEnv, ["mise", "exec", "--", "scriptc", "--version"]);
 	if (installed.status || installed.stdout.trim() !== target) {
 		throw new Error(`mise did not run scriptc ${target}: ${installed.stderr || installed.stdout}`);
 	}
