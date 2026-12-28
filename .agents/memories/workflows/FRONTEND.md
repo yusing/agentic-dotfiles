@@ -32,6 +32,10 @@ When the user rejects the existing visual direction, treat it as a baseline, not
 Prefer elevation and visual separation without borders or large gaps. Never stack a border, a
 background and elevation on one element.
 
+A divider separates two siblings of the same kind. Draw none above the first item, below the last,
+between unrelated blocks, or beside another line. Apply padding once per surface: content nested in
+an already padded area adds none, and lines up with its neighbours.
+
 Focus borders are forbidden: no outline, ring, border change or shadow imitating one, on any
 element or its container, in any color, for pointer, keyboard or programmatic focus. Remove them
 from browser defaults, global `:focus-visible` rules and kit classes such as `ring-*`. Show
