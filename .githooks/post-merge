@@ -1,7 +1,9 @@
 #!/bin/sh
-# version: 1.1.0
+# version: 1.2.0
 
 set -eu
+
+[ "$(git rev-parse --absolute-git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" ] && exit 0
 
 repository_root=$(git rev-parse --show-toplevel)
 cd "$repository_root"
@@ -16,5 +18,11 @@ if git rev-parse --verify --quiet ORIG_HEAD >/dev/null &&
 fi
 
 "$repository_root/.local/bin/compile-agent-tools"
+# Normal merges (including fast-forwards) advance HEAD without post-commit.
+# Squash merges leave HEAD unchanged; post-rewrite handles rebases itself.
+if [ "${1:-}" = 0 ]; then
+    hooks_directory=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+    "$hooks_directory/post-commit"
+fi
 exit "$install_status"
 

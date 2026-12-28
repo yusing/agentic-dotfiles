@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+Refresh tools and project merged changes only in the primary checkout.
+
 ## 1.1.0
 
 Install locked Mise tools after a merge changes the lockfile or its sidecars.
