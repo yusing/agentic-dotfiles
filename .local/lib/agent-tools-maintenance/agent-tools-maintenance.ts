@@ -1,13 +1,12 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { access, lstat, mkdir, mkdtemp, open, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { dlopen, read } from "bun:ffi";
 import { homedir, hostname, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeDeployPrompt, planeForkUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.8.0";
+export const VERSION = "2.8.1";
 const codexModel = "gpt-6.3-astra";
 const codexLowUsageProfile = "gemini-web";
 const codexLowUsageThreshold = 20;
@@ -292,21 +291,38 @@ async function dispatchAgent(
 
 async function lock(path: string): Promise<(() => Promise<void>) | undefined> {
 	await mkdir(dirname(path), { recursive: true, mode: 0o700 });
-	const native = process.platform === "darwin"
-		? dlopen("/usr/lib/libSystem.B.dylib", { flock: { args: ["i32", "i32"], returns: "i32" }, __error: { args: [], returns: "ptr" } })
-		: dlopen("libc.so.6", { flock: { args: ["i32", "i32"], returns: "i32" }, __errno_location: { args: [], returns: "ptr" } });
 	const file = await open(path, "a", 0o600);
-	const release = async () => { await file.close(); native.close(); };
+	const release = () => file.close();
 	try {
-		while (native.symbols.flock(file.fd, 2 | 4) !== 0) {
-			const errno = read.i32("__error" in native.symbols ? native.symbols.__error() : native.symbols.__errno_location());
-			if (errno === 4) continue; // EINTR on both platforms.
-			if (errno !== (process.platform === "darwin" ? 35 : 11)) throw new Error(`maintenance flock failed: errno ${errno}`);
-			await release();
-			return undefined;
+		if (process.platform === "linux") {
+			// Cron forbids JIT. flock locks the shared open file description,
+			// so our descriptor keeps the lock after the command exits.
+			const result = spawnSync("/usr/bin/flock", ["-n", "-E", "75", "3"], {
+				stdio: ["ignore", "ignore", "inherit", file.fd],
+			});
+			if (result.error) throw result.error;
+			if (result.status === 0) return release;
+			if (result.status !== 75) throw new Error(`maintenance flock failed: ${result.signal ?? result.status}`);
+		} else {
+			const { dlopen, read } = await import("bun:ffi");
+			const native = dlopen("/usr/lib/libSystem.B.dylib", {
+				flock: { args: ["i32", "i32"], returns: "i32" },
+				__error: { args: [], returns: "ptr" },
+			});
+			try {
+				while (native.symbols.flock(file.fd, 2 | 4) !== 0) {
+					const errno = read.i32(native.symbols.__error());
+					if (errno === 4) continue; // EINTR
+					if (errno !== 35) throw new Error(`maintenance flock failed: errno ${errno}`);
+					await release();
+					return undefined;
+				}
+				return release;
+			} finally { native.close(); }
 		}
-		return release; // Closing the descriptor releases the OS lock, including after a crash.
 	} catch (error) { await release(); throw error; }
+	await release();
+	return undefined;
 }
 
 // Foreground refresh diagnostics belong to this child, not a shared cache log.

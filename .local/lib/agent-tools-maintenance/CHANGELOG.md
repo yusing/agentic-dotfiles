@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.1
+
+Use system flock on Linux so cron can lock maintenance runs without JIT.
+Keep the native macOS lock and release on exit or crash.
+
 ## 2.8.0
 
 Consume foreground skills-mgr refresh diagnostics directly as they arrive and
