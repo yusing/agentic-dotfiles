@@ -1,26 +1,24 @@
 # Shared Task Memories & Workflow Index
 
-Main and subagents: use the applicable project and workflow guidance.
-Injected content counts as read. Load only what's missing.
-Keep topic memories to hard limits, gotchas and external topology, not
-changelogs, PR recaps, session IDs or wiki content.
+All agents: follow applicable routes before work. Injected counts as read.
+Topic memories: hard limits, gotchas and topology only. No changelogs,
+PR recaps, session IDs or wiki content.
 
 ## Workflows (in `$HOME/.agents/memories/workflows/`)
 
-- `CENTRAL.md`: main, before multi-step, delegated or long-horizon work,
-  session continuation, proof recording or handoff. Skip single-step edits,
-  lookups and direct answers.
-- `IMPLEMENTATION.md`: choosing, implementing or inspecting code or operational
-  changes. Skip pure lookup, diagnosis, settled support tests and mechanical
-  wording edits.
-- `TESTING.md`: before selecting validation or writing tests or fixtures.
-- `GITHUB.md`: CI or PR monitoring, GitHub text and the full PR lifecycle.
-- `FRONTEND.md`: building, restyling or reviewing web UI.
-- `KANTEI.md`: before running Kantei for substantial changes or independent
-  or question-specific reviews.
-- `KAGAMI.md`: before running Kagami, changing or removing shared symbols,
-  cross-language boundaries or Markdown headings, adding non-trivial helpers,
-  or post-removal cleanup.
-- `XERJ.md`: before Git checkout searches for symbols, relevant code or
-  references, or querying XERJ. Skip hidden paths and dotfiles.
-- `SANDBOX.md`: when asked for `SBX` or `SBX KEEP`.
+- `CENTRAL.md`: main for multi-step/long work, continuation or proof;
+  anyone for delegation, relay, handoff or actionable events.
+  Otherwise skip single-step edits, pure lookups and direct answers.
+- `IMPLEMENTATION.md`: design, change or inspect code/ops; Mise releases.
+  Skip lookup, diagnosis, settled support tests and mechanical wording.
+- `TESTING.md`: before choosing validation, writing tests/fixtures or CI.
+- `GITHUB.md`: Git section before hotfixes, commits, history edits or
+  cleanup; full for CI/PR monitoring, GitHub text and PRs.
+- `FRONTEND.md`: build, restyle or review web UI.
+- `KANTEI.md`: before any run; main/coordinator must run for substantial
+  changes and independent reviews.
+- `KAGAMI.md`: before Kagami, shared symbol, cross-language or Markdown
+  heading changes/removals, nontrivial helpers and post-removal cleanup.
+- `XERJ.md`: Git code/symbol/reference discovery or XERJ.
+  Use `rg` for exact strings, regex, exhaustive or hidden searches.
+- `SANDBOX.md`: `SBX` or `SBX KEEP`.

@@ -33,19 +33,9 @@ kantei run --base origin/main --head HEAD --format markdown
 - `kantei` embeds `kagami` in memory on pinned git refs without touching the working tree or
   writing `.kagami/`; pass repeatable `--scip <path>` when SCIP indices are available (or
   configure `[kagami]` in `.kantei.toml`).
-- Select the inference backend with `--backend <openai|claude>`: `openai` (default) uses
-  `gpt-6.1-terra`, `--thinking-effort xhigh` (`medium` for older models), and
-  `--service-tier fast` (`priority`); `claude` uses `opus`, `--thinking-effort high`, and
-  `--service-tier default` (`fast` is supported, `flex` is not; pass `--claude-bin` if needed).
-  Pass `-p`/`--profile <name>` (or set `[inference].profile` in `.kantei.toml`) to load
-  harness-style provider/model/auth settings from `${CODEX_HOME:-~/.codex}/<profile>.config.toml`
-  and `${CLAUDE_CONFIG_DIR:-~/.claude}/<profile>.settings.json` (custom OpenAI providers
-  default to `service_tier = "default"`). Override per stage with `--model`,
-  `--falsifier-model`, `--auditor-model`, `--thinking-effort`, or
-  `--service-tier <fast|default|flex>`. Run `kantei doctor [-p <name>] [--backend <openai|claude>]`
-  when preflight or auth fails.
-  Do not enable or inherit an automatic fallback without explicit permission.
-  If the effective configuration enables it, report that before running.
+- For provider settings or preflight/auth failures see **Backend setup**.
+- Do not enable or inherit automatic fallback without explicit permission.
+  Report any enabled fallback before running.
 - Repository `.kantei.toml` sections run automatically when applicable: `[ui]` runs Stage 0
   browser checks on UI changes and fails fast on missing prerequisites (pass `--skip-browser`
   only to bypass on a headless environment); `[[static_gates.checks]]` runs in an isolated
@@ -76,3 +66,17 @@ kantei run --base origin/main --head HEAD --format markdown
 - **Loop cap:** Reuse unchanged validation evidence. After a second correction round still raises
   issues, if `circuit_breaker` triggers, or when the user asks for speed, stop requesting further
   review, finish the fixes, and report remaining limits.
+
+## Backend setup
+
+- Select `--backend <openai|claude>`. Both `openai` (default) and `claude`
+  use the configured model, effort and tier. Check
+  `kantei run --help` for version-specific defaults. For Claude use
+  `default` or `fast`, not `flex`; pass `--claude-bin` if needed.
+  Pass `-p`/`--profile <name>` (or set `[inference].profile` in `.kantei.toml`) to load
+  harness-style provider/model/auth settings from `${CODEX_HOME:-~/.codex}/<profile>.config.toml`
+  and `${CLAUDE_CONFIG_DIR:-~/.claude}/<profile>.settings.json` (custom OpenAI providers
+  default to `service_tier = "default"`). Override per stage with `--model`,
+  `--falsifier-model`, `--auditor-model`, `--thinking-effort`, or
+  `--service-tier <fast|default|flex>`. For preflight or auth failures run
+  `kantei doctor [-p <name>] [--backend <openai|claude>]`.

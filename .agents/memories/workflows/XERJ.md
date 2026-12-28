@@ -1,8 +1,8 @@
 # XERJ codebase navigation
 
-Use `rg --hidden` first in the home configuration checkout and for hidden
-paths such as `.codex/`. XERJ skips hidden paths even when Git tracks them.
-Use `rg` for exact strings, regexes, or exhaustive matches in live source.
+Use XERJ for unfamiliar indexed code. Go straight to `rg` for known
+strings, regexes or exhaustive searches. Use `rg --hidden` in the home
+configuration checkout and for hidden paths even when tracked.
 
 For indexed code, use the hook's prefix and query the read-only MCP directly:
 `xerj_def` for a known symbol, `xerj_search` for ranked passages, or

@@ -2,6 +2,9 @@
 
 ## Coverage
 
+- Keep Go and Rust CI fast (<3m p50) and strict: `golangci-lint`,
+  `cargo clippy -- -D warnings`, `cargo-nextest`, `sccache` and
+  `gotestsum` (`go test -race -shuffle=on`).
 - Drive changed behavior through its normal consumer and reuse existing fixtures
   where possible. For mutations, cover invalid input, stale state, ownership,
   and neighboring valid cases so rejection preserves state and success works

@@ -28,6 +28,12 @@ establishes it.
 
 ## Stack and observable behavior
 
+- After releasing Mise-managed tools, bump and commit
+  `~/.config/mise/mise.lock`.
+- Implement performance-critical logic in Rust (`time`, not `chrono`) under
+  thin Python shells.
+- For Rust projects, prefer `debug = 1` in the workspace `Cargo.toml` under
+  `[profile.dev]` to keep line numbers while shrinking dev and test binaries.
 - For JavaScript/TypeScript, use Bun/Bunx for execution, tests, installs,
   scripts, and documented commands unless the project pins another runtime or
   package manager, and lazy-load heavy conditional modules where needed.
