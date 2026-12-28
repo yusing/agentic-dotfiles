@@ -8,9 +8,6 @@ establishes it.
 
 ## Workflow and ownership
 
-- In repositories with languages supported by `kagami`, load `KAGAMI.md` and run
-  `blast-radius` before changing shared symbols or cross-language boundaries,
-  and `similar` before adding non-trivial helpers.
 - Trace the normal caller and check for an existing equivalent before adding
   another path. Fix or reuse the owning source, not an installed or generated
   copy. Deliver through the normal build, generation, or installation path and
@@ -21,9 +18,7 @@ establishes it.
   concrete failure, likelihood, and cost and get agreement.
 - Remove superseded paths, helpers, options, branches, config, fixtures, and
   docs that served only them; keep only compatibility a ledger line requires and
-  collapse single-case switches. In repositories with languages supported by
-  `kagami`, run `kagami dead` scoped to affected paths after removals or
-  restructuring.
+  collapse single-case switches.
 - `TESTING.md` owns validation selection and test lifecycle rules.
 
 ## Stack and observable behavior

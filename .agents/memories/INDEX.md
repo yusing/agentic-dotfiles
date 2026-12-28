@@ -18,7 +18,8 @@ PR recaps, session IDs or wiki content.
 - `KANTEI.md`: before any run; main/coordinator must run for substantial
   changes and independent reviews.
 - `KAGAMI.md`: before Kagami, shared symbol, cross-language or Markdown
-  heading changes/removals, nontrivial helpers and post-removal cleanup.
+  heading changes/removals, nontrivial helpers and cleanup after removals
+  or restructuring.
 - `XERJ.md`: Git code/symbol/reference discovery or XERJ.
   Use `rg` for exact strings, regex, exhaustive or hidden searches.
 - `SANDBOX.md`: `SBX` or `SBX KEEP`.

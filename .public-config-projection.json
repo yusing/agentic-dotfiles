@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "2b949adafc34c56bd6f82f52fdec84f45693376d",
+  "sourceCommit": "117021b32638802f96a22c8f5e1bd1bc85cd744d",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -59,13 +59,13 @@
     {
       "path": ".agents/memories/INDEX.md",
       "kind": "file",
-      "sha256": "e5fe58600a521042c94179dc38588d5cba33f5fad10c739f428c104327997b24",
+      "sha256": "773d2f7947402f840039a8d3e5cc23b7e7920f8dccc582093572675c794078d8",
       "executable": false
     },
     {
       "path": ".agents/memories/workflows/CENTRAL.md",
       "kind": "file",
-      "sha256": "d042ad2061efc3275f80e7c5ef9cfffd887c8dd9fd59bd17c78774a11ad56b33",
+      "sha256": "1b8dd510a4a0db0a29506533110a388892427b76349765b5e7d049637cff9f61",
       "executable": false
     },
     {
@@ -83,13 +83,13 @@
     {
       "path": ".agents/memories/workflows/IMPLEMENTATION.md",
       "kind": "file",
-      "sha256": "6525d4a91af999ec47c83724509c56b1a9fc3f606094b55dee4b21897558765e",
+      "sha256": "14c6924417315043e4b9c8fb7bff6054be303acd554750af03778dd370ca0d36",
       "executable": false
     },
     {
       "path": ".agents/memories/workflows/KAGAMI.md",
       "kind": "file",
-      "sha256": "96179e2d2a3d6e359635c5fcde68890ebea68dd270120b30b621c65db9cebb27",
+      "sha256": "41d1a3c171827599b9f4957e2d09691561cfdac9aa6334ea7a7e0a2650df2d25",
       "executable": false
     },
     {
