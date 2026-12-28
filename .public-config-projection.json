@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "b3d0ff8dccbea7521f0ebf5d077c468152669358",
+  "sourceCommit": "e2e39d007aea9559c3b803a52073653637a439c6",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -11,7 +11,7 @@
     {
       "path": ".agents/memories/CORE.md",
       "kind": "file",
-      "sha256": "9a894af9e3ba240a67aaa4aea6811d21cdca6c6b48e187b63427fcc3efe9908c",
+      "sha256": "f12197b4fa06f8d6f6220ff74894d6b1c58b6b254ca1c3c9840473664042b399",
       "executable": false
     },
     {
@@ -41,7 +41,7 @@
     {
       "path": ".agents/memories/dotfiles/instructions.md",
       "kind": "file",
-      "sha256": "f63bfcbd56d48d510ea2bd1bc1d0a310f8db53c725c59cf00a2f15813167313a",
+      "sha256": "6a95047c1f621fba9d65ec16e0d05306ab850ae6736abdca78a1ebb14803d0f3",
       "executable": false
     },
     {
@@ -59,7 +59,7 @@
     {
       "path": ".agents/memories/INDEX.md",
       "kind": "file",
-      "sha256": "424cccfa670b596fe04e4498412aed286fc348772f9a569df55e106a6fc61be7",
+      "sha256": "c308a09600e44be3ced8dc8885069a42d5aab1523429a04014794657f79927ec",
       "executable": false
     },
     {
@@ -77,7 +77,7 @@
     {
       "path": ".agents/memories/workflows/GITHUB.md",
       "kind": "file",
-      "sha256": "72b82bbb132b3438b3d8ebd944472cad99680fd5a44f70166b5d1abe1eadd207",
+      "sha256": "a27d4ea8b95e9e038fb95b57edee116e8089683776b908089d743c6b5126c18f",
       "executable": false
     },
     {

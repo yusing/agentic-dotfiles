@@ -32,7 +32,7 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `.codex/config.toml` (client settings)
 - `.codex/AGENTS.md`
 - `.agents/memories/workflows/CENTRAL.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
-- `.agents/memories/workflows/GITHUB.md` (Git and GitHub; routed via `.agents/memories/INDEX.md`)
+- `.agents/memories/workflows/GITHUB.md` (GitHub only; see `INDEX.md`)
 - `.agents/memories/workflows/FRONTEND.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.agents/instructions/MAIN.md` (client-neutral)
 - `.codex/DELEGATION.md`

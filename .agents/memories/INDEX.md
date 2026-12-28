@@ -12,8 +12,7 @@ PR recaps, session IDs or wiki content.
 - `IMPLEMENTATION.md`: design, change or inspect code/ops; Mise releases.
   Skip lookup, diagnosis, settled support tests and mechanical wording.
 - `TESTING.md`: before choosing validation, writing tests/fixtures or CI.
-- `GITHUB.md`: Git section before hotfixes, commits, history edits or
-  cleanup; full for CI/PR monitoring, GitHub text and PRs.
+- `GITHUB.md`: GitHub CI monitoring, PRs and GitHub text.
 - `FRONTEND.md`: build, restyle or review web UI.
 - `TOGI.md`: after changing web UI, before sharing or committing it.
 - `KANTEI.md`: before any run; main/coordinator must run for substantial

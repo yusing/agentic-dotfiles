@@ -63,9 +63,16 @@ unless I reset the task. Skip valueless routine steps.
 - Commit completed work by default except SVN (writes directly to remote).
   GPG-sign; report signing failures as blockers. Exclude unrelated dirty
   or staged work. Ask before tracking pre-existing untracked files.
-  Separate unrelated changes, enabling refactors and behavior. Keep commits
-  independently valid. Never mix generated and handwritten edits, even
-  in squash or merge. Fold fixes into matching unpublished commits only.
+- Keep history linear. Make each commit one independently valid change.
+  Separate refactors from behavior and generated from handwritten edits,
+  even in a squash or merge.
+- Before finishing, fold all corrections into their unpublished targets,
+  even another agent's. Drop failed attempts with their reverts. Check
+  remote refs and reflog before rewriting; fetch if unsure.
+- Use Conventional Commits unless the project specifies otherwise.
+  `type(scope): summary`, imperative, lowercase, no final period, ≤72 chars.
+  Explain why and what in a 72-column body. Omit only for trivial changes.
+  Breaking changes need `!` and `BREAKING CHANGE:`.
 - Never rewrite published history. Push only on request or for fast-forward
   updates to PRs you opened. Force-push, tags and new branch pushes always
   require explicit authorization.
@@ -73,5 +80,7 @@ unless I reset the task. Skip valueless routine steps.
   a Git repo. Recursive `rm` requires a literal absolute path, never a
   variable, glob or relative path. Avoid bloating `$TMPDIR`.
 - Follow authorized integration routes and stop points, including delegated
-  work. Report remaining work and the specific blocker. Verify patches,
-  live sessions and unique edits before branch or worktree removal.
+  work. Report remaining work and the specific blocker.
+- Verify the deployed base before branching for hotfixes. Before cleanup,
+  check `git cherry`, live sessions and unique edits. Remove the merged
+  source branch locally and remotely and clean up its worktree.

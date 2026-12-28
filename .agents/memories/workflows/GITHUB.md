@@ -1,24 +1,5 @@
 # GitHub
 
-## Git
-
-For deployment hotfixes, verify the release base before branching.
-Don't assume local HEAD or the last push is what's deployed.
-
-- Fold fixes and follow-ups into the matching unpublished commit, even
-  another agent's. Drop failed attempts and their reverts from unpublished
-  history. Keep distinct changes separate. Check local remote-tracking refs
-  and reflog for publication; fetch only if ambiguous.
-- Use Conventional Commits (`type(scope): summary`, imperative, lowercase,
-  no trailing period, <=72 chars; project conventions win). Breaking changes
-  need `!` and `BREAKING CHANGE:`. Add a body only if the subject doesn't
-  explain why. Cover why and what, wrap at 72 columns, omit private links
-  and labels.
-- Before removing a worktree or branch, verify upstream patches with
-  `git cherry` (ancestry misses rebases and cherry-picks). Check live
-  sessions and unique edits, then always delete the exact merged source
-  branch locally and remotely and clean up its worktree.
-
 ## Monitoring
 
 Use `gh-pr-watch` (on `PATH`) to watch PR checks and review findings in a single
