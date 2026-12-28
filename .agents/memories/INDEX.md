@@ -15,8 +15,9 @@ PR recaps, session IDs or wiki content.
 - `GITHUB.md`: GitHub CI monitoring, PRs and GitHub text.
 - `FRONTEND.md`: build, restyle or review web UI.
 - `TOGI.md`: after changing web UI, before sharing or committing it.
-- `KANTEI.md`: before any run; main/coordinator must run for substantial
-  changes and independent reviews.
+- `KANTEI.md`: before any run. Main/coordinator must run Kantei for
+  substantial changes and independent reviews. Use `--verify-repro never`,
+  `--no-static-gates` and `--skip-browser` unless I request execution.
 - `KAGAMI.md`: before Kagami, shared symbol, cross-language or Markdown
   heading changes/removals, nontrivial helpers and cleanup after removals
   or restructuring.

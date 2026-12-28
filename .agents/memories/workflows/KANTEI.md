@@ -13,7 +13,8 @@ before the push as the base; for a PR, use its target branch. For example,
 when the base is `origin/main` and the completed change is at `HEAD`:
 
 ```sh
-kantei run --base origin/main --head HEAD --format markdown
+kantei run --base origin/main --head HEAD --format markdown \
+  --verify-repro never --no-static-gates --skip-browser
 ```
 
 - Pass `--patch <path|->` to review a unified diff file or piped stdin (such as Mekugi
@@ -29,21 +30,21 @@ kantei run --base origin/main --head HEAD --format markdown
 - For large bulk removals or sweeping ranges, check the file count and split
   the review or propose narrower scope to stay within `MAX_SHARDS`. Report
   uncovered scope as unreviewed; get explicit approval to waive required review.
-- Keep default `--verify-repro auto` for change review (use `--verify-repro never` only for a
-  quick local sanity pass).
+- Use the three execution flags above on every review, including patches
+  and retries. They keep Kantei from running test suites, generated
+  reproductions, Togi builds and browser checks, even on older versions.
+  Keep focused agent validation and CI separate from Kantei.
+- Only enable a specific execution stage if I ask for it. Check
+  `kantei run --help` for version-specific flags. A request for review
+  alone does not authorize running tests through Kantei.
 - `kantei` embeds `kagami` in memory on pinned git refs without touching the working tree or
   writing `.kagami/`; pass repeatable `--scip <path>` when SCIP indices are available (or
   configure `[kagami]` in `.kantei.toml`).
 - For provider settings or preflight/auth failures see **Backend setup**.
 - Do not enable or inherit automatic fallback without explicit permission.
   Report any enabled fallback before running.
-- Repository `.kantei.toml` sections run automatically when applicable: `[ui]` runs Stage 0
-  browser checks on UI changes and fails fast on missing prerequisites (pass `--skip-browser`
-  only to bypass on a headless environment); `[togi]` checks the head and the base without a
-  browser and lists only new visual defects under `ui_findings` (see `TOGI.md`); `[[static_gates.checks]]` runs in an isolated
-  `./.worktrees` worktree locally or container in CI (`--sandbox auto|worktree|container`; pass
-  `--no-static-gates` only when those checks already ran for the same commit). Approach
-  Challenger runs when diff heuristics trigger; override with `--approach` or `--no-approach`.
+- Approach Challenger runs when diff heuristics trigger; override with
+  `--approach` or `--no-approach`.
 - `kantei` replaces the retired native `review-correctness`, `review-simplify`, and
   `ui-reviewer` subagent roles. Do not spawn ad-hoc adversarial reviewer subagents unless `kantei`
   is unavailable or the user explicitly requests one.
@@ -59,6 +60,8 @@ kantei run --base origin/main --head HEAD --format markdown
   for that action. Stop only the blocked step and continue independent
   authorized work. Record an authorized skip as skipped, not passed. This
   applies to review execution failures, not findings from a completed review.
+- An unexecuted test proposal is not a failing test. Check the cited
+  code path before acting on an unverified finding.
 - **Blocking findings (`blocking_findings`):** Fix established in-scope defects at their owners,
   preferring boundary enforcement or narrowing flawed mechanisms over adding defensive guards.
 - **Advisory channels (`perf_findings`, `test_quality_findings`, `bloat_candidates`,
