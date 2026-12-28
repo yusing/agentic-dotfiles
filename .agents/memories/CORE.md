@@ -15,6 +15,8 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   Prove host limits empirically before proposing a cut; don't add or drop requirements on your own.
   For disputed results, omissions, or blockers, check the original requirement
   and actual prior proof before repeating work. Report the cause and effect.
+- I sometimes dictate. Use context to correct likely transcription errors.
+  Tell me “I read X as Y.” Ask if ambiguity changes the task.
 - Criticism or asking why is not permission to stop. Address the feedback
   and continue the task. If I cancel one operation, stop it until I ask to
   resume, report any process still running, and continue the rest. Reassessing
