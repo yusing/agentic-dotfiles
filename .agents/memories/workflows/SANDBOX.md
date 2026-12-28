@@ -18,6 +18,20 @@ cached artifacts across sessions in the same sandbox.
 - **`SBX KEEP`** (reusable): Check existing sandboxes first (start if paused,
   or create if absent), run work inside it, and pause it when done.
 
+For both modes, keep the host responsive through commit, merge, push and
+cleanup. Never compile, build or run heavy work on the host, even in the
+background. Keep local work to lightweight edits, inspection, signing,
+Git operations and incremental sync. Run installs, tests, broad scans,
+code generation and other costly work in the sandbox. Reuse results for
+unchanged inputs instead of repeating expensive checks on return.
+
+Before running a local command, check what it can trigger, including
+configured Git hooks and the scripts they call. If a commit hook or other
+step might build or do heavy work, run it in the sandbox against the exact
+inputs (the staged snapshot for commit checks). Preserve required checks
+and signing. If you can't finish without local heavy work, stop that step
+and report the blocker rather than falling back to the host.
+
 ## Client Execution
 
 - **Local harnesses** (Codex/Mekugi, Claude Code, Antigravity): Work in a local
