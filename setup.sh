@@ -2336,6 +2336,7 @@ service_path = ":".join([
     str(home / ".local/bin"),
     str(home / ".local/share/mise/shims"),
     "/opt/homebrew/bin",
+    "/home/linuxbrew/.linuxbrew/bin",
     "/usr/local/bin",
     "/usr/bin",
     "/bin",
@@ -2361,6 +2362,15 @@ if cfg.get("MEKUGI_CONNECTOR_DISABLED", "") not in ("1", "true", "yes"):
         args = ["connector", "--listen", listen, "--socket", socket, "--token-file", str(token_file)]
         for origin in origins:
             args.extend(["--origin", origin])
+        acp_config = cfg.get("MEKUGI_CONNECTOR_ACP_CONFIG", "")
+        if acp_config:
+            acp_config = os.path.expanduser(acp_config)
+        else:
+            default_acp = config_dir / "acp.json"
+            if default_acp.is_file():
+                acp_config = str(default_acp)
+        if acp_config:
+            args.extend(["--acp-config", acp_config])
         if platform == "Linux":
             unit = Path(os.environ.get("XDG_CONFIG_HOME") or str(home / ".config")) / "systemd/user/mekugi-connector.service"
             exec_cmd = " ".join(shlex.quote(part) for part in [executable, *args])

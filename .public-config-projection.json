@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "100741af65efe03143e2a9ef37a7ae897c977cd4",
+  "sourceCommit": "21cfd33532ca7a092e7852ed36cc9d8478fe3f5a",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2945,7 +2945,7 @@
     {
       "path": ".gitattributes",
       "kind": "file",
-      "sha256": "d951235968523fdca122ea254e490b196e45f45c05e5898dc2f6a0ddfede5cd2",
+      "sha256": "f22f45ce2cb0d6f29c6b3031bd35837eb8df28f2a8ba32319529ceececb6cba7",
       "executable": false
     },
     {
@@ -3821,7 +3821,7 @@
     {
       "path": "setup.sh",
       "kind": "file",
-      "sha256": "b5c2fc64c365c8534bf29f2d6b32d683ab557c2f03b31d100dcab91493dd9f52",
+      "sha256": "b6d57262b050998ea9ff915cbd7362d95453a7654fce9e048d27e7b0a79a0de6",
       "executable": true
     }
   ]

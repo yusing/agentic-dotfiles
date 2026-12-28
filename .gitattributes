@@ -12,3 +12,5 @@
 .gemini/antigravity-cli/settings.json filter=home
 
 .cargo/config.toml filter=home
+
+.config/mekugi/acp.json filter=home
