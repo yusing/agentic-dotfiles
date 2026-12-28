@@ -21,8 +21,9 @@ kantei run --base origin/main --head HEAD --format markdown
   When `--base` is omitted and forward apply onto `HEAD` fails on a dirty working tree,
   `kantei` reverse-applies the patch onto an ephemeral working-tree snapshot
   (`PATCH_BASE..WORKTREE`).
-- Pass `--pr-context <path>` when PR intent, intentional removals, or stacked-PR boundaries
-  matter so the Falsifier does not flag intentional scope cutoffs.
+- Pass `--pr-context <path>` when feature intent or PR scope matters.
+  Lead with the user or agent task and its expected result, then any
+  non-goals, intentional removals, and stacked-PR boundaries.
 - Pass `--decision-log <path>` across multi-round PR updates to prevent round-to-round
   contradictions and enable the spiral circuit breaker.
 - For large bulk removals or sweeping ranges, check the file count and split

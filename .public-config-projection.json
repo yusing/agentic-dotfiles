@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "9cb3514ddf7c44d0a855ed6e860be0431db38ebf",
+  "sourceCommit": "23b654ea587ce36d9be73d4d427ee8aeebabcecf",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -95,7 +95,7 @@
     {
       "path": ".agents/memories/workflows/KANTEI.md",
       "kind": "file",
-      "sha256": "10863f22c796dc7e88fc1341cb83c08f0debe4522083090ecfadde80c2fc14ba",
+      "sha256": "2a0a4e3e76894868ad20da45c960284af8b007110de000ab013fff56930bc341",
       "executable": false
     },
     {
