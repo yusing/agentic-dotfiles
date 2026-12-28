@@ -1,0 +1,12 @@
+# skills-mgr-base-sha256 5496dc89594cae778ee7b06d96a7ad494419e1d6a7cbead885737da4840f683b
+# skills-mgr-result-sha256 85cbf14ac482f330e077e340a849bf685b39471def64f4980f71ea537e91fb4a
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: playwright-cli
+-description: Automate browser interactions, test web pages and work with Playwright tests.
++description: Runs browser steps only when Ardia MCP cannot.
+ allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*) Bash(npx --no-install playwright:*)
+ ---
+

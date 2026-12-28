@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "0cf326c4876c8726ddc5c77bd03cf42d65cde8c3",
+  "sourceCommit": "bca03d2cb733e03d2fe23113884a47ca72586d04",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2963,7 +2963,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "b51fdc8865200854585a4777a91ac8ba0c1137ec9b99824766dff65b671087ea",
+      "sha256": "3b95bff25edc6b1164121117b19f0dba41053281f099c18d9035499b1112eb7f",
       "executable": false
     },
     {
@@ -3306,6 +3306,12 @@
       "path": ".skills-mgr/skills/.remote-patches/1873c3293f7904f3536872679118a319035d4f4080c13f49620628211cd619c1.patch",
       "kind": "file",
       "sha256": "0ac7b31592c2a6bf8a63ced26954d4acfd6215962c916b4946f09354d86c487f",
+      "executable": false
+    },
+    {
+      "path": ".skills-mgr/skills/.remote-patches/6c0a0ef721ed56d0083e1954c04ef0f9e555e9b8bdb40b0e0e633edeb265fd43.patch",
+      "kind": "file",
+      "sha256": "c1cd7fb338f8bc4ab6b10b75600dfba9cf7dcf0be230b0e87d605a3d88d89626",
       "executable": false
     },
     {
