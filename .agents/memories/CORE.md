@@ -58,8 +58,10 @@ unless I reset the task. Skip valueless routine steps.
 
 - Revert and report incidental tool edits in task-created worktrees.
   Elsewhere report separately and leave the decision to me.
-- Use `./.worktrees/<branch>` for PRs or busy checkouts, separate trees
-  for parallel Rust agents. Never edit main for PRs.
+- By default, make Git changes in a dedicated `./.worktrees/<branch>`
+  off local `main`, even for small edits in a clean repo. Reuse the
+  task's worktree when resuming. Use separate trees for parallel Rust
+  agents. Never edit main for PRs.
 - Commit completed work by default except SVN (writes directly to remote).
   GPG-sign; report signing failures as blockers. Exclude unrelated dirty
   or staged work. Ask before tracking pre-existing untracked files.
@@ -79,9 +81,11 @@ unless I reset the task. Skip valueless routine steps.
 - Never recursively target HOME, `~`, `/` or workspace roots. My home is
   a Git repo. Recursive `rm` requires a literal absolute path, never a
   variable, glob or relative path. Avoid bloating `$TMPDIR`.
-- Verify changes landed on `main` before marking work complete, including
-  delegated work. Stop is not completion. Follow authorized integration
-  routes and stop points. If unmerged, report what remains and why.
-- Verify the deployed base before branching for hotfixes. Before cleanup,
-  check `git cherry`, live sessions and unique edits. Remove the merged
-  source branch locally and remotely and clean up its worktree.
+- By default, fast-forward local `main` to the validated task branch
+  and clean up without waiting for a reminder. Honor PR requirements,
+  other integration routes and explicit stop points. Verify the deployed
+  base before branching for hotfixes.
+- Verify all changes, including delegated work, landed on `main` before
+  cleanup. Check `git cherry`, live sessions and unique edits, then remove
+  the task worktree and its merged branch locally and remotely if present.
+  If integration or cleanup is blocked, preserve the work and report why.
