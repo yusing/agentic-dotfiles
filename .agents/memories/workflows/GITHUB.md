@@ -2,6 +2,16 @@
 
 ## Monitoring
 
+If a macOS job stays queued without an assigned runner for five seconds,
+stop waiting for it. Do not retry. For routine changes, skip that check.
+For changes with meaningful macOS risk, such as platform-specific code,
+run the affected tests at the same revision on my Mac mini instead.
+This does not apply to running jobs or test failures.
+
+Keep monitoring other checks and reviews. Report skipped checks as
+skipped, never passed. Flag any required gate or release artifact that
+is still missing.
+
 Use `gh-pr-watch` (on `PATH`) to watch PR checks and review findings in a single
 blocking call rather than polling `gh` across LLM turns. It polls CI check
 rollup, GraphQL `reviewThreads`, reviews, and PR comments locally, saves failed
