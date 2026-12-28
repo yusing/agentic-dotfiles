@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "2d405e1180bc8f553d951dcce75466b1f273ca09",
+  "sourceCommit": "f0e65ec40f73b04e2aa1d7b96261114d5a20173c",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
       "kind": "file",
-      "sha256": "aa8194d70974333b3afbedaeaca74cd39bcb51c4ab53dbb2ee231b43422883c9",
+      "sha256": "48b777f22c8166ec917d2479f1b8efe90b34ce7fe9e6f6d13a0a8216cc8a44ac",
       "executable": false
     },
     {
