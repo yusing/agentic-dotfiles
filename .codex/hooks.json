@@ -54,7 +54,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/kagami_gate",
+            "command": "$HOME/.codex/hooks/bin/baseline_gate",
             "timeout": 30,
             "type": "command"
           }
@@ -86,8 +86,8 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/kagami_gate",
-            "timeout": 30,
+            "command": "$HOME/.codex/hooks/bin/baseline_gate",
+            "timeout": 210,
             "type": "command"
           },
           {

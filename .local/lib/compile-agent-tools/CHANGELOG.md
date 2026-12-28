@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.4
+
+Build `baseline_gate` instead of `kagami_gate`.
+
 ## 1.3.3
 
 Stop building the retired `ledger_stop_gate` hook and `agent-work-watch` helper

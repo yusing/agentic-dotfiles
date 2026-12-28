@@ -89,9 +89,9 @@ clearing, and compaction. `SubagentStart` wraps `.claude/instructions/SUBAGENT.m
 `.claude/CLAUDE.md` has no routing line for either.
 
 Claude registers `central-hook --client claude --event stop` on `Stop`.
-`SessionStart` and `Stop` register `.codex/hooks/bin/kagami_gate` to
-capture per-session `kagami dead`/`similar` baselines, report new findings
-on `Stop` and refresh the baseline for the next stop.
+`SessionStart` and `Stop` register `.codex/hooks/bin/baseline_gate` to
+compare Kagami and Togi findings against the session baselines. See
+[hook ownership](hooks.md) for build selection and refresh behavior.
 
 The shared hook is covered by the existing `.codex/hooks/*` allowlist entry.
 

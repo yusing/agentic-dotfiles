@@ -88,14 +88,21 @@ copying the policies they own.
   reconciles once per invocation because XERJ refuses to watch that layout.
   Codex and Claude register it on SessionStart and SubagentStart. Antigravity
   uses the first workspace on SessionStart. KiloCode does not register it.
-- Kagami baseline stop gate: `.codex/hooks/bin/kagami_gate` captures per-session
-  `kagami dead` and `kagami similar` baselines on `SessionStart` (preserving an
-  existing baseline across `resume` and `compact`) under
-  `$XDG_STATE_HOME/kagami-gate` keyed by session and Git root. On `Stop`, it
-  diffs current findings against the last baseline using line-shift-stable keys,
-  refreshes the baseline to the current state, and blocks only when new findings
-  appeared, so stopping again without editing code succeeds cleanly. Codex and
-  Claude register it on `SessionStart` and `Stop`.
+- Codex and Claude run `.codex/hooks/bin/baseline_gate` on `SessionStart`
+  and `Stop`. Startup launches a detached worker for `kagami dead`,
+  `kagami similar` and optional Togi checks. Resume and compact keep
+  existing baselines. State under `$XDG_STATE_HOME/baseline-gate` is
+  separate per session, Git root and tool. Stop waits for active scans,
+  reports new findings once and refreshes successful checks. A missing
+  baseline or tool version change seeds a baseline without blocking.
+  - To opt in from a UI repository, run
+    `git config --local baseline.togiBuild storybook-static` (or `dist`).
+    Use a build path relative to the Git root. Disable with
+    `git config --local --unset baseline.togiBuild`.
+  - Build before startup and rebuild after edits. The hook never builds.
+    Togi compares the whole build because styles can affect other files.
+    Wait for the initial capture before replacing a build to avoid
+    including your changes in the baseline. Stop can take several minutes.
 - Tool guards: `.codex/hooks/bin/subagent_exec_guard` implements the container and
   orchestration command boundary for spawned agents, keyed on the event's `agent_type`.
   It has no Codex registration. Claude registers it through Bash-capable role frontmatter.

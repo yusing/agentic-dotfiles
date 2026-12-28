@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "9bee4a07814b7f52d2e22582ccdc74464fe72a45",
+  "sourceCommit": "7072a7284bc0834b0966a17795e1d4fa11aff6de",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -17,7 +17,7 @@
     {
       "path": ".agents/memories/dotfiles/agent-ports.md",
       "kind": "file",
-      "sha256": "9b00c2c8fce8f4c0f77bc5a1e6b56d379cafe0e123eedfb9c931ae7f85d5f81b",
+      "sha256": "5a843e988216ca22b79b023887ebd7ffd31c26255238682257245e2dabafedef",
       "executable": false
     },
     {
@@ -35,7 +35,7 @@
     {
       "path": ".agents/memories/dotfiles/hooks.md",
       "kind": "file",
-      "sha256": "cc364c1054ddafebc6b2e365fa663183c5e08b284072498bc73e2153e53e845a",
+      "sha256": "b16bbdc528ec52a447229a14520139d1a134efc58e1e91d0df3d5f115926a858",
       "executable": false
     },
     {
@@ -203,7 +203,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "5b8009963d8e8c99aaa72118c1933cc10dbc4d1ef1fa44cc164deb34fc90332a",
+      "sha256": "a030c3b4de595b4096ca2e59f6be9896fb942d67587c67ed70b5ba797f29aaab",
       "executable": false
     },
     {
@@ -251,7 +251,19 @@
     {
       "path": ".codex/hooks.json",
       "kind": "file",
-      "sha256": "8e1411e5438e6902d646a61787478c7231cf1caef140c48b038ae4b6421874f4",
+      "sha256": "c7b5eb7942964dc76c0df28e998fa35e4dd0049aa33163316c36e4a0a85532f7",
+      "executable": false
+    },
+    {
+      "path": ".codex/hooks/baseline_gate.changelog.md",
+      "kind": "file",
+      "sha256": "befe3295d69a6ea1eb106ddf9bcd270df1cfaa7138a3a4f72a4b7d58a8315f77",
+      "executable": false
+    },
+    {
+      "path": ".codex/hooks/baseline_gate.ts",
+      "kind": "file",
+      "sha256": "751cce52a274b822399efa8ae1c40c09b36ef7a1b791bd0c72ce1bfba5a55c2a",
       "executable": false
     },
     {
@@ -2969,7 +2981,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "af848f99b710137b829fb364b85f6a3f80600fc03f08429e916b9998c59d308a",
+      "sha256": "6ac1242410f208fd91c71c4a46a8b11208c371d50098d8511088b03473b1fb36",
       "executable": false
     },
     {
@@ -3071,13 +3083,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "df4809290f0ba38c0aeb9fd7f24e041a4f3d4d7cb9486dd8e8b4f0e833dc4e14",
+      "sha256": "bfc650552ed6540e32402b7f670ff428cf27ef006f32578a0631570daf59143a",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "bce22e7bc8195ac419c7941f62dcb3c65ca911f9f1cf45fd1119cf90c914e6eb",
+      "sha256": "608b1d92332b1aa7fdfbec0b489ab3dec8d9d3ec9d02e60d2b7434407c912217",
       "executable": false
     },
     {
@@ -3197,13 +3209,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "791d532f94772608bbce5dfd94bf6147d8f551c16eb58b8bfa8395265e4ac53f",
+      "sha256": "403fe0971187dacd8d7a747d7ddb6c0977729b7ea3c8803c608b2f3f4293bd60",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "293cb9a4c14264b0cd92f7a2a2b5fb7b334a550e785375fec6e8d9fe219c49ea",
+      "sha256": "3a6da228b6febabc730c85296442dc674769af0405518a9513fd2b797157c86f",
       "executable": true
     },
     {

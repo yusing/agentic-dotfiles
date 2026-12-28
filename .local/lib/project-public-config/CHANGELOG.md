@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.14
+
+Publish the renamed `baseline_gate` hook and its changelog.
+
 ## 1.4.13
 
 Include the `TOGI.md` workflow in the public projection.

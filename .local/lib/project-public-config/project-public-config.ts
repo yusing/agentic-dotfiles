@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.13";
+export const VERSION = "1.4.14";
 
 type TreeEntry = {
 	mode: string;
@@ -156,8 +156,8 @@ const EXACT_PATHS = new Set([
 	".codex/hooks/check_project.changelog.md",
 	".codex/hooks/go_quality.ts",
 	".codex/hooks/go_quality.changelog.md",
-	".codex/hooks/kagami_gate.ts",
-	".codex/hooks/kagami_gate.changelog.md",
+	".codex/hooks/baseline_gate.ts",
+	".codex/hooks/baseline_gate.changelog.md",
 	".codex/hooks/session_start_context.ts",
 	".codex/hooks/session_start_context.changelog.md",
 	".codex/hooks/skills_mgr_inventory.ts",
