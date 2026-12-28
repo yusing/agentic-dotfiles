@@ -180,5 +180,8 @@ only when Storybook does not support the project's stack or build versions.
   link. Keep material limitations visible beside the affected result, stated briefly.
 - Place explanations at the relevant interaction: file-handling information by the file picker,
   metric definitions by the metric, and errors by the failed action.
+- Keep caveats that need no action or decision out of the main UI.
+  Use a hover or focus tooltip, or a tappable info button on touch
+  screens. Keep warnings that need attention visible.
 - Size sections to their content and importance. A report name or one-line status belongs in a
   compact row, not a large introductory panel.
