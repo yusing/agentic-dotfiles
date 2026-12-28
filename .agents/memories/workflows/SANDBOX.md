@@ -4,13 +4,17 @@ Use when `SBX` or `SBX KEEP` is requested (composable with `FULL PR` / `HALF PR`
 
 ## Config
 
-Default image `docker.io/yusing/mekugi-dev:latest`, `size: "large"` for Rust or heavy
-builds, `"medium"` otherwise.
+Default kit: `docker.io/yusing/mekugi-dev:latest`. Use `large` for Rust or
+heavy builds, `medium` otherwise.
+
+Keep Rust CAS on the sandbox disk. Do not create or mount a cloud volume
+for it: the default volume had only 82 MiB free. Use `SBX KEEP` to reuse
+cached artifacts across sessions in the same sandbox.
 
 ## Triggers
 
-- **`SBX`** (ephemeral): Create a fresh Docker Cloud Sandbox, run build/test work inside it, push/PR, and
-  delete the sandbox once complete.
+- **`SBX`** (ephemeral): Create a fresh Docker Cloud Sandbox, run build/test
+  work inside it, push/PR, and delete the sandbox once complete.
 - **`SBX KEEP`** (reusable): Check existing sandboxes first (start if paused,
   or create if absent), run work inside it, and pause it when done.
 

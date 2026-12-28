@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "117021b32638802f96a22c8f5e1bd1bc85cd744d",
+  "sourceCommit": "9189681cae1d8f788d8ea8668ed8e3ba91775a02",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -101,7 +101,7 @@
     {
       "path": ".agents/memories/workflows/SANDBOX.md",
       "kind": "file",
-      "sha256": "3e538f644f11b541162d19a65c52222b55d26f442abe2083134d6a4d8e9d8890",
+      "sha256": "b4cc2753617c822b8da5e4bc3da3679424e38bde5d39591710d56584407fc8b3",
       "executable": false
     },
     {
