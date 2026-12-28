@@ -38,7 +38,8 @@ kantei run --base origin/main --head HEAD --format markdown
   Report any enabled fallback before running.
 - Repository `.kantei.toml` sections run automatically when applicable: `[ui]` runs Stage 0
   browser checks on UI changes and fails fast on missing prerequisites (pass `--skip-browser`
-  only to bypass on a headless environment); `[[static_gates.checks]]` runs in an isolated
+  only to bypass on a headless environment); `[togi]` checks the head and the base without a
+  browser and lists only new visual defects under `ui_findings` (see `TOGI.md`); `[[static_gates.checks]]` runs in an isolated
   `./.worktrees` worktree locally or container in CI (`--sandbox auto|worktree|container`; pass
   `--no-static-gates` only when those checks already ran for the same commit). Approach
   Challenger runs when diff heuristics trigger; override with `--approach` or `--no-approach`.

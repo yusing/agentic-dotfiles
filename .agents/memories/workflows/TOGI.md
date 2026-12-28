@@ -26,5 +26,9 @@ togi check "$out" --source src --filter <story-id-text>
 - Read the coverage line. `partly` and `blank` states were not fully
   checked; say so when they include the changed ones.
 
+In repositories whose `.kantei.toml` has a `[togi]` section, `kantei run`
+does this itself and lists only the defects that are new since the base.
+Still run togi while you work, since Kantei runs last.
+
 A clean run covers geometry and computed styles only. It does not replace
 looking at the rendered story or the checks in `FRONTEND.md`.
