@@ -79,8 +79,9 @@ unless I reset the task. Skip valueless routine steps.
 - Never recursively target HOME, `~`, `/` or workspace roots. My home is
   a Git repo. Recursive `rm` requires a literal absolute path, never a
   variable, glob or relative path. Avoid bloating `$TMPDIR`.
-- Follow authorized integration routes and stop points, including delegated
-  work. Report remaining work and the specific blocker.
+- Verify changes landed on `main` before marking work complete, including
+  delegated work. Stop is not completion. Follow authorized integration
+  routes and stop points. If unmerged, report what remains and why.
 - Verify the deployed base before branching for hotfixes. Before cleanup,
   check `git cherry`, live sessions and unique edits. Remove the merged
   source branch locally and remotely and clean up its worktree.
