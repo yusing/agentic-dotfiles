@@ -69,6 +69,8 @@ only what it changes unless I reset the task. Skip valueless routine steps.
   thin Python shells. Keep Go and Rust CI fast (<3m p50) and strict:
   `golangci-lint`, `cargo clippy -- -D warnings`, `cargo-nextest`, `sccache`
   and `gotestsum` (`go test -race -shuffle=on`).
+- For Rust projects, prefer `debug = 1` in the workspace `Cargo.toml` under
+  `[profile.dev]` to keep line numbers while shrinking dev and test binaries.
 
 ## Worktrees, commits & safety
 
