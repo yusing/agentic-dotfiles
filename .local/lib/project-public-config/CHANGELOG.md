@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.13
+
+Include the `TOGI.md` workflow in the public projection.
+
 ## 1.4.12
 
 Remove the retired GPT workflow guardrails from the public projection.

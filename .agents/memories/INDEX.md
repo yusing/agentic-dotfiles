@@ -15,6 +15,7 @@ PR recaps, session IDs or wiki content.
 - `GITHUB.md`: Git section before hotfixes, commits, history edits or
   cleanup; full for CI/PR monitoring, GitHub text and PRs.
 - `FRONTEND.md`: build, restyle or review web UI.
+- `TOGI.md`: after changing web UI, before sharing or committing it.
 - `KANTEI.md`: before any run; main/coordinator must run for substantial
   changes and independent reviews.
 - `KAGAMI.md`: before Kagami, shared symbol, cross-language or Markdown

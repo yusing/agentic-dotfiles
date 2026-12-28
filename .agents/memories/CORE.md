@@ -48,8 +48,8 @@ unless I reset the task. Skip valueless routine steps.
 - Honor pins; otherwise verify latest compatible stable registry/package
   metadata. Extract fields or bounded bytes from binary, minified or
   generated data. Reuse unchanged scans.
-- Run installed `kantei`, `kagami`, `plane`, `uv`, `just` and `rg` without
-  PATH probes. Use `uv run --with <pkg>` for ad-hoc Python deps, not cache
+- Run installed `kantei`, `kagami`, `togi`, `plane`, `uv`, `just` and `rg`
+  without PATH probes. Use `uv run --with <pkg>` for ad-hoc Python deps, not cache
   probes. Use `rtk` for noisy output, raw for exact output, `rg` over `grep`.
 - Before filing/updating Plane items, verify the issue and all named paths
   and symbols in current local or remote code, not guesses or empty greps.

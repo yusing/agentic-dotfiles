@@ -43,6 +43,7 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `.agents/memories/workflows/TESTING.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.agents/memories/workflows/XERJ.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.agents/memories/workflows/KAGAMI.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
+- `.agents/memories/workflows/TOGI.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.agents/memories/workflows/SANDBOX.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.codex/INSTRUCTION-AUTHORING.md`
 - `.skills-mgr/.skills-mgr.json` (managed skill registry)

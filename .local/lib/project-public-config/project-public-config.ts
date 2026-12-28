@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.12";
+export const VERSION = "1.4.13";
 
 type TreeEntry = {
 	mode: string;
@@ -145,6 +145,7 @@ const EXACT_PATHS = new Set([
 	".agents/memories/workflows/KAGAMI.md",
 	".agents/memories/workflows/KANTEI.md",
 	".agents/memories/workflows/TESTING.md",
+	".agents/memories/workflows/TOGI.md",
 	".agents/memories/workflows/XERJ.md",
 	".agents/memories/workflows/SANDBOX.md",
 	".codex/config.toml",

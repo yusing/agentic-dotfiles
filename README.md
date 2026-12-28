@@ -181,6 +181,7 @@ Start with the instruction stack before copying client settings:
 - [`.agents/instructions/MAIN.md`](.agents/instructions/MAIN.md) covers coordination and delegation;
   [`.agents/memories/workflows/KANTEI.md`](.agents/memories/workflows/KANTEI.md) covers Kantei review after
   substantial changes, whether pushed directly or through a PR;
+  [`.agents/memories/workflows/TOGI.md`](.agents/memories/workflows/TOGI.md) covers the Togi check after web UI changes;
   [`.agents/memories/workflows/IMPLEMENTATION.md`](.agents/memories/workflows/IMPLEMENTATION.md) covers implementation craft and
   removal of superseded code, and
   [`.agents/memories/workflows/TESTING.md`](.agents/memories/workflows/TESTING.md) covers validation and regression evidence.
