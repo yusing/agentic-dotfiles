@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.25.0
+# version: 2.26.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -222,14 +222,14 @@ ensure_yay() {
 write_root_helper() {
   cat <<'HELPER'
 #!/bin/sh
-# version: 1.1.0 (changelog: setup.changelog.md)
+# version: 1.2.0 (changelog: setup.changelog.md)
 set -eu
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 [ "$(id -u)" -eq 0 ] || exec /usr/bin/sudo -n /etc/agentic-dotfiles-setup-root "$@"
 reject() { printf 'setup root helper: unsupported operation\n' >&2; exit 1; }
 case "${1:-}" in
-  --version|-v) [ "$#" -eq 1 ] || reject; printf '1.1.0\n'; exit ;;
+  --version|-v) [ "$#" -eq 1 ] || reject; printf '1.2.0\n'; exit ;;
   apt-get|/usr/bin/apt-get)
     shift
     case "${1:-}" in update|install) ;; *) reject ;; esac
@@ -268,6 +268,10 @@ case "${1:-}" in
     [ "$#" -eq 4 ] && [ "$2" = -s ] && [ "$4" = "${SUDO_USER:?}" ] || reject
     grep -qxF "$3" /etc/shells || reject
     exec /usr/bin/chsh -s "$3" "$4"
+    ;;
+  pmset)
+    [ "$#" -eq 8 ] && [ "$2" = -c ] && [ "$3" = sleep ] && [ "$4" = 0 ] && [ "$5" = disksleep ] && [ "$6" = 0 ] && [ "$7" = womp ] && [ "$8" = 1 ] || reject
+    exec /usr/bin/pmset -c sleep 0 disksleep 0 womp 1
     ;;
   *) reject ;;
 esac
@@ -2159,6 +2163,61 @@ ensure_fish_login_shell() {
 
 # Retire the push implementation on both source and receiver machines. Keep
 # recoverable copies, and do not revoke shared Tailscale operator/linger settings.
+configure_macos_agent_tuning() {
+  [ "$OS" = Darwin ] || return 0
+
+  local dir
+  for dir in \
+    "$HOME/Projects" \
+    "$HOME/projects" \
+    "$HOME/Code" \
+    "$HOME/AppDev" \
+    "$HOME/Containers" \
+    "$HOME/Library/Developer/Xcode/DerivedData"; do
+    if [ -d "$dir" ] && [ ! -e "$dir/.metadata_never_index" ]; then
+      touch "$dir/.metadata_never_index" || warn "could not create $dir/.metadata_never_index"
+    fi
+  done
+
+  if have tmutil; then
+    for dir in \
+      "$HOME/Projects" \
+      "$HOME/projects" \
+      "$HOME/Code" \
+      "$HOME/AppDev" \
+      "$HOME/Containers" \
+      "$HOME/Library/Developer/Xcode/DerivedData" \
+      "$HOME/.gradle/caches" \
+      "$HOME/.npm"; do
+      if [ -d "$dir" ]; then
+        tmutil addexclusion "$dir" >/dev/null 2>&1 || warn "could not exclude $dir from Time Machine"
+      fi
+    done
+  fi
+
+  if have defaults; then
+    defaults write com.apple.universalaccess reduceTransparency -bool true ||
+      warn "could not enable macOS Reduce Transparency"
+    defaults write com.apple.universalaccess reduceMotion -bool true ||
+      warn "could not enable macOS Reduce Motion"
+  fi
+
+  if have pmset; then
+    local pm_state
+    pm_state="$(pmset -g 2>/dev/null || true)"
+    if ! printf '%s\n' "$pm_state" | grep -Eq '^[[:space:]]*sleep[[:space:]]+0([[:space:]]|$)' ||
+       ! printf '%s\n' "$pm_state" | grep -Eq '^[[:space:]]*disksleep[[:space:]]+0([[:space:]]|$)' ||
+       ! printf '%s\n' "$pm_state" | grep -Eq '^[[:space:]]*womp[[:space:]]+1([[:space:]]|$)'; then
+      if [ -n "${SETUP_ROOT_HELPER:-}" ]; then
+        run_root pmset -c sleep 0 disksleep 0 womp 1 ||
+          warn "could not configure pmset AC power settings"
+      else
+        info "skipping pmset AC power settings (run: sudo pmset -c sleep 0 disksleep 0 womp 1)"
+      fi
+    fi
+  fi
+}
+
 configure_image_paste() {
   local path backup="" service state units_changed=0
   if [ "$OS" = Darwin ]; then
@@ -2835,6 +2894,9 @@ main() {
 
   STEP="configure image paste"
   configure_image_paste
+
+  STEP="configure macOS agent tuning"
+  configure_macos_agent_tuning
 
   STEP="configure Docker Sandboxes cloud SSH"
   if mise_tool_applies github:docker/sbx-releases; then

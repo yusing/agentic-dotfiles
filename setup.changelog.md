@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.26.0
+
+Add `configure_macos_agent_tuning` for macOS hosts: create
+`.metadata_never_index` in code/container/DerivedData directories to keep
+Spotlight off active builds, add Time Machine exclusions via `tmutil`, enable
+Reduce Transparency and Reduce Motion, and allow `pmset -c sleep 0 disksleep 0
+womp 1` in `/etc/agentic-dotfiles-setup-root` (1.2.0).
+
 ## 2.25.0
 
 Register Central MCP for Claude Code and Antigravity. Like Mekugi, both
