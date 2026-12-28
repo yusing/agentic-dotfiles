@@ -36,7 +36,7 @@ claude() {
   command claude-wrapper "$@"
 }
 
-[ -r "$HOME/.config/central/env" ] && . "$HOME/.config/central/env"
+if [ -r "$HOME/.config/central/env" ]; then set -a; . "$HOME/.config/central/env"; set +a; fi
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm

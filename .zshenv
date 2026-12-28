@@ -15,7 +15,7 @@ fi
 export AGY_CLI_AUTO_COMPACT_OVERRIDE=320000
 
 [[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
-[[ -r "$HOME/.config/central/env" ]] && source "$HOME/.config/central/env"
+if [[ -r "$HOME/.config/central/env" ]]; then set -a; source "$HOME/.config/central/env"; set +a; fi
 
 if [[ -r "$HOME/.local/share/dotfiles-setup/brew-paths" ]]; then
   while IFS= read -r brew_path; do
