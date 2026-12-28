@@ -1,3 +1,16 @@
+# Keep package install scripts from discovering the dotfiles repository.
+for cache_dir in \
+    "$HOME/.local/share/pnpm/store" "$HOME/.cache/pnpm" \
+    "$HOME/Library/pnpm/store" "$HOME/Library/Caches/pnpm" \
+    "$HOME/.npm" "$HOME/.bun/install/cache"; do
+  case ":${GIT_CEILING_DIRECTORIES:-}:" in
+    *":$cache_dir:"*) ;;
+    *) GIT_CEILING_DIRECTORIES="$cache_dir${GIT_CEILING_DIRECTORIES:+:$GIT_CEILING_DIRECTORIES}" ;;
+  esac
+done
+unset cache_dir
+export GIT_CEILING_DIRECTORIES
+
 typeset -U path PATH fpath FPATH
 
 for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do

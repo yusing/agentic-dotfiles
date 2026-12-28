@@ -1,3 +1,13 @@
+# Keep package install scripts from discovering the dotfiles repository.
+for cache_dir in \
+    "$HOME/.local/share/pnpm/store" "$HOME/.cache/pnpm" \
+    "$HOME/Library/pnpm/store" "$HOME/Library/Caches/pnpm" \
+    "$HOME/.npm" "$HOME/.bun/install/cache"
+    if not contains -- "$cache_dir" (string split : -- "$GIT_CEILING_DIRECTORIES")
+        set -gx GIT_CEILING_DIRECTORIES (string join : -- "$cache_dir" $GIT_CEILING_DIRECTORIES)
+    end
+end
+
 for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew
     if test -x $brew_bin
         eval ($brew_bin shellenv fish)
