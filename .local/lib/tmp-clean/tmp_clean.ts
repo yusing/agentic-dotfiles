@@ -3,8 +3,8 @@ import { join } from "node:path";
 
 import { intersectsMounts } from "../cleanup-safety";
 
-const VERSION = "1.0.5";
-const recognized = /^(go-build\d+|gopls-tempmod\d+|mekugi-tools-\d+-[a-f0-9]+|mekugi-native-trace-\d+|mekugi-proxy-tests-\d+|mekugi-exec-test-\d+|mekugi-test-state-\d+|mekugi-session-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|mekugi-(?:prefork|sol|gap|workflow|sccache|uninstall-checks|frozen-checks)[A-Za-z0-9._-]+|TestNativeExecResultFinalizesAfterReplayProxyReconstruction\d+|mekugi-host-perf\.[A-Za-z0-9]+|mekugi-sustained(?:-(?:before|after))?\.[A-Za-z0-9]+|agent-tools-(?:published-runtime|login-fixture)\.[A-Za-z0-9]+|sidebar-baseline-[A-Za-z0-9]+|task-run-[A-Za-z0-9]+|codex-ab-[A-Za-z0-9._-]+|opus-ab-[A-Za-z0-9._-]+)$/;
+const VERSION = "1.0.6";
+const recognized = /^(go-build\d+|gopls-tempmod\d+|mekugi-tools-\d+-[a-f0-9]+|mekugi-native-trace-\d+|mekugi-proxy-tests-\d+|mekugi-exec-test-\d+|mekugi-test-state-\d+|mekugi-session-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|mekugi-staged-snapshots\.[A-Za-z0-9._-]+|mekugi-(?:prefork|sol|gap|workflow|sccache|uninstall-checks|frozen-checks)[A-Za-z0-9._-]+|TestNativeExecResultFinalizesAfterReplayProxyReconstruction\d+|mekugi-host-perf\.[A-Za-z0-9]+|mekugi-sustained(?:-(?:before|after))?\.[A-Za-z0-9]+|agent-tools-(?:published-runtime|login-fixture)\.[A-Za-z0-9]+|sidebar-baseline-[A-Za-z0-9]+|task-run-[A-Za-z0-9]+|codex-core-tests[A-Za-z0-9._-]+|codex-ab-[A-Za-z0-9._-]+|opus-ab-[A-Za-z0-9._-]+|playwright-download-[A-Za-z0-9._-]+)$/;
 
 export function cleanupUid(): number {
   const uid = process.getuid!();

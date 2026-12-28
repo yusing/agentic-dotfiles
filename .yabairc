@@ -26,7 +26,14 @@ yabai -m config right_padding  4
 yabai -m config window_gap     4
 
 # 5. MOUSE
-yabai -m config mouse_follows_focus on
+# Finder's Quick Look panel can report a zero-size frame at (0, 0).
+# Yabai skips per-window rules for that panel, so opt in regular windows.
+yabai -m config mouse_follows_focus off
+yabai -m rule --add label=follow-windows role='^AXWindow$' \
+    subrole='^(AXStandardWindow|AXFloatingWindow|AXDialog)$' mouse_follows_focus=on
+
+# Finder uses the same title for bulk deletion progress and the Trash folder.
+yabai -m rule --add label=finder-trash app='^Finder$' title='^Trash$' manage=off
 
 # These apps do not expose a reliable resizable window lifecycle to macOS.
 yabai -m rule --add app='^trgame\.exe$' manage=off

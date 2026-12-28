@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.12
+
+Remove the retired GPT workflow guardrails from the public projection.
+
+## 1.4.11
+
+Drop the retired `commit` shared skill from the public projection after
+folding compact commit guidance into `.agents/memories/CORE.md`.
+
+## 1.4.10
+
+Drop the retired `TASK-FILE.md` instruction, `ledger_stop_gate` hook,
+`agent-work-watch` helper, and Herdr `work-board` special-case after cutting
+task ledgers over to Central.
+
 ## 1.4.9
 
 Include the Rust cache collection service and timer used by Linux setup.

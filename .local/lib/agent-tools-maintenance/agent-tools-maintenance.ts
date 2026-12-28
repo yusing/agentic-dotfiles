@@ -2,12 +2,12 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { access, lstat, mkdir, mkdtemp, open, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { dlopen, read } from "bun:ffi";
 import { homedir, hostname, tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeDeployPrompt, planeForkUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.7.1";
+export const VERSION = "2.8.0";
 const codexModel = "gpt-6.3-astra";
 const codexLowUsageProfile = "gemini-web";
 const codexLowUsageThreshold = 20;
@@ -74,7 +74,7 @@ function dirtyPaths(porcelain: string): string {
 	return porcelain.trimEnd().split("\n").filter(Boolean).map(line => line.slice(3).trim()).filter(Boolean).join(", ");
 }
 
-async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?: { stdin?: string; mekugiHeadless?: boolean; stallTimeoutMs?: number }) {
+async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?: { stdin?: string; mekugiHeadless?: boolean; stallTimeoutMs?: number; onStderrLine?: (line: string) => void }) {
 	if (stopped) throw new Error("maintenance interrupted");
 	const useProcessGroup = (options?.stallTimeoutMs ?? 0) > 0 && process.platform !== "win32";
 	const child = spawn(args[0], args.slice(1), { cwd, env, stdio: ["pipe", "pipe", "pipe"], detached: useProcessGroup });
@@ -114,7 +114,7 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 	let completed = false;
 	let finalAnswer = "";
 	const answers = new Map<string, string>();
-	const collect = async (stream: Readable, headless = false) => {
+	const collect = async (stream: Readable, headless = false, onLine?: (line: string) => void) => {
 		let output = "";
 		if (headless) {
 			for await (const line of createInterface({ input: stream })) {
@@ -135,6 +135,12 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 					}
 				} catch { /* Other host output. */ }
 			}
+		} else if (onLine) {
+			for await (const line of createInterface({ input: stream })) {
+				touch();
+				onLine(line);
+				output = (output + line + "\n").slice(-128 * 1024);
+			}
 		} else for await (const chunk of stream.setEncoding("utf8")) {
 			touch();
 			output = (output + chunk).slice(-128 * 1024);
@@ -143,7 +149,7 @@ async function run(cwd: string, env: NodeJS.ProcessEnv, args: string[], options?
 	};
 	child.stdin!.on("error", () => {}); // A rejected launch can close stdin before reading the prompt.
 	child.stdin!.end(options?.stdin);
-	const [status, stdout, stderr] = await Promise.all([done, collect(child.stdout!, options?.mekugiHeadless), collect(child.stderr!)]);
+	const [status, stdout, stderr] = await Promise.all([done, collect(child.stdout!, options?.mekugiHeadless), collect(child.stderr!, false, options?.onStderrLine)]);
 	clearTimers();
 	active = undefined;
 	if (stalled) {
@@ -303,28 +309,30 @@ async function lock(path: string): Promise<(() => Promise<void>) | undefined> {
 	} catch (error) { await release(); throw error; }
 }
 
-// Go slog's text handler quotes string values when they contain whitespace.
-function field(line: string, name: string): string {
-	const value = line.match(new RegExp(`(?:^| )${name}=("(?:[^"\\\\]|\\\\.)*"|[^ ]+)`))?.[1];
-	return value?.startsWith('"') ? JSON.parse(value) : value ?? "";
+// Foreground refresh diagnostics belong to this child, not a shared cache log.
+function parseRefreshFailure(line: string): { name: string; error: string } | null {
+	const match = line.match(/^refresh remote skill "([^"]+)": (.+)$/);
+	return match ? { name: match[1], error: match[2] } : null;
 }
 
-function parseRefreshFailure(line: string, started: number): { name: string; error: string } | null {
-	const rust = line.match(/^refresh remote skill "([^"]+)": (.+)$/);
-	if (rust) return { name: rust[1], error: rust[2] };
-	const timestamp = Date.parse(field(line, "time"));
-	if (!Number.isFinite(timestamp) || timestamp < started || !line.includes('msg="remote skill update failed"')) return null;
-	const name = field(line, "name");
-	const error = field(line, "err");
-	return name ? { name, error } : null;
-}
-
-async function notifyFailure(cwd: string, env: NodeJS.ProcessEnv, details: string[]): Promise<void> {
-	const notify = Bun.which("notify-update", { PATH: env.PATH });
-	if (!notify) return;
-	const body = details.map(line => line.trim()).filter(Boolean).join("\n") || "Agent tools maintenance failed.";
-	const result = await run(cwd, env, [notify, "agent-tools-maintenance", "/bin/sh", "-c", 'printf "%s\\n" "$1"; exit 1', "_", body]);
-	if (result.stderr.trim()) console.error(result.stderr.trim());
+// The release-managed executable is always preferred. A host may explicitly
+// configure a local, compatible runner while the release is pending; only
+// this foreground command uses it. Never silently fall back to a cache log.
+async function foregroundRefreshRunner(cwd: string, env: NodeJS.ProcessEnv): Promise<string> {
+	const supportsForeground = async (runner: string) => {
+		try {
+			const check = await run(cwd, env, [runner, "refresh-runner", "--foreground", "--help"]);
+			return check.status === 0 && check.stdout.trim() === "Usage: skills-mgr refresh-runner --foreground";
+		} catch { return false; }
+	};
+	if (await supportsForeground("skills-mgr")) return "skills-mgr";
+	const config = join(homedir(), ".config/skills-mgr/foreground-runner");
+	const runner = (env.SKILLS_MGR_FOREGROUND_BIN ?? await readOptional(config)).trim();
+	if (runner && isAbsolute(runner) && await supportsForeground(runner)) {
+		console.log(`Using explicitly configured foreground skills-mgr runner: ${runner}`);
+		return runner;
+	}
+	throw new Error(`skills-mgr requires foreground refresh support; install a compatible release or configure an absolute runner in ${config} (SKILLS_MGR_FOREGROUND_BIN). No cache log fallback.`);
 }
 
 async function commitBaseInstructions(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
@@ -814,11 +822,9 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 	const cache = join(process.platform === "darwin" ? join(homedir(), "Library/Caches") : process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "skills-mgr");
 	const release = await lock(join(cache, "maintenance.lock"));
 	if (!release) { console.log("Agent tools maintenance already running."); return; }
-	const diagnostics: string[] = [];
 	let failed = false;
 	const recordFailure = (message: string) => {
 		failed = true;
-		diagnostics.push(message);
 		console.error(message);
 	};
 	try {
@@ -837,6 +843,7 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 			}
 			throw new Error(`Finish Git ${state} before agent tools maintenance.`);
 		}
+		const refreshRunner = await foregroundRefreshRunner(cwd, env);
 		try { await commitBaseInstructions(cwd, env); } catch (error) {
 			recordFailure(`Base instruction refresh unresolved: ${(error as Error).message}`);
 		}
@@ -860,20 +867,19 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 			recordFailure(`Plane fork maintenance unresolved: ${(error as Error).message}`);
 		}
 		console.log("Refreshing remote skills (skills-mgr owns cache expiry).");
-		const refreshLogPath = join(cache, "refresh.log");
-		const beforeLog = await readOptional(refreshLogPath);
-		const started = Date.now();
-		const refresh = await run(cwd, env, ["skills-mgr", "refresh-runner"]);
-		if (refresh.status) throw new Error(refresh.stderr);
-		const afterLog = await readOptional(refreshLogPath);
-		const newLog = afterLog.startsWith(beforeLog) ? afterLog.slice(beforeLog.length) : afterLog;
 		const failures = new Map<string, string>();
-		for (const line of newLog.split("\n")) {
-			const parsed = parseRefreshFailure(line, started);
-			if (!parsed || !names.includes(parsed.name)) continue;
-			if (disappeared.test(parsed.error)) failures.set(parsed.name, parsed.error);
-			else recordFailure(`Remote refresh unresolved for ${parsed.name}: ${parsed.error}`);
-		}
+		const refresh = await run(cwd, env, [refreshRunner, "refresh-runner", "--foreground"], {
+			onStderrLine(line) {
+				// Forward all diagnostics to the parent run; the bounded stderr tail
+				// is only for an error summary, never the repair-decision source.
+				console.error(line);
+				const parsed = parseRefreshFailure(line);
+				if (!parsed || !names.includes(parsed.name)) return;
+				if (disappeared.test(parsed.error)) failures.set(parsed.name, parsed.error.slice(0, 128 * 1024));
+				else recordFailure(`Remote refresh unresolved for ${parsed.name}: ${parsed.error}`);
+			},
+		});
+		if (refresh.status) throw new Error(refresh.stderr || "Foreground skills refresh failed.");
 		const sync = await run(cwd, env, ["skills-mgr", "sync"]);
 		if (sync.status) {
 			console.error(sync.stderr);
@@ -908,16 +914,8 @@ export async function maintain(cwd = homedir(), options: { leader?: string } = {
 			} else console.log(`Repair agent completed for ${name}.`);
 		}
 		const finalSync = failures.size ? await run(cwd, env, ["skills-mgr", "sync"]) : sync;
-		if (finalSync.status && finalSync.stderr.trim()) diagnostics.push(finalSync.stderr.trim());
 		if (failed || finalSync.status) throw new Error(finalSync.stderr || "Agent tools maintenance remains unresolved; see diagnostics above.");
 		console.log("Agent tools maintenance complete.");
-	} catch (error) {
-		if (!stopped) {
-			const message = (error as Error).message;
-			if (message && !diagnostics.includes(message)) diagnostics.push(message);
-			await notifyFailure(cwd, env, diagnostics);
-		}
-		throw error;
 	} finally {
 		await release();
 	}

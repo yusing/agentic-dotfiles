@@ -31,9 +31,8 @@
    session task file directly into root context. Main resumes from the task
    ledger and loads the guidance needed for remaining work. `MAIN.md`
    coordinates outcome-level delivery and mid-turn work. `IMPLEMENTATION.md`
-   (with GPT-only `GPT-GUARDRAILS.md` on GPT models) owns implementation
-   workflow, contract
-   checks, and structural constraints; main or an assigned coordinator reads
+   owns implementation workflow, contract checks, and structural constraints.
+   Main or an assigned coordinator reads
    `KANTEI.md` after substantial changes (direct push or PR) or for an
    independent change review.
    Routine local work does not require task-size documents.

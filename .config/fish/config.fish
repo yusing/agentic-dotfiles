@@ -26,6 +26,14 @@ end
 set -gx AGY_CLI_AUTO_COMPACT_OVERRIDE 320000
 
 set -x NODE_OPTIONS "--max-old-space-size=8192"
+if test -r "$HOME/.config/central/env"
+    for line in (string match -r '^(?:export\s+)?(CENTRAL_URL|CENTRAL_TOKEN)=.*$' < "$HOME/.config/central/env")
+        set -l kv (string replace -r '^export\s+' '' -- $line)
+        set -l parts (string split -m 1 '=' -- $kv)
+        set -l val (string trim -c '"' -- (string trim -c "'" -- $parts[2]))
+        set -gx $parts[1] $val
+    end
+end
 
 
 function check-command -a command

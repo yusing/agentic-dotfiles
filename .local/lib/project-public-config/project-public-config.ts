@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.9";
+export const VERSION = "1.4.12";
 
 type TreeEntry = {
 	mode: string;
@@ -132,14 +132,13 @@ const EXACT_PATHS = new Set([
 	".claude/settings.json",
 	".codex/AGENTS.md",
 	".codex/DELEGATION.md",
-	".codex/GPT-GUARDRAILS.md",
 	".codex/INSTRUCTION-AUTHORING.md",
 	".codex/MODEL-ROUTING.md",
 	".codex/SUBAGENT.md",
 	".agents/instructions/MAIN.md",
-	".agents/instructions/TASK-FILE.md",
 	".agents/memories/CORE.md",
 	".agents/memories/INDEX.md",
+	".agents/memories/workflows/CENTRAL.md",
 	".agents/memories/workflows/FRONTEND.md",
 	".agents/memories/workflows/GITHUB.md",
 	".agents/memories/workflows/IMPLEMENTATION.md",
@@ -158,8 +157,6 @@ const EXACT_PATHS = new Set([
 	".codex/hooks/go_quality.changelog.md",
 	".codex/hooks/kagami_gate.ts",
 	".codex/hooks/kagami_gate.changelog.md",
-	".codex/hooks/ledger_stop_gate.ts",
-	".codex/hooks/ledger_stop_gate.changelog.md",
 	".codex/hooks/session_start_context.ts",
 	".codex/hooks/session_start_context.changelog.md",
 	".codex/hooks/skills_mgr_inventory.ts",
@@ -227,9 +224,6 @@ const EXACT_PATHS = new Set([
 	".local/bin/claude-wrapper.changelog.md",
 	".local/bin/svn-merge",
 	".local/bin/svn-merge.changelog.md",
-	".local/lib/agent-work/agent-work-watch.ts",
-	".local/lib/agent-work/contract.ts",
-	".local/lib/agent-work/CHANGELOG.md",
 	".local/lib/herdr-ai-usage/herdr-ai-usage.ts",
 	".local/lib/herdr-ai-usage/CHANGELOG.md",
 	".local/lib/plane/bun.lock",
@@ -280,7 +274,6 @@ const EXACT_PATHS = new Set([
 const PROJECTED_SKILL_NAMES = [
 	"authoring-skill",
 	"codebase-review",
-	"commit",
 	"context7-docs",
 	"council",
 	"deslop",
@@ -833,13 +826,9 @@ function transformText(path: string, content: Buffer, privateHomes: string[]): B
 	if (path === COMMAND_PATH) return content;
 	const text = content.toString("utf8");
 	if (path.startsWith(`${HERDR_APP_PATH}/`)) {
-		// This example is a placeholder, not an authored machine path.
-		const checked = path === `${HERDR_APP_PATH}/mods/work-board/README.md`
-			? text.replace('  "cwd": "/home/me/projects/app",', "")
-			: text;
-		if (privateHomes.some(home => checked.includes(home))
-			|| checked.search(HOME_PATH) !== -1
-			|| checked.replaceAll(TAILNET_ADDRESS, TAILNET_PLACEHOLDER) !== checked) {
+		if (privateHomes.some(home => text.includes(home))
+			|| text.search(HOME_PATH) !== -1
+			|| text.replaceAll(TAILNET_ADDRESS, TAILNET_PLACEHOLDER) !== text) {
 			throw new Error(`${path} contains a private location that cannot be rewritten in the verbatim Herdr projection`);
 		}
 		return content;

@@ -94,13 +94,6 @@
           "type": "stack",
           "children": [
             {
-              "id": "work",
-              "type": "block",
-              "content": {
-                "mod": "work-board"
-              }
-            },
-            {
               "id": "plane",
               "type": "block",
               "content": {

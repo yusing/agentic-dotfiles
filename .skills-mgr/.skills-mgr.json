@@ -1,15 +1,6 @@
 {
   "schema_revision": 3,
   "skills": {
-    "archify": {
-      "enabled": true,
-      "remote": {
-        "provider": "repository",
-        "id": "https://github.com/tt-a1i/archify#archify",
-        "name": "archify",
-        "locator": "https://github.com/tt-a1i/archify"
-      }
-    },
     "authoring-skill": {
       "enabled": true
     },
@@ -28,23 +19,11 @@
     "codebase-review": {
       "enabled": true
     },
-    "commit": {
-      "enabled": true
-    },
     "context7-docs": {
       "enabled": true
     },
     "council": {
       "enabled": true
-    },
-    "design-taste-frontend": {
-      "enabled": "lang tsx || lang jsx || lang html || lang css || [ \"$PWD\" == \"$HOME\" ]",
-      "remote": {
-        "provider": "repository",
-        "id": "https://github.com/Leonxlnx/taste-skill#design-taste-frontend",
-        "name": "design-taste-frontend",
-        "locator": "https://github.com/Leonxlnx/taste-skill"
-      }
     },
     "deslop": {
       "enabled": true
@@ -209,15 +188,6 @@
         "id": "typesafe-ai/skills/typesafe-ai",
         "name": "typesafe-ai",
         "locator": "typesafe-ai/skills/typesafe-ai"
-      }
-    },
-    "ui-ux-pro-max": {
-      "enabled": "lang tsx || lang jsx || lang html || lang css",
-      "remote": {
-        "provider": "skills.sh",
-        "id": "nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max",
-        "name": "ui-ux-pro-max",
-        "locator": "nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max"
       }
     },
     "use-modern-go": {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+Drop the read-only VCS instruction for plain Git repositories so CORE.md's
+commit-by-default policy applies without conflict; keep the read-only guard for
+SVN and mixed Git+SVN working copies.
+
 ## 1.4.0
 
 Parse and emit a compact `recipes:` line (up to 20 public recipes) directly from

@@ -31,6 +31,7 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `.agents/memories/dotfiles/*.md`
 - `.codex/config.toml` (client settings)
 - `.codex/AGENTS.md`
+- `.agents/memories/workflows/CENTRAL.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.agents/memories/workflows/GITHUB.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.agents/memories/workflows/FRONTEND.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.agents/instructions/MAIN.md` (client-neutral)
@@ -38,9 +39,6 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `.codex/MODEL-ROUTING.md`
 - `.codex/SUBAGENT.md`
 - `.agents/memories/workflows/IMPLEMENTATION.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
-- `.codex/GPT-GUARDRAILS.md` (GPT-only planning, design, and verification
-  guardrails; skipped on non-GPT models even in Codex/Mekugi sessions)
-- `.agents/instructions/TASK-FILE.md` (client-neutral)
 - `.agents/memories/workflows/KANTEI.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.agents/memories/workflows/TESTING.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.agents/memories/workflows/XERJ.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
@@ -76,7 +74,8 @@ maintenance records.
 ### Antigravity
 
 Antigravity loads its own standing guidance from `.gemini/AGENTS.md`. It routes
-only the main agent to `.agents/instructions/MAIN.md` and to `.agents/instructions/TASK-FILE.md` for multi-step project work.
+only the main agent to `.agents/instructions/MAIN.md` and directs multi-step
+task tracking to Central (MCP or `central` CLI).
 The generator embeds `.gemini/SUBAGENT.md` in the named subagent prompts, not
 in the standing instructions or session hook. `.gemini/DELEGATION.md` owns
 native subagent invocation. CLI settings live in

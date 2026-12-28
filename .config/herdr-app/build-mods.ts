@@ -11,7 +11,7 @@ const syntaxText = await syntax.outputs[0].text(), syntaxFile = Bun.file(resolve
 if (!await syntaxFile.exists() || syntaxText !== await syntaxFile.text()) await Bun.write(syntaxFile, syntaxText);
 console.log("Built shared syntax");
 
-for (const name of ["plane", "openproject", "mekugi-files", "work-board"]) {
+for (const name of ["plane", "openproject", "mekugi-files"]) {
   const folder = resolve(import.meta.dir, "mods", name);
   const result = await Bun.build({ entrypoints: [`${folder}/entry.js`], target: "browser", format: "esm",
     external: ["gpui-kit", "gpui-base", "herdr"], minify: false,

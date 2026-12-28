@@ -9,12 +9,9 @@ import {
   runCommand,
   writeJson,
 } from "./lib/hook_runtime.ts";
-import { eventSessionId, sessionTaskFiles } from "./lib/session_scope.ts";
 
-export const VERSION = "2.4.0";
+export const VERSION = "2.6.0";
 const MAX_TRANSCRIPT_BYTES = 256 * 1024;
-// Leave room below the clients' hook output limits for paths and instructions.
-const MAX_INLINE_LEDGER_BYTES = 8 * 1024;
 const MAX_MEMORY_BYTES = 16 * 1024;
 
 function inheritedStartup(event: unknown): boolean {
@@ -125,82 +122,6 @@ function retainedOutput(event: unknown, output: string): boolean {
   }
 }
 
-function ledgerPreview(task: Record<string, unknown>, budget: number): string {
-  // Completed sources and proof stay on disk. Only the parsed view changes.
-  const lines: unknown[] = Array.isArray(task.lines) ? task.lines : [];
-  const open = lines.filter((line) => !isRecord(line) || line.status !== "done");
-  task.lines = open;
-  const body = JSON.stringify(task);
-  if (Buffer.byteLength(body, "utf8") <= budget) return body;
-
-  const warning = "Task file exceeds inline size limit. Read the omitted state from disk before acting.";
-  const room = budget - warning.length - 1;
-  const next = task.status === "blocked" ? "blocked" : "pending";
-  const focus = open.find((line) => isRecord(line) && line.status === "active") ??
-    open.find((line) => isRecord(line) && line.status === next);
-  task.lines = focus ? [focus] : [];
-  let preview = JSON.stringify(task);
-  if (Buffer.byteLength(preview, "utf8") > room) {
-    delete task.resume;
-    preview = JSON.stringify(task);
-  }
-  return Buffer.byteLength(preview, "utf8") <= room ? `${warning}\n${preview}` : warning;
-}
-
-function activeLedgerContext(client: string, sessionId: string | undefined): string | undefined {
-  const entries: { file: string; task?: Record<string, unknown> }[] = [];
-  for (const file of sessionTaskFiles(client, sessionId)) {
-    let task: unknown;
-    try {
-      task = JSON.parse(fs.readFileSync(file, "utf8")) as unknown;
-    } catch {
-      entries.push({ file });
-      continue;
-    }
-    if (!isRecord(task) || (task.lines !== undefined && !Array.isArray(task.lines))) {
-      entries.push({ file });
-      continue;
-    }
-    if (task.status === "done") {
-      const lines: unknown[] = Array.isArray(task.lines) ? task.lines : [];
-      const unfinished = lines.some(
-        (line) => isRecord(line) && (line.status === "pending" || line.status === "active"),
-      );
-      if (!unfinished) continue;
-    }
-    entries.push({ file, task });
-  }
-  if (entries.length === 0) return undefined;
-
-  // An older blocked task must leave space for the next numbered task.
-  const budget = Math.floor(MAX_INLINE_LEDGER_BYTES / entries.length);
-  const previews = entries.map(({ file, task }) => {
-    const body = task ? ledgerPreview(task, budget) : "Cannot read this task as JSON. Check the file before acting.";
-    return `<active_task_file path="${file}">\n${body}\n</active_task_file>`;
-  });
-  return [
-    "Unfinished task previews. Reconcile with the latest user instructions and verify live state. " +
-      "Keep blocked work paused until resolved. Update the full file by ID. Completed lines remain on disk.",
-    "",
-    previews.join("\n\n"),
-  ].join("\n");
-}
-
-function activeLedgerHook(client: string | undefined, event: unknown): number {
-  if (!client) {
-    process.stderr.write("session_start_context: --active-ledger requires a client prefix\n");
-    return 2;
-  }
-  if (!isRecord(event) || asString(event.source) === "startup") {
-    return 0;
-  }
-  const context = activeLedgerContext(client, eventSessionId(event));
-  if (context) {
-    process.stdout.write(`${context}\n`);
-  }
-  return 0;
-}
-
 function safeRealpath(target: string): string {
   try {
     return fs.realpathSync(target);
@@ -246,7 +167,7 @@ function pushTopicCandidates(out: string[], seen: Set<string>, rawName: string):
   }
 }
 
-function projectMemoryCandidates(cwd: string, home: string): string[] {
+function sharedMemoryCandidates(cwd: string, home: string): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   const resolvedHome = safeRealpath(home);
@@ -298,7 +219,7 @@ function projectMemoryCandidates(cwd: string, home: string): string[] {
 
 type MemoryPart = "all" | "core" | "index" | "topic";
 
-function projectMemoryBlocks(cwd: string, home: string, part: MemoryPart = "all"): string[] {
+function sharedMemoryBlocks(cwd: string, home: string, part: MemoryPart = "all"): string[] {
   const memoriesDir = join(home, ".agents", "memories");
   try {
     if (!fs.statSync(memoriesDir).isDirectory()) return [];
@@ -311,7 +232,7 @@ function projectMemoryBlocks(cwd: string, home: string, part: MemoryPart = "all"
     const corePath = join(memoriesDir, "CORE.md");
     const coreBody = readBoundedFile(corePath, MAX_MEMORY_BYTES);
     if (coreBody) {
-      blocks.push(`<project_memories_core path="${corePath}">\n${coreBody}\n</project_memories_core>`);
+      blocks.push(`<shared_memories_core path="${corePath}">\n${coreBody}\n</shared_memories_core>`);
     }
   }
 
@@ -319,16 +240,16 @@ function projectMemoryBlocks(cwd: string, home: string, part: MemoryPart = "all"
     const indexPath = join(memoriesDir, "INDEX.md");
     const indexBody = readBoundedFile(indexPath, MAX_MEMORY_BYTES);
     if (indexBody) {
-      blocks.push(`<project_memories_index path="${indexPath}">\n${indexBody}\n</project_memories_index>`);
+      blocks.push(`<shared_memories_index path="${indexPath}">\n${indexBody}\n</shared_memories_index>`);
     }
   }
 
   if (part === "all" || part === "topic") {
-    for (const stem of projectMemoryCandidates(cwd, home)) {
+    for (const stem of sharedMemoryCandidates(cwd, home)) {
       const topicPath = join(memoriesDir, `${stem}.md`);
       const body = readBoundedFile(topicPath, MAX_MEMORY_BYTES);
       if (body) {
-        blocks.push(`<project_memory topic="${stem}" path="${topicPath}">\n${body}\n</project_memory>`);
+        blocks.push(`<shared_memory topic="${stem}" path="${topicPath}">\n${body}\n</shared_memory>`);
         break;
       }
     }
@@ -337,8 +258,8 @@ function projectMemoryBlocks(cwd: string, home: string, part: MemoryPart = "all"
   return blocks;
 }
 
-function projectMemoriesContext(cwd: string, home: string, part: MemoryPart = "all"): string | undefined {
-  const blocks = projectMemoryBlocks(cwd, home, part);
+function sharedMemoriesContext(cwd: string, home: string, part: MemoryPart = "all"): string | undefined {
+  const blocks = sharedMemoryBlocks(cwd, home, part);
   return blocks.length > 0 ? blocks.join("\n\n") : undefined;
 }
 
@@ -349,7 +270,7 @@ function parseMemoryPart(args: string[]): MemoryPart {
   return "all";
 }
 
-function projectMemoriesHook(event: unknown, args: string[] = []): number {
+function sharedMemoriesHook(event: unknown, args: string[] = []): number {
   if (inheritedStartup(event)) return 0;
   const home = process.env.HOME;
   if (!home) return 0;
@@ -357,7 +278,7 @@ function projectMemoriesHook(event: unknown, args: string[] = []): number {
   const cwd = eventCwd && isAbsolute(eventCwd) ? eventCwd : process.cwd();
   const part = parseMemoryPart(args);
   const subagentStart = args.includes("--subagent-start");
-  const context = projectMemoriesContext(cwd, home, part);
+  const context = sharedMemoriesContext(cwd, home, part);
   if (context && !retainedOutput(event, context.trim())) {
     if (subagentStart) {
       writeJson({
@@ -381,10 +302,6 @@ function antigravityContext(event: unknown): number {
   const conversationId = isRecord(event) ? asString(event.conversationId) : undefined;
   if (conversationId && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(conversationId)) {
     messages.push(`Antigravity conversationId: ${conversationId}`);
-    const ledger = activeLedgerContext("agy", conversationId);
-    if (ledger) {
-      messages.push(ledger);
-    }
   }
   if (home && cwd && isAbsolute(cwd)) {
     const bin = join(home, ".codex/hooks/bin");
@@ -399,7 +316,7 @@ function antigravityContext(event: unknown): number {
   }
   if (home) {
     const effectiveCwd = cwd && isAbsolute(cwd) ? cwd : process.cwd();
-    messages.push(...projectMemoryBlocks(effectiveCwd, home, "all"));
+    messages.push(...sharedMemoryBlocks(effectiveCwd, home, "all"));
   }
   writeJson({
     injectSteps: messages.map(message => ({
@@ -413,8 +330,7 @@ function main(): number {
   if (handleVersion(VERSION)) return 0;
   const command = programArgs();
   if (command[0] === "--antigravity") return antigravityContext(readEvent());
-  if (command[0] === "--active-ledger") return activeLedgerHook(command[1], readEvent());
-  if (command[0] === "--project-memories") return projectMemoriesHook(readEvent(), command.slice(1));
+  if (command[0] === "--shared-memories") return sharedMemoriesHook(readEvent(), command.slice(1));
   if (command.length === 0) {
     process.stderr.write("session_start_context: expected a context command\n");
     return 2;

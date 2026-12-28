@@ -2,30 +2,22 @@
 
 A project's design guide (such as a `DESIGN.md` beside its UI) and its established component kit own
 the visual and interaction decisions for the surfaces they cover: tokens, spacing, alignment,
-components, and control patterns. The skills below fill only what the guide and kit leave open; when
-a skill's advice conflicts with them, follow the project. Generic defaults erode an established
-app's conventions.
+components, and control patterns. Generic defaults erode an established app's conventions.
 
-Use applicable visual direction before building or redesigning a page. Consult technical guidance
-when it can change an implementation decision; defer finished-UI review until there is a UI to
-review. Explicit review requests keep their scope.
+For component-only changes and screens people work in (dashboards, lists, detail views, editors),
+match the surrounding design.
 
-| Concern | Owning skill |
-| --- | --- |
-| Visual direction where no project guide or kit decides it: style, palette, typography, spacing, layout, and the rendered-look check in a browser | `design-taste-frontend`, for sites and their pages. No skill owns screens people work in (dashboards, lists, detail views, editors); match the surrounding design there |
-| Interaction states (loading, empty, error, disabled), accessibility, responsive behavior, stack-specific implementation, and reviewing finished UI code for them | `ui-ux-pro-max` |
+For implementation review, show the full affected component in its real
+story or running screen, including neighboring controls. Label studies and
+isolated details separately. Never substitute mock HTML, text glyphs for
+kit icons, or screenshot-only styling for the implementation.
 
-Where `design-taste-frontend` applies, it decides visual tokens. Take colours, typefaces, and
-spacing from its dealt style, overriding default model font lists and `ui-ux-pro-max` style,
-palette, or font recommendations, so they never compete for the same decision.
-
-For component-only changes, match the surrounding design.
-
-Crop unnecessary whitespace from screenshots. Keep neighboring elements
-and the spacing needed to judge alignment. When combining images, pack
-the crops tightly without scaling them down. Montages and thumbnails are
-fine for overviews. Only native-resolution images count as visual
-verification.
+Before sharing, check that the intended fonts loaded and apply to the text,
+inspect the icons, and compare at the reference scale in each affected
+layout. Match the device pixel ratio (2× for Retina), not just viewport
+width. Inspect native pixels for clipping and alignment. Crop spare space
+without losing context. Pack crops tightly without resizing; thumbnails
+are for orientation only.
 
 When the user rejects the existing visual direction, treat it as a baseline, not a target.
 

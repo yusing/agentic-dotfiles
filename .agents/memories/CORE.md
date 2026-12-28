@@ -41,10 +41,10 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   current reads; never treat a summary as a substitute for full guidance.
   Compaction drops earlier reads: after one, reload any instruction or skill
   reference the next step depends on before acting on it.
-- For parallel agent work, have agents record substantive findings in task files.
+- For parallel agent work, have agents record substantive findings in task records.
   Use the harness's native attachments or context preloading when available;
-  otherwise give downstream agents file locations they can open. Keep sources,
-  evidence, reasoning, and caveats in the files; use messages for coordination
+  otherwise give downstream agents references they can open. Keep sources,
+  evidence, reasoning, and caveats in the records; use messages for coordination
   and decisions, not as a substitute for the findings.
 - Explicit reviews state scope beyond pending changes and distinguish source
   inspection from missing runtime or browser coverage.
@@ -53,7 +53,7 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
 
 - Prefer mechanical staleness guards (pre-commit, CI, sync scripts) and
   per-repo verification harnesses over prose rules. Never silence dead symbols
-  with `_`, and never add "before compaction" prose reminders to `TASK-FILE.md`.
+  with `_`, and never add "before compaction" prose reminders to task ledgers.
 - When missing procedure context or tooling forces exploration or one-off
   scratch scripts for work likely to recur, make the result durable: promote
   reusable scratch logic into a persistent script or task recipe, and record
@@ -84,13 +84,26 @@ the task. Routine workflows and triggers are defaults: skip valueless steps.
   decide whether to revert.
 - Create PR worktrees under `./.worktrees/<branch>` (never edit `main` for
   PRs); keep parallel Rust subagents in separate worktrees.
-- Commits: use Conventional Commits (`type(scope): summary`, <=72 chars) and
-  keep GPG signing. Fold fixes into any unpublished local commit (whether made
-  by you or another agent/session) instead of stacking follow-up fix commits.
-  Keep generated code and artifacts in separate commits from handwritten edits
-  (never combine them in a commit, squash, or merge). Push only when requested
-  (or fast-forward follow-ups on a PR you opened), and never rewrite published
-  history without explicit authorization.
+- Commits: commit completed work by default, except in SVN (which writes
+  directly to remote). Keep each commit one coherent, independently valid
+  logical change: split unrelated edits, separate enabling refactors from
+  behavior changes, and keep generated code/artifacts separate from handwritten
+  edits (never combine them in a commit, squash, or merge). Exclude unrelated
+  dirty/staged edits and ask before tracking pre-existing untracked files.
+- Commit folding & remotes: fold fixes and follow-ups back into the matching
+  unpublished local commit (yours or another agent/session's) instead of
+  stacking separate follow-up commits; drop failed attempts and their reverts
+  from unpublished history. Keep distinct changes (e.g. pre-existing published
+  bugs) separate. A commit is published if any remote branch contains it
+  (`git branch -r --contains <sha>` after fetch). Push only when requested (or
+  fast-forward follow-ups on a PR you opened); never rewrite published history,
+  force-push, tag, or push new remote branches without explicit authorization.
+- Commit format & signing: Conventional Commits (`type(scope): summary`,
+  imperative, lowercase, no trailing period, <=72 chars; project conventions
+  win; `!` + `BREAKING CHANGE:` when breaking) with GPG signing (report signing
+  failures as blockers). Omit the body when the subject explains why; otherwise
+  write a concise body (72-col wrap) explaining why and what changed, without
+  private links or labels.
 - Never target HOME, `~`, `/`, or a workspace root with a recursive operation
   (my home directory is a Git repo). Pass a literal absolute path to recursive
   `rm` (never a variable, glob, or relative path). Avoid bloating `$TMPDIR`.

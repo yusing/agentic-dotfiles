@@ -16,12 +16,8 @@ and the matched repo memory are injected on SessionStart from
   consumers.
 - `DELEGATION.md`: any agent before delegating or coordinating agents.
   - `MODEL-ROUTING.md`: before delegation.
-- `GPT-GUARDRAILS.md`: GPT-only planning, design, and verification guardrails
-  (load with `.agents/memories/workflows/IMPLEMENTATION.md` or
-  `.agents/memories/workflows/TESTING.md` on GPT models only; skip on non-GPT
-  models even in a Codex/Mekugi session).
-### In $HOME/.agents/instructions
+### Task tracking
 
-- `$HOME/.agents/instructions/TASK-FILE.md`: main, before starting project work with several steps or
-  deliverables, or likely to outlive the context; also when resuming a task
-  that has a task file. Skip single-step edits, lookups, and answers.
+- `$HOME/.agents/memories/workflows/CENTRAL.md`: main, before starting
+  multi-step project work, continuing/resuming a session, or handling
+  delegated/long-horizon tasks. Skip single-step edits, lookups, and answers.

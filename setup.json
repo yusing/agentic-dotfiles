@@ -313,7 +313,7 @@
       "groups": ["agent-clis"]
     },
     "claude": {"label": "Claude Code", "path": ".local/bin/claude", "url": "https://claude.ai/install.sh", "shell": "bash", "update": ["update"], "groups": ["agent-clis"]},
-    "mekugi": {"label": "Mekugi", "path": ".local/bin/mekugi", "url": "https://raw.githubusercontent.com/mekugi-harness/mekugi/main/install.sh", "shell": "sh", "groups": ["agent-clis"]}
+    "mekugi": {"label": "Mekugi", "path": ".local/bin/mekugi", "url": "https://raw.githubusercontent.com/mekugi-harness/mekugi/main/install.sh", "shell": "sh", "upgrade": false, "groups": ["agent-clis"]}
   },
   "legacy": {
     "wrk": {"packages": {"apt": ["wrk"], "pacman": ["wrk"]}},

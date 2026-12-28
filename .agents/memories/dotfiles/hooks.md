@@ -40,7 +40,7 @@ copying the policies they own.
 ## Codex hook owners
 
 - Shared infrastructure: `.codex/hooks/lib/session_scope.ts` owns session-id validation,
-  digests, session-scoped state and task-file paths, spawned-agent scope digests, age-based pruning, and
+  digests, session-scoped state paths, spawned-agent scope digests, age-based pruning, and
   live command-session detection; `.codex/hooks/lib/shell_command.ts` owns shared shell
   tokenization, segmenting, `-c` payload extraction, command-substitution extraction, prefix
   stripping, and option skipping; `.codex/hooks/lib/hook_response.ts` owns denial and
@@ -65,10 +65,7 @@ copying the policies they own.
   compaction or clearing while excluding session resume. `.codex/hooks/bin/session_start_context`
   skips the project check on fork startup when the transcript's first
   `session_meta` record has `forked_from_id`; unavailable metadata keeps the check enabled.
-  Compaction and clearing still refresh root context. Its `--active-ledger <client>` mode
-  injects unfinished per-session task files on `resume`, `clear`, and `compact` SessionStart
-  events (registered for Codex and Claude; Antigravity checks `agy-<conversationId>` inside
-  `--antigravity`, which is silent for fresh starts and subagents). Its `--project-memories` mode
+  Compaction and clearing still refresh root context. Its `--shared-memories` mode
   injects `CORE.md`, `INDEX.md`, and the cwd/repo-matched `<topic>.md`
   from `~/.agents/memories/` on `startup`, `compact`, and `clear` SessionStart
   events (skipping fork startups and doing nothing if the memory directory
@@ -118,6 +115,12 @@ copying the policies they own.
   are reported with their purpose and passing evidence in the assigned result format.
   `.agents/memories/workflows/TESTING.md` owns validation requirements; `.agents/memories/workflows/IMPLEMENTATION.md` owns
   implementation craft.
+- Tmp storage warning: `.codex/hooks/bin/tmp_storage_warn` injects an `additionalContext`
+  warning on two independent thresholds: the agent's own `$SESSION_TMP` usage crossing
+  250 MiB, 500 MiB, 1 GiB, 2 GiB, 3 GiB, ... and whole `TMPDIR`/`/tmp` free space
+  dropping below 2 GiB, 1 GiB, 500 MiB, or 250 MiB. Per-session watermark state under
+  `$XDG_STATE_HOME/tmp-storage-warn` deduplicates repeated warnings at the same tier and
+  resets when space recovers. Codex and Claude register it on `SessionStart` and `PostToolUse`.
 - Go quality is disabled: no registrations remain in `.codex/hooks.json` or
   `.claude/settings.json`. The `.codex/hooks/bin/go_quality` implementation
   remains available for re-enabling.

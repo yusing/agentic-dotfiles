@@ -8,6 +8,30 @@
       {
         "type": "command",
         "command": "\"$HOME/.codex/hooks/bin/xerj_index\" --antigravity"
+      },
+      {
+        "type": "command",
+        "command": "\"$HOME/.local/bin/central-hook\" --client agy --event session_start",
+        "timeout": 10
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.local/bin/central-hook\" --client agy --event post_tool_use",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "\"$HOME/.local/bin/central-hook\" --client agy --event stop",
+        "timeout": 15
       }
     ]
   }

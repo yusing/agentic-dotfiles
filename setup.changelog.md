@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.25.0
+
+Register Central MCP for Claude Code and Antigravity. Like Mekugi, both
+use Central's stdio bridge so non-interactive sessions can load credentials
+from the local Central configuration.
+
+## 2.24.0
+
+Register Ardia Browser alongside Penpot during Claude Code and Antigravity
+setup. All three clients connect directly to the Mac mini over SSH or
+use the local Ardia service on the Mac itself.
+
 ## 2.23.0
 
 Run `rustup update` during `setup.sh --upgrade` when `rustup` is enabled and

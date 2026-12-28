@@ -6,8 +6,9 @@ and the matched repo memory are injected on SessionStart from
 
 - If you are the main agent for this conversation, read `~/.agents/instructions/MAIN.md` at
   startup. Do not load it when carrying out a delegated task.
-- When project work needs tracking, the main agent uses the task file as the
-  only tracker. Do not use Antigravity CLI's built-in task/todo tool.
+- When project work needs tracking, read
+  `~/.agents/memories/workflows/CENTRAL.md` before starting and use Central as
+  the sole task ledger. Do not use Antigravity CLI's built-in task/todo tool.
 - Use project facts and the skills inventory from SessionStart. If missing,
   run `$HOME/.codex/hooks/bin/check_project` and `skills-mgr list` as needed.
   Acquire bodies with `skills-mgr get <skill> [start:end]`, references with
@@ -23,8 +24,9 @@ and the matched repo memory are injected on SessionStart from
 
 - `INSTRUCTION-AUTHORING.md`: authoring or auditing instructions and their
   consumers.
-### In $HOME/.agents/instructions
 
-- `TASK-FILE.md`: main only, before starting project work with several steps
-  or deliverables, or likely to outlive the context; also when resuming a task
-  that has a task file. Skip single-step edits, lookups, and answers.
+### In $HOME/.agents/memories/workflows
+
+- `CENTRAL.md`: main only, before starting multi-step project work,
+  continuing/resuming a session, or handling delegated/long-horizon tasks. Skip
+  single-step edits, lookups, and answers.

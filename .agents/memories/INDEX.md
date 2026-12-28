@@ -14,10 +14,12 @@ external topology, and standing rules, never changelogs, PR recaps, or wiki docs
 
 ## Workflows (in `$HOME/.agents/memories/workflows/`)
 
+- `CENTRAL.md`: main, before starting multi-step project work,
+  continuing/resuming a session, or recording verifiable proof/handoffs in
+  Central (MCP first, `central` CLI fallback; skip single-step edits/lookups).
 - `IMPLEMENTATION.md`: choosing, implementing, or inspecting code/operational
   changes (skip for pure lookup, diagnosis, settled support tests, and
-  mechanical wording edits). On GPT models only, also load
-  `$HOME/.codex/GPT-GUARDRAILS.md`.
+  mechanical wording edits).
 - `TESTING.md`: load before writing tests or fixtures, or selecting validation
   (git fixture isolation, Cargo serialization, consumer-boundary checks, and
   deleting removed-behavior tests; projects own runner details).

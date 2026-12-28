@@ -134,7 +134,6 @@ bun test ./.local/tests/herdr_app_panels_test.ts \
   ./.local/tests/herdr_app_openproject_test.ts \
   ./.local/tests/herdr_app_git_test.ts \
   ./.local/tests/herdr_app_files_test.ts \
-  ./.local/tests/herdr_app_work_board_test.ts \
   ./.local/tests/herdr_app_status_test.ts
 bun test ./.local/tests/herdr_app_plane_test.ts
 ```
@@ -156,11 +155,9 @@ directly.
 When you switch spaces, the Git and Files panels, panel switch and status
 line drop waiting reads for the previous location. Running commands keep
 their slots until they finish. A slow remote leaves room for a local read.
-The [Work board](../../mods/work-board/README.md#open-on-a-viewer) keeps
-separate capacity for snapshots and watches.
 
-Each view owns its limit. In one personal layout these five views use at
-most 15 of Herdr's 16 exec slots for automatic reads, including calls still
+Each view owns its limit. In one personal layout these four views stay
+well within Herdr's 16 exec slots for automatic reads, including calls still
 running for hidden panels. User actions, other mods and additional windows
 can also use slots. The rapid-switch tests in `herdr_app_panels_test.ts`
 exercise the generated entry points together against a delayed host.

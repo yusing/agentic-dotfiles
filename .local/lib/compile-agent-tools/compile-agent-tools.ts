@@ -19,7 +19,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.3.2";
+const VERSION = "1.3.3";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
@@ -306,8 +306,8 @@ function main(): void {
     "xerj_index",
     "go_quality",
     "kagami_gate",
-    "ledger_stop_gate",
     "capture_result_gate",
+    "tmp_storage_warn",
   ]) {
     compileHook(name);
   }
@@ -318,7 +318,6 @@ function main(): void {
   for (const [directory, name] of [
     ["herdr-ai-usage", "herdr-ai-usage"],
     ["claude-warmup", "claude-warmup"],
-    ["agent-work", "agent-work-watch"],
     ["tmp-clean", "tmp_clean"],
     ["disk-clean", "disk-clean"],
     ["disk-clean", "cargo-worktree"],

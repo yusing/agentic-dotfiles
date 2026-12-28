@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.8.0
+
+Consume foreground skills-mgr refresh diagnostics directly as they arrive and
+stream them in the real scheduled Central run. Do not read the refresh cache
+log or create a second synthetic failure notification. Requires the foreground
+refresh interface in skills-mgr. Prefer the release-managed CLI; until a release
+is available, the maintenance leader can configure an absolute foreground-only
+runner in `~/.config/skills-mgr/foreground-runner` (or
+`SKILLS_MGR_FOREGROUND_BIN`). The released CLI automatically takes precedence.
+Remove the override after verifying the released CLI supports the capability.
+
+## 2.7.2
+
+Record skill and tool maintenance entries in Central via `central maintenance`
+instead of writing `.skills-mgr/MAINTENANCE.md`.
+
 ## 2.7.1
 
 Roll back unsuccessful catalog snapshot refreshes, preserving independent edits and the index.

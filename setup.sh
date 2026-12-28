@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.23.0
+# version: 2.25.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -716,7 +716,7 @@ try:
                 return False
         return True
     for vname, entry in config["vendors"].items():
-        obj(entry, ("label", "path", "url", "shell", "update", "env", "legacy_mise", "groups"), "vendor")
+        obj(entry, ("label", "path", "url", "shell", "update", "upgrade", "env", "legacy_mise", "groups"), "vendor")
         validate_entry_groups(entry.get("groups"), f"vendors.{vname}")
         for field in ("label", "url", "shell"):
             string(entry.get(field))
@@ -724,6 +724,9 @@ try:
         require(entry["url"].startswith("https://"), "vendor URL must use HTTPS")
         require(entry["shell"] in ("sh", "bash"), "vendor shell must be sh or bash")
         strings(entry.get("update", []))
+        if "upgrade" in entry:
+            require(type(entry["upgrade"]) is bool, "vendor upgrade must be a boolean")
+            require(not (entry["upgrade"] is False and entry.get("update")), "vendor cannot set update when upgrade is false")
         strings(entry.get("legacy_mise", []))
         require(all(not x.startswith("-") for x in entry.get("legacy_mise", [])), "invalid legacy mise tool")
         require(isinstance(entry.get("env", {}), dict), "vendor env must be an object")
@@ -854,7 +857,10 @@ try:
                       if entry_selected(entry.get("groups", ["core"]))]
         elif query_action == "vendor-field":
             value = config["vendors"][name].get(query_arguments[1], [])
-            output = value if isinstance(value, list) else [value]
+            if isinstance(value, bool):
+                output = ["true" if value else "false"]
+            else:
+                output = value if isinstance(value, list) else [value]
         elif query_action == "vendor-env":
             output = [f"{key}={value}" for key, value in config["vendors"][name].get("env", {}).items()]
 
@@ -2012,17 +2018,18 @@ installed_pm_package() {
 # ---------------------------------------------------------------------------
 
 install_vendor() {
-  local name="$1" path url shell label item records installer_home status
+  local name="$1" path url shell label upgrade item records installer_home status
   local updates=() environment=()
   path="${HOME}/$(setup_config vendor-field "$name" path)"
   url="$(setup_config vendor-field "$name" url)"
   shell="$(setup_config vendor-field "$name" shell)"
   label="$(setup_config vendor-field "$name" label)"
+  upgrade="$(setup_config vendor-field "$name" upgrade)"
   records="$(setup_config vendor-field "$name" update)"
   while IFS= read -r item; do [ -z "$item" ] || updates+=("$item"); done <<<"$records"
   records="$(setup_config vendor-env "$name")"
   while IFS= read -r item; do [ -z "$item" ] || environment+=("$item"); done <<<"$records"
-  if [ ! -x "$path" ] || { [ "$UPGRADE" -eq 1 ] && [ "${#updates[@]}" -eq 0 ]; }; then
+  if [ ! -x "$path" ] || { [ "$UPGRADE" -eq 1 ] && [ "$upgrade" != false ] && [ "${#updates[@]}" -eq 0 ]; }; then
     info "installing/updating $label"
     if [ "$url" = https://antigravity.google/cli/install.sh ]; then
       # Upstream install.sh always runs `agy install` without --skip-path,
@@ -2037,36 +2044,42 @@ install_vendor() {
     else
       curl -fsSL "$url" | env ${environment[@]+"${environment[@]}"} "$shell" || return
     fi
+  elif [ "$UPGRADE" -eq 1 ] && [ "$upgrade" = false ]; then
+    info "skipping $label upgrade"
   elif [ "$UPGRADE" -eq 1 ]; then
     info "updating $label"
     "$path" "${updates[@]}" || return
   fi
   [ -x "$path" ] || die "$label is unavailable at $path"
   # Private MCP definitions are absent from the public checkout.
-  local definition="" entry
+  local directory server definition entry
   case "$name" in
-    claude) definition="$HOME/.claude/penpot.mcp.json" ;;
-    antigravity) definition="$HOME/.gemini/config/penpot.mcp.json" ;;
+    claude) directory="$HOME/.claude" ;;
+    antigravity) directory="$HOME/.gemini/config" ;;
+    *) return 0 ;;
   esac
-  if [ -f "$definition" ]; then
-    chmod 600 "$HOME/.codex/penpot.env" || return
-    entry="$(jq -ce '.args |= map(sub("^\\$HOME/"; env.HOME + "/"))' "$definition")" || return
+  for server in penpot ardia central; do
+    definition="$directory/$server.mcp.json"
+    [ -f "$definition" ] || continue
+    if [ "$server" = penpot ]; then
+      chmod 600 "$HOME/.codex/penpot.env" || return
+    fi
+    entry="$(jq -ce '(.command, .args[]) |= sub("^\\$HOME/"; env.HOME + "/")' "$definition")" || return
     if [ "$name" = claude ]; then
-      if [ -f "$HOME/.claude.json" ] && jq -e '.mcpServers.penpot != null' "$HOME/.claude.json" >/dev/null; then
-        if jq -e --argjson entry "$entry" '.mcpServers.penpot == $entry' "$HOME/.claude.json" >/dev/null; then
-          return 0
+      if [ -f "$HOME/.claude.json" ] && jq -e --arg name "$server" '.mcpServers[$name] != null' "$HOME/.claude.json" >/dev/null; then
+        if jq -e --arg name "$server" --argjson entry "$entry" '.mcpServers[$name] == $entry' "$HOME/.claude.json" >/dev/null; then
+          continue
         fi
-        "$path" mcp remove --scope user penpot </dev/null || return
+        "$path" mcp remove --scope user "$server" </dev/null || return
       fi
-      "$path" mcp add-json --scope user penpot - <<<"$entry"
+      "$path" mcp add-json --scope user "$server" - <<<"$entry" || return
     else
       local argv=()
       records="$(jq -er '.command, .args[]' <<<"$entry")" || return
       while IFS= read -r item; do argv+=("$item"); done <<<"$records"
-      "$path" mcp add penpot -- "${argv[@]}" </dev/null
+      "$path" mcp add "$server" -- "${argv[@]}" </dev/null || return
     fi
-  fi
-
+  done
 }
 
 run_additional_installs() (

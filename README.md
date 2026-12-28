@@ -273,8 +273,8 @@ local Plane helper, fixtures and skill. The agent commits the reviewed release
 baseline with any needed changes. It does not upgrade the running server or
 write to live work items.
 
-Repair authors maintain one local newest-first, 100-entry rolling log at
-`.skills-mgr/MAINTENANCE.md`. The activity log stays outside the public projection.
+Repair authors record completed maintenance entries in Central via
+`central maintenance`.
 Generated client skill placeholders stay untracked and are refreshed on disk by
 `skills-mgr sync`. Concurrent maintenance invocations skip
 while a cycle is running; errors go to the scheduler's normal output rather than new log files.
@@ -395,10 +395,8 @@ bun .config/herdr-app/build-mods.ts
 ```
 
 For a home-directory checkout, run `~/.local/bin/compile-agent-tools` with Bun
-and scriptc installed. Run it on the work board's task source machine to build
-`agent-work-watch`, and keep `~/.local/bin` on that machine's PATH. Run it on
-the machine running the usage status script to build `herdr-ai-usage`. The
-usage counters read local Codex and Claude sign-ins.
+and scriptc installed. Run it on the machine running the usage status script to
+build `herdr-ai-usage`. The usage counters read local Codex and Claude sign-ins.
 
 ## Repository Map
 

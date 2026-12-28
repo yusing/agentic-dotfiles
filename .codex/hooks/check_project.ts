@@ -2,7 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { at, handleVersion, programArgs, runCommand } from "./lib/hook_runtime.ts";
 
-export const VERSION = "1.4.0";
+export const VERSION = "1.5.0";
 
 function languageFor(ext: string): string | undefined {
   switch (ext) {
@@ -547,10 +547,10 @@ function main(): number {
     lines.push(`go_version: ${version}`);
   }
   const instructions: string[] = [];
-  if (kind !== "none") {
+  if (kind === "svn" || kind === "git+svn") {
     instructions.push(
       "  ## Version control",
-      "  - Treat detected VCS as read-only unless user authorizes writes.",
+      "  - Treat SVN as read-only unless user authorizes writes.",
     );
   }
   if (taskRunner !== "none") {

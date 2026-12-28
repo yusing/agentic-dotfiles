@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.6.0
+
+Retire `--active-ledger` and local `agent-work` task-file injection in favor of
+Central (`central hook-check --event session_start`).
+
+## 2.5.0
+
+Rename `--project-memories` and its `<project_memories_*>` / `<project_memory>`
+tags to `--shared-memories` and `<shared_memories_*>` / `<shared_memory>` to
+match the shared `~/.agents/memories/` store.
+
 ## 2.4.0
 
 Show open and blocked lines on resume. Keep completed work on disk

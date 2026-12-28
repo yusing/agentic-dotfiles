@@ -8,12 +8,11 @@ import { sidePanel, sidePanelShows } from "./layout.js";
 // The side panels the switch toggles, in order. "changes" is the Git panel.
 const PANELS = [
   ["files", "Files", "mods/2code/icons/folder.svg"],
-  ["work", "Work", "mods/work-board/work.svg"],
   ["plane", "Plane", "mods/plane/plane.svg"],
   ["openproject", "OpenProject", "mods/openproject/openproject.svg"],
   ["changes", "Git", "mods/2code/icons/git-branch.svg"],
 ];
-const WIDTHS = { work: 368, plane: 420, openproject: 420, files: 368, changes: 760 };
+const WIDTHS = { plane: 420, openproject: 420, files: 368, changes: 760 };
 const stop = (_e, cx) => cx.stop_propagation();
 
 // Two parts of the personal layout. `part: "switch"` is 2code's segmented switch

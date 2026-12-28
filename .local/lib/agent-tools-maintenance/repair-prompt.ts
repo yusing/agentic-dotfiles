@@ -23,10 +23,7 @@ working-tree and index changes. Commit only your authored repair changes after f
 Do not push or contact other people. You are authorized to make the necessary local repair and
 commit it.
 
-Maintain .skills-mgr/MAINTENANCE.md yourself in the same repair commit. Keep one rolling log,
-newest first, with at most 100 dated level-two entries. Each entry identifies you as the author,
-the skill, verified cause, actual handling, and validation. Never record a successful repair
-that did not happen. Do not add entries for no-change investigations.
+Record the completed repair in Central via central maintenance --host <host> --actor agent:<client> --title "<skill>" --change "<verified cause and handling>" --verify "<validation>" --revert "<rollback or commit>" (do NOT write .skills-mgr/MAINTENANCE.md or on-disk log files). Never record a successful repair that did not happen, and skip recording no-change investigations.
 If repair remains unresolved, report the evidence and blocker in your final response.
 `;
 
@@ -52,9 +49,7 @@ Validate the resulting body and resources through skills-mgr check and the mappe
 resource check, plus focused checks for changed scripts. Only after successful integration
 and validation, write the target tree ID with a trailing newline to
 .skills-mgr/skills/openai-docs/.upstream-tree and commit it with the updated skill.
-Maintain .skills-mgr/MAINTENANCE.md in that same commit: one rolling log, newest first,
-at most 100 dated level-two entries identifying the author, skill, upstream delta, handling,
-and validation. Record only completed updates.
+Record the completed update in Central via central maintenance --host <host> --actor agent:<client> --title "openai-docs" --change "<upstream delta and handling>" --verify "<validation>" --revert "<rollback or commit>" (do NOT write .skills-mgr/MAINTENANCE.md or on-disk log files). Record only completed updates.
 
 You are authorized to update and commit this skill and supporting references made stale by
 the update. Preserve all pre-existing working-tree and index changes. Include only your
@@ -83,8 +78,8 @@ contracts in sync. Check the served skill and references with skills-mgr check
 from a temporary TypeScript project; do not change activation for the check.
 
 Commit the verified release pin, generated mise files, skill and necessary
-compatibility changes. When the local rolling .skills-mgr/MAINTENANCE.md is
-tracked, record the verified release delta and validation there. Preserve all
+compatibility changes. Record the verified release delta and validation in
+Central via central maintenance --host <host> --actor agent:<client> --title "scriptc-compiler" --change "<release delta and changes>" --verify "<validation>" --revert "<rollback or commit>" (do NOT write .skills-mgr/MAINTENANCE.md or on-disk log files). Preserve all
 pre-existing changes. You are authorized to upgrade and commit these changes
 locally. Do not push or contact
 other people. Report blockers and do not claim completion if validation fails.
@@ -114,9 +109,7 @@ or copy local credentials or private work-item data into any output or commit.
 
 Validate the helper and served skill. Once the review is complete, update the
 skill's "Release compatibility reviewed through Plane" line to the supplied
-target and commit the verified changes. Update the tracked rolling maintenance
-log with the reviewed delta and checks, including when no helper changes were
-needed. Leave the baseline unchanged on failure. Preserve pre-existing changes,
+target and commit the verified changes. Record the reviewed delta and checks in Central via central maintenance --host <host> --actor agent:<client> --title "plane" --change "<reviewed delta>" --verify "<checks>" --revert "<rollback or commit>", including when no helper changes were needed (do NOT write .skills-mgr/MAINTENANCE.md or on-disk log files). Leave the baseline unchanged on failure. Preserve pre-existing changes,
 commit only your work and do not push. Report any unresolved blocker.`;
 
 export const herdrCoreUpdatePrompt = String.raw`Maintain the managed hc skill for the target herdr-core release.
@@ -145,9 +138,8 @@ python3 .codex/hooks/tests/skills_mgr_inventory_test.py --resources hc. If a
 behavioral check needs a live core, use an isolated HC_SESSION and scratch XDG
 directories, never the user's running core.
 
-Commit the verified .skills-mgr/skills/hc/ changes locally. When the local
-rolling .skills-mgr/MAINTENANCE.md is tracked, record the verified release
-delta and checks there, including when only the verified baseline advances.
+Commit the verified .skills-mgr/skills/hc/ changes locally. Record the verified
+release delta and checks in Central via central maintenance --host <host> --actor agent:<client> --title "hc" --change "<release delta>" --verify "<checks>" --revert "<rollback or commit>", including when only the verified baseline advances (do NOT write .skills-mgr/MAINTENANCE.md or on-disk log files).
 Preserve all pre-existing changes. Leave the baseline unchanged on failure. Do
 not push.
 Report any unresolved blocker.`;

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3
+
+Stop building the retired `ledger_stop_gate` hook and `agent-work-watch` helper
+after cutting task ledgers over to Central.
+
 ## 1.3.2
 
 Preserve the Cargo launcher name when a compiler is a rustup multicall symlink.
