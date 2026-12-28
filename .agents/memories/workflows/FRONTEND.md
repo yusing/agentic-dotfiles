@@ -148,8 +148,9 @@ only when Storybook does not support the project's stack or build versions.
   without guessing or trial clicks.
 - Triage: Let users step through items that need attention in one place with Next, instead of
   opening each from a long list.
-- Content tools: Give code, commands and messages a copy button. Open images in the page with zoom
-  and pan.
+- Content tools: Always syntax-highlight code and shell commands rather than rendering them as
+  plain unstyled text. Give code, commands and messages a copy button. Open images in the page with
+  zoom and pan.
 - Progressive disclosure: Present the primary task, data, and frequent actions upfront, and reveal
   secondary options, advanced controls, and supporting detail on demand where they become relevant,
   keeping each layer understandable on its own.
@@ -164,6 +165,8 @@ only when Storybook does not support the project's stack or build versions.
 - UI clutter: small secondary text scattered across a screen, sentences that describe what the
   screen is or is not ("These are", "are not", "does not"), and unsolicited lists of what the app
   does not require or support. Use one body text size.
+- Plain unhighlighted code or commands: Never render code blocks or shell commands as plain
+  unstyled text; always apply syntax highlighting.
 - Implementation details in the UI: internal names, raw IDs, full paths, pipeline stages, and
   data-source mechanics. Tell duplicates apart with a meaningful label, such as the machine name.
 
