@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.8
+
+Report the file, line and column of the first JSON parse error during
+Git filtering and setup without printing a Bun stack trace.
+
 ## 1.0.7
 
 Fall back to text home-path rewriting in `git-home-filter.ts` when a

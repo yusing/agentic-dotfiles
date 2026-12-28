@@ -3,7 +3,7 @@ import { resolve, extname } from "node:path";
 import { parseTOML, type AST } from "toml-eslint-parser";
 import { parseTree, createScanner, SyntaxKind, type Node, type ParseError } from "jsonc-parser";
 
-export const VERSION = "1.0.7";
+export const VERSION = "1.0.8";
 type Value = { raw: string } | Map<string, Value> | Value[];
 type Edit = { start: number; end: number; text: string };
 const quote = (s: string) => JSON.stringify(s).replaceAll("\x7f", "\\u007f");
@@ -61,7 +61,13 @@ export function rewriteConfig(text: string, format: string, home: string, expand
   if (format === ".json") {
     const errors: ParseError[] = [];
     const ast = parseTree(text, errors, { allowTrailingComma: true });
-    if (!ast || errors.length) throw new Error("invalid JSON configuration");
+    if (!ast || errors.length) {
+      const offset = errors[0]?.offset ?? text.length;
+      const lines = text.slice(0, offset).split(/\r\n?|\n/);
+      throw new SyntaxError(
+        `invalid JSON configuration at line ${lines.length}, column ${lines.at(-1)!.length + 1}`,
+      );
+    }
     function convert(node: Node): Value {
       if (node.type === "object") {
         const result = new Map<string, Value>();
@@ -212,7 +218,10 @@ if (import.meta.main) {
         const text = readFileSync(path, "utf8");
         let output;
         try { output = rewriteConfig(text, extname(name), home, expandsHome(name)); }
-        catch { throw new Error(`cannot rewrite ${name}: invalid configuration`); }
+        catch (error) {
+          const reason = error instanceof SyntaxError ? error.message : "invalid configuration";
+          throw new Error(`cannot rewrite ${name}: ${reason}`);
+        }
         if (output !== text) changes.push([path, output]);
       }
       // Parse every candidate before changing any configuration.

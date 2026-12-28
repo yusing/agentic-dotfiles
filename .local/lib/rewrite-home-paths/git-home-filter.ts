@@ -29,7 +29,11 @@ let output: string;
 try {
   output = rewriteConfig(input, extname(filename), home, expandHome);
 } catch (error) {
-  if (!hasConflictMarkers(input)) throw error;
+  if (!hasConflictMarkers(input)) {
+    const reason = error instanceof Error ? error.message : "invalid configuration";
+    console.error(`git-home-filter: ${filename}: ${reason}`);
+    process.exit(1);
+  }
   output = homeReplacer(home, expandHome)(input);
 }
 
