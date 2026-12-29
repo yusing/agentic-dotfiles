@@ -9,13 +9,15 @@ changes and deletions. Ignored caches stay remote. No manual transfers.
   Keep builds, tests, installs, code generation and heavy scans in SBX.
   Leave `CARGO_BUILD_JOBS` unset and Rust CAS on the sandbox disk.
   Reuse unchanged results. Report blockers instead of building locally.
-- Commit: `sbx-wt git add <paths>`, then `sbx-wt git commit -S -m '...'`.
-  Hooks check the staged tree in SBX. Git signs locally. Review unexpected
-  hook additions with `git diff --cached`. Post-commit errors cannot undo a
-  commit; check HEAD before retrying. Use local Git for upstream operations.
+- Stage: `sbx-wt git add <paths>`. To isolate formatting on files you intend
+  to commit in full, stage them first, run the formatter in SBX, inspect
+  `git diff` locally, then stage the result. No patch files needed.
+- Commit: `sbx-wt git commit -S -m '...'`. Hooks run in SBX; Git signs locally.
+  Review hook additions with `git diff --cached`. Check HEAD before retrying
+  a post-commit error. Use local Git for upstream operations.
 - Review: `sbx-wt kantei run ...` with the flags in [KANTEI.md](KANTEI.md).
-  It syncs first, then uses local history and credentials. Quoted shell
-  scripts run remotely.
+  It syncs, then runs locally. Use `--working-tree` for all pending edits
+  or `--staged` for the index. Quoted shell scripts still run remotely.
 - Recipes: `sbx-wt recipes` lists Make, Just and Shadowtree shortcuts.
   Check `.sbx-wt.json` for returned artifacts and trusted local targets.
   Run `sbx-wt <recipe> [args...]`. Mekugi's `sbx-wt install` is user-only.
