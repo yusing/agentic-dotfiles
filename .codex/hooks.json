@@ -84,7 +84,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client mekugi",
             "timeout": 5,
             "type": "command"
           }
@@ -170,7 +170,7 @@
         "matcher": "(^|[._])(exec_command|write_stdin|exec|wait)$|^Bash$",
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client mekugi",
             "timeout": 5,
             "type": "command"
           }
@@ -196,7 +196,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client mekugi",
             "timeout": 5,
             "type": "command"
           }

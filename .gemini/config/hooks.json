@@ -16,7 +16,7 @@
       },
       {
         "type": "command",
-        "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --event SessionStart",
+        "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --client agy --event SessionStart",
         "timeout": 5
       }
     ],
@@ -31,7 +31,7 @@
           },
           {
             "type": "command",
-            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --event PreToolUse",
+            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --client agy --event PreToolUse",
             "timeout": 5
           }
         ]
@@ -48,7 +48,7 @@
           },
           {
             "type": "command",
-            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --event PostToolUse",
+            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --client agy --event PostToolUse",
             "timeout": 5
           }
         ]

@@ -1,5 +1,15 @@
 # main_branch_watch changelog
 
+## 1.1.0
+
+- Record per-repo landing attribution (commit SHA, original session ID, harness
+  via `--client`, and Central task ID from local Central session state) when an
+  agent lands changes on the default branch.
+- Enrich notifications with commit SHA, change summary (commit subject and
+  Central task title), Central task ID, original session ID, and harness without
+  including diffs or diff excerpts, falling back to `central search` when a
+  commit was not recorded locally.
+
 ## 1.0.0
 
 - Initial release.

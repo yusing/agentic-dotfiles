@@ -132,8 +132,10 @@ copying the policies they own.
   default branch (`main`, `origin/HEAD`, or `master`) per session and repo common
   dir under `$XDG_STATE_HOME/main-branch-watch`. On `PostToolUse` (and `SessionStart`
   resume/compact), it injects an `additionalContext` notice when new commits land
-  on `main` while the agent is working, while suppressing self-authored updates
-  via worktree-branch ancestry and `PreToolUse` git-mutation tracking. Codex and
+  on `main` while the agent is working (including commit SHA, summary, and
+  Central task ID, original session ID, and harness when available, with no
+  diffs), while suppressing self-authored updates via worktree-branch ancestry
+  and `PreToolUse` git-mutation tracking. Codex and
   Claude register it on `SessionStart`, `PreToolUse`, and `PostToolUse` (plus
   `PostToolUseFailure` in Claude).
 - Go quality is disabled: no registrations remain in `.codex/hooks.json` or

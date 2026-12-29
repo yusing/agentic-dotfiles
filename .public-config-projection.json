@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "1c98d36e3250ff0e124aa30d2874dd1ac05c1f5e",
+  "sourceCommit": "95d9acc11c5be99fcf2cfe380ab3d6f66f3d684c",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -35,7 +35,7 @@
     {
       "path": ".agents/memories/dotfiles/hooks.md",
       "kind": "file",
-      "sha256": "3d2829a6eebd85102bd71fac52d1e43e6a6a2f52cd7ab38601d2f188c1ec8070",
+      "sha256": "4fc88322efc1067ab9cfcada20d65315e6b1c22a9441b26daec73df1d7dcfdbb",
       "executable": false
     },
     {
@@ -203,7 +203,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "3e21e0a2503f04d0ebebdbfd49be978111c47c18343f2832f2c8faecf2226966",
+      "sha256": "225f4c1d4a154a782574135bba2eef7153816c15c4dca91657bccc2c24020c5c",
       "executable": false
     },
     {
@@ -251,7 +251,7 @@
     {
       "path": ".codex/hooks.json",
       "kind": "file",
-      "sha256": "04298abc224fb5eb5cff9ae9c39ff332dbc952c88256d5b1781892926c5473bc",
+      "sha256": "e244465c9137d167d0ae2969126819c5cfeb3ee348e5c94bb8f2371cda6b2a83",
       "executable": false
     },
     {
@@ -371,13 +371,13 @@
     {
       "path": ".codex/hooks/main_branch_watch.changelog.md",
       "kind": "file",
-      "sha256": "0ca5b431516f9f13787370a6b4c4028588d7d824b08f58ab3d428f2e21e62a9c",
+      "sha256": "49acc7b1283356c7517c451abd335394fd4b5dc9f98e312785bbb93701320962",
       "executable": false
     },
     {
       "path": ".codex/hooks/main_branch_watch.ts",
       "kind": "file",
-      "sha256": "0be8c0385389c786c03129445273f5c6dad99d611107fb4152c1fc2f8641d3e7",
+      "sha256": "fde10f6a01b122590237c2942e40824226ed8632abb80bd495071abee6e7677a",
       "executable": false
     },
     {
@@ -2963,7 +2963,7 @@
     {
       "path": ".gemini/config/hooks.json",
       "kind": "file",
-      "sha256": "44c9c8d7bb7100fc045eb4571c16e8fd42d51bea2a5229c553b0618bf4027303",
+      "sha256": "2614c60931b2f9ac0b2650b81d9ac9577ed6a4ec458ae22c640f1759a086d505",
       "executable": false
     },
     {

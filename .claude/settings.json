@@ -289,7 +289,7 @@
           },
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
             "timeout": 5
           }
         ]
@@ -390,7 +390,7 @@
           },
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
             "timeout": 5
           }
         ]
@@ -407,7 +407,7 @@
           },
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
             "timeout": 5
           }
         ]
@@ -434,7 +434,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
             "timeout": 5
           }
         ]

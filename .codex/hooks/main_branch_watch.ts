@@ -6,10 +6,12 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { withLockedDir } from "./lib/locked_state.ts";
 import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 
 const SHA_RE = /^[0-9a-f]{40,64}$/i;
 const MAX_COMMITS_SHOWN = 5;
+const MAX_LANDINGS_STORED = 100;
+const MAX_CENTRAL_SEARCHES = 3;
 
 const WORKTREE_LOCAL_MUTATORS = new Set([
   "commit",
@@ -55,6 +57,26 @@ type RepoState = {
 
 type SessionState = {
   repos: Record<string, RepoState>;
+};
+
+type LandingRecord = {
+  sha: string;
+  sessionId?: string;
+  harness?: string;
+  centralTaskId?: string;
+  atMs: number;
+};
+
+type CommitAttribution = {
+  centralTaskId?: string;
+  sessionId?: string;
+  harness?: string;
+  summary?: string;
+};
+
+type CommitInfo = {
+  sha: string;
+  subject: string;
 };
 
 function safeRealpath(target: string): string {
@@ -299,7 +321,6 @@ export function commandCanMutateMain(
       continue;
     }
 
-    // Collect tokens for this git invocation until next command separator.
     let hasExplicitDir = false;
     let explicitDirTarget = "";
     let subcommand = "";
@@ -361,14 +382,12 @@ export function commandCanMutateMain(
       continue;
     }
     if (subcommand === "fetch") {
-      // Only a refspec with ":" (e.g. git fetch . HEAD:main) updates a local branch.
       if (subArgs.some((a) => !a.startsWith("-") && a.includes(":"))) {
         return true;
       }
       continue;
     }
     if (subcommand === "push") {
-      // Pushing to "." or a local path can update local refs.
       if (subArgs.some((a) => a === "." || a.startsWith("/") || a.startsWith("./") || a.startsWith("../"))) {
         return true;
       }
@@ -376,12 +395,10 @@ export function commandCanMutateMain(
     }
     if (WORKTREE_LOCAL_MUTATORS.has(subcommand)) {
       if (isLinkedWorktree) {
-        // From a linked worktree, worktree-local mutators only affect main if directed elsewhere.
         if (sawCd || (hasExplicitDir && !isWorktreePathHint(explicitDirTarget))) {
           return true;
         }
       } else {
-        // From the main worktree, worktree-local mutators affect main unless explicitly directed to a worktree.
         if (hasExplicitDir && explicitDirTarget.length > 0 && isWorktreePathHint(explicitDirTarget)) {
           continue;
         }
@@ -408,7 +425,6 @@ function isSelfAuthoredChange(
   postMainSha: string,
   postHeadSha: string | null,
 ): boolean {
-  // 1. If in a linked worktree, check whether main moved forward onto our worktree's own commits.
   if (preTool.isLinkedWorktree && !isAncestor(commonDir, postMainSha, preTool.mainSha)) {
     if (preTool.headSha && isAncestor(commonDir, postMainSha, preTool.headSha)) {
       return true;
@@ -416,7 +432,6 @@ function isSelfAuthoredChange(
     if (postHeadSha && isAncestor(commonDir, postMainSha, postHeadSha)) {
       return true;
     }
-    // 2. Worktree branch's unique commits were merged into main (e.g. --no-ff merge commit).
     if (
       preTool.headSha &&
       preTool.headSha !== preTool.mainSha &&
@@ -427,7 +442,6 @@ function isSelfAuthoredChange(
     }
   }
 
-  // 3. The tool's shell command invoked a git command capable of mutating main.
   if (preTool.command && commandCanMutateMain(preTool.command, preTool.isLinkedWorktree, mainBranch)) {
     return true;
   }
@@ -435,14 +449,346 @@ function isSelfAuthoredChange(
   return false;
 }
 
+function xdgStateHome(): string {
+  return process.env.XDG_STATE_HOME
+    || path.join(process.env.HOME || os.homedir(), ".local", "state");
+}
+
+function stateRootDir(): string {
+  return path.join(xdgStateHome(), "main-branch-watch");
+}
+
+function centralStateRootDir(): string {
+  return path.join(xdgStateHome(), "central");
+}
+
+function readCentralSession(rawSessionId: string): { workId?: string; client?: string } | null {
+  if (!rawSessionId || rawSessionId.includes("/") || rawSessionId.includes("..")) {
+    return null;
+  }
+  const sessionFile = path.join(centralStateRootDir(), "sessions", `${rawSessionId}.json`);
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(sessionFile, "utf8"));
+    if (!isRecord(parsed)) return null;
+    const workId = asString(parsed.work_id);
+    const client = asString(parsed.client);
+    return {
+      workId: workId && workId.length > 0 ? workId : undefined,
+      client: client && client.length > 0 ? client : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function readCentralWorkSummary(workId: string): { title?: string; client?: string; sessionId?: string } | null {
+  if (!workId || workId.includes("/") || workId.includes("..")) {
+    return null;
+  }
+  const cacheFile = path.join(centralStateRootDir(), "work-cache", `${workId}.json`);
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(cacheFile, "utf8"));
+    if (!isRecord(parsed)) return null;
+    const title = asString(parsed.title);
+    const client = asString(parsed.client);
+    const sessionRef = asString(parsed.session_ref);
+    return {
+      title: title && title.length > 0 ? title : undefined,
+      client: client && client.length > 0 ? client : undefined,
+      sessionId: sessionRef ? stripSessionPrefix(sessionRef, client) : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function stripSessionPrefix(sessionRef: string, client?: string): string {
+  if (client && sessionRef.startsWith(`${client}:`)) {
+    return sessionRef.slice(client.length + 1);
+  }
+  const colon = sessionRef.indexOf(":");
+  if (colon > 0 && colon <= 12) {
+    return sessionRef.slice(colon + 1);
+  }
+  return sessionRef;
+}
+
+function resolveCentralBin(): string {
+  const localBin = path.join(process.env.HOME || os.homedir(), ".local", "bin", "central");
+  const pathEnv = process.env.PATH || "";
+  for (const dir of pathEnv.split(path.delimiter)) {
+    if (!dir) continue;
+    const candidate = path.join(dir, "central");
+    try {
+      fs.accessSync(candidate, fs.constants.X_OK);
+      return candidate;
+    } catch {
+      continue;
+    }
+  }
+  try {
+    fs.accessSync(localBin, fs.constants.X_OK);
+    return localBin;
+  } catch {
+    return "central";
+  }
+}
+
+function searchCentralForCommit(shortSha: string, repoRoot: string): CommitAttribution | null {
+  const bin = resolveCentralBin();
+  const res = runCommand([bin, "search", "--limit", "5", shortSha]);
+  if (res.status !== 0 || !res.stdout.trim()) {
+    return null;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(res.stdout);
+  } catch {
+    return null;
+  }
+  if (!isRecord(parsed) || !Array.isArray(parsed.work_items)) {
+    return null;
+  }
+
+  const normalizedRoot = safeRealpath(repoRoot);
+  let fallback: Record<string, unknown> | null = null;
+  let best: Record<string, unknown> | null = null;
+
+  for (const item of parsed.work_items) {
+    if (!isRecord(item)) continue;
+    const id = asString(item.id);
+    if (!id) continue;
+    const itemCwd = asString(item.cwd);
+    const note = asString(item.note) ?? "";
+    const title = asString(item.title) ?? "";
+    const mentionsSha = note.includes(shortSha) || title.includes(shortSha);
+    const sameRepo = itemCwd
+      ? safeRealpath(itemCwd) === normalizedRoot || safeRealpath(itemCwd).startsWith(`${normalizedRoot}${path.sep}`)
+      : false;
+    if (sameRepo && mentionsSha) {
+      best = item;
+      break;
+    }
+    if (!best && sameRepo) {
+      best = item;
+    }
+    if (!fallback) {
+      fallback = item;
+    }
+  }
+
+  const chosen = best ?? fallback;
+  if (!chosen) return null;
+
+  const centralTaskId = asString(chosen.id);
+  const harness = asString(chosen.client);
+  const sessionRef = asString(chosen.session_ref);
+  const summary = asString(chosen.title);
+  return {
+    centralTaskId: centralTaskId && centralTaskId.length > 0 ? centralTaskId : undefined,
+    harness: harness && harness.length > 0 ? harness : undefined,
+    sessionId: sessionRef ? stripSessionPrefix(sessionRef, harness) : undefined,
+    summary: summary && summary.length > 0 ? summary : undefined,
+  };
+}
+
+function landingsDirForRepo(commonDir: string): string {
+  return path.join(stateRootDir(), "landings", digest(commonDir));
+}
+
+function readLandingsFile(filePath: string): LandingRecord[] {
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    if (!Array.isArray(parsed)) return [];
+    const out: LandingRecord[] = [];
+    for (const item of parsed) {
+      if (!isRecord(item)) continue;
+      const sha = asString(item.sha);
+      if (!sha) continue;
+      out.push({
+        sha,
+        sessionId: asString(item.sessionId),
+        harness: asString(item.harness),
+        centralTaskId: asString(item.centralTaskId),
+        atMs: typeof item.atMs === "number" ? item.atMs : 0,
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+function writeLandingsFile(filePath: string, records: LandingRecord[]): void {
+  try {
+    const tmp = `${filePath}.tmp.${process.pid}`;
+    fs.writeFileSync(tmp, `${JSON.stringify(records)}\n`, { mode: 0o600 });
+    fs.renameSync(tmp, filePath);
+  } catch {
+    // Best-effort landing attribution persistence.
+  }
+}
+
+function recordSelfLanding(
+  commonDir: string,
+  fromSha: string,
+  toSha: string,
+  rawSessionId: string,
+  clientFlag?: string,
+): void {
+  const centralSess = readCentralSession(rawSessionId);
+  const harness = clientFlag ?? centralSess?.client;
+  const centralTaskId = centralSess?.workId;
+
+  const revRes = runCommand(
+    ["git", "--git-dir", commonDir, "rev-list", "--max-count=20", `${fromSha}..${toSha}`],
+  );
+  const shas: string[] = [];
+  if (revRes.status === 0) {
+    for (const line of revRes.stdout.trim().split(/\r?\n/)) {
+      const trimmed = line.trim().toLowerCase();
+      if (SHA_RE.test(trimmed)) shas.push(trimmed);
+    }
+  }
+  if (!shas.includes(toSha.toLowerCase())) {
+    shas.unshift(toSha.toLowerCase());
+  }
+
+  const now = Date.now();
+  try {
+    withLockedDir(landingsDirForRepo(commonDir), (lockedDir) => {
+      const filePath = path.join(lockedDir, "landings.json");
+      const existing = readLandingsFile(filePath);
+      const filtered = existing.filter((r) => !shas.includes(r.sha));
+      for (const sha of shas) {
+        filtered.push({
+          sha,
+          sessionId: rawSessionId,
+          harness,
+          centralTaskId,
+          atMs: now,
+        });
+      }
+      const trimmed = filtered.length > MAX_LANDINGS_STORED
+        ? filtered.slice(filtered.length - MAX_LANDINGS_STORED)
+        : filtered;
+      writeLandingsFile(filePath, trimmed);
+    });
+  } catch {
+    // Best-effort landing recording.
+  }
+}
+
+function loadLandingsMap(commonDir: string): Map<string, LandingRecord> {
+  const map = new Map<string, LandingRecord>();
+  const filePath = path.join(landingsDirForRepo(commonDir), "landings.json");
+  for (const record of readLandingsFile(filePath)) {
+    map.set(record.sha, record);
+  }
+  return map;
+}
+
+function resolveCommitAttribution(
+  sha: string,
+  repoRoot: string,
+  landings: Map<string, LandingRecord>,
+  searchBudget: { remaining: number },
+): CommitAttribution | null {
+  const local = landings.get(sha.toLowerCase());
+  if (local) {
+    let centralTaskId = local.centralTaskId;
+    let harness = local.harness;
+    const sessionId = local.sessionId;
+    let summary: string | undefined;
+
+    if (!centralTaskId && sessionId) {
+      const sess = readCentralSession(sessionId);
+      if (sess?.workId) centralTaskId = sess.workId;
+      if (!harness && sess?.client) harness = sess.client;
+    }
+    if (centralTaskId) {
+      const work = readCentralWorkSummary(centralTaskId);
+      if (work?.title) summary = work.title;
+      if (!harness && work?.client) harness = work.client;
+    }
+    if (centralTaskId || sessionId || harness || summary) {
+      return { centralTaskId, sessionId, harness, summary };
+    }
+  }
+
+  if (searchBudget.remaining > 0) {
+    searchBudget.remaining -= 1;
+    const found = searchCentralForCommit(sha.slice(0, 8), repoRoot);
+    if (found) {
+      return found;
+    }
+  }
+
+  return null;
+}
+
+function listCommits(commonDir: string, oldSha: string, newSha: string): CommitInfo[] {
+  const logRes = runCommand([
+    "git",
+    "--git-dir",
+    commonDir,
+    "log",
+    "--format=%H%x00%s",
+    "--no-decorate",
+    "-n",
+    String(MAX_COMMITS_SHOWN),
+    `${oldSha}..${newSha}`,
+  ]);
+  if (logRes.status !== 0) return [];
+  const commits: CommitInfo[] = [];
+  for (const line of logRes.stdout.trim().split(/\r?\n/)) {
+    if (!line) continue;
+    const sep = line.indexOf("\0");
+    if (sep < 0) continue;
+    const sha = line.slice(0, sep).trim().toLowerCase();
+    const subject = line.slice(sep + 1).trim();
+    if (SHA_RE.test(sha)) {
+      commits.push({ sha, subject });
+    }
+  }
+  return commits;
+}
+
+function formatAttributionLines(
+  commit: CommitInfo,
+  attr: CommitAttribution | null,
+): string[] {
+  const lines: string[] = [`- ${commit.sha.slice(0, 8)} ${commit.subject}`];
+  if (!attr) return lines;
+
+  if (attr.summary && attr.summary !== commit.subject) {
+    lines.push(`  Summary: ${attr.summary}`);
+  }
+  const metaParts: string[] = [];
+  if (attr.centralTaskId) {
+    metaParts.push(`Central task: ${attr.centralTaskId}`);
+  }
+  if (attr.harness) {
+    metaParts.push(`harness: ${attr.harness}`);
+  }
+  if (attr.sessionId) {
+    metaParts.push(`session: ${attr.sessionId}`);
+  }
+  if (metaParts.length > 0) {
+    lines.push(`  ${metaParts.join(" | ")}`);
+  }
+  return lines;
+}
+
 function formatNotification(
   commonDir: string,
+  repoRoot: string,
   branch: string,
   oldSha: string,
   newSha: string,
 ): string {
-  const oldShort = oldSha.slice(0, 7);
-  const newShort = newSha.slice(0, 7);
+  const oldShort = oldSha.slice(0, 8);
+  const newShort = newSha.slice(0, 8);
 
   const ff = isAncestor(commonDir, oldSha, newSha);
   const countRes = runCommand(
@@ -451,70 +797,70 @@ function formatNotification(
   const totalCount = countRes.status === 0 ? Number(countRes.stdout.trim()) : NaN;
   const hasCount = Number.isFinite(totalCount) && totalCount > 0;
 
-  const logRes = runCommand(
-    [
-      "git",
-      "--git-dir",
-      commonDir,
-      "log",
-      "--oneline",
-      "--no-decorate",
-      "-n",
-      String(MAX_COMMITS_SHOWN),
-      `${oldSha}..${newSha}`,
-    ],
-  );
-  const commitLines = logRes.status === 0
-    ? logRes.stdout.trim().split(/\r?\n/).filter((line) => line.length > 0)
-    : [];
+  const commits = hasCount ? listCommits(commonDir, oldSha, newSha) : [];
+  const landings = loadLandingsMap(commonDir);
+  const searchBudget = { remaining: MAX_CENTRAL_SEARCHES };
 
-  if (ff && hasCount) {
+  if (hasCount) {
     const noun = totalCount === 1 ? "commit" : "commits";
-    const lines: string[] = [
-      `Notice: '${branch}' has landed ${totalCount} new ${noun} while you were working (${oldShort}..${newShort}):`,
-    ];
-    for (const line of commitLines) {
-      lines.push(`- ${line}`);
+    const header = ff
+      ? `Notice: '${branch}' has landed ${totalCount} new ${noun} while you were working (${oldShort}..${newShort}):`
+      : `Notice: '${branch}' was updated (non-fast-forward: ${oldShort} -> ${newShort}; ${totalCount} new ${noun}):`;
+    const lines: string[] = [header];
+    let primaryTaskId: string | undefined;
+
+    for (const commit of commits) {
+      const attr = resolveCommitAttribution(commit.sha, repoRoot, landings, searchBudget);
+      if (!primaryTaskId && attr?.centralTaskId) {
+        primaryTaskId = attr.centralTaskId;
+      }
+      lines.push(...formatAttributionLines(commit, attr));
     }
-    if (totalCount > commitLines.length && commitLines.length > 0) {
-      lines.push(`- ... and ${totalCount - commitLines.length} more`);
+
+    if (totalCount > commits.length && commits.length > 0) {
+      lines.push(`- ... and ${totalCount - commits.length} more`);
     }
-    lines.push(`Consider rebasing onto '${branch}' if your worktree changes overlap.`);
+    const coordHint = primaryTaskId
+      ? ` (coordinate via Central task ${primaryTaskId} if needed)`
+      : "";
+    lines.push(`Consider rebasing onto '${branch}' if your worktree changes overlap${coordHint}.`);
     return lines.join("\n");
   }
 
-  if (!ff && hasCount) {
-    const noun = totalCount === 1 ? "commit" : "commits";
-    const lines: string[] = [
-      `Notice: '${branch}' was updated (non-fast-forward: ${oldShort} -> ${newShort}; ${totalCount} new ${noun}):`,
-    ];
-    for (const line of commitLines) {
-      lines.push(`- ${line}`);
+  const tipAttr = resolveCommitAttribution(newSha, repoRoot, landings, searchBudget);
+  const lines: string[] = [
+    `Notice: '${branch}' moved from ${oldShort} to ${newShort} while you were working.`,
+  ];
+  if (tipAttr) {
+    if (tipAttr.summary) {
+      lines.push(`  Summary: ${tipAttr.summary}`);
     }
-    if (totalCount > commitLines.length && commitLines.length > 0) {
-      lines.push(`- ... and ${totalCount - commitLines.length} more`);
+    const metaParts: string[] = [];
+    if (tipAttr.centralTaskId) metaParts.push(`Central task: ${tipAttr.centralTaskId}`);
+    if (tipAttr.harness) metaParts.push(`harness: ${tipAttr.harness}`);
+    if (tipAttr.sessionId) metaParts.push(`session: ${tipAttr.sessionId}`);
+    if (metaParts.length > 0) {
+      lines.push(`  ${metaParts.join(" | ")}`);
     }
-    lines.push(`Consider rebasing onto '${branch}' if your worktree changes overlap.`);
-    return lines.join("\n");
   }
-
-  return `Notice: '${branch}' moved from ${oldShort} to ${newShort} while you were working.`;
+  return lines.join("\n");
 }
 
-function stateRootDir(): string {
-  const stateHome = process.env.XDG_STATE_HOME
-    || path.join(process.env.HOME || os.homedir(), ".local", "state");
-  return path.join(stateHome, "main-branch-watch");
-}
-
-function resolveSessionId(event: Record<string, unknown>, isAntigravity: boolean): string | undefined {
+function resolveSessionIdentity(
+  event: Record<string, unknown>,
+  isAntigravity: boolean,
+): { stateKey: string; rawSessionId: string } | null {
   const std = eventSessionId(event);
-  if (std) return std;
+  if (std) {
+    return { stateKey: std, rawSessionId: std };
+  }
   if (isAntigravity) {
     const conv = asString(event.conversationId) ?? asString(event.conversation_id);
-    if (conv && conv.length > 0) return `agy:${conv}`;
+    if (conv && conv.length > 0) {
+      return { stateKey: `agy:${conv}`, rawSessionId: conv };
+    }
   }
-  return undefined;
+  return null;
 }
 
 function resolveEventCwd(event: Record<string, unknown>, isAntigravity: boolean): string {
@@ -593,10 +939,11 @@ function emitNotification(message: string, eventName: string, isAntigravity: boo
   }
 }
 
-function parseArgs(): { isAntigravity: boolean; eventOverride?: string } {
+function parseArgs(): { isAntigravity: boolean; eventOverride?: string; client?: string } {
   const args = programArgs();
   let isAntigravity = false;
   let eventOverride: string | undefined;
+  let client: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === "--antigravity") {
@@ -604,19 +951,25 @@ function parseArgs(): { isAntigravity: boolean; eventOverride?: string } {
     } else if (arg === "--event" && i + 1 < args.length) {
       eventOverride = args[i + 1];
       i += 1;
+    } else if (arg === "--client" && i + 1 < args.length) {
+      client = args[i + 1];
+      i += 1;
     }
   }
-  return { isAntigravity, eventOverride };
+  if (!client && isAntigravity) {
+    client = "agy";
+  }
+  return { isAntigravity, eventOverride, client };
 }
 
 function main(): number {
   if (handleVersion(VERSION)) return 0;
-  const { isAntigravity, eventOverride } = parseArgs();
+  const { isAntigravity, eventOverride, client } = parseArgs();
   const event = readEvent();
   if (!isRecord(event)) return 0;
 
-  const sessionId = resolveSessionId(event, isAntigravity);
-  if (!sessionId) return 0;
+  const identity = resolveSessionIdentity(event, isAntigravity);
+  if (!identity) return 0;
 
   const eventName = eventOverride ?? asString(event.hook_event_name) ?? "PostToolUse";
   const cwd = resolveEventCwd(event, isAntigravity);
@@ -626,13 +979,17 @@ function main(): number {
   const mainRef = resolveMainBranch(repo.commonDir);
   if (!mainRef) return 0;
 
+  const repoRoot = repo.isLinkedWorktree ? path.dirname(repo.commonDir) : repo.worktreeRoot;
+
   const root = stateRootDir();
   if (eventName === "SessionStart") {
     pruneOldEntries(root, { directories: true, files: false });
   }
 
-  const sessionDir = path.join(root, digest(sessionId));
+  const sessionDir = path.join(root, digest(identity.stateKey));
   let notification: string | null = null;
+  let selfFromSha = "";
+  let selfToSha = "";
 
   try {
     withLockedDir(sessionDir, (lockedDir) => {
@@ -650,10 +1007,15 @@ function main(): number {
           writeState(stateFile, state);
           return;
         }
-        // resume or compact: notify if main moved while paused.
         delete existing.preTool;
         if (existing.lastSeenSha !== mainRef.sha) {
-          notification = formatNotification(repo.commonDir, mainRef.branch, existing.lastSeenSha, mainRef.sha);
+          notification = formatNotification(
+            repo.commonDir,
+            repoRoot,
+            mainRef.branch,
+            existing.lastSeenSha,
+            mainRef.sha,
+          );
           existing.lastSeenSha = mainRef.sha;
           existing.branch = mainRef.branch;
         }
@@ -669,7 +1031,6 @@ function main(): number {
           lastSeenSha: mainRef.sha,
         };
 
-        // Reconcile any unclosed previous PreToolUse (e.g. a failed command where PostToolUse did not fire).
         if (repoState.preTool) {
           const prev = repoState.preTool;
           if (
@@ -677,6 +1038,8 @@ function main(): number {
             prev.mainSha === repoState.lastSeenSha &&
             isSelfAuthoredChange(repo.commonDir, mainRef.branch, prev, mainRef.sha, headSha)
           ) {
+            selfFromSha = prev.mainSha;
+            selfToSha = mainRef.sha;
             repoState.lastSeenSha = mainRef.sha;
           }
         }
@@ -719,9 +1082,16 @@ function main(): number {
         if (mainRef.sha !== preTool.mainSha) {
           const postHeadSha = readHeadSha(repo.gitDir, repo.commonDir);
           if (isSelfAuthoredChange(repo.commonDir, mainRef.branch, preTool, mainRef.sha, postHeadSha)) {
+            selfFromSha = preTool.mainSha;
+            selfToSha = mainRef.sha;
             if (preTool.mainSha !== existing.lastSeenSha) {
-              // External change happened before this tool; tool itself then updated main.
-              notification = formatNotification(repo.commonDir, mainRef.branch, existing.lastSeenSha, preTool.mainSha);
+              notification = formatNotification(
+                repo.commonDir,
+                repoRoot,
+                mainRef.branch,
+                existing.lastSeenSha,
+                preTool.mainSha,
+              );
             }
             existing.lastSeenSha = mainRef.sha;
             writeState(stateFile, state);
@@ -730,12 +1100,28 @@ function main(): number {
         }
       }
 
-      notification = formatNotification(repo.commonDir, mainRef.branch, existing.lastSeenSha, mainRef.sha);
+      notification = formatNotification(
+        repo.commonDir,
+        repoRoot,
+        mainRef.branch,
+        existing.lastSeenSha,
+        mainRef.sha,
+      );
       existing.lastSeenSha = mainRef.sha;
       writeState(stateFile, state);
     });
   } catch {
     return 0;
+  }
+
+  if (selfFromSha && selfToSha) {
+    recordSelfLanding(
+      repo.commonDir,
+      selfFromSha,
+      selfToSha,
+      identity.rawSessionId,
+      client,
+    );
   }
 
   if (notification) {
