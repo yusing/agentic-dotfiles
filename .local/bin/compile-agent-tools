@@ -1,5 +1,5 @@
 #!/bin/sh
-# version: 1.2.2
+# version: 1.2.3
 # Rebuild changed user-owned helper and hook binaries for this machine.
 
 set -eu
@@ -48,7 +48,7 @@ if [ ! -x "$engine" ] || [ "$stored" != "$digest" ]; then
 		rm -f "$build_temp" "$state_temp"
 	}
 	trap cleanup EXIT HUP INT TERM
-	"$scriptc_path" build "$engine_source" -o "$build_temp" --no-keep-llvm --node-islands=off
+	"$scriptc_path" build "$engine_source" -o "$build_temp" --no-keep-llvm --node-islands=off >&2
 	chmod 755 "$build_temp"
 	mv -f "$build_temp" "$engine"
 	build_temp=

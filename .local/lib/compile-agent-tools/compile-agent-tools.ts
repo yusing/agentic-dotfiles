@@ -17,9 +17,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { arch, platform } from "node:os";
-import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
+import { basename, delimiter, dirname, extname, join, relative, resolve } from "node:path";
 
-const VERSION = "1.3.7";
+const VERSION = "1.4.0";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
@@ -83,15 +83,17 @@ function sourceFiles(input: string): string[] {
   return directorySourceFiles(input);
 }
 
-function digestInputs(metadata: string, inputs: string[]): string {
+function digestInputs(metadata: string, inputs: string[], root = ""): string {
   const digest = createHash("sha256");
   digest.update(metadata);
   digest.update("\0");
   for (const input of inputs.flatMap(sourceFiles).sort()) {
-    digest.update(input);
+    digest.update(root ? relative(root, input) : input);
     digest.update("\0");
     if (existsSync(input)) {
-      digest.update(readFileSync(input));
+      const data = readFileSync(input);
+      if (root) digest.update(`${data.length}:`);
+      digest.update(data);
     } else {
       digest.update("missing");
     }
@@ -170,6 +172,7 @@ function main(): void {
     return;
   }
 
+  const fingerprints = process.argv[2] === "--fingerprints";
   const toolHome = process.env.HOME;
   if (!toolHome) throw new Error("compile-agent-tools: HOME must be set");
 
@@ -180,32 +183,47 @@ function main(): void {
   const bunConfig = join(toolHome, ".bunfig.toml");
   const cacheRoot = join(cacheBase, "compile-agent-tools");
   const codexBin = join(codexHooks, "bin");
-  mkdirSync(codexBin, { recursive: true });
-  mkdirSync(cacheRoot, { recursive: true });
+  function printFingerprint(name: string, inputs: string[]): void {
+    const digest = digestInputs(`source-v1:${name}`, inputs, toolHome);
+    process.stdout.write(`${digest}  ${name}\n`);
+  }
 
-  const scriptc = commandPath("scriptc");
-  const bun = commandPath("bun");
+  if (fingerprints) {
+    printFingerprint("compile-agent-tools", [
+      join(localBin, "compile-agent-tools"),
+      join(localLib, "compile-agent-tools", "compile-agent-tools.ts"),
+    ]);
+  } else {
+    mkdirSync(codexBin, { recursive: true });
+    mkdirSync(cacheRoot, { recursive: true });
+  }
+
+  const scriptc = fingerprints ? "" : commandPath("scriptc");
+  const bun = fingerprints ? "" : commandPath("bun");
   const host = `${platform()}-${arch()}`;
-  const scriptcIdentity = [
+  const scriptcIdentity = fingerprints ? "" : [
     `${realpathSync(scriptc)}:${commandVersion(scriptc)} target=${host}`,
     `SCRIPTC_TARGET=${process.env.SCRIPTC_TARGET ?? ""}`,
     `SCRIPTC_CC=${process.env.SCRIPTC_CC ?? ""}`,
     `SCRIPTC_LINKER=${process.env.SCRIPTC_LINKER ?? ""}`,
     `SCRIPTC_RUNTIME_PACK=${process.env.SCRIPTC_RUNTIME_PACK ?? ""}`,
   ].join(" ");
-  const bunIdentity = `${realpathSync(bun)}:${commandVersion(bun)}`;
+  const bunIdentity = fingerprints ? "" : `${realpathSync(bun)}:${commandVersion(bun)}`;
   const flockManifest = join(codexHooks, "lib", "flock.ffi.json");
   const sharedHookInputs = join(codexHooks, "lib");
-  const sharedHookDigest = digestInputs("shared-hook-inputs", [sharedHookInputs]);
-  const sharedUsesFfi = usesFfi([sharedHookInputs]);
+  const sharedHookDigest = fingerprints ? "" : digestInputs("shared-hook-inputs", [sharedHookInputs]);
+  const sharedUsesFfi = !fingerprints && usesFfi([sharedHookInputs]);
 
   function compileHook(name: string): void {
     const source = join(codexHooks, `${name}.ts`);
     const output = join(codexBin, name);
-    const ffi = sharedUsesFfi || usesFfi([source]) ? flockManifest : "";
+    const inputs = [source];
+    if (name === "go_quality") inputs.push(join(codexHooks, "subagent_exec_guard.ts"));
+    if (fingerprints) return printFingerprint(name, [...inputs, sharedHookInputs]);
+    const ffi = sharedUsesFfi || usesFfi(inputs) ? flockManifest : "";
     const digest = digestInputs(
       `scriptc=${scriptcIdentity} shared=${sharedHookDigest} ffi=${ffi} flags=--no-keep-llvm`,
-      [source],
+      inputs,
     );
     const state = join(cacheRoot, `${name}.digest`);
     if (isExecutable(output) && storedDigest(state) === digest) return;
@@ -248,6 +266,7 @@ function main(): void {
       flags.push("--ffi", flockManifest);
       inputs.push(flockManifest);
     }
+    if (fingerprints) return printFingerprint(name, inputs);
     const identity = compiler === "scriptc" ? scriptcIdentity : `${bunIdentity} target=${host}`;
     const dependencyCompiler = hasDependencies ? ` bun-install=${bunIdentity}` : "";
     const digest = digestInputs(
@@ -268,11 +287,12 @@ function main(): void {
   function compileRustHelper(directory: string, name: string): void {
     const manifest = join(directory, "Cargo.toml");
     if (!existsSync(manifest)) return;
-    const cargo = commandPath("cargo");
-    const cargoIdentity = `${realpathSync(cargo)}:${commandVersion(cargo)} target=${host}`;
     const inputs = [manifest, join(directory, "src")];
     const lockfile = join(directory, "Cargo.lock");
     if (existsSync(lockfile)) inputs.push(lockfile);
+    if (fingerprints) return printFingerprint(name, inputs);
+    const cargo = commandPath("cargo");
+    const cargoIdentity = `${realpathSync(cargo)}:${commandVersion(cargo)} target=${host}`;
     const digest = digestInputs(`cargo=${cargoIdentity} profile=release`, inputs);
     const output = join(localBin, name);
     const state = join(cacheRoot, `${name}.digest`);
@@ -343,7 +363,7 @@ function main(): void {
   }
   compileRustHelper(join(localLib, "cargo-cas-restore"), "cargo-cas-restore");
   const launchLink = join(localBin, "cargo-cas-launch");
-  if (isExecutable(join(localBin, "cargo-cas-restore")) && !existsSync(launchLink)) {
+  if (!fingerprints && isExecutable(join(localBin, "cargo-cas-restore")) && !existsSync(launchLink)) {
     try { symlinkSync("cargo-cas-restore", launchLink); } catch {}
   }
   compileHelper(join(localLib, "project-public-config", "project-public-config.ts"), "bun", true);

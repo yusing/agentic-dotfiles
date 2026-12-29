@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+Print portable source hashes with `--fingerprints` without building the
+targets. Include the guard imported by `go_quality` in its build inputs.
+
 ## 1.3.7
 
 Build the `pve-maint` Proxmox VE maintenance helper.

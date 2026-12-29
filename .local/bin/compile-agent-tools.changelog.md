@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+Send bootstrap compiler output to stderr to keep fingerprint stdout clean.
+
 ## 1.2.2
 
 Append setup-owned command locations (including Cargo's bin directory) when

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "477154c0fc4bbb6fbf747e52b8a8ae97f8346070",
+  "sourceCommit": "743d5009f5658f05bc519d60f4a7ad4b479cd278",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -29,7 +29,7 @@
     {
       "path": ".agents/memories/dotfiles/helpers.md",
       "kind": "file",
-      "sha256": "dcca8ceb9850bed5f724d8d7caae7408607a83c0792cec5f5b0b26c5ed47fd13",
+      "sha256": "9c625409146cff6ace26c6381a4dcfa44716eb653136c99269c02a04b045d1c1",
       "executable": false
     },
     {
@@ -3071,13 +3071,13 @@
     {
       "path": ".local/bin/compile-agent-tools",
       "kind": "file",
-      "sha256": "79653ba8b860d8def4bef6b2a7bbb92fe37e4f886e970cb1d69f6652537cef90",
+      "sha256": "e94cd6fda61c1592cd609483c756afc1457d5aeec32323af5dcf8017bc845d38",
       "executable": true
     },
     {
       "path": ".local/bin/compile-agent-tools.changelog.md",
       "kind": "file",
-      "sha256": "3f21b79caa9011caa7e8fb6dc267ce4dd39dadf5fb3e43040447518f9882d7a5",
+      "sha256": "a97371c8930dcbed8f2e5b65ce3efc972f3c898bd4950a84007a98d92fe9a5d7",
       "executable": false
     },
     {
@@ -3119,13 +3119,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "269f569200b904568f3b67ef905b833c73392738591117f1884f23d09797662a",
+      "sha256": "b2d3642f9041d287edb9ce874dec0a52e4ea372e24ded14b962f6713cda80c47",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "c714dd25b5dc182f4f44127af3b10da88dc2179cc5489a98373ad244623fc023",
+      "sha256": "01bf802505059081533735bc5dfdaf143dfcfe1557cc47f575e1c18e7262defd",
       "executable": false
     },
     {

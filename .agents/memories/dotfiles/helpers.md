@@ -42,13 +42,21 @@ machine, reusing executables when their source and build inputs are unchanged.
 `setup.sh` and the Git merge/rebase hooks run it. Its short shell bootstrap builds
 the compiler engine from `.local/lib/compile-agent-tools/compile-agent-tools.ts`.
 
+Compare `compile-agent-tools --fingerprints` on two machines to check
+source drift. Each line is a SHA-256 and target name. The fingerprint
+covers relative input paths and contents, including shared sources and
+dependency locks, not host paths, compilers, or executable bytes. The
+wrapper can rebuild the compiler engine but skips target builds and
+dependency installation. Keep machine-specific build digests local.
+
 Helper and hook source lives beside its changelog. The runnable form is the compiled
 binary under `.codex/hooks/bin/` for hooks, and the helper's
 path under `.local/bin/` for helpers.
 
 
-A hook's build inputs are its own source and the shared `.codex/hooks/lib/` files.
-They decide both the rebuild digest and whether the `flock` FFI is linked.
+A hook's build inputs include its source and shared `.codex/hooks/lib/`
+files. `go_quality` also imports `subagent_exec_guard.ts`. These inputs
+decide both the rebuild digest and whether the `flock` FFI is linked.
 
 Tests are not helpers or hooks.
 
