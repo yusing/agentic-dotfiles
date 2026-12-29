@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "c9060aa982df460962b1bff74bf6de6269371aa4",
+  "sourceCommit": "cacffcde66ff3f7ca36bee77e3fe7673ef0fa767",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2993,7 +2993,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "1b366bf76554ed27e5c7c3ce11e8acc532d11543169bd24f94f54b9c3d058e83",
+      "sha256": "910f523c42d4c28d49dd69245317edaa1ac07d07efcee96cc096cf078d1664fe",
       "executable": false
     },
     {
@@ -3095,13 +3095,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "bfc650552ed6540e32402b7f670ff428cf27ef006f32578a0631570daf59143a",
+      "sha256": "0530391bb9fac470ef27f0ae7e13ff567486b1c9cf1c15458b6bbeb2e5f5721c",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "608b1d92332b1aa7fdfbec0b489ab3dec8d9d3ec9d02e60d2b7434407c912217",
+      "sha256": "a81ea98e81f2cc864ca6fc09766ee8f0e7d06a7e5e515768ecbb5988c3befb43",
       "executable": false
     },
     {
@@ -3221,13 +3221,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "403fe0971187dacd8d7a747d7ddb6c0977729b7ea3c8803c608b2f3f4293bd60",
+      "sha256": "7b7a93df4d4d2edbc94bbedcd9567e11361c10dc6ad77d3fc795abe056a8a9db",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "3a6da228b6febabc730c85296442dc674769af0405518a9513fd2b797157c86f",
+      "sha256": "97e0120c7e904a69aed46d62f782d8da7f94906c2d07fa3d6f9999576251eb73",
       "executable": true
     },
     {
@@ -3258,6 +3258,18 @@
       "path": ".local/lib/rewrite-home-paths/rewrite-home-paths.ts",
       "kind": "file",
       "sha256": "bb28d384c2cb8e834d5a01ec2b6920b8dd7a3226342559bcf58db280484d6b62",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/sbx-wt/CHANGELOG.md",
+      "kind": "file",
+      "sha256": "0f07d88d4cdfce4aac50a57756bfaccce5cf7f89d13b7a4f856e9b8e9740668e",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/sbx-wt/sbx-wt.ts",
+      "kind": "file",
+      "sha256": "3e7115ec0826c15d3a396efea04c7c7a40149a7e67c8b8b4543f52a14c1f9e5d",
       "executable": false
     },
     {

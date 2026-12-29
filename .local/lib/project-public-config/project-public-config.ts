@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.14";
+export const VERSION = "1.4.15";
 
 type TreeEntry = {
 	mode: string;
@@ -257,6 +257,8 @@ const EXACT_PATHS = new Set([
 	".local/lib/gh-pr-watch/CHANGELOG.md",
 	".local/lib/update-oh-my-posh-theme/update-oh-my-posh-theme.ts",
 	".local/lib/update-oh-my-posh-theme/CHANGELOG.md",
+	".local/lib/sbx-wt/sbx-wt.ts",
+	".local/lib/sbx-wt/CHANGELOG.md",
 	".local/bin/compile-agent-tools",
 	".local/bin/compile-agent-tools.changelog.md",
 	".local/lib/rewrite-home-paths/git-home-filter.ts",

@@ -624,6 +624,9 @@ __pycache__
 !/.local/lib/rewrite-home-paths/git-home-filter.ts
 !/.local/lib/rewrite-home-paths/package.json
 !/.local/lib/rewrite-home-paths/rewrite-home-paths.ts
+!/.local/lib/sbx-wt/
+!/.local/lib/sbx-wt/CHANGELOG.md
+!/.local/lib/sbx-wt/sbx-wt.ts
 !/.local/lib/scc-prod/
 !/.local/lib/scc-prod/CHANGELOG.md
 !/.local/lib/scc-prod/git-diffstat.ts

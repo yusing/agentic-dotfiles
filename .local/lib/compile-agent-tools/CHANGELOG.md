@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.5
+
+Build the `sbx-wt` Docker Cloud Sandbox worktree helper with `flock.ffi.json`.
+
 ## 1.3.4
 
 Build `baseline_gate` instead of `kagami_gate`.

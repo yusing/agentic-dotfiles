@@ -19,7 +19,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.3.4";
+const VERSION = "1.3.5";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
@@ -244,7 +244,7 @@ function main(): void {
     }
     if (compiler === "bun" || hasDependencies) inputs.push(bunConfig);
     const flags = compiler === "scriptc" ? ["--no-keep-llvm", "--node-islands=off"] : ["--compile"];
-    if (name === "disk-clean" || name === "cargo-worktree") {
+    if (name === "disk-clean" || name === "cargo-worktree" || name === "sbx-wt") {
       flags.push("--ffi", flockManifest);
       inputs.push(flockManifest);
     }
@@ -325,6 +325,7 @@ function main(): void {
     ["scc-prod", "git-diffstat"],
     ["gh-pr-watch", "gh-pr-watch"],
     ["update-oh-my-posh-theme", "update-oh-my-posh-theme"],
+    ["sbx-wt", "sbx-wt"],
   ]) {
     compileHelper(join(localLib, directory, `${name}.ts`), "scriptc");
   }
