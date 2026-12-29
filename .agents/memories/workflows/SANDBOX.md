@@ -14,9 +14,9 @@ to reuse cached artifacts across sessions in the same sandbox.
 
 - **`SBX`** (ephemeral): Create a fresh sandbox (`--on-timeout delete`), run
   build/test work inside it, push/PR, and schedule deletion with `sbx-wt down`
-  (5-minute grace window so follow-up corrections reuse the warm sandbox; any
-  subsequent `sbx-wt` command cancels the timer, or pass `--now` to delete
-  immediately).
+  (5-minute grace window). Working commands like `exec`, `git` and
+  `kantei` cancel the timer. Named recipes renew it; `status` and
+  `recipes` leave it alone. Use `down --now` to delete immediately.
 - **`SBX KEEP`** (reusable): Reuse an existing sandbox (wake if stopped, or
   create with `--on-timeout stop`), run work inside it, and stop it when done
   (`sbx-wt down` or `sbx --cloud stop`).
@@ -28,26 +28,41 @@ Git operations, and incremental sync. Run installs, tests, broad scans,
 code generation, and other costly work in the sandbox. Reuse results for
 unchanged inputs instead of repeating expensive checks on return.
 
-Before running a local command, check what it can trigger, including
-configured Git hooks and the scripts they call. For repos supporting
-`MEKUGI_SBX=1` (such as Mekugi's `.githooks/pre-commit`), run commits with
-`MEKUGI_SBX=1 git commit ...` so the staged snapshot runs in the bound
-sandbox while GPG signing stays local. Otherwise run commit checks in the
-sandbox against the staged snapshot. If you cannot finish without local heavy
-work, stop that step and report the blocker rather than falling back to host.
+Check indirect work too, especially Git hooks. If a step requires heavy
+host work, report the blocker instead of falling back to the host.
 
 ## Client Execution
 
-- **Local harnesses** (Codex/Mekugi, Claude Code, Antigravity): Work in a
-  local git worktree and use `sbx-wt` (`up`, `push`, `exec <cmd...>`,
-  `pre-commit`, `pull <path...>`, `down [--now]`). Pass a single quoted
-  shell string to `sbx-wt exec` (such as `sbx-wt exec 'cargo test && clippy'`)
-  or direct argv tokens; no `--` or `bash -lc` wrapper is needed. `sbx-wt up`
-  syncs `kantei`,
-  `kagami`, and `togi` during prep (`mekugi-sync-harness-tools`) and uploads
-  incremental Git-native snapshots into `$HOME/workspace`. Use raw
-  `sbx --cloud` CLI directly only for one-off inspection (`ls`, `inspect`,
-  `rm --force`, `stop`).
+Local harnesses (Codex/Mekugi, Claude Code, Antigravity) edit a local
+worktree. Run `sbx-wt up` once (add `--large` for Rust, `--keep` for KEEP).
+It preps the harness tools and mirrors the worktree to the sandbox with
+a shallow Git boundary at the starting commit.
+
+- `sbx-wt exec 'just fmt && just test'` or `sbx-wt exec cargo test` sends
+  current files and returns generated changes, including deletions.
+  Ignored caches stay remote. No push, tar, cp or patch step.
+- `sbx-wt git add <paths>`, then `sbx-wt git commit -S -m '...'`.
+  Git selects the index and signs locally. Commit hooks run in SBX;
+  pre-commit and message checks can reject a commit. A post-commit
+  error cannot undo it. Check HEAD before retrying. Use ordinary
+  local Git for upstream operations. Pre-commit edits to staged paths and
+  declared `hookOutputs` are included automatically. Review unexpected
+  additions with `git diff --cached` before retrying.
+- Use `sbx-wt kantei run ...` with the flags in [KANTEI.md](KANTEI.md).
+  It syncs first, then runs locally with host credentials and history.
+  `sbx-wt exec kantei run ...` works too. Quoted shell scripts still
+  run remotely.
+- `sbx-wt recipes` lists project shortcuts. `sbx-wt <recipe> [args...]`
+  runs the declared Make, Just or Shadowtree target. Check
+  `.sbx-wt.json` for returned artifact files and any trusted `local`
+  target before running. Recipes with a local target reject sandbox
+  source edits. Mekugi's `sbx-wt install` is for the user, not an
+  agent validation step.
+- On divergence, preserve both versions. Inspect `sbx-wt status` and
+  the sandbox before resolving the conflict. `sbx-wt pull <paths...>`
+  overwrites local paths; `sbx-wt push --force` overwrites remote edits.
+  Use `sbx --cloud` directly only for one-off inspection or recovery.
+
 - **Gemini / MCP clients**: Manage and run inside the sandbox via Mekugi MCP
   (`sbx.list`, `sbx.create`, `sbx.start`, `sbx.stop`, `sbx.delete`, and
   `exec({ box })`).

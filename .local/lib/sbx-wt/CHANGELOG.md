@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0
+
+- Sync the real branch tip, staged tree and local files automatically.
+  Return sandbox edits without staging them. Preserve tracked ignored
+  files, ignored build caches and independent local edits.
+- Add `sbx-wt git`. Run commit hooks in a staged sandbox checkout and
+  sign once locally. Both checkouts get the exact same commit.
+  Declare extra generated files or directories in `hookOutputs`.
+- Sync before `sbx-wt kantei`, then review locally with host credentials.
+- Add `sbx-wt recipes` and named Make, Just and Shadowtree recipes with
+  output files and an optional local target. Unbound recipes lease a
+  sandbox automatically.
+
 ## 1.1.0
 
 Simplify `sbx-wt exec` so single-argument shell commands run directly inside the
