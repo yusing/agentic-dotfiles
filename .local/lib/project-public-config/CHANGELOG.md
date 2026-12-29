@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.16
+
+Publish the tmp storage warning hook required by compile-agent-tools.
+
 ## 1.4.15
 
 Publish the `sbx-wt` helper and its changelog.

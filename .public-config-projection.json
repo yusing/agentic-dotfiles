@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "b130db6c15984930a1282983a26dde3b299060f2",
+  "sourceCommit": "634b76758a98f88d5adf439597b5289978bc1f50",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3221,13 +3221,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "7b7a93df4d4d2edbc94bbedcd9567e11361c10dc6ad77d3fc795abe056a8a9db",
+      "sha256": "a4c0f79c1e93abce9a8e0d8479d1b561dfe6cea7355f4a6362efb6ba343c3695",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "97e0120c7e904a69aed46d62f782d8da7f94906c2d07fa3d6f9999576251eb73",
+      "sha256": "df22789726f1b2687dad338a6d1c9e08b2b949f3068c13da5606726b7398b164",
       "executable": true
     },
     {
