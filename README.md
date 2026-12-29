@@ -322,9 +322,11 @@ This theme file is managed automatically, so updates replace local edits.
 On Linux, `tmp_clean --dry-run` previews stale generated Go and agent/test
 artifacts in both `/tmp` and `/var/tmp`; `tmp_clean` permanently deletes them.
 It runs separately from `disk-clean`. Only owned, recognized
-directories whose contents are at least two hours old are eligible. Repositories,
-recent artifacts, mounted children, and paths referenced by your processes are
-preserved. Stop build and test jobs first: process checks are a snapshot, not a lock
+directories whose contents are at least two hours old are eligible.
+Recent artifacts, mounted children and paths referenced by your processes
+are preserved. Repositories are protected except for Mekugi's generated
+shell indexes with no Git refs inside stale session directories.
+Stop build and test jobs first: process checks are a snapshot, not a lock
 against new activity. If protected processes block inspection, rerun the preview
 with `sudo "$HOME/.local/bin/tmp_clean" --dry-run`. Under sudo, the helper inspects
 all processes but still cleans only the invoking user's fixtures.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.7
+
+Recognize Mekugi's generated, ref-free shell indexes so they do not pin
+stale sessions on tmpfs. Keep the normal ownership and activity checks.
+
+## 1.0.6
+
+Recognize staged snapshots, Codex core tests and Playwright downloads.
+
 ## 1.0.5
 
 Allow NUL-padded `(sd-pam)` cmdlines under `systemd --user` and verified

@@ -1,9 +1,9 @@
 import { lstatSync, readdirSync, readFileSync, readlinkSync, rmSync, statfsSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import { intersectsMounts } from "../cleanup-safety";
 
-const VERSION = "1.0.6";
+const VERSION = "1.0.7";
 const recognized = /^(go-build\d+|gopls-tempmod\d+|mekugi-tools-\d+-[a-f0-9]+|mekugi-native-trace-\d+|mekugi-proxy-tests-\d+|mekugi-exec-test-\d+|mekugi-test-state-\d+|mekugi-session-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|mekugi-staged-snapshots\.[A-Za-z0-9._-]+|mekugi-(?:prefork|sol|gap|workflow|sccache|uninstall-checks|frozen-checks)[A-Za-z0-9._-]+|TestNativeExecResultFinalizesAfterReplayProxyReconstruction\d+|mekugi-host-perf\.[A-Za-z0-9]+|mekugi-sustained(?:-(?:before|after))?\.[A-Za-z0-9]+|agent-tools-(?:published-runtime|login-fixture)\.[A-Za-z0-9]+|sidebar-baseline-[A-Za-z0-9]+|task-run-[A-Za-z0-9]+|codex-core-tests[A-Za-z0-9._-]+|codex-ab-[A-Za-z0-9._-]+|opus-ab-[A-Za-z0-9._-]+|playwright-download-[A-Za-z0-9._-]+)$/;
 
 export function cleanupUid(): number {
@@ -100,15 +100,43 @@ export function processReferences(): string[] {
   return refs;
 }
 
-function inspect(path: string, uid: number, cutoff: number, device: number): number | null {
+// Mekugi refreshes an unreferenced bare index for shell change detection.
+// Only its exact scratch layout is disposable, never a checkout or named ref.
+function shellIndex(candidate: string, path: string, names: string[]): boolean {
+  if (!basename(candidate).startsWith("mekugi-session-")
+    || !/^\/shell-index\/[a-f0-9]{40}\/index\.git$/.test(path.slice(candidate.length))
+    || names.sort().join("/") !== "HEAD/config/index/objects/refs") return false;
+  const marker = join(path, "../snapshot.lock");
+  if (!lstatSync(marker).isFile() || !lstatSync(join(path, "index")).isFile()) return false;
+  const layout = [
+    ["HEAD", "ref: refs/heads/master\n"],
+    ["config", "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = true\n"],
+  ];
+  for (const [name, content] of layout) {
+    const file = join(path, name);
+    const stat = lstatSync(file);
+    if (!stat.isFile() || stat.size !== content.length || readFileSync(file, "utf8") !== content) return false;
+  }
+  const refs = join(path, "refs");
+  return lstatSync(refs).isDirectory()
+    && readdirSync(refs).sort().join("/") === "heads/tags"
+    && ["heads", "tags"].every(name => {
+      const dir = join(refs, name);
+      return lstatSync(dir).isDirectory() && readdirSync(dir).length === 0;
+    });
+}
+
+function inspect(path: string, uid: number, cutoff: number, device: number, candidate: string): number | null {
   const stat = lstatSync(path);
   if (stat.uid !== uid || stat.mtimeMs >= cutoff || stat.dev !== device) return null;
   let bytes = stat.blocks * 512;
   if (!stat.isDirectory()) return bytes;
   const names = readdirSync(path);
-  if (names.includes(".git") || ["HEAD", "objects", "refs"].every(name => names.includes(name))) return null;
+  if (names.includes(".git")) return null;
+  if (["HEAD", "objects", "refs"].every(name => names.includes(name))
+    && !shellIndex(candidate, path, names)) return null;
   for (const name of names) {
-    const child = inspect(join(path, name), uid, cutoff, device);
+    const child = inspect(join(path, name), uid, cutoff, device, candidate);
     if (child === null) return null;
     bytes += child;
   }
@@ -147,7 +175,7 @@ export function clean(root: string, refs: string[], dryRun: boolean): { count: n
       if (!stat.isDirectory() || stat.uid !== uid || rootRefs.some(ref => ref.startsWith(path))) continue;
       // The cleanup root may itself be a mounted filesystem; child mounts may not.
       if (intersectsMounts(root, path, mountInfo, false)) continue;
-      const size = inspect(path, uid, cutoff, stat.dev);
+      const size = inspect(path, uid, cutoff, stat.dev, path);
       if (size === null) continue;
       if (!dryRun) {
         if (intersectsMounts(root, path, readFileSync("/proc/self/mountinfo", "utf8"), false)) continue;
@@ -173,7 +201,7 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === "--version") console.log(VERSION);
   else if (args.length === 1 && args[0] === "--help") {
-    console.log("tmp_clean [--dry-run]\nPermanently remove owned, recognized generated /tmp and /var/tmp directories untouched for two hours.\nPreserves referenced process paths and repositories; refuses incomplete process inspection.\nUnder sudo, inspects all processes and cleans only fixtures belonging to SUDO_UID, not root.\nLinux only; stop build/test jobs first.");
+    console.log("tmp_clean [--dry-run]\nPermanently remove owned, recognized generated /tmp and /var/tmp directories untouched for two hours.\nPreserves referenced paths and repositories except generated Mekugi shell indexes; refuses incomplete process inspection.\nUnder sudo, inspects all processes and cleans only fixtures belonging to SUDO_UID, not root.\nLinux only; stop build/test jobs first.");
   } else if (args.length > 1 || (args.length === 1 && args[0] !== "--dry-run")) {
     console.error("Usage: tmp_clean [--dry-run]");
     process.exitCode = 2;
