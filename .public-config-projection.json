@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "f6d1e615b71cdf08758c8e4748719766d0e420a8",
+  "sourceCommit": "b3ae03b9b58883b83a31a19662f42fb6657ff09c",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -101,7 +101,7 @@
     {
       "path": ".agents/memories/workflows/SANDBOX.md",
       "kind": "file",
-      "sha256": "70319e060c98a874ddefd66a8dc5ab38c968e5e11476c7d4faac52d8e463f531",
+      "sha256": "349649e457ebc3367e234cb8ab90e95aa391fefd4935b8a1b2b64a4e16fd2af5",
       "executable": false
     },
     {
@@ -3263,13 +3263,13 @@
     {
       "path": ".local/lib/sbx-wt/CHANGELOG.md",
       "kind": "file",
-      "sha256": "0f07d88d4cdfce4aac50a57756bfaccce5cf7f89d13b7a4f856e9b8e9740668e",
+      "sha256": "cbdb6bb6152b60021fa2a408d102543c0f8c59c8c1c49e22432e455bd7792ca5",
       "executable": false
     },
     {
       "path": ".local/lib/sbx-wt/sbx-wt.ts",
       "kind": "file",
-      "sha256": "3e7115ec0826c15d3a396efea04c7c7a40149a7e67c8b8b4543f52a14c1f9e5d",
+      "sha256": "22b9a78c794456da252d2ce4f46c5ebbd6d1789f4280e9bd1efa888274f8bdb5",
       "executable": false
     },
     {

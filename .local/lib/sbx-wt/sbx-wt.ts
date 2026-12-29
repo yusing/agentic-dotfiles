@@ -18,10 +18,11 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 declare function flock(fd: number, operation: number): number;
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const DEFAULT_IMAGE = "docker.io/yusing/mekugi-dev:latest";
 const DEFAULT_TTL = "4h";
 const DEFAULT_REMOTE_DIR = "$HOME/workspace";
+const DEFAULT_DELETE_DELAY_SEC = 300;
 const LOCK_EX = 2;
 const LOCK_UN = 8;
 const PRECOMMIT_CHANGED_EXIT = 42;
@@ -34,11 +35,11 @@ const HELP = [
   "Usage:",
   "  sbx-wt up [--keep] [--large] [--ttl 4h] [--name <slug>] [--image <ref>] [--no-prep]",
   "  sbx-wt push [--force]",
-  "  sbx-wt exec -- <cmd...>",
+  "  sbx-wt exec <cmd...>",
   "  sbx-wt pre-commit",
-  "  sbx-wt pull -- <path...>",
+  "  sbx-wt pull <path...>",
   "  sbx-wt status",
-  "  sbx-wt down",
+  "  sbx-wt down [--now]",
   "  sbx-wt --version | --help",
 ].join("\n");
 
@@ -53,6 +54,17 @@ interface SbxState {
   lastTree: string;
   headTree: string;
   createdAt: string;
+  deleteAfter?: string;
+  deleteToken?: string;
+  deletePid?: number;
+}
+
+interface PendingDelete {
+  name: string;
+  token: string;
+  deleteAfter: string;
+  stateFile: string;
+  pid: number;
 }
 
 interface RepoContext {
@@ -82,9 +94,99 @@ function remoteDirDefault(): string {
   return process.env.SBX_WT_REMOTE_DIR || DEFAULT_REMOTE_DIR;
 }
 
-function controlLockPath(): string {
+function cacheDir(): string {
   const base = process.env.XDG_CACHE_HOME || join(homedir(), ".cache");
-  return join(base, "sbx-wt", "control.lock");
+  return join(base, "sbx-wt");
+}
+
+function controlLockPath(): string {
+  return join(cacheDir(), "control.lock");
+}
+
+function pendingDeletePath(name: string): string {
+  return join(cacheDir(), "pending", encodeURIComponent(name) + ".json");
+}
+
+function deleteDelaySec(): number {
+  const raw = process.env.SBX_WT_DELETE_DELAY_SEC;
+  if (raw === undefined || raw === "") return DEFAULT_DELETE_DELAY_SEC;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) {
+    throw new Error("sbx-wt: invalid SBX_WT_DELETE_DELAY_SEC: " + raw);
+  }
+  return n;
+}
+
+function formatDelay(sec: number): string {
+  if (sec >= 60 && sec % 60 === 0) return String(sec / 60) + "m";
+  return String(sec) + "s";
+}
+
+function killPid(pid: number): void {
+  if (!pid || pid <= 0) return;
+  spawnSync("sh", ["-c", 'kill -TERM "$1" 2>/dev/null || true', "--", String(pid)], {
+    stdio: "ignore",
+  });
+}
+
+function clearPendingDeleteLocked(name: string): void {
+  const path = pendingDeletePath(name);
+  if (!existsSync(path)) return;
+  let pid = 0;
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as PendingDelete;
+    pid = parsed.pid || 0;
+  } catch {
+    // Ignore malformed pending record.
+  }
+  rmSync(path, { force: true });
+  if (pid > 0) killPid(pid);
+}
+
+function clearStateDeleteFields(ctx: RepoContext, state: SbxState): void {
+  if (state.deleteAfter !== undefined || state.deleteToken !== undefined || state.deletePid !== undefined) {
+    delete state.deleteAfter;
+    delete state.deleteToken;
+    delete state.deletePid;
+    saveState(ctx, state);
+  }
+}
+
+function cancelPendingDelete(name: string, ctx?: RepoContext, state?: SbxState): void {
+  withFileLock(controlLockPath(), () => {
+    clearPendingDeleteLocked(name);
+  });
+  if (ctx && state) {
+    clearStateDeleteFields(ctx, state);
+  }
+}
+
+function spawnReaper(name: string, token: string, delaySec: number): number {
+  const reaperBody = [
+    'sleep "$1" &',
+    "child=$!",
+    "trap 'kill \"$child\" 2>/dev/null || true; exit 0' TERM INT",
+    'wait "$child" || exit 0',
+    'exec "$2" __reap "$3" "$4"',
+  ].join("\n");
+  const launcher = [
+    "if command -v setsid >/dev/null 2>&1; then",
+    '  setsid sh -c "$1" -- "$2" "$3" "$4" "$5" </dev/null >/dev/null 2>&1 &',
+    "else",
+    '  nohup sh -c "$1" -- "$2" "$3" "$4" "$5" </dev/null >/dev/null 2>&1 &',
+    "fi",
+    'printf "%s\n" "$!"',
+  ].join("\n");
+  const res = runText(
+    "sh",
+    ["-c", launcher, "--", reaperBody, String(delaySec), process.execPath, name, token],
+    tmpdir(),
+  );
+  if (res.status !== 0) {
+    throw new Error("sbx-wt: failed to schedule delayed deletion: " + (res.stderr || res.stdout).trim());
+  }
+  const pid = Number(res.stdout.trim());
+  return Number.isFinite(pid) && pid > 0 ? pid : 0;
 }
 
 function withFileLock<T>(lockPath: string, fn: () => T): T {
@@ -417,6 +519,7 @@ function cmdUp(ctx: RepoContext, args: string[]): number {
     let createdNew = false;
 
     withFileLock(controlLockPath(), () => {
+      clearPendingDeleteLocked(name);
       const boxes = listSandboxes();
       const found = boxes.find((b) => b.name === name);
       if (found) {
@@ -507,6 +610,9 @@ function cmdPush(ctx: RepoContext, args: string[]): number {
       console.error("sbx-wt: no sandbox bound for this worktree; run 'sbx-wt up' first.");
       return 1;
     }
+    if (state.deleteToken) {
+      cancelPendingDelete(state.name, ctx, state);
+    }
     return pushWorktree(ctx, state, force);
   });
 }
@@ -514,7 +620,7 @@ function cmdPush(ctx: RepoContext, args: string[]): number {
 function cmdExec(ctx: RepoContext, args: string[]): number {
   const cmdArgs = args[0] === "--" ? args.slice(1) : args;
   if (cmdArgs.length === 0) {
-    console.error("sbx-wt exec: missing command (usage: sbx-wt exec -- <cmd...>)");
+    console.error("sbx-wt exec: missing command (usage: sbx-wt exec <cmd...>)");
     return 2;
   }
   const state = loadState(ctx);
@@ -522,23 +628,41 @@ function cmdExec(ctx: RepoContext, args: string[]): number {
     console.error("sbx-wt: no sandbox bound for this worktree; run 'sbx-wt up' first.");
     return 1;
   }
-  const res = spawnSync(
-    sbxBin(),
-    [
-      "--cloud",
-      "--no-input",
-      "exec",
-      "-w",
-      state.remoteDir,
-      state.name,
-      "bash",
-      "-lc",
-      '. /etc/sandbox-persistent.sh 2>/dev/null || true; exec "$@"',
-      "--",
-      ...cmdArgs,
-    ],
-    { stdio: "inherit" },
-  );
+  if (state.deleteToken) {
+    withFileLock(ctx.lockFile, () => {
+      const fresh = loadState(ctx);
+      if (fresh && fresh.deleteToken) {
+        cancelPendingDelete(fresh.name, ctx, fresh);
+      }
+    });
+  }
+  const sbxArgs =
+    cmdArgs.length === 1
+      ? [
+          "--cloud",
+          "--no-input",
+          "exec",
+          "-w",
+          state.remoteDir,
+          state.name,
+          "bash",
+          "-lc",
+          ". /etc/sandbox-persistent.sh 2>/dev/null || true\n" + cmdArgs[0],
+        ]
+      : [
+          "--cloud",
+          "--no-input",
+          "exec",
+          "-w",
+          state.remoteDir,
+          state.name,
+          "bash",
+          "-lc",
+          '. /etc/sandbox-persistent.sh 2>/dev/null || true; exec "$@"',
+          "--",
+          ...cmdArgs,
+        ];
+  const res = spawnSync(sbxBin(), sbxArgs, { stdio: "inherit" });
   if (res.error) {
     console.error("sbx-wt exec: " + res.error.message);
     return 1;
@@ -561,7 +685,7 @@ function validateRelativePath(p: string): void {
 function cmdPull(ctx: RepoContext, args: string[]): number {
   const paths = args[0] === "--" ? args.slice(1) : args;
   if (paths.length === 0) {
-    console.error("sbx-wt pull: missing path(s) (usage: sbx-wt pull -- <path...>)");
+    console.error("sbx-wt pull: missing path(s) (usage: sbx-wt pull <path...>)");
     return 2;
   }
   for (let i = 0; i < paths.length; i++) {
@@ -572,6 +696,9 @@ function cmdPull(ctx: RepoContext, args: string[]): number {
     if (!state) {
       console.error("sbx-wt: no sandbox bound for this worktree; run 'sbx-wt up' first.");
       return 1;
+    }
+    if (state.deleteToken) {
+      cancelPendingDelete(state.name, ctx, state);
     }
     const res = runText(
       "bash",
@@ -601,6 +728,14 @@ function cmdPreCommit(ctx: RepoContext): number {
   if (!state) {
     console.error("sbx-wt: no sandbox bound for this worktree; run 'sbx-wt up' first.");
     return 1;
+  }
+  if (state.deleteToken) {
+    withFileLock(ctx.lockFile, () => {
+      const fresh = loadState(ctx);
+      if (fresh && fresh.deleteToken) {
+        cancelPendingDelete(fresh.name, ctx, fresh);
+      }
+    });
   }
 
   const headBefore = headTreeOid(ctx.repoRoot);
@@ -721,32 +856,122 @@ function cmdStatus(ctx: RepoContext): number {
   return 0;
 }
 
-function cmdDown(ctx: RepoContext): number {
+function cmdDown(ctx: RepoContext, args: string[]): number {
+  let now = false;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--now") now = true;
+    else {
+      console.error("sbx-wt down: unknown option: " + args[i]);
+      return 2;
+    }
+  }
   return withFileLock(ctx.lockFile, () => {
     const state = loadState(ctx);
     if (!state) {
       console.log("sbx-wt: no sandbox bound for this worktree");
       return 0;
     }
-    withFileLock(controlLockPath(), () => {
-      if (state.keep) {
+    if (state.keep) {
+      withFileLock(controlLockPath(), () => {
         const res = runSbxText(["stop", state.name]);
         if (res.status !== 0) {
           throw new Error("sbx-wt: failed to stop " + state.name + ": " + (res.stderr || res.stdout).trim());
         }
-      } else {
+      });
+      console.log("sbx-wt: stopped " + state.name);
+      return 0;
+    }
+
+    const delay = now ? 0 : deleteDelaySec();
+    if (delay <= 0) {
+      withFileLock(controlLockPath(), () => {
+        clearPendingDeleteLocked(state.name);
         const res = runSbxText(["rm", "--force", state.name]);
         if (res.status !== 0) {
           throw new Error("sbx-wt: failed to remove " + state.name + ": " + (res.stderr || res.stdout).trim());
         }
+      });
+      if (existsSync(ctx.stateFile)) {
+        rmSync(ctx.stateFile, { force: true });
       }
-    });
-    if (!state.keep && existsSync(ctx.stateFile)) {
-      rmSync(ctx.stateFile, { force: true });
+      console.log("sbx-wt: deleted " + state.name);
+      return 0;
     }
-    console.log("sbx-wt: " + (state.keep ? "stopped " : "deleted ") + state.name);
+
+    const token = createHash("sha256")
+      .update(String(Date.now()) + "-" + String(process.pid) + "-" + String(Math.random()))
+      .digest("hex")
+      .slice(0, 16);
+    const deleteAfter = new Date(Date.now() + delay * 1000).toISOString();
+    let pid = 0;
+
+    withFileLock(controlLockPath(), () => {
+      clearPendingDeleteLocked(state.name);
+      pid = spawnReaper(state.name, token, delay);
+      const pendingPath = pendingDeletePath(state.name);
+      mkdirSync(dirname(pendingPath), { recursive: true });
+      const record: PendingDelete = {
+        name: state.name,
+        token,
+        deleteAfter,
+        stateFile: ctx.stateFile,
+        pid,
+      };
+      const tmp = pendingPath + ".tmp." + String(process.pid);
+      writeFileSync(tmp, JSON.stringify(record, null, 2) + "\n", "utf8");
+      renameSync(tmp, pendingPath);
+    });
+
+    state.deleteAfter = deleteAfter;
+    state.deleteToken = token;
+    state.deletePid = pid;
+    saveState(ctx, state);
+    console.log(
+      "sbx-wt: scheduled deletion of " +
+        state.name +
+        " in " +
+        formatDelay(delay) +
+        " (run 'sbx-wt down --now' to delete immediately)",
+    );
     return 0;
   });
+}
+
+function cmdReap(args: string[]): number {
+  if (args.length !== 2) return 2;
+  const name = args[0];
+  const token = args[1];
+  withFileLock(controlLockPath(), () => {
+    const pendingPath = pendingDeletePath(name);
+    if (!existsSync(pendingPath)) return;
+    let pending: PendingDelete;
+    try {
+      pending = JSON.parse(readFileSync(pendingPath, "utf8")) as PendingDelete;
+    } catch {
+      rmSync(pendingPath, { force: true });
+      return;
+    }
+    if (pending.token !== token) return;
+    rmSync(pendingPath, { force: true });
+    let removed = false;
+    try {
+      const res = runSbxText(["rm", "--force", name]);
+      removed = res.status === 0 || /not found/i.test(res.stderr + "\n" + res.stdout);
+    } catch {
+      // Best-effort cloud removal; cloud TTL remains the fallback.
+    }
+    if (removed && pending.stateFile && existsSync(pending.stateFile)) {
+      try {
+        const s = JSON.parse(readFileSync(pending.stateFile, "utf8")) as SbxState;
+        if (s.name === name && s.deleteToken === token) {
+          rmSync(pending.stateFile, { force: true });
+        }
+      } catch {
+        // Ignore stale or missing state file.
+      }
+    }
+  });
+  return 0;
 }
 
 function main(): number {
@@ -762,6 +987,8 @@ function main(): number {
 
   const sub = args[0];
   const rest = args.slice(1);
+  if (sub === "__reap") return cmdReap(rest);
+
   const ctx = resolveRepoContext();
 
   if (sub === "up") return cmdUp(ctx, rest);
@@ -770,7 +997,7 @@ function main(): number {
   if (sub === "pre-commit") return cmdPreCommit(ctx);
   if (sub === "pull") return cmdPull(ctx, rest);
   if (sub === "status") return cmdStatus(ctx);
-  if (sub === "down") return cmdDown(ctx);
+  if (sub === "down") return cmdDown(ctx, rest);
 
   console.error("sbx-wt: unknown command: " + sub);
   console.error(HELP);

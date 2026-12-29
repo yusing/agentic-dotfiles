@@ -13,8 +13,10 @@ to reuse cached artifacts across sessions in the same sandbox.
 ## Triggers
 
 - **`SBX`** (ephemeral): Create a fresh sandbox (`--on-timeout delete`), run
-  build/test work inside it, push/PR, and delete it (`sbx-wt down` or
-  `sbx --cloud rm --force`).
+  build/test work inside it, push/PR, and schedule deletion with `sbx-wt down`
+  (5-minute grace window so follow-up corrections reuse the warm sandbox; any
+  subsequent `sbx-wt` command cancels the timer, or pass `--now` to delete
+  immediately).
 - **`SBX KEEP`** (reusable): Reuse an existing sandbox (wake if stopped, or
   create with `--on-timeout stop`), run work inside it, and stop it when done
   (`sbx-wt down` or `sbx --cloud stop`).
@@ -37,8 +39,11 @@ work, stop that step and report the blocker rather than falling back to host.
 ## Client Execution
 
 - **Local harnesses** (Codex/Mekugi, Claude Code, Antigravity): Work in a
-  local git worktree and use `sbx-wt` (`up`, `push`, `exec -- <cmd...>`,
-  `pre-commit`, `pull -- <path...>`, `down`). `sbx-wt up` syncs `kantei`,
+  local git worktree and use `sbx-wt` (`up`, `push`, `exec <cmd...>`,
+  `pre-commit`, `pull <path...>`, `down [--now]`). Pass a single quoted
+  shell string to `sbx-wt exec` (such as `sbx-wt exec 'cargo test && clippy'`)
+  or direct argv tokens; no `--` or `bash -lc` wrapper is needed. `sbx-wt up`
+  syncs `kantei`,
   `kagami`, and `togi` during prep (`mekugi-sync-harness-tools`) and uploads
   incremental Git-native snapshots into `$HOME/workspace`. Use raw
   `sbx --cloud` CLI directly only for one-off inspection (`ls`, `inspect`,
