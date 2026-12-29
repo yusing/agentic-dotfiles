@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "50905713eb49ad2970455bfaa181e8690f968a51",
+  "sourceCommit": "ff9a5b852aba4b59f62c18396bf4492048ed765a",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -11,7 +11,7 @@
     {
       "path": ".agents/memories/CORE.md",
       "kind": "file",
-      "sha256": "36816f7d258625a78912d58b76cecb438740ade9e340eaca0fea20b2db152717",
+      "sha256": "b313b4724143ef85965f5e668fadeca376e685180348ee740f8fe858fce0c10d",
       "executable": false
     },
     {

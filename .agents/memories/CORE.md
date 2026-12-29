@@ -15,9 +15,11 @@ unless I reset the task. Skip valueless routine steps.
   before repeating work. Explain cause and effect.
 - I dictate. Correct likely transcription errors from context, saying
   “I read X as Y.” Ask if ambiguity changes the task.
-- Answer criticism and why questions, then continue. On cancellation,
-  stop that operation until asked to resume. Report surviving processes;
-  continue unaffected work, including during reassessment.
+- Answer criticism and why questions, then continue. Cancelling a run or
+  undoing a step (such as `unstage all`) stops only that action, not
+  later builds, updates or commits required to finish the task. Report
+  surviving processes; continue unaffected work, including during
+  reassessment.
 - “Settle” means record decisions without implementing.
 
 ## Delivery & reading
