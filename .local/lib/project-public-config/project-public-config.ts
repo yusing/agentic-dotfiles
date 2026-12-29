@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.18";
+export const VERSION = "1.4.19";
 
 type TreeEntry = {
 	mode: string;
@@ -82,6 +82,7 @@ const TEXT_PATHS_WITHOUT_STANDARD_EXTENSIONS = new Set([
 	".gitconfig",
 	".gitignore",
 	".gitignore_global",
+	".githooks/reference-transaction",
 	".githooks/post-merge",
 	".tmux.conf",
 	".yabairc",
@@ -112,8 +113,10 @@ const EXACT_PATHS = new Set([
 	".cargo/config.toml",
 	".gitattributes",
 	".gitconfig",
+	".githooks/reference-transaction",
 	".githooks/post-merge",
 	".githooks/post-merge.changelog.md",
+	".githooks/reference-transaction.changelog.md",
 	".gitignore",
 	".gitignore_global",
 	".golangci.yml",

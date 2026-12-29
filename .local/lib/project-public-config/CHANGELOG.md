@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.19
+
+Include the reference transaction hook that discards stale local trust.
+
 ## 1.4.18
 
 Publish the `main_branch_watch` hook required by `compile-agent-tools`.

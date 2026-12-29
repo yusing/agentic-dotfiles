@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+Leave Codex hook commands for the shell to expand at execution.
+Keep Codex hook approvals out of Git. Restore only the home checkout's
+own state during checkout, without rewriting local trust paths.
+
 ## 1.0.8
 
 Report the file, line and column of the first JSON parse error during

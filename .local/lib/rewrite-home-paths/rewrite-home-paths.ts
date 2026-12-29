@@ -3,7 +3,7 @@ import { resolve, extname } from "node:path";
 import { parseTOML, type AST } from "toml-eslint-parser";
 import { parseTree, createScanner, SyntaxKind, type Node, type ParseError } from "jsonc-parser";
 
-export const VERSION = "1.0.8";
+export const VERSION = "1.1.0";
 type Value = { raw: string } | Map<string, Value> | Value[];
 type Edit = { start: number; end: number; text: string };
 const quote = (s: string) => JSON.stringify(s).replaceAll("\x7f", "\\u007f");
@@ -188,9 +188,40 @@ export function rewriteConfig(text: string, format: string, home: string, expand
   return output;
 }
 
+// Preserve comments, spelling and order outside the client's state tables.
+// Don't rewrite absolute keys inside them: a different path is a different
+// trust decision, even when the portable paths would otherwise collide.
+export function splitHookState(text: string) {
+  let config = "";
+  let state = "";
+  let cursor = 0;
+  for (const entry of parseTOML(text, { tomlVersion: "1.0" }).body[0].body) {
+    if (entry.type !== "TOMLTable") continue;
+    const [owner, section] = entry.resolvedKey;
+    if (owner !== "hooks" || section !== "state") continue;
+    const [start, end] = entry.range;
+    config += text.slice(cursor, start);
+    const tail = text.slice(end).match(/^[^\n]*(?:\n(?:[ \t]*\r?\n)*)?/)![0];
+    state += text.slice(start, end) + tail.trimEnd() + "\n";
+    cursor = end + tail.length;
+  }
+  config += text.slice(cursor);
+  if (state && cursor === text.length) config = config.replace(/(\r?\n)\r?\n$/, "$1");
+  // Never silently commit state in an unexpected inline/dotted representation.
+  const hooks = Bun.TOML.parse(config).hooks as { state?: unknown } | undefined;
+  if (hooks?.state !== undefined) {
+    throw new Error("expected [hooks.state] tables for local hook state");
+  }
+  return { config, state };
+}
+
+export function withHookState(config: string, state: string): string {
+  return state ? config.trimEnd() + "\n\n" + state : config;
+}
+
 function isRuntimeConfig(name: string): boolean {
   if (name === antigravitySettings) return true;
-  if ([".cargo/config.toml", ".claude/settings.json", ".codex/config.toml", ".codex/hooks.json", ".config/fish/config.fish", ".gitconfig", ".bashrc", ".zsh/fish-mirror.zsh", ".zshrc"].includes(name)) return true;
+  if ([".cargo/config.toml", ".claude/settings.json", ".codex/config.toml", ".config/fish/config.fish", ".gitconfig", ".bashrc", ".zsh/fish-mirror.zsh", ".zshrc"].includes(name)) return true;
   if (name.startsWith(".claude/agents/")) return extname(name) === ".md";
   if (name.startsWith(".codex/agents/")) return extname(name) === ".toml";
   return name.startsWith(".config/") && [".json", ".toml", ".yaml", ".yml"].includes(extname(name));
@@ -217,8 +248,11 @@ if (import.meta.main) {
         if (!stat.isFile() || stat.isSymbolicLink()) continue;
         const text = readFileSync(path, "utf8");
         let output;
-        try { output = rewriteConfig(text, extname(name), home, expandsHome(name)); }
-        catch (error) {
+        try {
+          const { config, state } = name === ".codex/config.toml"
+            ? splitHookState(text) : { config: text, state: "" };
+          output = withHookState(rewriteConfig(config, extname(name), home, expandsHome(name)), state);
+        } catch (error) {
           const reason = error instanceof SyntaxError ? error.message : "invalid configuration";
           throw new Error(`cannot rewrite ${name}: ${reason}`);
         }

@@ -4,7 +4,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context $HOME/.codex/hooks/bin/check_project",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" \"$HOME/.codex/hooks/bin/check_project\"",
             "timeout": 10,
             "type": "command"
           }
@@ -14,7 +14,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context cat $HOME/.agents/instructions/MAIN.md",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" cat \"$HOME/.agents/instructions/MAIN.md\"",
             "timeout": 5,
             "type": "command"
           }
@@ -24,17 +24,17 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context --shared-memories --core",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" --shared-memories --core",
             "timeout": 5,
             "type": "command"
           },
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context --shared-memories --index",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" --shared-memories --index",
             "timeout": 5,
             "type": "command"
           },
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context --shared-memories --topic",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" --shared-memories --topic",
             "timeout": 5,
             "type": "command"
           }
@@ -44,7 +44,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/xerj_index",
+            "command": "\"$HOME/.codex/hooks/bin/xerj_index\"",
             "timeout": 5,
             "type": "command"
           }
@@ -54,7 +54,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/baseline_gate",
+            "command": "\"$HOME/.codex/hooks/bin/baseline_gate\"",
             "timeout": 30,
             "type": "command"
           }
@@ -64,7 +64,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/tmp_storage_warn",
+            "command": "\"$HOME/.codex/hooks/bin/tmp_storage_warn\"",
             "timeout": 5,
             "type": "command"
           }
@@ -74,7 +74,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.local/bin/central-hook --client mekugi --event session_start",
+            "command": "\"$HOME/.local/bin/central-hook\" --client mekugi --event session_start",
             "timeout": 10,
             "type": "command"
           }
@@ -84,7 +84,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client mekugi",
+            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --client mekugi",
             "timeout": 5,
             "type": "command"
           }
@@ -96,12 +96,12 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/baseline_gate",
+            "command": "\"$HOME/.codex/hooks/bin/baseline_gate\"",
             "timeout": 210,
             "type": "command"
           },
           {
-            "command": "$HOME/.local/bin/central-hook --client mekugi --event stop",
+            "command": "\"$HOME/.local/bin/central-hook\" --client mekugi --event stop",
             "timeout": 15,
             "type": "command"
           }
@@ -112,7 +112,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/capture_result_gate",
+            "command": "\"$HOME/.codex/hooks/bin/capture_result_gate\"",
             "timeout": 5,
             "type": "command"
           }
@@ -123,32 +123,32 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context $HOME/.codex/hooks/bin/check_project",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" \"$HOME/.codex/hooks/bin/check_project\"",
             "timeout": 10,
             "type": "command"
           },
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context cat $HOME/.codex/SUBAGENT.md",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" cat \"$HOME/.codex/SUBAGENT.md\"",
             "timeout": 5,
             "type": "command"
           },
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context --shared-memories --core",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" --shared-memories --core",
             "timeout": 5,
             "type": "command"
           },
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context --shared-memories --index",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" --shared-memories --index",
             "timeout": 5,
             "type": "command"
           },
           {
-            "command": "$HOME/.codex/hooks/bin/session_start_context --shared-memories --topic",
+            "command": "\"$HOME/.codex/hooks/bin/session_start_context\" --shared-memories --topic",
             "timeout": 5,
             "type": "command"
           },
           {
-            "command": "$HOME/.codex/hooks/bin/xerj_index",
+            "command": "\"$HOME/.codex/hooks/bin/xerj_index\"",
             "timeout": 5,
             "type": "command"
           }
@@ -160,7 +160,7 @@
         "matcher": "^(Bash|exec_command)$",
         "hooks": [
           {
-            "command": "$HOME/.local/bin/central-hook --client mekugi --event pre_tool_use",
+            "command": "\"$HOME/.local/bin/central-hook\" --client mekugi --event pre_tool_use",
             "timeout": 5,
             "type": "command"
           }
@@ -170,7 +170,7 @@
         "matcher": "(^|[._])(exec_command|write_stdin|exec|wait)$|^Bash$",
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client mekugi",
+            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --client mekugi",
             "timeout": 5,
             "type": "command"
           }
@@ -181,12 +181,12 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/tmp_storage_warn",
+            "command": "\"$HOME/.codex/hooks/bin/tmp_storage_warn\"",
             "timeout": 5,
             "type": "command"
           },
           {
-            "command": "$HOME/.local/bin/central-hook --client mekugi --event post_tool_use",
+            "command": "\"$HOME/.local/bin/central-hook\" --client mekugi --event post_tool_use",
             "timeout": 5,
             "type": "command"
           }
@@ -196,7 +196,7 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client mekugi",
+            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --client mekugi",
             "timeout": 5,
             "type": "command"
           }

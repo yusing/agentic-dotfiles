@@ -6,7 +6,6 @@
 .claude/agents/*.md filter=home
 
 .codex/config.toml filter=home
-.codex/hooks.json filter=home
 .codex/agents/*.toml filter=home
 
 .gemini/antigravity-cli/settings.json filter=home

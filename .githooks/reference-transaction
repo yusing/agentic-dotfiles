@@ -1,0 +1,15 @@
+#!/bin/sh
+# version: 1.0.0
+# A missing config never runs through clean. Forget its approvals before
+# a merge can recreate the file from Git and smudge a stale snapshot.
+set -eu
+
+[ "$1" = prepared ] || exit 0
+[ . -ef "$HOME" ] && [ -d .git ] || exit 0
+[ -f .git/codex-hook-state.toml ] || exit 0
+[ ! -f .codex/config.toml ] || exit 0
+while read -r old new ref; do
+    if [ "$ref" = ORIG_HEAD ]; then
+        rm -f .git/codex-hook-state.toml
+    fi
+done

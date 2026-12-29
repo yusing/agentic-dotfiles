@@ -569,6 +569,8 @@ __pycache__
 !/.githooks/
 !/.githooks/post-merge
 !/.githooks/post-merge.changelog.md
+!/.githooks/reference-transaction
+!/.githooks/reference-transaction.changelog.md
 !/.gitignore
 !/.gitignore_global
 !/.golangci.yml
