@@ -43,7 +43,9 @@ you verify the record and proof in Central.
   `line_id`. If unavailable, use
   `central attach-proof --work ID --line L1 FILE`. Omit the line for new
   task-wide evidence. To correct an upload in place, pass its ID as
-  `replace_artifact_id` (CLI: `--replace-artifact-id`). Find the ID via
+  `replace_artifact_id` (CLI: `--replace-artifact-id`). For Git projects,
+  pass the working checkout as `cwd` (CLI: `--cwd`) so the branch, HEAD
+  and subject come from that worktree at upload time. Find the ID via
   `get_work` with `include: ["media"]`. Replacement keeps the title,
   line, session and pin unless you override them. Check recordings for
   private material before uploading. Don't paste base64 into the ledger.
