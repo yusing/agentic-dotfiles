@@ -42,6 +42,10 @@ unless I reset the task. Skip valueless routine steps.
 
 ## Engineering & tooling
 
+- Use Ardia MCP for browser screenshots, including review and proof.
+  In browser_repl, use `display(await page.screenshot({}))`. If capture
+  fails, report the blocker instead of switching to Playwright, including
+  via scripts or repo helpers. Keep existing automated test runners intact.
 - Prefer automated drift checks and repo harnesses over prose. Never hide
   dead symbols with `_` or add “before compaction” reminders to ledgers.
 - Turn likely recurring exploration or scratch scripts caused by missing
