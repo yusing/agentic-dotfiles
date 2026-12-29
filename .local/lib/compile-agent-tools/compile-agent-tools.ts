@@ -19,7 +19,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.3.6";
+const VERSION = "1.3.7";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
@@ -337,6 +337,7 @@ function main(): void {
     ["svn-merge", "svn-merge"],
     ["deltapath-wifi-routes", "deltapath-wifi-routes"],
     ["agent-tools-maintenance", "agent-tools-maintenance"],
+    ["pve-maint", "pve-maint"],
   ]) {
     compileHelper(join(localLib, directory, `${name}.ts`), "bun");
   }

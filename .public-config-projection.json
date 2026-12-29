@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "6bd78d8e7cf941917748c71904475ee91e61fdd0",
+  "sourceCommit": "b3cc9e3111655e463fb57ee66c12cabac7e71e6c",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3107,13 +3107,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "4ca7c9f55234d9b6f7196d9f2fde8f3d2d8b9ec3fdd513ee94b72476d1d2f63b",
+      "sha256": "269f569200b904568f3b67ef905b833c73392738591117f1884f23d09797662a",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "9b9201c63d5e64bbd2687a7995c1add56d2642fd78eba6e8c93d483dee075644",
+      "sha256": "c714dd25b5dc182f4f44127af3b10da88dc2179cc5489a98373ad244623fc023",
       "executable": false
     },
     {

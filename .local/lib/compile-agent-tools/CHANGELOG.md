@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.7
+
+Build the `pve-maint` Proxmox VE maintenance helper.
+
 ## 1.3.6
 
 Build the `main_branch_watch` hook.
