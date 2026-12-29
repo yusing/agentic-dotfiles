@@ -8,17 +8,25 @@ establishes it.
 
 ## Workflow and ownership
 
-- Trace the normal caller and check for an existing equivalent before adding
-  another path. Fix or reuse the owning source, not an installed or generated
-  copy. Deliver through the normal build, generation, or installation path and
-  preserve defaults for unaffected consumers.
+- Keep one source of truth and one implementation for every feature, contract,
+  and mechanism (schemas, instructions, validation, serialization, persistence,
+  UI components, and projection). Trace callers and check for an existing owner
+  across modules, services, UI placements, and sibling repos before adding
+  another path.
+- When another consumer or boundary needs existing behavior or contracts,
+  extract, export, generate, or delegate to the owning source (keeping only
+  thin consumer-specific adapters or deltas) instead of copying logic,
+  re-implementing it, or adding a parallel fallback. Fix the owning source, not
+  an installed or generated copy, and deliver through the normal build,
+  generation, or installation path while preserving defaults for unaffected
+  consumers.
 - Avoid speculative guards, fallbacks, options, compatibility shims, or
   single-caller abstractions (unless isolating complex validation). Before
   adding complexity for an unlikely race or security edge case, explain the
   concrete failure, likelihood, and cost and get agreement.
-- Remove superseded paths, helpers, options, branches, config, fixtures, and
-  docs that served only them; keep only compatibility a ledger line requires and
-  collapse single-case switches.
+- Remove superseded, duplicate, or fallback paths, helpers, options, branches,
+  config, fixtures, and docs once callers use the canonical owner; keep only
+  compatibility a ledger line requires and collapse single-case switches.
 - `TESTING.md` owns validation selection and test lifecycle rules.
 
 ## Stack and observable behavior
