@@ -28,7 +28,12 @@
             "type": "command",
             "command": "\"$HOME/.local/bin/central-hook\" --client agy --event pre_tool_use",
             "timeout": 5
-          },
+          }
+        ]
+      },
+      {
+        "matcher": "run_command|call_mcp_tool|exec",
+        "hooks": [
           {
             "type": "command",
             "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --client agy --event PreToolUse",
@@ -45,7 +50,12 @@
             "type": "command",
             "command": "\"$HOME/.local/bin/central-hook\" --client agy --event post_tool_use",
             "timeout": 5
-          },
+          }
+        ]
+      },
+      {
+        "matcher": "run_command|call_mcp_tool|exec|write_file|edit_file",
+        "hooks": [
           {
             "type": "command",
             "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --client agy --event PostToolUse",
@@ -59,6 +69,11 @@
         "type": "command",
         "command": "\"$HOME/.local/bin/central-hook\" --client agy --event stop",
         "timeout": 15
+      },
+      {
+        "type": "command",
+        "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --client agy --event Stop",
+        "timeout": 5
       }
     ]
   }

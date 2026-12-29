@@ -6,7 +6,7 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { withLockedDir } from "./lib/locked_state.ts";
 import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.0";
 
 const SHA_RE = /^[0-9a-f]{40,64}$/i;
 const MAX_COMMITS_SHOWN = 5;
@@ -245,8 +245,8 @@ function tokenizeSimple(input: string): string[] {
       escape = false;
       continue;
     }
-    if (quote === "'") {
-      if (ch === "'") {
+    if (quote === "'" || quote === "`") {
+      if (ch === quote) {
         quote = null;
       } else {
         current += ch;
@@ -267,7 +267,7 @@ function tokenizeSimple(input: string): string[] {
       escape = true;
       continue;
     }
-    if (ch === "'" || ch === '"') {
+    if (ch === "'" || ch === '"' || ch === "`") {
       quote = ch;
       continue;
     }
@@ -303,12 +303,20 @@ export function commandCanMutateMain(
   command: string,
   isLinkedWorktree: boolean,
   mainBranch: string,
+  depth = 0,
 ): boolean {
-  if (!command || !/\bgit\b/.test(command)) {
+  if (!command || depth > 2 || !/\bgit\b/.test(command)) {
     return false;
   }
 
   const tokens = tokenizeSimple(command);
+  for (const tok of tokens) {
+    if (tok !== command && /\s/.test(tok) && /\bgit\b/.test(tok)) {
+      if (commandCanMutateMain(tok, isLinkedWorktree, mainBranch, depth + 1)) {
+        return true;
+      }
+    }
+  }
   let sawCd = false;
 
   for (let i = 0; i < tokens.length; i++) {
@@ -876,16 +884,59 @@ function resolveEventCwd(event: Record<string, unknown>, isAntigravity: boolean)
   return process.cwd();
 }
 
+function parseMaybeRecord(value: unknown): Record<string, unknown> | null {
+  if (isRecord(value)) return value;
+  if (typeof value === "string" && value.trim().startsWith("{")) {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (isRecord(parsed)) return parsed;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function extractToolArgs(event: Record<string, unknown>): Record<string, unknown> | null {
+  const direct = parseMaybeRecord(event.tool_input) ?? parseMaybeRecord(event.toolInput);
+  if (direct) return direct;
+  const toolCall = parseMaybeRecord(event.toolCall);
+  if (toolCall) {
+    const args = parseMaybeRecord(toolCall.args);
+    if (args) {
+      const nested = parseMaybeRecord(args.Arguments);
+      return nested ?? args;
+    }
+  }
+  return null;
+}
+
+function commandFieldToString(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) {
+    const parts = value.filter((item): item is string => typeof item === "string");
+    if (parts.length > 0) return parts.join(" ");
+  }
+  return undefined;
+}
+
 function extractCommand(event: Record<string, unknown>): string {
-  const input = event.tool_input;
-  if (!isRecord(input)) return "";
+  const input = extractToolArgs(event);
+  if (!input) return "";
   return (
-    asString(input.command) ??
-    asString(input.cmd) ??
-    asString(input.code) ??
-    asString(input.CommandLine) ??
+    commandFieldToString(input.command) ??
+    commandFieldToString(input.cmd) ??
+    commandFieldToString(input.code) ??
+    commandFieldToString(input.CommandLine) ??
     ""
   );
+}
+
+function extractToolWorkdir(event: Record<string, unknown>): string | undefined {
+  const input = extractToolArgs(event);
+  if (!input) return undefined;
+  const dir = asString(input.workdir) ?? asString(input.Cwd) ?? asString(input.cwd);
+  return dir && path.isAbsolute(dir) ? dir : undefined;
 }
 
 function readState(stateFile: string): SessionState {
@@ -933,7 +984,11 @@ function writeState(stateFile: string, state: SessionState): void {
 
 function emitNotification(message: string, eventName: string, isAntigravity: boolean): void {
   if (isAntigravity) {
-    writeJson({ injectSteps: [{ systemMessage: { systemMessage: message } }] });
+    if (eventName === "Stop") {
+      writeJson({ decision: "continue", reason: message });
+    } else {
+      writeJson({ injectSteps: [{ systemMessage: { systemMessage: message } }] });
+    }
   } else {
     writeJson(additionalContext(message, eventName));
   }
@@ -1026,6 +1081,11 @@ function main(): number {
       if (eventName === "PreToolUse") {
         const headSha = readHeadSha(repo.gitDir, repo.commonDir);
         const command = extractCommand(event);
+        const toolWorkdir = extractToolWorkdir(event);
+        const toolRepo = toolWorkdir ? resolveGitRepo(toolWorkdir) : null;
+        const effectiveLinkedWorktree = toolRepo && toolRepo.commonDir === repo.commonDir
+          ? toolRepo.isLinkedWorktree
+          : repo.isLinkedWorktree;
         const repoState: RepoState = existing ?? {
           branch: mainRef.branch,
           lastSeenSha: mainRef.sha,
@@ -1049,11 +1109,43 @@ function main(): number {
           mainSha: mainRef.sha,
           headSha: headSha ?? undefined,
           command,
-          isLinkedWorktree: repo.isLinkedWorktree,
+          isLinkedWorktree: effectiveLinkedWorktree,
           atMs: Date.now(),
         };
         state.repos[repo.commonDir] = repoState;
         writeState(stateFile, state);
+        return;
+      }
+
+      if (eventName === "Stop") {
+        if (!existing) {
+          state.repos[repo.commonDir] = {
+            branch: mainRef.branch,
+            lastSeenSha: mainRef.sha,
+          };
+          writeState(stateFile, state);
+          return;
+        }
+        // On Antigravity, never force-continue on user cancellation, errors, or caps.
+        if (isAntigravity) {
+          const reason = asString(event.terminationReason) ?? asString(event.termination_reason);
+          if (reason && reason !== "NO_TOOL_CALL") {
+            return;
+          }
+        }
+        delete existing.preTool;
+        existing.branch = mainRef.branch;
+        if (mainRef.sha !== existing.lastSeenSha) {
+          notification = formatNotification(
+            repo.commonDir,
+            repoRoot,
+            mainRef.branch,
+            existing.lastSeenSha,
+            mainRef.sha,
+          );
+          existing.lastSeenSha = mainRef.sha;
+          writeState(stateFile, state);
+        }
         return;
       }
 
@@ -1084,6 +1176,15 @@ function main(): number {
           if (isSelfAuthoredChange(repo.commonDir, mainRef.branch, preTool, mainRef.sha, postHeadSha)) {
             selfFromSha = preTool.mainSha;
             selfToSha = mainRef.sha;
+            if (isAntigravity) {
+              // Antigravity PostToolUse cannot deliver additionalContext; only advance
+              // lastSeenSha when there was no earlier external change waiting for Stop.
+              if (preTool.mainSha === existing.lastSeenSha) {
+                existing.lastSeenSha = mainRef.sha;
+              }
+              writeState(stateFile, state);
+              return;
+            }
             if (preTool.mainSha !== existing.lastSeenSha) {
               notification = formatNotification(
                 repo.commonDir,
@@ -1098,6 +1199,15 @@ function main(): number {
             return;
           }
         }
+      }
+
+      if (isAntigravity) {
+        // Antigravity PostToolUse does not accept additionalContext; leave lastSeenSha
+        // unchanged so Stop (or SessionStart resume) delivers the notification.
+        if (preTool) {
+          writeState(stateFile, state);
+        }
+        return;
       }
 
       notification = formatNotification(

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "95d9acc11c5be99fcf2cfe380ab3d6f66f3d684c",
+  "sourceCommit": "2e1838b6535db86e89218aa6d6e3c765b189648e",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -371,13 +371,13 @@
     {
       "path": ".codex/hooks/main_branch_watch.changelog.md",
       "kind": "file",
-      "sha256": "49acc7b1283356c7517c451abd335394fd4b5dc9f98e312785bbb93701320962",
+      "sha256": "3d4095d066f3805dc248fc7e6d51acb80e730be89df703be645336f7c91c5fa8",
       "executable": false
     },
     {
       "path": ".codex/hooks/main_branch_watch.ts",
       "kind": "file",
-      "sha256": "fde10f6a01b122590237c2942e40824226ed8632abb80bd495071abee6e7677a",
+      "sha256": "56dac63230ad11f81ef02be332f4416cfe0c48005bd5a65d01b7a5fa29be50bc",
       "executable": false
     },
     {
@@ -2963,7 +2963,7 @@
     {
       "path": ".gemini/config/hooks.json",
       "kind": "file",
-      "sha256": "2614c60931b2f9ac0b2650b81d9ac9577ed6a4ec458ae22c640f1759a086d505",
+      "sha256": "8af6358888dbcc6fcc838351423e60fc281f0ba4845ac7a9744aac90e1e5ff7b",
       "executable": false
     },
     {

@@ -1,5 +1,10 @@
 # main_branch_watch changelog
 
+## 1.2.0
+
+- Parse harness-specific tool payloads across Codex/Mekugi (`tool_input.command` string or string array, `cmd`, `code`, `workdir`), Claude (`tool_input.command`), and Antigravity (`toolCall.args.CommandLine`, `Cwd`, and nested MCP `Arguments.code`).
+- Deliver Antigravity notifications on `SessionStart` (`injectSteps`) and `Stop` (`decision: "continue"` on `NO_TOOL_CALL`) since Antigravity `PostToolUse` does not accept `additionalContext`, while keeping `PostToolUse` for self-authored landing suppression and attribution.
+
 ## 1.1.0
 
 - Record per-repo landing attribution (commit SHA, original session ID, harness
