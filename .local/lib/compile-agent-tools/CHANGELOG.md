@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.6
+
+Build the `main_branch_watch` hook.
+
 ## 1.3.5
 
 Build the `sbx-wt` Docker Cloud Sandbox worktree helper with `flock.ffi.json`.

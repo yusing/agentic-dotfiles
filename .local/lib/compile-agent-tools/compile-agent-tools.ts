@@ -19,7 +19,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 
-const VERSION = "1.3.5";
+const VERSION = "1.3.6";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
@@ -308,6 +308,7 @@ function main(): void {
     "baseline_gate",
     "capture_result_gate",
     "tmp_storage_warn",
+    "main_branch_watch",
   ]) {
     compileHook(name);
   }

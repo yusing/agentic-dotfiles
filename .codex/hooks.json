@@ -80,6 +80,16 @@
           }
         ],
         "matcher": "^(startup|resume|clear|compact)$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "^(startup|resume|clear|compact)$"
       }
     ],
     "Stop": [
@@ -155,6 +165,16 @@
             "type": "command"
           }
         ]
+      },
+      {
+        "matcher": "(^|[._])(exec_command|write_stdin|exec|wait)$|^Bash$",
+        "hooks": [
+          {
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -172,6 +192,15 @@
           }
         ],
         "matcher": "(^|[._])(exec_command|write_stdin|exec|wait)$|^Bash$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.codex/hooks/bin/main_branch_watch",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
       }
     ]
   }

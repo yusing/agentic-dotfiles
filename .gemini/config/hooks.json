@@ -13,6 +13,11 @@
         "type": "command",
         "command": "\"$HOME/.local/bin/central-hook\" --client agy --event session_start",
         "timeout": 10
+      },
+      {
+        "type": "command",
+        "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --event SessionStart",
+        "timeout": 5
       }
     ],
     "PreToolUse": [
@@ -22,6 +27,11 @@
           {
             "type": "command",
             "command": "\"$HOME/.local/bin/central-hook\" --client agy --event pre_tool_use",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --event PreToolUse",
             "timeout": 5
           }
         ]
@@ -34,6 +44,11 @@
           {
             "type": "command",
             "command": "\"$HOME/.local/bin/central-hook\" --client agy --event post_tool_use",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --event PostToolUse",
             "timeout": 5
           }
         ]

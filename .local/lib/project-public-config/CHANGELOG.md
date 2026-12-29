@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.18
+
+Publish the `main_branch_watch` hook required by `compile-agent-tools`.
+
 ## 1.4.17
 
 Include the `ui-sketch` shared skill in the public projection.

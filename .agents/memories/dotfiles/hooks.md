@@ -128,6 +128,14 @@ copying the policies they own.
   dropping below 2 GiB, 1 GiB, 500 MiB, or 250 MiB. Per-session watermark state under
   `$XDG_STATE_HOME/tmp-storage-warn` deduplicates repeated warnings at the same tier and
   resets when space recovers. Codex and Claude register it on `SessionStart` and `PostToolUse`.
+- Main branch watch: `.codex/hooks/bin/main_branch_watch` tracks the repository's
+  default branch (`main`, `origin/HEAD`, or `master`) per session and repo common
+  dir under `$XDG_STATE_HOME/main-branch-watch`. On `PostToolUse` (and `SessionStart`
+  resume/compact), it injects an `additionalContext` notice when new commits land
+  on `main` while the agent is working, while suppressing self-authored updates
+  via worktree-branch ancestry and `PreToolUse` git-mutation tracking. Codex and
+  Claude register it on `SessionStart`, `PreToolUse`, and `PostToolUse` (plus
+  `PostToolUseFailure` in Claude).
 - Go quality is disabled: no registrations remain in `.codex/hooks.json` or
   `.claude/settings.json`. The `.codex/hooks/bin/go_quality` implementation
   remains available for re-enabling.
