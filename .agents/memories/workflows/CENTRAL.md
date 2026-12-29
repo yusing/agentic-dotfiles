@@ -10,7 +10,8 @@ you verify the record and proof in Central.
 - Resume from the attached task. For missing context, look up the session
   or search Central and read the task before digging through transcripts.
 - Before editing or starting a long investigation, create or reuse the
-  task with the host, working directory and injected `session_ref`.
+  task. Let Central infer the host, checkout, session, harness and bound
+  task. Supply overrides only for a different target or missing context.
 - Run each check directly in its own call with the working directory set.
   Don't wrap it in a shell or `central check`. If proof is missing, attach
   a `check_result` with the actual command, directory, exit code and
@@ -38,17 +39,12 @@ you verify the record and proof in Central.
 
 ## Proof
 
-- For screenshot, audio or video proof, use stdio MCP `attach_proof`
-  with `work_id`, an absolute local `file_path` and the relevant
-  `line_id`. If unavailable, use
-  `central attach-proof --work ID --line L1 FILE`. Omit the line for new
-  task-wide evidence. To correct an upload in place, pass its ID as
-  `replace_artifact_id` (CLI: `--replace-artifact-id`). For Git projects,
-  pass the working checkout as `cwd` (CLI: `--cwd`) so the branch, HEAD
-  and subject come from that worktree at upload time. Find the ID via
-  `get_work` with `include: ["media"]`. Replacement keeps the title,
-  line, session and pin unless you override them. Check recordings for
-  private material before uploading. Don't paste base64 into the ledger.
+- For screenshots, audio or video, call `attach_proof` with `file_path`.
+  Add `line_id` for line-specific proof.
+  CLI: `central attach-proof --line L1 FILE`. To correct an upload, use
+  `replace_artifact_id` (CLI: `--replace-artifact-id`) from `get_work`
+  with `include: ["media"]`. Check for private material before uploading.
+  Don't paste base64 into the ledger.
 
 ## Coordination
 
