@@ -10,8 +10,9 @@ you verify the record and proof in Central.
 - Resume from the attached task. For missing context, look up the session
   or search Central and read the task before digging through transcripts.
 - Before editing or starting a long investigation, create or reuse the
-  task. Let Central infer the host, checkout, session, harness and bound
-  task. Supply overrides only for a different target or missing context.
+  task. Let Central infer the host, checkout, Git revision, session,
+  harness and bound task. Specify a target only when it differs from
+  the current one or Central cannot determine it.
 - Run each check directly in its own call with the working directory set.
   Don't wrap it in a shell or `central check`. If proof is missing, attach
   a `check_result` with the actual command, directory, exit code and
