@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.16";
+export const VERSION = "1.4.17";
 
 type TreeEntry = {
 	mode: string;
@@ -298,6 +298,7 @@ const PROJECTED_SKILL_NAMES = [
 	"shadowtree",
 	"supabase-postgres-best-practices",
 	"teardown",
+	"ui-sketch",
 	"using-pjdoc",
 	"workflow-optimize",
 	"writing-readme",

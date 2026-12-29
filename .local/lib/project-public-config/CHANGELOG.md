@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.17
+
+Include the `ui-sketch` shared skill in the public projection.
+
 ## 1.4.16
 
 Publish the tmp storage warning hook required by compile-agent-tools.

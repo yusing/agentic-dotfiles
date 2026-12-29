@@ -742,6 +742,8 @@ __pycache__
 !/.skills-mgr/skills/teardown/scripts/render.mjs
 !/.skills-mgr/skills/teardown/scripts/validate.mjs
 !/.skills-mgr/skills/teardown/SKILL.md
+!/.skills-mgr/skills/ui-sketch/
+!/.skills-mgr/skills/ui-sketch/SKILL.md
 !/.skills-mgr/skills/using-pjdoc/
 !/.skills-mgr/skills/using-pjdoc/agents/
 !/.skills-mgr/skills/using-pjdoc/agents/openai.yaml

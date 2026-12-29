@@ -190,6 +190,9 @@
         "locator": "typesafe-ai/skills/typesafe-ai"
       }
     },
+    "ui-sketch": {
+      "enabled": true
+    },
     "use-modern-go": {
       "enabled": false,
       "remote": {
