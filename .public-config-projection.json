@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "743d5009f5658f05bc519d60f4a7ad4b479cd278",
+  "sourceCommit": "50905713eb49ad2970455bfaa181e8690f968a51",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2813,7 +2813,7 @@
     {
       "path": ".config/lazygit/config.yml",
       "kind": "file",
-      "sha256": "0934c4bcb75c6cf5d6c35dc7d94acbffec545dada109cd846816c40982985b3d",
+      "sha256": "30044a13e6a205ceea6dd83e81082c0101416b3941a8fc8b3f3078ecc834650e",
       "executable": false
     },
     {

@@ -8,6 +8,7 @@ gui:
   showListFooter: false
   showBottomLine: false
   nerdFontsVersion: "3"
+  commitGraphStyle: classic
   showDivergenceFromBaseBranch: arrowAndNumber
   switchTabsWithPanelJumpKeys: true
   sidePanels:
