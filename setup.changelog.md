@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.26.1
+
+Enable the tracked Git hooks in existing dotfiles checkouts with no hooks
+path configured so pulls rebuild changed agent tools automatically.
+
 ## 2.26.0
 
 Add `configure_macos_agent_tuning` for macOS hosts: create

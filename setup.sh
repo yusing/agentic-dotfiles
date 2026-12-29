@@ -1,9 +1,9 @@
 #!/bin/bash
-# version: 2.26.0
+# version: 2.26.1
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
-# Existing home repositories with a commit at HEAD skip Git setup.
+# Existing home repositories with a commit at HEAD skip checkout.
 # Safe to re-run tool installation after a mid-flight failure. Unrelated files in $HOME
 # are left in place. Files that would be overwritten by the checkout are copied
 # to ~/.local/share/dotfiles-setup/ first.
@@ -1267,7 +1267,13 @@ setup_home_repo() {
   # Require a home repository, not an enclosing repository discovered by Git.
   if { [ -e .git ] || [ -L .git ]; } \
     && git rev-parse --verify --quiet 'HEAD^{commit}' >/dev/null 2>&1; then
-    info "git repository already present at $HOME; skipping git setup"
+    info "git repository already present at $HOME; skipping checkout"
+    # Existing clones can predate hook installation. Respect custom hooks.
+    if ! git config --get core.hooksPath >/dev/null &&
+      git ls-files --error-unmatch -- .githooks/post-merge \
+        .githooks/post-rewrite .local/bin/compile-agent-tools >/dev/null 2>&1; then
+      git config --local core.hooksPath .githooks
+    fi
     return 0
   fi
 
@@ -2655,7 +2661,8 @@ Removing an entry stops managing it; it does not uninstall existing software.
 
 Install missing native and locked cross-platform tools, then check the
 agentic-dotfiles repository out into $HOME
-unless the home repository already has a commit at HEAD, which skips Git setup.
+unless the home repository already has a commit at HEAD. Existing dotfiles
+checkouts enable pull hooks when no Git hooks path is configured.
 
 Without --upgrade, added or changed declarations refresh their lock entries;
 unchanged tools retain their locked versions without a full remote refresh.
