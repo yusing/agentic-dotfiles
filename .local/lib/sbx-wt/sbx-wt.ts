@@ -513,7 +513,7 @@ function pushWorktree(ctx: RepoContext, state: SbxState, force: boolean, snap: S
       '    else actualindex=$(git write-tree); fi',
       '    if { [ "$actual" != "$tree" ] && [ "$actual" != "$expected" ]; } ||',
       '       { [ -n "$oldindex" ] && { [ "$actualindex" != "$oldindex" ] || [ "$(git rev-parse --verify -q HEAD || :)" != "$oldhead" ]; }; }; then',
-      '      echo "sbx-wt: remote workspace has unpulled changes; inspect before push --force." >&2',
+      '      echo "sbx-wt: remote workspace has unpulled changes; run sbx-wt pull <path...> to overwrite local files, or sbx-wt push --force to discard remote edits." >&2',
       '      exit 1',
       '    fi',
       '  fi',
@@ -772,10 +772,87 @@ function syncReview(ctx: RepoContext): number {
   return pushWorktree(ctx, state, false, snapshotWorktree(ctx.repoRoot, state), true);
 }
 
+function invokesKanteiInShell(script: string): boolean {
+  let quote: "'" | '"' | "" = "";
+  let escaped = false;
+  let atCmdStart = true;
+  let token = "";
+  let tokenQuoted = false;
+  let tokenAssign = false;
+  const checkToken = (): boolean => {
+    if (!token) return false;
+    const current = token;
+    const quoted = tokenQuoted;
+    const assign = tokenAssign;
+    token = "";
+    tokenQuoted = false;
+    tokenAssign = false;
+    if (!atCmdStart) return false;
+    if (assign || (!quoted && (current === "command" || current === "env"))) {
+      return false;
+    }
+    const base = current.split("/").pop() || current;
+    if (base === "kantei") return true;
+    atCmdStart = false;
+    return false;
+  };
+  for (let i = 0; i < script.length; i++) {
+    const ch = script[i];
+    if (escaped) {
+      token += ch;
+      escaped = false;
+      continue;
+    }
+    if (quote === "'") {
+      if (ch === "'") quote = "";
+      else token += ch;
+      continue;
+    }
+    if (quote === '"') {
+      if (ch === "\\") escaped = true;
+      else if (ch === '"') quote = "";
+      else token += ch;
+      continue;
+    }
+    if (ch === "\\") {
+      escaped = true;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+      tokenQuoted = true;
+      continue;
+    }
+    if (ch === "#" && !token) {
+      while (i < script.length && script[i] !== "\n") i++;
+      atCmdStart = true;
+      continue;
+    }
+    if (ch === ";" || ch === "&" || ch === "|" || ch === "\n" || ch === "(" || ch === ")") {
+      if (checkToken()) return true;
+      atCmdStart = true;
+      continue;
+    }
+    if (ch === " " || ch === "\t" || ch === "\r") {
+      if (checkToken()) return true;
+      continue;
+    }
+    if (ch === "=" && !tokenQuoted && /^[A-Za-z_][A-Za-z0-9_]*$/.test(token)) {
+      tokenAssign = true;
+    }
+    token += ch;
+  }
+  return checkToken();
+}
+
 function cmdExec(ctx: RepoContext, args: string[], recipe?: Recipe, synced = false): number {
   const cmd = args[0] === "--" ? args.slice(1) : args;
   if (!cmd.length) {
     console.error("sbx-wt exec: missing command (usage: sbx-wt exec <cmd...>)");
+    return 2;
+  }
+  if (!recipe && cmd.length === 1 && invokesKanteiInShell(cmd[0])) {
+    console.error('sbx-wt exec: kantei needs host credentials and git history; run "sbx-wt kantei <args...>" on the host');
     return 2;
   }
   const state = bound(ctx);

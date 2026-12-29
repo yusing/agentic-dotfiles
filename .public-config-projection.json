@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "ff9a5b852aba4b59f62c18396bf4492048ed765a",
+  "sourceCommit": "15c091a7c9aeb9c743af8cc86d35f317d0673d10",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3293,7 +3293,7 @@
     {
       "path": ".local/lib/sbx-wt/sbx-wt.ts",
       "kind": "file",
-      "sha256": "c06552671c9180f2f01ad146d850fbe62a289bf898937e25f4ba1d134a497f46",
+      "sha256": "eacaf5b5663dca13a2c8f6e5694c856ee925c580c2b4abf19aaf44e4286e66b7",
       "executable": false
     },
     {
