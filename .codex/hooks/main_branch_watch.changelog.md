@@ -1,5 +1,13 @@
 # main_branch_watch changelog
 
+## 1.3.0
+
+- Read `HEAD` from the effective tool repository (`toolGitDir`) when a main-rooted session runs a tool in a linked worktree so read-only worktree commands do not claim external commits on `main`.
+- Preserve `PreToolUse` snapshots across yielded live command sessions (`hasLiveCommandSession` + `write_stdin`/`wait` polling).
+- Isolate session state under `sessions/` so `SessionStart` pruning never removes `landings/` attribution.
+- Track Antigravity deferred external ranges explicitly (`pendingRange`) so subsequent self-authored landings are excluded from `Stop` notices.
+- Cache `packed-refs` per invocation and unify atomic JSON state writes.
+
 ## 1.2.0
 
 - Parse harness-specific tool payloads across Codex/Mekugi (`tool_input.command` string or string array, `cmd`, `code`, `workdir`), Claude (`tool_input.command`), and Antigravity (`toolCall.args.CommandLine`, `Cwd`, and nested MCP `Arguments.code`).

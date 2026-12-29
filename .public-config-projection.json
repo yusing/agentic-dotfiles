@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "2e1838b6535db86e89218aa6d6e3c765b189648e",
+  "sourceCommit": "6bd78d8e7cf941917748c71904475ee91e61fdd0",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -371,13 +371,13 @@
     {
       "path": ".codex/hooks/main_branch_watch.changelog.md",
       "kind": "file",
-      "sha256": "3d4095d066f3805dc248fc7e6d51acb80e730be89df703be645336f7c91c5fa8",
+      "sha256": "8aec9fa3d3a1df76c67c6e62e2512ef1ae147f7a92400b979487b16f98ce2113",
       "executable": false
     },
     {
       "path": ".codex/hooks/main_branch_watch.ts",
       "kind": "file",
-      "sha256": "56dac63230ad11f81ef02be332f4416cfe0c48005bd5a65d01b7a5fa29be50bc",
+      "sha256": "34350adea1116e08b5757216c05c7d44660989bdc80595a26b4069273280c4b2",
       "executable": false
     },
     {

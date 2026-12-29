@@ -4,9 +4,9 @@ import * as path from "path";
 import { additionalContext } from "./lib/hook_response.ts";
 import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, runMain, writeJson } from "./lib/hook_runtime.ts";
 import { withLockedDir } from "./lib/locked_state.ts";
-import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
+import { digest, eventSessionId, hasLiveCommandSession, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "1.2.0";
+export const VERSION = "1.3.0";
 
 const SHA_RE = /^[0-9a-f]{40,64}$/i;
 const MAX_COMMITS_SHOWN = 5;
@@ -44,15 +44,22 @@ type RepoInfo = {
 type PreToolSnapshot = {
   mainSha: string;
   headSha?: string;
+  toolGitDir?: string;
   command?: string;
   isLinkedWorktree: boolean;
   atMs: number;
+};
+
+type PendingRange = {
+  fromSha: string;
+  toSha: string;
 };
 
 type RepoState = {
   branch: string;
   lastSeenSha: string;
   preTool?: PreToolSnapshot;
+  pendingRange?: PendingRange;
 };
 
 type SessionState = {
@@ -150,6 +157,32 @@ export function resolveGitRepo(startDir: string): RepoInfo | null {
   }
 }
 
+const packedRefsCache = new Map<string, Map<string, string>>();
+
+function loadPackedRefs(commonDir: string): Map<string, string> {
+  const cached = packedRefsCache.get(commonDir);
+  if (cached) return cached;
+  const refs = new Map<string, string>();
+  const packedPath = path.join(commonDir, "packed-refs");
+  try {
+    const content = fs.readFileSync(packedPath, "utf8");
+    for (const line of content.split(/\r?\n/)) {
+      if (line.length === 0 || line.startsWith("#") || line.startsWith("^")) continue;
+      const space = line.indexOf(" ");
+      if (space <= 0) continue;
+      const sha = line.slice(0, space).trim();
+      const name = line.slice(space + 1).trim();
+      if (name.length > 0 && SHA_RE.test(sha)) {
+        refs.set(name, sha.toLowerCase());
+      }
+    }
+  } catch {
+    // No packed-refs.
+  }
+  packedRefsCache.set(commonDir, refs);
+  return refs;
+}
+
 export function readRefSha(commonDir: string, refName: string, depth = 0): string | null {
   if (depth > 5) return null;
   const loosePath = path.join(commonDir, refName);
@@ -166,23 +199,8 @@ export function readRefSha(commonDir: string, refName: string, depth = 0): strin
     // Fall through to packed-refs.
   }
 
-  const packedPath = path.join(commonDir, "packed-refs");
-  try {
-    const packed = fs.readFileSync(packedPath, "utf8");
-    const suffix = ` ${refName}`;
-    for (const line of packed.split(/\r?\n/)) {
-      if (line.length === 0 || line.startsWith("#") || line.startsWith("^")) continue;
-      if (line.endsWith(suffix)) {
-        const sha = line.slice(0, line.length - suffix.length).trim();
-        if (SHA_RE.test(sha)) {
-          return sha.toLowerCase();
-        }
-      }
-    }
-  } catch {
-    // No packed-refs.
-  }
-  return null;
+  const packed = loadPackedRefs(commonDir);
+  return packed.get(refName) ?? null;
 }
 
 export function resolveMainBranch(commonDir: string): { branch: string; sha: string } | null {
@@ -627,13 +645,13 @@ function readLandingsFile(filePath: string): LandingRecord[] {
   }
 }
 
-function writeLandingsFile(filePath: string, records: LandingRecord[]): void {
+function writeJsonFile(filePath: string, data: SessionState | LandingRecord[]): void {
   try {
     const tmp = `${filePath}.tmp.${process.pid}`;
-    fs.writeFileSync(tmp, `${JSON.stringify(records)}\n`, { mode: 0o600 });
+    fs.writeFileSync(tmp, `${JSON.stringify(data)}\n`, { mode: 0o600 });
     fs.renameSync(tmp, filePath);
   } catch {
-    // Best-effort landing attribution persistence.
+    // Best-effort state persistence.
   }
 }
 
@@ -680,7 +698,7 @@ function recordSelfLanding(
       const trimmed = filtered.length > MAX_LANDINGS_STORED
         ? filtered.slice(filtered.length - MAX_LANDINGS_STORED)
         : filtered;
-      writeLandingsFile(filePath, trimmed);
+      writeJsonFile(filePath, trimmed);
     });
   } catch {
     // Best-effort landing recording.
@@ -956,13 +974,22 @@ function readState(stateFile: string): SessionState {
             preTool = {
               mainSha,
               headSha: asString(value.preTool.headSha),
+              toolGitDir: asString(value.preTool.toolGitDir),
               command: asString(value.preTool.command),
               isLinkedWorktree: value.preTool.isLinkedWorktree === true,
               atMs: typeof value.preTool.atMs === "number" ? value.preTool.atMs : 0,
             };
           }
         }
-        repos[key] = { branch, lastSeenSha, preTool };
+        let pendingRange: PendingRange | undefined;
+        if (isRecord(value.pendingRange)) {
+          const fromSha = asString(value.pendingRange.fromSha);
+          const toSha = asString(value.pendingRange.toSha);
+          if (fromSha && toSha) {
+            pendingRange = { fromSha, toSha };
+          }
+        }
+        repos[key] = { branch, lastSeenSha, preTool, pendingRange };
       }
       return { repos };
     }
@@ -972,14 +999,9 @@ function readState(stateFile: string): SessionState {
   return { repos: {} };
 }
 
-function writeState(stateFile: string, state: SessionState): void {
-  try {
-    const tmp = `${stateFile}.tmp.${process.pid}`;
-    fs.writeFileSync(tmp, `${JSON.stringify(state)}\n`, { mode: 0o600 });
-    fs.renameSync(tmp, stateFile);
-  } catch {
-    // Best-effort state persistence.
-  }
+function isPollToolEvent(event: Record<string, unknown>): boolean {
+  const toolName = asString(event.tool_name) ?? "";
+  return /(^|[._])(write_stdin|wait)$/.test(toolName);
 }
 
 function emitNotification(message: string, eventName: string, isAntigravity: boolean): void {
@@ -1037,11 +1059,12 @@ function main(): number {
   const repoRoot = repo.isLinkedWorktree ? path.dirname(repo.commonDir) : repo.worktreeRoot;
 
   const root = stateRootDir();
+  const sessionsRoot = path.join(root, "sessions");
   if (eventName === "SessionStart") {
-    pruneOldEntries(root, { directories: true, files: false });
+    pruneOldEntries(sessionsRoot, { directories: true, files: false });
   }
 
-  const sessionDir = path.join(root, digest(identity.stateKey));
+  const sessionDir = path.join(sessionsRoot, digest(identity.stateKey));
   let notification: string | null = null;
   let selfFromSha = "";
   let selfToSha = "";
@@ -1059,44 +1082,55 @@ function main(): number {
             branch: mainRef.branch,
             lastSeenSha: mainRef.sha,
           };
-          writeState(stateFile, state);
+          writeJsonFile(stateFile, state);
           return;
         }
         delete existing.preTool;
-        if (existing.lastSeenSha !== mainRef.sha) {
+        const pending = existing.pendingRange;
+        delete existing.pendingRange;
+        const fromSha = pending ? pending.fromSha : existing.lastSeenSha;
+        const toSha = mainRef.sha !== existing.lastSeenSha ? mainRef.sha : (pending ? pending.toSha : mainRef.sha);
+        if (fromSha !== toSha) {
           notification = formatNotification(
             repo.commonDir,
             repoRoot,
             mainRef.branch,
-            existing.lastSeenSha,
-            mainRef.sha,
+            fromSha,
+            toSha,
           );
           existing.lastSeenSha = mainRef.sha;
           existing.branch = mainRef.branch;
         }
-        writeState(stateFile, state);
+        writeJsonFile(stateFile, state);
         return;
       }
 
       if (eventName === "PreToolUse") {
-        const headSha = readHeadSha(repo.gitDir, repo.commonDir);
         const command = extractCommand(event);
         const toolWorkdir = extractToolWorkdir(event);
         const toolRepo = toolWorkdir ? resolveGitRepo(toolWorkdir) : null;
-        const effectiveLinkedWorktree = toolRepo && toolRepo.commonDir === repo.commonDir
-          ? toolRepo.isLinkedWorktree
-          : repo.isLinkedWorktree;
+        const effectiveRepo = toolRepo && toolRepo.commonDir === repo.commonDir ? toolRepo : repo;
+        const headSha = readHeadSha(effectiveRepo.gitDir, repo.commonDir);
         const repoState: RepoState = existing ?? {
           branch: mainRef.branch,
           lastSeenSha: mainRef.sha,
         };
 
+        // Preserve an active preTool snapshot when polling a yielded command (write_stdin/wait).
+        if (repoState.preTool && isPollToolEvent(event)) {
+          repoState.branch = mainRef.branch;
+          state.repos[repo.commonDir] = repoState;
+          writeJsonFile(stateFile, state);
+          return;
+        }
+
         if (repoState.preTool) {
           const prev = repoState.preTool;
+          const prevHeadSha = readHeadSha(prev.toolGitDir ?? repo.gitDir, repo.commonDir);
           if (
             mainRef.sha !== prev.mainSha &&
             prev.mainSha === repoState.lastSeenSha &&
-            isSelfAuthoredChange(repo.commonDir, mainRef.branch, prev, mainRef.sha, headSha)
+            isSelfAuthoredChange(repo.commonDir, mainRef.branch, prev, mainRef.sha, prevHeadSha)
           ) {
             selfFromSha = prev.mainSha;
             selfToSha = mainRef.sha;
@@ -1108,12 +1142,13 @@ function main(): number {
         repoState.preTool = {
           mainSha: mainRef.sha,
           headSha: headSha ?? undefined,
+          toolGitDir: effectiveRepo.gitDir,
           command,
-          isLinkedWorktree: effectiveLinkedWorktree,
+          isLinkedWorktree: effectiveRepo.isLinkedWorktree,
           atMs: Date.now(),
         };
         state.repos[repo.commonDir] = repoState;
-        writeState(stateFile, state);
+        writeJsonFile(stateFile, state);
         return;
       }
 
@@ -1123,7 +1158,7 @@ function main(): number {
             branch: mainRef.branch,
             lastSeenSha: mainRef.sha,
           };
-          writeState(stateFile, state);
+          writeJsonFile(stateFile, state);
           return;
         }
         // On Antigravity, never force-continue on user cancellation, errors, or caps.
@@ -1135,16 +1170,25 @@ function main(): number {
         }
         delete existing.preTool;
         existing.branch = mainRef.branch;
+        const pending = existing.pendingRange;
+        delete existing.pendingRange;
+        const notices: string[] = [];
+        if (pending && pending.fromSha !== pending.toSha) {
+          notices.push(
+            formatNotification(repo.commonDir, repoRoot, mainRef.branch, pending.fromSha, pending.toSha),
+          );
+        }
         if (mainRef.sha !== existing.lastSeenSha) {
-          notification = formatNotification(
-            repo.commonDir,
-            repoRoot,
-            mainRef.branch,
-            existing.lastSeenSha,
-            mainRef.sha,
+          notices.push(
+            formatNotification(repo.commonDir, repoRoot, mainRef.branch, existing.lastSeenSha, mainRef.sha),
           );
           existing.lastSeenSha = mainRef.sha;
-          writeState(stateFile, state);
+        }
+        if (notices.length > 0) {
+          notification = notices.join("\n\n");
+          writeJsonFile(stateFile, state);
+        } else if (pending) {
+          writeJsonFile(stateFile, state);
         }
         return;
       }
@@ -1155,58 +1199,63 @@ function main(): number {
           branch: mainRef.branch,
           lastSeenSha: mainRef.sha,
         };
-        writeState(stateFile, state);
+        writeJsonFile(stateFile, state);
         return;
       }
 
       const preTool = existing.preTool;
-      delete existing.preTool;
+      const commandStillLive = eventName === "PostToolUse" && hasLiveCommandSession(event.tool_response);
+      if (!commandStillLive) {
+        delete existing.preTool;
+      }
       existing.branch = mainRef.branch;
 
       if (mainRef.sha === existing.lastSeenSha) {
-        if (preTool) {
-          writeState(stateFile, state);
+        if (preTool && !commandStillLive) {
+          writeJsonFile(stateFile, state);
         }
         return;
       }
 
       if (preTool) {
         if (mainRef.sha !== preTool.mainSha) {
-          const postHeadSha = readHeadSha(repo.gitDir, repo.commonDir);
+          const postHeadSha = readHeadSha(preTool.toolGitDir ?? repo.gitDir, repo.commonDir);
           if (isSelfAuthoredChange(repo.commonDir, mainRef.branch, preTool, mainRef.sha, postHeadSha)) {
             selfFromSha = preTool.mainSha;
             selfToSha = mainRef.sha;
-            if (isAntigravity) {
-              // Antigravity PostToolUse cannot deliver additionalContext; only advance
-              // lastSeenSha when there was no earlier external change waiting for Stop.
-              if (preTool.mainSha === existing.lastSeenSha) {
-                existing.lastSeenSha = mainRef.sha;
-              }
-              writeState(stateFile, state);
-              return;
-            }
+            delete existing.preTool;
             if (preTool.mainSha !== existing.lastSeenSha) {
-              notification = formatNotification(
-                repo.commonDir,
-                repoRoot,
-                mainRef.branch,
-                existing.lastSeenSha,
-                preTool.mainSha,
-              );
+              if (isAntigravity) {
+                existing.pendingRange = {
+                  fromSha: existing.pendingRange?.fromSha ?? existing.lastSeenSha,
+                  toSha: preTool.mainSha,
+                };
+              } else {
+                notification = formatNotification(
+                  repo.commonDir,
+                  repoRoot,
+                  mainRef.branch,
+                  existing.lastSeenSha,
+                  preTool.mainSha,
+                );
+              }
             }
             existing.lastSeenSha = mainRef.sha;
-            writeState(stateFile, state);
+            writeJsonFile(stateFile, state);
             return;
           }
         }
       }
 
       if (isAntigravity) {
-        // Antigravity PostToolUse does not accept additionalContext; leave lastSeenSha
-        // unchanged so Stop (or SessionStart resume) delivers the notification.
-        if (preTool) {
-          writeState(stateFile, state);
-        }
+        // Antigravity PostToolUse does not accept additionalContext; record the exact external
+        // range and advance lastSeenSha so subsequent self-authored landings are never mixed in.
+        existing.pendingRange = {
+          fromSha: existing.pendingRange?.fromSha ?? existing.lastSeenSha,
+          toSha: mainRef.sha,
+        };
+        existing.lastSeenSha = mainRef.sha;
+        writeJsonFile(stateFile, state);
         return;
       }
 
@@ -1218,7 +1267,7 @@ function main(): number {
         mainRef.sha,
       );
       existing.lastSeenSha = mainRef.sha;
-      writeState(stateFile, state);
+      writeJsonFile(stateFile, state);
     });
   } catch {
     return 0;
