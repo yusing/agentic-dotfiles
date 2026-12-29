@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "ff8d930abe7f59c171a5edca6e8f3c18f52343eb",
+  "sourceCommit": "f48622b9791ecc799ab4eb9514ce0f1a77cc426e",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3095,13 +3095,13 @@
     {
       "path": ".local/lib/agent-tools-maintenance/agent-tools-maintenance.ts",
       "kind": "file",
-      "sha256": "3c2d01372659e566fbb042cf4a253bac918837aa6f41226f9e1a51f7bdf405d1",
+      "sha256": "bf3417f8a65cb1e2a90aafc574add6052089954a8e18f5200d3ce8ff1b655186",
       "executable": false
     },
     {
       "path": ".local/lib/agent-tools-maintenance/CHANGELOG.md",
       "kind": "file",
-      "sha256": "6a6f17dc1db9e2e7271fbbdc8eabc2c7d3f0c7b992803d328172cb192ba673aa",
+      "sha256": "d10b4c32a3c3662c5d54dcabcd171da7647591ee928169cade57dee3c61c71b8",
       "executable": false
     },
     {

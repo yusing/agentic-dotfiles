@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.3
+
+Run snapshot commit hooks with JIT disabled so the scriptc launcher
+can start under cron's memory protections.
+
 ## 2.8.2
 
 Run the scriptc version check without JIT so hardened cron can start

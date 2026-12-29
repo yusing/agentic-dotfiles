@@ -6,7 +6,7 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { herdrCoreUpdatePrompt, openaiDocsUpdatePrompt, planeDeployPrompt, planeForkUpdatePrompt, planeReviewPrompt, repairPrompt, scriptcUpdatePrompt } from "./repair-prompt";
 
-export const VERSION = "2.8.2";
+export const VERSION = "2.8.3";
 const codexModel = "gpt-6.3-astra";
 const codexLowUsageProfile = "gemini-web";
 const codexLowUsageThreshold = 20;
@@ -351,10 +351,16 @@ async function foregroundRefreshRunner(cwd: string, env: NodeJS.ProcessEnv): Pro
 	throw new Error(`skills-mgr requires foreground refresh support; install a compatible release or configure an absolute runner in ${config} (SKILLS_MGR_FOREGROUND_BIN). No cache log fallback.`);
 }
 
+// Cron blocks V8's JIT. Both the version probe and the pre-commit
+// compiler start the Node-based scriptc launcher.
+function scriptcEnvironment(env: NodeJS.ProcessEnv) {
+	return { ...env, NODE_OPTIONS: `${env.NODE_OPTIONS ?? ""} --jitless`.trim() };
+}
+
 async function commitBaseInstructions(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
 	const owner = ".codex/base-instructions";
 	const git = async (...args: string[]) => {
-		const result = await run(cwd, env, ["git", ...args]);
+		const result = await run(cwd, args[0] === "commit" ? scriptcEnvironment(env) : env, ["git", ...args]);
 		if (result.status) throw new Error(result.stderr || result.stdout);
 		return result.stdout;
 	};
@@ -557,9 +563,7 @@ async function updateScriptc(cwd: string, env: NodeJS.ProcessEnv): Promise<void>
 		}
 	}
 	// Cron's original mise exec can leave the old version first on PATH.
-	// Cron's MemoryDenyWriteExecute blocks V8's JIT in the scriptc launcher.
-	const probeEnv = { ...env, NODE_OPTIONS: `${env.NODE_OPTIONS ?? ""} --jitless`.trim() };
-	const installed = await run(cwd, probeEnv, ["mise", "exec", "--", "scriptc", "--version"]);
+	const installed = await run(cwd, scriptcEnvironment(env), ["mise", "exec", "--", "scriptc", "--version"]);
 	if (installed.status || installed.stdout.trim() !== target) {
 		throw new Error(`mise did not run scriptc ${target}: ${installed.stderr || installed.stdout}`);
 	}
