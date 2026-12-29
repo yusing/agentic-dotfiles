@@ -310,14 +310,14 @@
         ]
       },
       {
+        "matcher": "^(startup|resume|clear|compact)$",
         "hooks": [
           {
+            "type": "command",
             "command": "$HOME/.local/bin/central-hook --client claude --event session_start",
-            "timeout": 10,
-            "type": "command"
+            "timeout": 10
           }
-        ],
-        "matcher": "^(startup|resume|clear|compact)$"
+        ]
       }
     ],
     "SubagentStart": [

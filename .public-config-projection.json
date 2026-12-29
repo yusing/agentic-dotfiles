@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "b3ae03b9b58883b83a31a19662f42fb6657ff09c",
+  "sourceCommit": "c8f1bb0e47e9b772ee71f65cdef8e3a26addfc50",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -203,7 +203,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "a030c3b4de595b4096ca2e59f6be9896fb942d67587c67ed70b5ba797f29aaab",
+      "sha256": "666f4c5a1715879385a0f8a7559ecc1549be50e39f7bf9c019d9ef0e0bb280f8",
       "executable": false
     },
     {
