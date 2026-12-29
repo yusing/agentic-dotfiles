@@ -74,9 +74,10 @@ unless I reset the task. Skip valueless routine steps.
 - Keep history linear. Make each commit one independently valid change.
   Separate refactors from behavior and generated from handwritten edits,
   even in a squash or merge.
-- Before finishing, fold all corrections into their unpublished targets,
-  even another agent's. Drop failed attempts with their reverts. Check
-  remote refs and reflog before rewriting; fetch if unsure.
+- Fold corrections and follow-up fixes into their unpublished target
+  commits (even another agent's) instead of creating or suggesting
+  separate follow-up commits. Drop failed attempts with their reverts.
+  Check remote refs and reflog before rewriting; fetch if unsure.
 - Use Conventional Commits unless the project specifies otherwise.
   `type(scope): summary`, imperative, lowercase, no final period, ≤72 chars.
   Explain why and what in a 72-column body. Omit only for trivial changes.
