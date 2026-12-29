@@ -23,4 +23,5 @@ PR recaps, session IDs or wiki content.
   or restructuring.
 - `XERJ.md`: Git code/symbol/reference discovery or XERJ.
   Use `rg` for exact strings, regex, exhaustive or hidden searches.
-- `SANDBOX.md`: `SBX` or `SBX KEEP`.
+- `SANDBOX.md`: `SBX`, `SBX KEEP` or `sbx-wt`. Edit locally. Automatic sync,
+  remote builds and commit hooks, local signing and Kantei.

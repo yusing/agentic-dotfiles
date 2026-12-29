@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+Put automatic sync, remote execution, Git and local Kantei first in
+`--help`. Separate manual recovery and standalone hook integration.
+
 ## 2.0.0
 
 - Sync the real branch tip, staged tree and local files automatically.

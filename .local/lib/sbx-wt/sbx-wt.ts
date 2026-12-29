@@ -23,7 +23,7 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 declare function flock(fd: number, operation: number): number;
 
-const VERSION = "2.0.0";
+const VERSION = "2.0.1";
 const DEFAULT_IMAGE = "docker.io/yusing/mekugi-dev:latest";
 const DEFAULT_TTL = "4h";
 const DEFAULT_REMOTE_DIR = "$HOME/workspace";
@@ -35,30 +35,38 @@ const MAX_BUFFER = 64 * 1024 * 1024;
 const COOLDOWN_RE = /still cooling down|not signed in to Docker/i;
 
 const HELP = [
-  "sbx-wt " + VERSION + " - Git-native Docker Cloud Sandbox worktree helper",
+  "sbx-wt " + VERSION + " - edit locally, build in Docker Cloud Sandbox",
+  "Files sync automatically. Generated edits come back; ignored caches stay remote.",
   "",
   "Usage:",
-  "  sbx-wt up [--keep] [--large] [--ttl 4h] [--name <slug>] [--image <ref>] [--no-prep]",
-  "  sbx-wt push [--force]",
-  "  sbx-wt exec <cmd...>",
-  "  sbx-wt git <command> [args...]",
-  "  sbx-wt kantei <args...>            sync, then run Kantei locally",
-  "  sbx-wt <recipe> [args...]          run .sbx-wt.json recipe (auto-up)",
+  "  sbx-wt up [--large] [--keep]       start or reuse a sandbox",
+  "  sbx-wt exec <cmd...>               run in SBX, e.g. 'just fmt && just test'",
+  "  sbx-wt git <command> [args...]     run commit hooks remotely, sign locally",
+  "  sbx-wt kantei <args...>            sync, then review on the host",
   "  sbx-wt recipes                     list project recipes",
-  "  sbx-wt pre-commit",
-  "  sbx-wt pull <path...>",
-  "  sbx-wt status",
-  "  sbx-wt down [--now]",
+  "  sbx-wt <recipe> [args...]          run a recipe (starts a sandbox if needed)",
+  "  sbx-wt status                      show this worktree's sandbox binding",
+  "  sbx-wt down [--now]                stop KEEP or delete after a grace period",
   "  sbx-wt --version | --help",
   "",
-  "Edit locally. exec and recipes sync automatically, including generated edits.",
-  "Git keeps signing and prompts local; commit hooks run in the sandbox.",
-  "hookOutputs in .sbx-wt.json allows extra files or directories for pre-commit.",
-  "Recipes run make, just or shadowtree; target defaults to the recipe name.",
-  "artifacts lists output files; local runs a trusted host target after copy.",
-  "Recipes with a local target refuse source edits and accept only artifacts.",
-  "native requires matching OS/architecture and sizes a fresh sandbox large.",
-  'Example .sbx-wt.json: {"recipes":{"build":{"runner":"just","artifacts":["bin/tool"]}}}',
+  "Project settings (.sbx-wt.json):",
+  '  {"recipes":{"build":{"runner":"just","artifacts":["bin/tool"]}}}',
+  "  runner: make, just or shadowtree. target defaults to the recipe name.",
+  "  artifacts: files to copy back. local: trusted host target after copy.",
+  "  Recipes with a local target reject sandbox source edits.",
+  "  native: match host OS and architecture; start large if unbound.",
+  "  Top-level hookOutputs allows extra pre-commit files or directories.",
+  "",
+  "Lifecycle:",
+  "  Other up options: --ttl " + DEFAULT_TTL + ", --name <slug>, --image <ref>, --no-prep.",
+  "  Default image: " + DEFAULT_IMAGE + ". History starts at HEAD.",
+  "  down stops KEEP; otherwise it deletes in " + String(DEFAULT_DELETE_DELAY_SEC / 60) + " minutes (--now: immediately).",
+  "  exec, git and kantei cancel the timer. Running a recipe renews it.",
+  "",
+  "Recovery and hook integration:",
+  "  sbx-wt push [--force]              --force overwrites remote edits",
+  "  sbx-wt pull <path...>              overwrite local paths from the sandbox",
+  "  sbx-wt pre-commit                  standalone check for existing Git hooks",
 ].join("\n");
 
 interface StoredState {
