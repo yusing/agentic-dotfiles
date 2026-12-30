@@ -13,6 +13,10 @@ you verify the record and proof in Central.
   task. Let Central infer the host, checkout, Git revision, session,
   harness and bound task. Specify a target only when it differs from
   the current one or Central cannot determine it.
+- To file work without taking it on, use stdio MCP `create_work` with
+  `detached: true` (CLI: `central task create --detached`). Set the
+  destination `cwd`. The task stays pending without binding your session
+  or blocking its stop hook. Dispatch separately to start a worker.
 - Run each check directly in its own call with the working directory set.
   Don't wrap it in a shell or `central check`. If proof is missing, attach
   a `check_result` with the actual command, directory, exit code and
