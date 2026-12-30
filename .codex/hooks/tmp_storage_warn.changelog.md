@@ -1,5 +1,10 @@
 # tmp_storage_warn changelog
 
+## 1.1.1
+
+- Throttle failed session scans for 30 seconds without resetting the
+  last warning or delaying filesystem pressure alerts.
+
 ## 1.1.0
 
 - Measure allocated session space with `du` at most every 30 seconds.

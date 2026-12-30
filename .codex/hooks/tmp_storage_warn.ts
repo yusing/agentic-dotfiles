@@ -6,7 +6,7 @@ import { asString, handleVersion, isRecord, readEvent, runCommand, runMain, writ
 import { tryWithLockedFile, withLockedFile } from "./lib/locked_state.ts";
 import { eventSessionId, pruneOldEntries, sessionStateFile } from "./lib/session_scope.ts";
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.1.1";
 
 const MIB = 1024 * 1024;
 const GIB = 1024 * 1024 * 1024;
@@ -85,14 +85,13 @@ function resolveSessionTmpDir(event: Record<string, unknown>, tmpDir: string): s
 }
 
 function dirSizeBytes(dir: string): number | null {
-  if (!fs.existsSync(dir)) return null;
   // Count allocated blocks once per inode, without following symlinks.
   const result = runCommand(["du", "-sk", "--", dir]);
   const kib = Number.parseInt(result.stdout, 10);
   return result.status === 0 && Number.isFinite(kib) ? kib * 1024 : null;
 }
 
-function readSessionTmpBytes(event: Record<string, unknown>, tmpDir: string): { bytes: number; pathLabel: string } | null {
+function readSessionTmpBytes(event: Record<string, unknown>, tmpDir: string): { bytes: number | null; pathLabel: string } | null {
   const sessionDir = resolveSessionTmpDir(event, tmpDir);
   const overrideRaw = process.env.TMP_STORAGE_WARN_SESSION_BYTES;
   if (overrideRaw !== undefined && overrideRaw.length > 0) {
@@ -100,10 +99,8 @@ function readSessionTmpBytes(event: Record<string, unknown>, tmpDir: string): { 
     if (!Number.isFinite(parsed) || parsed < 0) return null;
     return { bytes: parsed, pathLabel: sessionDir ?? "$SESSION_TMP" };
   }
-  if (!sessionDir) return null;
-  const bytes = dirSizeBytes(sessionDir);
-  if (bytes === null) return null;
-  return { bytes, pathLabel: sessionDir };
+  if (!sessionDir || !fs.existsSync(sessionDir)) return null;
+  return { bytes: dirSizeBytes(sessionDir), pathLabel: sessionDir };
 }
 
 function readTmpDirFree(tmpDir: string): { availBytes: number; totalBytes?: number } | null {
@@ -154,6 +151,11 @@ function checkSession(event: Record<string, unknown>, tmpDir: string, file: stri
     const usage = readSessionTmpBytes(event, tmpDir);
     if (!usage) return;
     const previous = readLevel(file);
+    if (usage.bytes === null) {
+      // A failed walk still costs a scan. Advance the clock, not the tier.
+      fs.writeFileSync(file, String(previous));
+      return;
+    }
     const crossed = sessionThresholdForBytes(usage.bytes);
     const retained = sessionThresholdForBytes(usage.bytes + RECOVERY_MARGIN)?.level ?? 0;
     const next = Math.max(crossed?.level ?? 0, Math.min(previous, retained));
