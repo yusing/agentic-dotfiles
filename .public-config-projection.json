@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "387c1b28ce1d377199afe11b7fdf280e762b2d63",
+  "sourceCommit": "7a339bc682647cb3d70e9fe0694d395c32ab7797",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -203,7 +203,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "6e8f123a86e8783f956a908a4be27b28cf670dccae9a826ac4e743a94c520d5c",
+      "sha256": "7a3706f7a69a6a2a206babeebbc9703415d7b08070df40a8c86259057d95ea2f",
       "executable": false
     },
     {
@@ -251,7 +251,7 @@
     {
       "path": ".codex/hooks.json",
       "kind": "file",
-      "sha256": "de04839620f8f6b83880f82aba10f4a8d7d2876bf20760e2f7ebd843c67c48cf",
+      "sha256": "a888aa5a59c11362700d9f83229781508a30aaf3342c6f2191c1b96b15a582b0",
       "executable": false
     },
     {
@@ -402,6 +402,18 @@
       "path": ".codex/hooks/subagent_exec_guard.ts",
       "kind": "file",
       "sha256": "61f6b8c9b9073a050c2676f196413ee97ebd08089099222bed1d3d1bb932bc4e",
+      "executable": false
+    },
+    {
+      "path": ".codex/hooks/tmp_cleanup_gate.changelog.md",
+      "kind": "file",
+      "sha256": "d931b8bb55d800d3b6efe043372b32af1bca985dbd3e0a699dc6e491cac9a05e",
+      "executable": false
+    },
+    {
+      "path": ".codex/hooks/tmp_cleanup_gate.ts",
+      "kind": "file",
+      "sha256": "f6edbccd44bbd61c6db51ec2441d40fa313b167c9f052d2a051038e00dba776a",
       "executable": false
     },
     {
@@ -2993,7 +3005,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "87476a1ed1ec015990e4921a185c8ee5b675668ce79aed9a9c81d0e58fc107fa",
+      "sha256": "6707f2c0f8bdb76de19f74c633ca3dfc8d16fcc85b0317a1b323e07e6f4aced7",
       "executable": false
     },
     {
@@ -3101,7 +3113,7 @@
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "31be68a326a672a557e0ebd6d87356ae284aa98becefa35e5c36f686d6f7986f",
+      "sha256": "3ed35588d797a61a4ce274f852b15b18e4440ef1cf31474207715d7c9ffa04c2",
       "executable": false
     },
     {
@@ -3239,7 +3251,7 @@
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "ca9b78548d9c4dba40dac90978010d22e47b5f517298608e6a7a3087106f6067",
+      "sha256": "81299c73be515005e8c6d78c13596e592b7515798da61f2ff1cb1e283fa1f5e3",
       "executable": true
     },
     {

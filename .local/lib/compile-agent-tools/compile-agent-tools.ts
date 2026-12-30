@@ -328,6 +328,7 @@ function main(): void {
     "baseline_gate",
     "capture_result_gate",
     "tmp_storage_warn",
+    "tmp_cleanup_gate",
     "main_branch_watch",
   ]) {
     compileHook(name);

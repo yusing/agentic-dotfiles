@@ -173,6 +173,8 @@ const EXACT_PATHS = new Set([
 	".codex/hooks/subagent_exec_guard.changelog.md",
 	".codex/hooks/tmp_storage_warn.ts",
 	".codex/hooks/tmp_storage_warn.changelog.md",
+	".codex/hooks/tmp_cleanup_gate.ts",
+	".codex/hooks/tmp_cleanup_gate.changelog.md",
 	".codex/hooks/main_branch_watch.ts",
 	".codex/hooks/main_branch_watch.changelog.md",
 	".codex/hooks/xerj_index.ts",

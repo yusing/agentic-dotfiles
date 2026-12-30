@@ -80,6 +80,16 @@
           }
         ],
         "matcher": "^(startup|resume|clear|compact)$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "\"$HOME/.codex/hooks/bin/tmp_cleanup_gate\"",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "^(startup|resume|clear|compact)$"
       }
     ],
     "Stop": [
@@ -88,6 +98,11 @@
           {
             "command": "\"$HOME/.codex/hooks/bin/baseline_gate\"",
             "timeout": 210,
+            "type": "command"
+          },
+          {
+            "command": "\"$HOME/.codex/hooks/bin/tmp_cleanup_gate\"",
+            "timeout": 15,
             "type": "command"
           }
         ]
@@ -171,6 +186,16 @@
             "type": "command"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "\"$HOME/.codex/hooks/bin/tmp_cleanup_gate\"",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "(^|[._])(exec_command|write_stdin|exec|wait|apply_patch)$|^(Bash|Write|Edit|MultiEdit|NotebookEdit)$"
       }
     ],
     "CwdChanged": [

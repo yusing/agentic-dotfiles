@@ -291,6 +291,11 @@
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/tmp_cleanup_gate",
+            "timeout": 5
           }
         ]
       },
@@ -360,6 +365,11 @@
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/baseline_gate",
             "timeout": 210
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/tmp_cleanup_gate",
+            "timeout": 15
           }
         ]
       }
@@ -405,6 +415,16 @@
           {
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.codex/hooks/bin/tmp_cleanup_gate",
             "timeout": 5
           }
         ]
