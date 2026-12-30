@@ -1,5 +1,10 @@
 # main_branch_watch changelog
 
+## 1.4.0
+
+- Deliver Antigravity notices before the next model call via
+  `PreInvocation` instead of forcing another turn at `Stop`.
+
 ## 1.3.0
 
 - Read `HEAD` from the effective tool repository (`toolGitDir`) when a main-rooted session runs a tool in a linked worktree so read-only worktree commands do not claim external commits on `main`.

@@ -6,7 +6,7 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { withLockedDir } from "./lib/locked_state.ts";
 import { digest, eventSessionId, hasLiveCommandSession, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "1.3.0";
+export const VERSION = "1.4.0";
 
 const SHA_RE = /^[0-9a-f]{40,64}$/i;
 const MAX_COMMITS_SHOWN = 5;
@@ -1006,11 +1006,7 @@ function isPollToolEvent(event: Record<string, unknown>): boolean {
 
 function emitNotification(message: string, eventName: string, isAntigravity: boolean): void {
   if (isAntigravity) {
-    if (eventName === "Stop") {
-      writeJson({ decision: "continue", reason: message });
-    } else {
-      writeJson({ injectSteps: [{ systemMessage: { systemMessage: message } }] });
-    }
+    writeJson({ injectSteps: [{ systemMessage: { systemMessage: message } }] });
   } else {
     writeJson(additionalContext(message, eventName));
   }
@@ -1049,6 +1045,7 @@ function main(): number {
   if (!identity) return 0;
 
   const eventName = eventOverride ?? asString(event.hook_event_name) ?? "PostToolUse";
+  if (eventName === "Stop") return 0;
   const cwd = resolveEventCwd(event, isAntigravity);
   const repo = resolveGitRepo(cwd);
   if (!repo) return 0;
@@ -1152,7 +1149,7 @@ function main(): number {
         return;
       }
 
-      if (eventName === "Stop") {
+      if (isAntigravity && eventName === "PreInvocation") {
         if (!existing) {
           state.repos[repo.commonDir] = {
             branch: mainRef.branch,
@@ -1161,15 +1158,6 @@ function main(): number {
           writeJsonFile(stateFile, state);
           return;
         }
-        // On Antigravity, never force-continue on user cancellation, errors, or caps.
-        if (isAntigravity) {
-          const reason = asString(event.terminationReason) ?? asString(event.termination_reason);
-          if (reason && reason !== "NO_TOOL_CALL") {
-            return;
-          }
-        }
-        delete existing.preTool;
-        existing.branch = mainRef.branch;
         const pending = existing.pendingRange;
         delete existing.pendingRange;
         const notices: string[] = [];
@@ -1248,8 +1236,8 @@ function main(): number {
       }
 
       if (isAntigravity) {
-        // Antigravity PostToolUse does not accept additionalContext; record the exact external
-        // range and advance lastSeenSha so subsequent self-authored landings are never mixed in.
+        // Antigravity PostToolUse does not accept additionalContext; defer the external
+        // range to PreInvocation, excluding subsequent self-authored landings.
         existing.pendingRange = {
           fromSha: existing.pendingRange?.fromSha ?? existing.lastSeenSha,
           toSha: mainRef.sha,

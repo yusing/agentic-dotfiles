@@ -39,10 +39,10 @@
         ]
       }
     ],
-    "Stop": [
+    "PreInvocation": [
       {
         "type": "command",
-        "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --client agy --event Stop",
+        "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --antigravity --client agy --event PreInvocation",
         "timeout": 5
       }
     ]
