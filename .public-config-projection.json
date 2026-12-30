@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "8039c5d21af3c6d7880e90c4fd3a3b9f809c5776",
+  "sourceCommit": "bb71d6d38793e7090f58fb6b558bb7b2ec0bf546",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -11,7 +11,7 @@
     {
       "path": ".agents/memories/CORE.md",
       "kind": "file",
-      "sha256": "c613070eaf276783b45882d17c9f5da8448a423f84cce8763eac0aaa1326f103",
+      "sha256": "96d3e48ca53c00a7e9f0aea6005cf4b27440e8e243315d22aa7fa2269ae6b71c",
       "executable": false
     },
     {
@@ -77,7 +77,7 @@
     {
       "path": ".agents/memories/workflows/GITHUB.md",
       "kind": "file",
-      "sha256": "93bee8295b019c67a05b7bdaa19a53ce4cd9078a6ef04c2d932776ec3857045b",
+      "sha256": "110aaa67686351034e888fa4e8fd10ebedef094d2a971e565ebf9ac90cfc8aca",
       "executable": false
     },
     {

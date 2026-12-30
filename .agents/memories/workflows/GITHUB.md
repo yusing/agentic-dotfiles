@@ -63,10 +63,10 @@ handled. Do not collapse findings into a single PR-level summary comment.
 ## Pull request publication
 
 Choose the landing strategy before publishing. Follow the user's or
-repository's specified strategy; otherwise squash-land PRs assembled from
-temporary review or integration branches. Publish each PR's intended change
-once, preserving author attribution and dependency order. When
-squash-merging, pass an explicit `--subject` and `--body` (or `--body-file`)
+repository's specified strategy; otherwise apply the standing first-parent
+rule at PR merge time. Publish each PR's intended change once, preserving
+author attribution and dependency order. When squash-merging, pass an
+explicit `--subject` and `--body` (or `--body-file`)
 summarizing the combined changes and omitting superseded intermediate fix
 commits, rather than accepting GitHub's default commit-list concatenation.
 

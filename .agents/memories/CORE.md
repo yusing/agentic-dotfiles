@@ -91,9 +91,9 @@ A private deployment can consume a public package.
 - Commit completed work by default except SVN (writes directly to remote).
   GPG-sign; report signing failures as blockers. Exclude unrelated dirty
   or staged work. Ask before tracking pre-existing untracked files.
-- Keep history linear. Make each commit one independently valid change.
-  Separate refactors from behavior and generated from handwritten edits,
-  even in a squash or merge.
+- Keep each commit independently valid. Separate refactors from behavior
+  and generated from handwritten edits. Keep related commits together
+  on one feature branch.
 - Fold corrections and follow-up fixes into their unpublished target
   commits (even another agent's) instead of creating or suggesting
   separate follow-up commits. Drop failed attempts with their reverts.
@@ -110,10 +110,14 @@ A private deployment can consume a public package.
 - Never recursively target HOME, `~`, `/` or workspace roots. My home is
   a Git repo. Recursive `rm` requires a literal absolute path, never a
   variable, glob or relative path. Avoid bloating `$TMPDIR`.
-- By default, fast-forward local `main` to the validated task branch
-  and clean up without waiting for a reminder. Honor PR requirements,
-  other integration routes and explicit stop points. Verify the deployed
-  base before branching for hotfixes.
+- Land validated work on local `main` and clean up by default. Honor PR
+  requirements, repository rules and explicit stop points.
+- Give each feature or fix one entry in `git log --first-parent`.
+  Fast-forward a single commit. For split work, use `git merge --no-ff -S`
+  with a Conventional Commit summarizing the outcome. Keep `main` as
+  first parent and the related commits on the second parent. Preserve
+  this structure when folding fixes (`git rebase --rebase-merges -S`).
+- Verify the deployed base before branching for hotfixes.
 - Verify all changes, including delegated work, landed on `main` before
   cleanup. Check `git cherry`, live sessions and unique edits, then remove
   the task worktree and its merged branch locally and remotely if present.
