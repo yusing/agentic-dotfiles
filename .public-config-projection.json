@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "1aa28cdda3a64c8cfd0d6b7d2359713ffc9441bd",
+  "sourceCommit": "387c1b28ce1d377199afe11b7fdf280e762b2d63",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -369,18 +369,6 @@
       "executable": false
     },
     {
-      "path": ".codex/hooks/main_branch_watch.changelog.md",
-      "kind": "file",
-      "sha256": "f73804b549dcfd074bc4336ec169e52574c84640befe6e30270a9cc389b846ae",
-      "executable": false
-    },
-    {
-      "path": ".codex/hooks/main_branch_watch.ts",
-      "kind": "file",
-      "sha256": "c184ce024a230f49a92c62bf527fac709960575e30bc01b36dbbc8e00f96e402",
-      "executable": false
-    },
-    {
       "path": ".codex/hooks/session_start_context.changelog.md",
       "kind": "file",
       "sha256": "348e4a7349248419360c545db54682342c48e66bd2480990a0f17c5cc08aa09d",
@@ -414,18 +402,6 @@
       "path": ".codex/hooks/subagent_exec_guard.ts",
       "kind": "file",
       "sha256": "61f6b8c9b9073a050c2676f196413ee97ebd08089099222bed1d3d1bb932bc4e",
-      "executable": false
-    },
-    {
-      "path": ".codex/hooks/tmp_storage_warn.changelog.md",
-      "kind": "file",
-      "sha256": "479e40dfe2157e0361f0209463ccfb14e789504428874d83304b455feef10cf7",
-      "executable": false
-    },
-    {
-      "path": ".codex/hooks/tmp_storage_warn.ts",
-      "kind": "file",
-      "sha256": "d99cf89b45e92486716210a035d3633b08f4fdaf84093c780da6a3a9f6a82366",
       "executable": false
     },
     {
@@ -3017,7 +2993,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "d9b78ea7afab4757b58be4ee25191f9be17a7707a7d5e16b0dddf3fdae99dbad",
+      "sha256": "87476a1ed1ec015990e4921a185c8ee5b675668ce79aed9a9c81d0e58fc107fa",
       "executable": false
     },
     {

@@ -76,16 +76,12 @@ __pycache__
 !/.codex/hooks/lib/session_scope.ts
 !/.codex/hooks/lib/shell_command.changelog.md
 !/.codex/hooks/lib/shell_command.ts
-!/.codex/hooks/main_branch_watch.changelog.md
-!/.codex/hooks/main_branch_watch.ts
 !/.codex/hooks/session_start_context.changelog.md
 !/.codex/hooks/session_start_context.ts
 !/.codex/hooks/skills_mgr_inventory.changelog.md
 !/.codex/hooks/skills_mgr_inventory.ts
 !/.codex/hooks/subagent_exec_guard.changelog.md
 !/.codex/hooks/subagent_exec_guard.ts
-!/.codex/hooks/tmp_storage_warn.changelog.md
-!/.codex/hooks/tmp_storage_warn.ts
 !/.codex/hooks/xerj_index.changelog.md
 !/.codex/hooks/xerj_index.ts
 !/.codex/INSTRUCTION-AUTHORING.md
