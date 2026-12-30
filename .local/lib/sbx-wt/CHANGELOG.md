@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2
+
+Switching sandbox names now stops the previous sandbox after a successful
+sync. A stop failure warns without undoing the new binding.
+
 ## 2.0.1
 
 Put automatic sync, remote execution, Git and local Kantei first in

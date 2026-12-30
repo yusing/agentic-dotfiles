@@ -23,7 +23,7 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 declare function flock(fd: number, operation: number): number;
 
-const VERSION = "2.0.1";
+const VERSION = "2.0.2";
 const DEFAULT_IMAGE = "docker.io/yusing/mekugi-dev:latest";
 const DEFAULT_TTL = "4h";
 const DEFAULT_REMOTE_DIR = "$HOME/workspace";
@@ -60,6 +60,7 @@ const HELP = [
   "Lifecycle:",
   "  Other up options: --ttl " + DEFAULT_TTL + ", --name <slug>, --image <ref>, --no-prep.",
   "  Default image: " + DEFAULT_IMAGE + ". History starts at HEAD.",
+  "  Switching names stops the previous sandbox after sync. Its TTL still applies.",
   "  down stops KEEP; otherwise it deletes in " + String(DEFAULT_DELETE_DELAY_SEC / 60) + " minutes (--now: immediately).",
   "  exec, git and kantei cancel the timer. Running a recipe renews it.",
   "",
@@ -562,6 +563,15 @@ function pushWorktree(ctx: RepoContext, state: SbxState, force: boolean, snap: S
   return 0;
 }
 
+function stopSandbox(target: string): void {
+  withFileLock(controlLockPath(), () => {
+    const res = runSbxText(["stop", target]);
+    if (res.status !== 0) {
+      throw new Error("sbx-wt: failed to stop " + target + ": " + (res.stderr || res.stdout).trim());
+    }
+  });
+}
+
 function cmdUp(ctx: RepoContext, args: string[], quiet = false): number {
   let keep = false;
   let size = "medium";
@@ -591,10 +601,15 @@ function cmdUp(ctx: RepoContext, args: string[], quiet = false): number {
   const name = explicitName || existing?.name || defaultSandboxName(ctx.repoRoot);
   const remoteDir = existing?.remoteDir || remoteDirDefault();
   let createdNew = false;
+  let replaced = "";
 
   withFileLock(controlLockPath(), () => {
     clearPendingDeleteLocked(name);
     const boxes = listSandboxes();
+    if (existing && existing.name !== name) {
+      const old = boxes.find((b) => b.name === existing.name);
+      if (old && old.status !== "stopped") replaced = old.id || old.name;
+    }
     const found = boxes.find((b) => b.name === name);
     if (found) {
       if (found.status === "stopped") {
@@ -655,7 +670,6 @@ function cmdUp(ctx: RepoContext, args: string[], quiet = false): number {
       }
     }
     pushWorktree(ctx, state, false, snap, quiet);
-    return 0;
   } catch (err) {
     if (createdNew && !keep) {
       try {
@@ -668,6 +682,16 @@ function cmdUp(ctx: RepoContext, args: string[], quiet = false): number {
     }
     throw err;
   }
+
+  // The new binding is committed. Never roll it back on a cleanup failure.
+  if (replaced) {
+    try {
+      stopSandbox(replaced);
+    } catch (err) {
+      console.error("sbx-wt: warning: previous sandbox may still be running: " + String(err));
+    }
+  }
+  return 0;
 }
 
 function bound(ctx: RepoContext): SbxState {
@@ -1248,12 +1272,7 @@ function cmdDown(ctx: RepoContext, args: string[], quiet = false): number {
     return 0;
   }
   if (state.keep) {
-    withFileLock(controlLockPath(), () => {
-      const res = runSbxText(["stop", state.name]);
-      if (res.status !== 0) {
-        throw new Error("sbx-wt: failed to stop " + state.name + ": " + (res.stderr || res.stdout).trim());
-      }
-    });
+    stopSandbox(state.name);
     console.log("sbx-wt: stopped " + state.name);
     return 0;
   }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "9219790a8030545ad572185ea5f682b41cfcef05",
+  "sourceCommit": "3bf1eda71fa0120be0b736bad3778fef2a1c13ab",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3287,13 +3287,13 @@
     {
       "path": ".local/lib/sbx-wt/CHANGELOG.md",
       "kind": "file",
-      "sha256": "08b4a42c0d6fbd9913e1b95989270f07de90fc3a5c51f9b3a438c7d2c6a4d38f",
+      "sha256": "99c4fa9d9986e5100a774cbc06e434eed34ce1596d6d37785542cb5cd86111f6",
       "executable": false
     },
     {
       "path": ".local/lib/sbx-wt/sbx-wt.ts",
       "kind": "file",
-      "sha256": "eacaf5b5663dca13a2c8f6e5694c856ee925c580c2b4abf19aaf44e4286e66b7",
+      "sha256": "f578665de0cb670d516c9265888e8fbf2933331c10bef9d8b9e77f6166766287",
       "executable": false
     },
     {
