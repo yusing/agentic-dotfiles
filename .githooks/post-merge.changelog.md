@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+Update detached and uninitialized submodules before running compile-agent-tools while leaving branch checkouts untouched.
+
 ## 1.2.0
 
 Refresh tools and project merged changes only in the primary checkout.

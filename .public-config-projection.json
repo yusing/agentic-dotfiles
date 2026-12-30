@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "dbdb470272d411093cb7949c1f22723b0af003f7",
+  "sourceCommit": "1aa28cdda3a64c8cfd0d6b7d2359713ffc9441bd",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2993,13 +2993,13 @@
     {
       "path": ".githooks/post-merge",
       "kind": "file",
-      "sha256": "883a837b861bb666a837be0d62ef82fd0ff5fc017b4d9b3edd4990e1ebd64ce5",
+      "sha256": "81cf60a11dd9ef9ffbeb1fe6497330aa606126bab20e879408f8726f573bb618",
       "executable": true
     },
     {
       "path": ".githooks/post-merge.changelog.md",
       "kind": "file",
-      "sha256": "b15cc5402a884faa412330607f759205a49a3711d31826ecf33f14ab93e2bca1",
+      "sha256": "629d6cd93569fe2bc2f0ddf19522fbfe638a85db76f3a7d5844f405eff09a0ee",
       "executable": false
     },
     {
