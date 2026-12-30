@@ -5,10 +5,11 @@ import { asString, at, handleVersion, isRecord, programArgs, readEvent, runComma
 import { withLockedFile } from "./lib/locked_state.ts";
 import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "2.2.0";
+export const VERSION = "2.2.1";
 
 const BASELINE_SCHEMA_VERSION = 3;
 const MAX_REPORTED_PER_CATEGORY = 25;
+const WORKTREE_PREFIX = /^\.worktrees\/[^/]+\//;
 
 type Span = {
   startLine?: number;
@@ -48,6 +49,8 @@ type Finding = {
   detail: string;
 };
 
+type WorktreeEdit = { path: string; blob?: string };
+
 type StoredBaseline = {
   version: number;
   root: string;
@@ -56,7 +59,7 @@ type StoredBaseline = {
   tool_version: string;
   dirty_code?: boolean;
   transcript_offset?: number;
-  pending_worktree?: string[];
+  pending_worktree?: WorktreeEdit[];
   keys: string[];
 };
 
@@ -162,7 +165,57 @@ function isCodeFilePath(filePath: string): boolean {
   );
 }
 
-type SessionEdits = { direct: Set<string>; worktree: Set<string>; ranges: Map<string, Span[]> };
+type SessionEdits = { direct: Set<string>; worktree: WorktreeEdit[]; ranges: Map<string, Span[]> };
+
+// Pin a pending edit while its worktree still exists. A path alone cannot
+// identify which session's change landed after the worktree was removed.
+function collectLandings(
+  root: string, head: string, committed: Set<string>, edits: SessionEdits, touched: Set<string>,
+): void {
+  const groups = new Map<string, WorktreeEdit[]>();
+  const candidates = new Set<string>();
+  for (const edit of edits.worktree) {
+    const prefix = edit.path.match(WORKTREE_PREFIX)?.[0];
+    if (!prefix) continue;
+    if (!groups.has(prefix)) groups.set(prefix, []);
+    groups.get(prefix)?.push(edit);
+    const file = edit.path.slice(prefix.length);
+    if (committed.has(file)) candidates.add(file);
+  }
+  const landed = new Map<string, string>();
+  if (candidates.size) {
+    const tree = runCommand(["git", "--literal-pathspecs", "ls-tree", "-z", head, "--", ...candidates], { cwd: root });
+    if (tree.status === 0) {
+      for (const entry of tree.stdout.split("\0")) {
+        const match = entry.match(/^\d+ blob ([a-f0-9]+)\t(.*)$/);
+        if (match) landed.set(match[2], match[1]);
+      }
+    }
+  }
+  const pending: WorktreeEdit[] = [];
+  for (const [prefix, group] of groups) {
+    const dir = path.join(root, prefix);
+    const live = fs.existsSync(path.join(dir, ".git"));
+    const fresh = live ? group.filter(edit => !edit.blob && fs.existsSync(path.join(root, edit.path))) : [];
+    if (fresh.length) {
+      const paths = fresh.map(edit => edit.path.slice(prefix.length));
+      const result = runCommand(["git", "hash-object", "--", ...paths], { cwd: dir });
+      if (result.status === 0) {
+        const blobs = result.stdout.trim().split("\n");
+        fresh.forEach((edit, index) => { edit.blob = blobs[index]; });
+      }
+    }
+    for (const edit of group) {
+      const file = edit.path.slice(prefix.length);
+      // Same-window edits can land and be cleaned up before the first Stop.
+      // An older receipt needs a recorded blob, never just the path.
+      if (!live && edit.blob === undefined && committed.has(file)) touched.add(file);
+      else if (edit.blob && landed.get(file) === edit.blob) touched.add(file);
+      else if (live && edit.blob) pending.push(edit);
+    }
+  }
+  edits.worktree = pending;
+}
 
 function collectTouchedFiles(
   repoRoot: string, previousHead: string, currentHead: string, edits: SessionEdits,
@@ -200,28 +253,7 @@ function collectTouchedFiles(
       }
     }
   }
-  // Keep only still-live worktree receipts, never a root edit that was
-  // reverted. A change in a different worktree can land in the meantime.
-  const pending = new Set<string>();
-  const differences = new Map<string, Set<string>>();
-  for (const receipt of edits.worktree) {
-    const prefix = receipt.match(/^\.worktrees\/[^/]+\//)?.[0];
-    if (!prefix) continue;
-    const file = receipt.slice(prefix.length);
-    const dir = path.join(repoRoot, prefix);
-    if (fs.existsSync(path.join(dir, ".git"))) {
-      if (committed.has(file) && !differences.has(dir)) {
-        const diff = runCommand(["git", "diff", "--name-only", "--no-renames", "-z", currentHead], { cwd: dir });
-        if (diff.status === 0) differences.set(dir, new Set(diff.stdout.split("\0")));
-      }
-      if (!committed.has(file) || differences.get(dir)?.has(file) !== false) {
-        pending.add(receipt);
-        continue;
-      }
-    }
-    if (committed.has(file)) touched.add(file);
-  }
-  edits.worktree = pending;
+  if (edits.worktree.length) collectLandings(repoRoot, currentHead, committed, edits, touched);
   return touched;
 }
 
@@ -334,19 +366,22 @@ function transcriptEdits(transcript: string, start: number, end: number, visits:
   return files;
 }
 
-function checkoutEdits(receipts: Receipt[], from: number, repoRoot: string, pending: string[]): SessionEdits {
-  const files = { direct: new Set<string>(), worktree: new Set<string>(pending), ranges: new Map<string, Span[]>() };
+function checkoutEdits(receipts: Receipt[], from: number, repoRoot: string, pending: WorktreeEdit[]): SessionEdits {
+  const direct = new Set<string>();
+  const worktree = new Map<string, WorktreeEdit>();
+  const ranges = new Map<string, Span[]>();
+  for (const edit of pending) worktree.set(edit.path, edit);
   for (const receipt of receipts) {
     if (receipt.offset <= from) continue;
     const rel = toRepoRelativePath(repoRoot, receipt.file);
     if (!rel) continue;
-    if (/^\.worktrees\/[^/]+\//.test(rel)) files.worktree.add(rel);
-    else files.direct.add(rel);
-    const file = rel.replace(/^\.worktrees\/[^/]+\//, "");
-    if (!files.ranges.has(file)) files.ranges.set(file, []);
-    files.ranges.get(file)?.push(...receipt.ranges);
+    const file = rel.replace(WORKTREE_PREFIX, "");
+    if (file === rel) direct.add(rel);
+    else worktree.set(rel, { path: rel });
+    if (!ranges.has(file)) ranges.set(file, []);
+    ranges.get(file)?.push(...receipt.ranges);
   }
-  return files;
+  return { direct, worktree: Array.from(worktree.values()), ranges };
 }
 
 function resolveTool(name: string, override: string | undefined): string {
@@ -562,6 +597,16 @@ function readBaseline(filePath: string): StoredBaseline | undefined {
     if (typeof key !== "string") return undefined;
     keys.push(key);
   }
+  const pending: WorktreeEdit[] = [];
+  if (Array.isArray(parsed.pending_worktree)) {
+    for (const edit of parsed.pending_worktree) {
+      // Older path-only receipts can still be pinned if the tree is live.
+      if (typeof edit === "string") pending.push({ path: edit, blob: "" });
+      else if (isRecord(edit) && typeof edit.path === "string" && typeof edit.blob === "string") {
+        pending.push({ path: edit.path, blob: edit.blob });
+      }
+    }
+  }
   return {
     version: BASELINE_SCHEMA_VERSION,
     root: asString(parsed.root) ?? "",
@@ -570,9 +615,7 @@ function readBaseline(filePath: string): StoredBaseline | undefined {
     tool_version: parsed.tool_version,
     dirty_code: parsed.dirty_code === true,
     transcript_offset: typeof parsed.transcript_offset === "number" ? parsed.transcript_offset : undefined,
-    pending_worktree: Array.isArray(parsed.pending_worktree)
-      ? parsed.pending_worktree.filter((p): p is string => typeof p === "string")
-      : [],
+    pending_worktree: pending,
     keys,
   };
 }
@@ -585,7 +628,7 @@ function writeBaseline(
   dirtyCode: boolean,
   toolVersion: string,
   transcriptOffset?: number,
-  pendingWorktree?: string[],
+  pendingWorktree?: WorktreeEdit[],
 ): void {
   const payload: StoredBaseline = {
     version: BASELINE_SCHEMA_VERSION,
@@ -733,7 +776,7 @@ function checkTool(
     const pending = previous.pending_worktree ?? [];
     if (from === offset && !pending.length) return;
     edits = checkoutEdits(window.receipts, from, repoRoot, pending);
-    if (edits.direct.size === 0 && edits.worktree.size === 0) {
+    if (edits.direct.size === 0 && edits.worktree.length === 0) {
       // Consume this window even when HEAD moved under a read-only task.
       previous.transcript_offset = offset;
       refresh.push(() => saveBaseline(filePath, previous));
@@ -754,7 +797,7 @@ function checkTool(
     : undefined;
   const changed = touched !== undefined && touched.size > 0;
   const comparable = previous !== undefined && previous.tool_version === toolVersion;
-  const pending = edits ? Array.from(edits.worktree) : [];
+  const pending = edits?.worktree ?? [];
   if (!start && !changed && previous && comparable && !previous.dirty_code && previous.head === currentHead) {
     previous.transcript_offset = offset;
     previous.pending_worktree = pending;

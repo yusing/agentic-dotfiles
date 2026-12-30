@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.1
+
+Check the Git blob for a pending worktree edit against the file that
+landed. A later commit to the same path no longer inherits an abandoned
+worktree's edit.
+
 ## 2.2.0
 
 Capture a baseline on first entry per checkout. Route completed edits

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "d8fc79c8c095b64b2b382c9de4cb3295e08c29d4",
+  "sourceCommit": "8039c5d21af3c6d7880e90c4fd3a3b9f809c5776",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -257,13 +257,13 @@
     {
       "path": ".codex/hooks/baseline_gate.changelog.md",
       "kind": "file",
-      "sha256": "5236f980a7afd30aca7ff69ccd7ccaddd6eef5b8a17aa52988909586bc15afb8",
+      "sha256": "fa40dd48a35b73c1ef13fa16d8d1c9520d12dfbe8e1e2d54c66acc839f5dd671",
       "executable": false
     },
     {
       "path": ".codex/hooks/baseline_gate.ts",
       "kind": "file",
-      "sha256": "4f32e8013a07c822c20aba2c29bd2793ff0296eaae628bba56647f3e5e2a13d7",
+      "sha256": "757c7f17f9b2f7c3da3c031fc4c325483197ddb3b202827a6e6f8d9b348eb200",
       "executable": false
     },
     {
