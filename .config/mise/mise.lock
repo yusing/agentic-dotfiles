@@ -175,21 +175,21 @@ url = "https://github.com/lightpanda-io/browser/releases/download/1.0.0/lightpan
 url_api = "https://api.github.com/repos/lightpanda-io/browser/releases/assets/605336160"
 
 [[tools."github:mekugi-harness/kagami"]]
-version = "0.14.2"
+version = "0.14.3"
 backend = "github:mekugi-harness/kagami"
 specifiers = ["latest"]
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-arm64"]
-checksum = "sha256:dca6f40479d8fe20279341f88d93b3e6a8f1c5ba57b87b5f1b87cc3227fb3c72"
+checksum = "sha256:7daaa4078f671929df48a21a0fa2ea7cf1edbb463f0649c82a894a17ad8d94c6"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.14.2/kagami-v0.14.2-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/955943709"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.14.3/kagami-v0.14.3-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/965402756"
 
 [tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
-checksum = "sha256:1e71f031b07b24b28f8064a944d56259397d133f4411b36aa202dad9686b68b9"
+checksum = "sha256:439c717c1ce5c5d44f47e9d1ae87b809c278bad3d01a61ef19989d792b5b28e5"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.14.2/kagami-v0.14.2-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/955943722"
+url = "https://github.com/mekugi-harness/kagami/releases/download/v0.14.3/kagami-v0.14.3-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/965402752"
 
 [[tools."github:mekugi-harness/kantei"]]
 version = "0.13.0"
