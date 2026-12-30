@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.31.0
+
+Declare upstream Debian packages, cask setup and Linux wrappers in
+`setup.json`. Keep image and runtime templates in the checkout.
+Mount the Claude directory read-only for Kantei and use the Mac's DNS
+without forwarding credentials from the shell.
+
+## 2.30.0
+
+Route Kantei's Docker commands to the host Kiri engine on macOS. Warn
+on stderr when sharing the engine instead of starting a nested daemon.
+
+## 2.29.0
+
+Include Claude Code, Chromium and a disposable Docker daemon for Kantei
+inside Kiri on macOS.
+
+## 2.28.0
+
+Use the Linux Mise locks for Kantei, Kagami and Togi on macOS. Install
+Kiri wrappers with persistent caches instead of native Mise shims.
+
+## 2.27.0
+
+Install Kiri via Homebrew cask on macOS, AUR on Arch, and verified
+upstream packages on Debian and Ubuntu.
+
 ## 2.26.1
 
 Enable the tracked Git hooks in existing dotfiles checkouts with no hooks

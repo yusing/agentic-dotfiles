@@ -785,3 +785,8 @@ __pycache__
 !/setup.changelog.md
 !/setup.json
 !/setup.sh
+!/setup/
+!/setup/review-tools/
+!/setup/review-tools/docker.sh
+!/setup/review-tools/Dockerfile
+!/setup/review-tools/wrapper.sh

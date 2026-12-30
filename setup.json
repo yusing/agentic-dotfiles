@@ -22,7 +22,7 @@
     "browser": "Headless browser automation (Playwright CLI, Patchwright, CloakBrowser and Lightpanda)",
     "chromium": "System runtime libraries for local Chromium on Linux",
     "webkit": "WebKitGTK runtime libraries on Linux",
-    "docker": "Docker CLI, Docker Sandboxes, binfmt, and hadolint",
+    "docker": "Kiri, Docker CLI, Docker Sandboxes, binfmt, and hadolint",
     "db": "PostgreSQL 18",
     "media": "FFmpeg, ImageMagick, yt-dlp, Graphviz, and Apprise",
     "fonts": "Nerd Fonts and IBM Plex Sans"
@@ -80,6 +80,32 @@
     "wrk": {"packages": {"brew": ["wrk"]}, "commands": [], "manager": "brew", "brew_prefix": "wrk", "groups": ["dev-tui"]},
     "git": {"packages": {"brew": ["git"], "pacman": ["git"]}, "commands": ["git"], "manager": "brew", "brew_prefix": "git", "groups": ["core"]},
     "openssh": {"packages": {"brew": ["openssh"], "pacman": ["openssh"]}, "commands": ["ssh", "scp", "sftp", "ssh-add", "ssh-agent", "ssh-keygen"], "manager": "brew", "brew_prefix": "openssh", "os": ["linux"], "groups": ["core"]},
+    "kiri": {
+      "packages": {"pacman": ["kiri-bin"]},
+      "deb": {
+        "version": "0.3.4",
+        "url": "https://github.com/libracoder/kiri/releases/download/v{version}/kiri_{version}_{arch}.deb",
+        "sha256": {
+          "amd64": "e24797d0a8b37a54eced6e838103cee1b60815418ffd52a71b850d192198e444",
+          "arm64": "b45d62b43a0709f171610c85a918db3bbd1523e11a2b0dc029b8126c172d0d77"
+        }
+      },
+      "commands": ["kiri"], "os": ["linux"], "groups": ["docker", "dev-tui"]
+    },
+    "kiri-mac": {
+      "packages": {"brew": ["libracoder/kiri/kiri"]},
+      "brew_cask": {
+        "executable": "/Applications/Kiri.app/Contents/MacOS/kiri",
+        "setup_args": ["setup", "--no-profiles", "--no-domains"]
+      },
+      "linux_wrappers": {
+        "image": "mekugi-tools",
+        "assets": "setup/review-tools",
+        "shims": ["docker"],
+        "tools": ["github:mekugi-harness/kantei", "github:mekugi-harness/kagami", "github:mekugi-harness/togi"]
+      },
+      "commands": ["kiri"], "os": ["macos"], "groups": ["docker", "agent-core"]
+    },
     "docker": {"packages": {"brew": ["docker"], "pacman": ["docker"]}, "commands": ["docker"], "manager": "brew", "brew_prefix": "docker", "os": ["linux"], "groups": ["docker"]},
     "curl": {"packages": {"brew": ["curl"], "pacman": ["curl"]}, "commands": ["curl"], "manager": "brew", "brew_prefix": "curl", "groups": ["core"]},
     "unzip": {"packages": {"apt": ["unzip"], "brew": ["unzip"]}, "commands": ["unzip"], "manager": "brew", "brew_prefix": "unzip", "groups": ["core"]},
@@ -241,9 +267,9 @@
       "aqua:trufflesecurity/trufflehog": "latest",
       "aqua:awslabs/git-secrets": "latest",
       "github:dlvhdr/gh-dash": {"version": "latest", "bin": "gh-dash", "matching_regex": "^gh-dash_.*_(linux|darwin)-(amd64|arm64)$"},
-      "github:mekugi-harness/kagami": "latest",
-      "github:mekugi-harness/kantei": "latest",
-      "github:mekugi-harness/togi": "latest",
+      "github:mekugi-harness/kagami": {"version": "latest", "os": ["linux"]},
+      "github:mekugi-harness/kantei": {"version": "latest", "os": ["linux"]},
+      "github:mekugi-harness/togi": {"version": "latest", "os": ["linux"]},
       "github:docker/sbx-releases": {"version": "latest", "os": ["linux", "macos"], "matching_regex": "^DockerSandboxes-(linux-(amd64|arm64)|darwin)\\.tar\\.gz$", "strip_components": 0, "bin_path": "bin", "postinstall": "if [ \"$(uname -s)\" = Linux ]; then PREFIX=\"$MISE_TOOL_INSTALL_PATH\" sh \"$MISE_TOOL_INSTALL_PATH/docker-sbx/install.sh\"; fi"},
       "github:tonistiigi/binfmt": {"version": "latest", "os": ["linux"], "version_prefix": "deploy/v", "matching_regex": "^binfmt_linux-(amd64|arm64)\\.tar\\.gz$", "bin": "binfmt"},
       "go:golang.org/x/tools/cmd/deadcode": "latest",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "cc0189c19d02456d37950e8240d3ed6e49b380b9",
+  "sourceCommit": "e2bfad400b4c02b3d931906c3006853123ee55fd",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -3017,7 +3017,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "2621eebd1bbb5a2c3a6c1303c53845d8a2d54436d35be3762a7b58fafdb0190b",
+      "sha256": "9edef60b04452115f3ece40512f6e5e24dea982725ac55bcf2cee65a4ffd7d47",
       "executable": false
     },
     {
@@ -3245,13 +3245,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "66fa4d8661ba336ef6cacfc4f439b1ea2af1750be32a3f4118a24cecb7581a3e",
+      "sha256": "c9d1cd72327e8bb52b80ca803ec89b2d47059315acb24fd842dc3024eee6860a",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "e7995ec81beafd8edc9418a5b27f2bf67444b9b4efa49b8083caa581960682f7",
+      "sha256": "02b0fc457010dec9d0bdcd53bde76eee2b0d450f7ea46cb1a504782dfc01c60f",
       "executable": true
     },
     {
@@ -3875,26 +3875,44 @@
     {
       "path": "README.md",
       "kind": "file",
-      "sha256": "c465eae309c6d307d6fa160f7a54ccb5a344eff0c2c3a75393ebadea777112cd",
+      "sha256": "e76546274cfb5ae53a5dc79b075c9d775e92115fab2e6111812609da16e842ac",
       "executable": false
     },
     {
       "path": "setup.changelog.md",
       "kind": "file",
-      "sha256": "64fd6d78ec9d8f333142fd1685306dd9366f320a1ccc8a152b76690b47b2f1a1",
+      "sha256": "6730210305b54f5a8cb52c960555277d58edd43ca05ef2fa8bf147e99f735873",
       "executable": false
     },
     {
       "path": "setup.json",
       "kind": "file",
-      "sha256": "1d708957884e0ef0bdc97e05de73964062c76d0732123cc51a0b8f23b7984383",
+      "sha256": "0d3073108b4a9e285d27758ff15abd3d69d8eb03591d518e916a95aabfd78e78",
       "executable": false
     },
     {
       "path": "setup.sh",
       "kind": "file",
-      "sha256": "3233b4a2a0e8a54328d1a3b96f83336fe03d7c90c9344837aca0147c93839b99",
+      "sha256": "1cbb9c71ce52b7fc61e4a33b6287fed77361daa557cac9f2d77e25f9815edc3e",
       "executable": true
+    },
+    {
+      "path": "setup/review-tools/docker.sh",
+      "kind": "file",
+      "sha256": "412e7173b2e4fcb7ddcd73b93846bcf8c317111c79a9534b7fd76a0cced26096",
+      "executable": false
+    },
+    {
+      "path": "setup/review-tools/Dockerfile",
+      "kind": "file",
+      "sha256": "30fb616818361155894e837c137d0df65a771dbcc8326902e54866b6e5f21b5e",
+      "executable": false
+    },
+    {
+      "path": "setup/review-tools/wrapper.sh",
+      "kind": "file",
+      "sha256": "35c808dcb3950337ea83f480f146ea4be078edfb17fca09acd8e079aa783f4c8",
+      "executable": false
     }
   ]
 }

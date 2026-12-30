@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.19";
+export const VERSION = "1.4.20";
 
 type TreeEntry = {
 	mode: string;
@@ -76,6 +76,7 @@ const TEXT_EXTENSIONS = new Set([
 ]);
 const TEXT_PATHS_WITHOUT_STANDARD_EXTENSIONS = new Set([
 	"LICENSE",
+	"setup/review-tools/Dockerfile",
 	".bash_profile",
 	".bashrc",
 	".gitattributes",
@@ -97,6 +98,9 @@ const TEXT_PATHS_WITHOUT_STANDARD_EXTENSIONS = new Set([
 const EXACT_PATHS = new Set([
 	"setup.sh",
 	"setup.json",
+	"setup/review-tools/Dockerfile",
+	"setup/review-tools/docker.sh",
+	"setup/review-tools/wrapper.sh",
 	"setup.changelog.md",
 	"LICENSE",
 	"README.md",

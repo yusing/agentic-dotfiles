@@ -58,7 +58,40 @@ For a new machine that should become a checkout of this repository:
 curl -fsSL https://raw.githubusercontent.com/yusing/agentic-dotfiles/main/setup.sh | bash
 ```
 
-Linux and macOS use native installation. After setup, upgrade managed tools with:
+Linux runs Kantei, Kagami and Togi natively. On macOS, setup installs
+Kiri and puts wrappers in `~/.local/bin` for the same commands. Run them
+from a project directory. They share the checkout, linked Git metadata
+and each tool's writable cache with a Linux container. External
+inputs such as `togi check /path/to/build` mount read-only. Use paths
+inside the project for outputs, or absolute `--dump` and `--cache-dir`
+directories for writable external storage. For
+home repository reviews, Kantei and Kagami see a snapshot of tracked
+files and the Git directory, not the whole home. Kantei uses the Mac's DNS
+servers and search domains from `/etc/resolv.conf`. For loopback DNS
+proxies it uses Kiri's host relay instead of container loopback.
+
+The image includes Claude Code and Playwright Chromium. Kantei mounts
+the entire Claude directory (`CLAUDE_CONFIG_DIR` or `~/.claude`) and
+Codex auth and profile files read-only. Configure credentials and custom
+base URLs in those files. The wrapper does not forward either from the
+host environment. Use a dedicated Claude directory if you don't want
+to share your other Claude files with the container.
+The Linux CLI cannot read macOS Keychain. Check a configured profile
+with `kantei doctor --backend claude -p NAME`.
+
+On macOS, `kantei doctor` and container-mode reviews warn on stderr
+and route Docker commands to the host Kiri engine. They can control
+host containers, images and bind mounts. Use them only in trusted
+projects. The default `--sandbox auto` selects container mode when
+`CI=true` or `CI=1`. Use `--sandbox worktree` to keep the engine socket
+out of a review. Run `bash setup.sh --tools=agent-core` to rebuild a
+missing image from the checksummed Linux artifacts in Mise.
+
+Kiri is also in the `docker` group on all platforms. Debian and Ubuntu
+may prompt for sudo to install the verified upstream package. Linux
+setup does not grant access to the rootful Kiri daemon.
+
+After setup, upgrade managed tools with:
 
 ```sh
 bash setup.sh --upgrade

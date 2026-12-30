@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.26.1
+# version: 2.31.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -573,13 +573,37 @@ try:
         return value
 
     for name, entry in config["native"].items():
-        obj(entry, ("packages", "commands", "optional", "brew_prefix", "manager", "os", "legacy_mise", "groups", "apt_groups"), "native package")
+        obj(entry, ("packages", "commands", "optional", "brew_prefix", "manager", "os", "legacy_mise", "groups", "apt_groups", "deb", "brew_cask", "linux_wrappers"), "native package")
         validate_entry_groups(entry.get("groups"), f"native.{name}")
         if "apt_groups" in entry:
             validate_entry_groups(entry["apt_groups"], f"native.{name}.apt_groups")
         strings(entry.get("legacy_mise", []))
         require(all(not x.startswith("-") for x in entry.get("legacy_mise", [])), "invalid legacy mise tool")
         packages(entry.get("packages"))
+        if "deb" in entry:
+            deb = entry["deb"]
+            obj(deb, ("url", "version", "sha256"), "deb")
+            require(not entry["packages"].get("apt") and "manager" not in entry, "deb conflicts with apt or manager")
+            string(deb["url"])
+            string(deb["version"])
+            require(re.fullmatch(r"[a-z0-9][a-z0-9+.-]*", name), "invalid deb package name")
+            require(re.fullmatch(r"[0-9][A-Za-z0-9.+:~-]*", deb["version"]), "invalid deb version")
+            url = deb["url"].replace("{version}", deb["version"]).replace("{arch}", "amd64")
+            require(re.fullmatch(r"https://[^{}\s]+/[^/{}\s]+\.deb", url), "invalid deb URL")
+            obj(deb["sha256"], ("amd64", "arm64"), "deb.sha256")
+            for arch in ("amd64", "arm64"):
+                require(re.fullmatch("[0-9a-f]{64}", deb["sha256"].get(arch, "")), f"invalid deb digest for {arch}")
+        if "brew_cask" in entry:
+            app = entry["brew_cask"]
+            obj(app, ("executable", "setup_args"), "brew_cask")
+            require(len(entry["packages"].get("brew", [])) == 1 and not entry.get("brew_prefix")
+                    and entry.get("os") == ["macos"], "brew_cask requires one macOS package")
+            string(app["executable"])
+            require(app["executable"].startswith("/Applications/"), "expected an app executable")
+            relative(app["executable"][1:])
+            strings(app.get("setup_args", []))
+            require(len(entry.get("commands", [])) == 1 and re.fullmatch(r"[\w][\w.-]*", entry["commands"][0]),
+                    "brew_cask needs one command to link")
         if "manager" in entry:
             require(entry["manager"] == "brew", "native manager override must be brew")
             require(entry["packages"].get("brew"), "brew manager needs Homebrew packages")
@@ -666,6 +690,34 @@ try:
         mise_native[name] = entry
         mise_native_groups[name] = tool_groups
         mise_native_records.append((tool, name, "1" if align else "0", version_command, brew_pkgs[0] if brew_pkgs else ""))
+
+    def tool_command(tool):
+        return config["mise_commands"].get(tool, tool.rsplit(":", 1)[-1].rsplit("/", 1)[-1])
+
+    wrapper_owners = {}
+    for name, entry in config["native"].items():
+        if "linux_wrappers" not in entry:
+            continue
+        bundle = entry["linux_wrappers"]
+        obj(bundle, ("image", "assets", "shims", "tools"), "linux_wrappers")
+        require(entry.get("os") == ["macos"] and entry["packages"].get("brew")
+                and len(entry.get("commands", [])) == 1, "linux_wrappers needs a macOS engine command")
+        relative(bundle["assets"])
+        require(re.fullmatch(r"[a-z0-9][a-z0-9._-]*", bundle["image"]), "invalid wrapper image")
+        strings(bundle["tools"])
+        strings(bundle.get("shims", []))
+        require(bundle["tools"], "empty wrapper bundle")
+        commands = [entry["commands"][0], *bundle.get("shims", [])]
+        for tool in bundle["tools"]:
+            spec = config["mise"]["tools"].get(tool)
+            require(isinstance(spec, dict) and spec.get("os") == ["linux"] and tool.startswith("github:")
+                    and tool not in wrapper_owners, f"expected a unique Linux GitHub tool: {tool}")
+            require(set(mise_groups.get(tool, ["core"])) <= set(entry.get("groups", ["core"])),
+                    f"engine not selected for {tool}")
+            commands.append(tool_command(tool))
+            wrapper_owners[tool] = name
+        require(len(commands) == len(set(commands)) and all(re.fullmatch(r"[\w][\w.-]*", cmd) for cmd in commands),
+                "invalid or duplicate wrapper command")
 
     def native_map():
         merged = dict(config["native"])
@@ -800,6 +852,9 @@ try:
         groups = entry.get("groups") or ["core"]
         return groups + (entry.get("apt_groups") or []) if pm == "apt" else groups
 
+    wrapped = {tool: owner for tool, owner in wrapper_owners.items()
+               if platform == "macos" and entry_selected(mise_groups.get(tool, ["core"]))}
+
     def query(query_action, query_arguments):
         name = query_arguments[0] if query_arguments else ""
         output = []
@@ -811,10 +866,19 @@ try:
         elif query_action.startswith("native-"):
             native = native_map()
             def manager(entry):
+                if pm == "apt" and "deb" in entry:
+                    return "deb"
+                if pm == "brew" and "brew_cask" in entry:
+                    return "cask"
                 # On Arch, use declared pacman packages (system-depended tools); otherwise prefer Brew.
                 return "pacman" if pm == "pacman" and entry["packages"].get("pacman") else entry.get("manager", pm)
             def selected(key, entry):
-                return entry["packages"].get(manager(entry), []) if platform in entry.get("os", ["linux", "macos"]) and entry_selected(native_groups(key, entry)) else []
+                if platform not in entry.get("os", ["linux", "macos"]) or not entry_selected(native_groups(key, entry)):
+                    return []
+                source = manager(entry)
+                if source == "deb":
+                    return [key]
+                return entry["packages"].get("brew" if source == "cask" else source, [])
             if query_action in ("native-required", "native-optional"):
                 output = [key for key, entry in native.items()
                           if selected(key, entry) and entry.get("optional", False) == (query_action == "native-optional")]
@@ -830,6 +894,14 @@ try:
                     output = entry.get("commands", [])[:1]
                 elif query_action == "native-commands":
                     output = entry.get("commands", [])
+                elif query_action == "native-deb":
+                    deb = entry["deb"]
+                    arch = query_arguments[1]
+                    url = deb["url"].replace("{arch}", arch).replace("{version}", deb["version"])
+                    output = ["|".join((deb["version"], url, deb["sha256"][arch]))]
+                elif query_action == "native-cask":
+                    app = entry["brew_cask"]
+                    output = [app["executable"], *app.get("setup_args", [])]
                 elif query_action == "native-prefix":
                     output = [entry.get("brew_prefix", "")]
                 else:
@@ -844,10 +916,20 @@ try:
                 for tool in tools:
                     if not entry_selected(mise_groups.get(tool, ["core"])):
                         continue
-                    command = config["mise_commands"].get(tool, tool.rsplit(":", 1)[-1].rsplit("/", 1)[-1])
+                    command = tool_command(tool)
                     string(tool)
                     string(command)
                     output.append(f"{tool}|{command}")
+            elif query_action == "mise-wrapped":
+                status = 0 if name in wrapped else 1
+            elif query_action == "mise-wrappers":
+                output = list(dict.fromkeys(wrapped.values()))
+            elif query_action == "mise-bundle":
+                host = config["native"][name]
+                bundle = host["linux_wrappers"]
+                output = ["|".join((host["commands"][0], bundle["image"], bundle["assets"],
+                                    " ".join(bundle.get("shims", []))))]
+                output.extend(f"{tool}|{tool_command(tool)}" for tool, owner in wrapped.items() if owner == name)
             elif query_action == "mise-applies":
                 status = 0 if name in tools and platform in platforms(tools[name]) and entry_selected(mise_groups.get(name, ["core"])) else 1
             elif query_action == "mise-has":
@@ -959,7 +1041,8 @@ try:
                            ("native-enabled", "native-packages", "native-command", "native-commands", "native-prefix", "native-manager"))
         tools = config["mise"]["tools"]
         for tool in tools:
-            queries.extend((("mise-applies", tool), ("mise-has", tool)))
+            queries.extend((("mise-applies", tool), ("mise-has", tool), ("mise-wrapped", tool)))
+        queries.append(("mise-wrappers",))
         for name in config["vendors"]:
             queries.append(("vendor-env", name))
             queries.extend(("vendor-field", name, field) for field in
@@ -981,19 +1064,129 @@ except (ValueError, KeyError, TypeError, OSError, ImportError) as error:
 PY
 }
 
+install_deb() {
+  local name=$1 record version url digest file
+  record=$(setup_config native-deb "$name" "$GOARCH") || return 1
+  IFS='|' read -r version url digest <<<"$record"
+  if [ "$(dpkg-query -W -f='${Status} ${Version}' "$name" 2>/dev/null)" = "install ok installed $version" ]; then
+    return 0
+  fi
+  file="$SETUP_RUN_DIR/$name.deb"
+  curl -fLSs --retry 3 "$url" -o "$file" || return 1
+  printf '%s  %s\n' "$digest" "$file" | sha256sum -c - || return 1
+  # The passwordless helper intentionally rejects arbitrary local files.
+  SETUP_ROOT_HELPER="" run_root apt-get install -y --no-install-recommends "$file"
+}
+
+install_cask() {
+  local package cmd app record arg
+  local args=()
+  package=$(setup_config native-packages "$1") || return 1
+  cmd=$(pkg_cmd "$1") || return 1
+  record=$(setup_config native-cask "$1") || return 1
+  {
+    read -r app
+    while IFS= read -r arg; do args+=("$arg"); done
+  } <<<"$record"
+  if [ ! -x "$app" ]; then
+    brew install --cask --no-ask "$package" || return 1
+  elif [ "$UPGRADE" = 1 ] && brew list --cask --versions "$package" >/dev/null; then
+    brew upgrade --cask --no-ask "$package" || return 1
+  fi
+  [ -x "$app" ] || die "missing cask executable: $app"
+  if [ "${#args[@]}" -gt 0 ]; then "$app" "${args[@]}" || return 1; fi
+  if [ ! -e "$LOCAL_BIN/$cmd" ] || [ -L "$LOCAL_BIN/$cmd" ]; then
+    ln -sfn "$app" "$LOCAL_BIN/$cmd"
+  fi
+  hash -r
+}
+
+# Stage only the declared image inputs and checked Linux artifacts. Setup
+# runs in the home checkout, including during named upgrades.
+install_wrapper_bundle() {
+  local records engine image assets shims dir cmd url digest archive shim
+  local commands=() inputs=()
+  records=$(setup_config mise-bundle "$1") || return 1
+  IFS='|' read -r engine image assets shims <<<"$records"
+  dir="$SETUP_RUN_DIR/$image"
+  mkdir -p "$dir/bin"
+  cp "$assets/Dockerfile" "$dir/Dockerfile" || return 1
+  for shim in $shims; do
+    install -m 755 "$assets/$shim.sh" "$dir/bin/$shim" || return 1
+    inputs+=("$dir/bin/$shim")
+  done
+  py - "${MISE_CONFIG%/*}/mise.lock" "$GOARCH" "$records" >"$dir.lock" <<'PY' || return 1
+import sys
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
+
+with open(sys.argv[1], "rb") as f:
+    lock = tomllib.load(f)["tools"]
+platform = "linux-arm64" if sys.argv[2] == "arm64" else "linux-x64"
+for row in sys.argv[3].splitlines()[1:]:
+    tool, cmd = row.split("|")
+    record, = lock[tool]
+    asset = record["platforms." + platform]
+    print(cmd, asset["url"], asset["checksum"].removeprefix("sha256:"))
+PY
+  image="$image:$(cat "$dir.lock" "$dir/Dockerfile" ${inputs[@]+"${inputs[@]}"} | shasum -a 256 | cut -c1-16)"
+  if ! "$engine" image inspect "$image" >/dev/null 2>&1; then
+    while read -r cmd url digest; do
+      curl -fsSL --retry 3 "$url" -o "$dir.tar.gz" || return 1
+      printf '%s  %s\n' "$digest" "$dir.tar.gz" | shasum -a 256 -c - || return 1
+      archive="${url##*/}"
+      tar -xzf "$dir.tar.gz" -C "$dir/bin" --strip-components=1 "${archive%.tar.gz}/$cmd" || return 1
+    done <"$dir.lock"
+    "$engine" build -t "$image" "$dir" || return 1
+  fi
+  printf '#!/bin/bash\nengine=%q\nimage=%q\n' "$engine" "$image" >"$dir/wrapper"
+  cat "$assets/wrapper.sh" >>"$dir/wrapper" || return 1
+  while read -r cmd url digest; do
+    "$engine" run --rm --pull never "$image" "$cmd" --version </dev/null || return 1
+    commands+=("$cmd")
+  done <"$dir.lock"
+  for cmd in "${commands[@]}"; do
+    install -m 755 "$dir/wrapper" "$LOCAL_BIN/$cmd" || return 1
+    shim="$MISE_SHIMS/$cmd"
+    if [ -L "$shim" ] && [ "$(readlink "$shim")" = "$MISE_BIN" ]; then
+      rm -- "$shim"
+    fi
+  done
+  hash -r
+}
+
+install_linux_wrappers() {
+  local hosts name
+  hosts=$(setup_config mise-wrappers) || return 1
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    install_wrapper_bundle "$name" || return 1
+  done <<<"$hosts"
+}
+
 install_configured_packages() {
   local name records manager mode
-  local native_names=() brew_names=()
+  local native_names=() brew_names=() deb_names=()
   for mode in required optional; do
     if [ "$mode" = optional ]; then native_names+=(--optional); brew_names+=(--optional); fi
     records="$(setup_config "native-$mode")" || return 1
     while IFS= read -r name; do
       [ -n "$name" ] || continue
       manager="$(setup_config native-manager "$name")" || return 1
-      if [ "$manager" = brew ]; then brew_names+=("$name"); else native_names+=("$name"); fi
+      case "$manager" in
+        cask) install_cask "$name" || return 1 ;;
+        deb) deb_names+=("$name") ;;
+        brew) brew_names+=("$name") ;;
+        *) native_names+=("$name") ;;
+      esac
     done <<<"$records"
   done
   install_packages "${native_names[@]}" || return 1
+  for name in ${deb_names[@]+"${deb_names[@]}"}; do
+    install_deb "$name" || return 1
+  done
   if [ "${#brew_names[@]}" -gt 1 ]; then
     ensure_brew || return 1
     # Run Brew without changing which host's groups are enabled.
@@ -1017,7 +1210,7 @@ upgrade_configured_packages() {
   while IFS= read -r name; do
     [ -n "$name" ] || continue
     manager="$(setup_config native-manager "$name")" || return 1
-    [ "$manager" != pacman ] || continue
+    case "$manager" in pacman|deb|cask) continue ;; esac
     candidates="$(mapped_pkgs "$name")" || return 1
     while IFS= read -r pkg; do
       [ -n "$pkg" ] || continue
@@ -1381,7 +1574,7 @@ any_selected_mise_tools() {
   local tool _
   while IFS='|' read -r tool _; do
     [ -n "$tool" ] || continue
-    mise_tool_applies "$tool" && return 0
+    if mise_tool_applies "$tool" || setup_config mise-wrapped "$tool"; then return 0; fi
   done < <(mise_tool_records)
   return 1
 }
@@ -1745,7 +1938,7 @@ refresh_mise_lock() (
     local selected_tool _
     while IFS='|' read -r selected_tool _; do
       [ -n "$selected_tool" ] || continue
-      mise_tool_applies "$selected_tool" || continue
+      mise_tool_applies "$selected_tool" || setup_config mise-wrapped "$selected_tool" || continue
       printf '%s\n' "$selected_tool" >>"$tmp/upgrade-tools"
     done < <(mise_tool_records)
   fi
@@ -1957,19 +2150,20 @@ resolve_upgrade_tools() {
       1) ;;
       *) die "--upgrade: $name matches several tools (${matches[*]}); use the full tool identifier" ;;
     esac
-    mise_tool_applies "${matches[0]}" || die "--upgrade: ${matches[0]} does not apply to $OS"
+    mise_tool_applies "${matches[0]}" || setup_config mise-wrapped "${matches[0]}" || die "--upgrade: ${matches[0]} does not apply to $OS"
     in_list "${matches[0]}" ${UPGRADE_TOOLS[@]+"${UPGRADE_TOOLS[@]}"} || UPGRADE_TOOLS+=("${matches[0]}")
   done
 }
 
 # Install the refreshed lock, then confirm each named tool exposes its command.
 install_named_mise_tools() {
-  local tool cmd path
+  local tool cmd path with_wrappers=0
   upgrade_aligned_brew
   info "installing the locked tool set"
   mise_cmd install --locked
   while IFS='|' read -r tool cmd; do
     in_list "$tool" "${UPGRADE_TOOLS[@]}" || continue
+    if setup_config mise-wrapped "$tool"; then with_wrappers=1; continue; fi
     path="$(mise_tool_path "$tool" "$cmd" 2>/dev/null || true)"
     if ! mise_tool_usable "$tool" "$path"; then
       info "reinstalling $tool so $cmd is available"
@@ -1979,6 +2173,7 @@ install_named_mise_tools() {
   done < <(mise_tool_records)
   mise_cmd reshim
   prune_inactive_native_shims
+  if [ "$with_wrappers" = 1 ]; then install_linux_wrappers; fi
 }
 
 # Named upgrades assume a completed setup and touch only the mise lock and installs.
@@ -2600,6 +2795,13 @@ verify_setup() {
   fi
   info "mise-managed commands"
   while IFS='|' read -r tool cmd; do
+    if setup_config mise-wrapped "$tool"; then
+      if [ "$(command -v "$cmd")" != "$LOCAL_BIN/$cmd" ] || ! "$cmd" --version; then
+        log "  MISS $cmd (wrapper)"
+        required_failed=1
+      fi
+      continue
+    fi
     mise_tool_applies "$tool" || continue
     path="$(mise_tool_path "$tool" "$cmd" 2>/dev/null || true)"
     if mise_tool_usable "$tool" "$path"; then
@@ -2639,7 +2841,8 @@ usage() {
   cat <<'EOF'
 Usage: setup.sh [--tools=SPEC] [--upgrade [TOOL...]] [--config PATH] [--check-config]
 
-Linux and macOS install tools natively. Run bash setup.sh --upgrade for full upgrades.
+On macOS, declared Linux-only tools run through the configured engine.
+Run bash setup.sh --upgrade for full upgrades.
 Homebrew confirmation is disabled. Setup installs a root-owned sudo helper;
 its first installation or update may require authentication, then reruns reuse it.
 
@@ -2847,6 +3050,9 @@ main() {
       install_locked_mise_tools
     fi
   fi
+
+  STEP="install Linux command wrappers"
+  install_linux_wrappers
 
   STEP="install additional tools"
   run_additional_installs

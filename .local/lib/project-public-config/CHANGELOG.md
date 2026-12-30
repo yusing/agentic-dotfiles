@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.20
+
+Publish the Linux review image and wrapper templates used by setup.
+
 ## 1.4.19
 
 Include the reference transaction hook that discards stale local trust.
