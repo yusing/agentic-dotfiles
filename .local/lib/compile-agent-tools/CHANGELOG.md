@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+Build environment_watch instead of separate branch and storage hooks.
+
 ## 1.5.0
 
 Build git-local-history for the global Git transaction hook.

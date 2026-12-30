@@ -64,17 +64,7 @@
       {
         "hooks": [
           {
-            "command": "\"$HOME/.codex/hooks/bin/tmp_storage_warn\"",
-            "timeout": 5,
-            "type": "command"
-          }
-        ],
-        "matcher": "^(startup|resume|clear|compact)$"
-      },
-      {
-        "hooks": [
-          {
-            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --client mekugi",
+            "command": "\"$HOME/.codex/hooks/bin/environment_watch\" --client mekugi",
             "timeout": 5,
             "type": "command"
           }
@@ -160,7 +150,7 @@
         "matcher": "(^|[._])(exec_command|write_stdin|exec|wait)$|^Bash$",
         "hooks": [
           {
-            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --client mekugi",
+            "command": "\"$HOME/.codex/hooks/bin/environment_watch\" --client mekugi",
             "timeout": 5,
             "type": "command"
           }
@@ -171,17 +161,7 @@
       {
         "hooks": [
           {
-            "command": "\"$HOME/.codex/hooks/bin/tmp_storage_warn\"",
-            "timeout": 5,
-            "type": "command"
-          }
-        ],
-        "matcher": "(^|[._])(exec_command|write_stdin|exec|wait)$|^Bash$"
-      },
-      {
-        "hooks": [
-          {
-            "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --client mekugi",
+            "command": "\"$HOME/.codex/hooks/bin/environment_watch\" --client mekugi",
             "timeout": 5,
             "type": "command"
           }

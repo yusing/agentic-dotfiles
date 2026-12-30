@@ -284,12 +284,7 @@
           },
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/tmp_storage_warn",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
+            "command": "$HOME/.codex/hooks/bin/environment_watch --client claude",
             "timeout": 5
           },
           {
@@ -380,7 +375,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
+            "command": "$HOME/.codex/hooks/bin/environment_watch --client claude",
             "timeout": 5
           }
         ]
@@ -392,7 +387,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
+            "command": "$HOME/.codex/hooks/bin/environment_watch --client claude",
             "timeout": 5
           }
         ]
@@ -400,21 +395,11 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.codex/hooks/bin/tmp_storage_warn",
-            "timeout": 5
-          }
-        ]
-      },
-      {
         "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
+            "command": "$HOME/.codex/hooks/bin/environment_watch --client claude",
             "timeout": 5
           }
         ]

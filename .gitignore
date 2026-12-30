@@ -62,6 +62,8 @@ __pycache__
 !/.codex/hooks/capture_result_gate.ts
 !/.codex/hooks/check_project.changelog.md
 !/.codex/hooks/check_project.ts
+!/.codex/hooks/environment_watch.changelog.md
+!/.codex/hooks/environment_watch.ts
 !/.codex/hooks/go_quality.changelog.md
 !/.codex/hooks/go_quality.ts
 !/.codex/hooks/lib/
@@ -76,6 +78,8 @@ __pycache__
 !/.codex/hooks/lib/session_scope.ts
 !/.codex/hooks/lib/shell_command.changelog.md
 !/.codex/hooks/lib/shell_command.ts
+!/.codex/hooks/resource_watch.changelog.md
+!/.codex/hooks/resource_watch.ts
 !/.codex/hooks/session_start_context.changelog.md
 !/.codex/hooks/session_start_context.ts
 !/.codex/hooks/skills_mgr_inventory.changelog.md

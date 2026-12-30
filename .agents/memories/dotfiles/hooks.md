@@ -135,14 +135,36 @@ copying the policies they own.
   are reported with their purpose and passing evidence in the assigned result format.
   `.agents/memories/workflows/TESTING.md` owns validation requirements; `.agents/memories/workflows/IMPLEMENTATION.md` owns
   implementation craft.
-- Codex and Claude run `.codex/hooks/bin/tmp_storage_warn` on
-  `SessionStart` and `PostToolUse`. It samples `$SESSION_TMP` with `du` at
-  most every 30 seconds, warning above 250 MiB, 500 MiB and each GiB.
-  Every call checks free space in `TMPDIR` or `/tmp`, warning below 2 GiB,
-  1 GiB, 500 MiB and 250 MiB. Sessions share a free-space watermark per
-  filesystem under `$XDG_STATE_HOME/tmp-storage-warn`. Both types of
-  alerts re-arm after a 128 MiB recovery past the threshold.
-- Main branch watch: `.codex/hooks/bin/main_branch_watch` tracks the repository's
+- `.codex/hooks/bin/environment_watch` combines branch changes and
+  resource warnings in one response. Only resource warnings include a
+  snapshot of CPU, RAM, free space per device and session temp usage.
+  Reuse the latest sample between checks. Pre-tool snapshots are silent.
+  Codex and Claude sample at session start and after tools, including
+  Claude failures. Antigravity samples at startup and before model calls.
+  No daemon runs between events. Outside Git, resource warnings still work.
+  - CPU and RAM share a locked sample across sessions. CPU must average
+    at least 90% over 10 to 120 seconds. RAM must reach 90% on two such
+    consecutive samples. Linux uses procfs CPU counters and MemAvailable;
+    macOS uses CPU counters and free plus inactive pages. Each alert
+    requires recovery below 80% and five minutes since the last warning
+    before repeating. Recovery itself is silent.
+  - Each new CPU or RAM alert includes up to three processes per ranking:
+    share of host CPU and resident memory (RSS). Linux keeps only PID,
+    start time and CPU ticks for the previous interval in
+    `process-ticks.json`. macOS uses the recent CPU estimate from `ps`.
+    Show process names and PIDs, not command arguments. Storage and Git
+    notifications alone do not trigger rankings.
+  - Check workspace, `TMPDIR`, `/tmp` and `/dev/shm` once per filesystem.
+    Warn below 2 GiB, 1 GiB, 500 MiB and 250 MiB free. On mounts smaller
+    than 4 GiB, scale those tiers to start at 20% free. Keep per-device
+    watermarks and the shared CPU/RAM sample in
+    `$XDG_STATE_HOME/tmp-storage-warn`. Set `ENV_WATCH_PROC_ROOT` for an
+    alternative Linux procfs mount.
+  - Sample `$SESSION_TMP` with `du` at most every 30 seconds. Warn above
+    250 MiB, 500 MiB and each GiB. Re-arm storage alerts after 128 MiB
+    of recovery, scaled with free-space tiers on small mounts.
+    `tmp_cleanup_gate` still owns stop enforcement.
+- The same watcher tracks the repository's
   default branch (`main`, `origin/HEAD`, or `master`) per session and repo common
   dir under `$XDG_STATE_HOME/main-branch-watch`. On `PostToolUse` (and `SessionStart`
   resume/compact), it reports advances, rewrites and rewinds. Advances

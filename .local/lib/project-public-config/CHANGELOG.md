@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.23
+
+Publish the unified environment watcher and its resource sampler.
+
 ## 1.4.22
 
 Include the source and changelog for the global Git history guard.

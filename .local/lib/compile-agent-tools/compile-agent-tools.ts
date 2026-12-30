@@ -19,7 +19,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, relative, resolve } from "node:path";
 
-const VERSION = "1.5.0";
+const VERSION = "1.6.0";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
@@ -219,6 +219,7 @@ function main(): void {
     const output = join(codexBin, name);
     const inputs = [source];
     if (name === "go_quality") inputs.push(join(codexHooks, "subagent_exec_guard.ts"));
+    if (name === "environment_watch") inputs.push(join(codexHooks, "resource_watch.ts"));
     if (fingerprints) return printFingerprint(name, [...inputs, sharedHookInputs]);
     const ffi = sharedUsesFfi || usesFfi(inputs) ? flockManifest : "";
     const digest = digestInputs(
@@ -327,9 +328,8 @@ function main(): void {
     "go_quality",
     "baseline_gate",
     "capture_result_gate",
-    "tmp_storage_warn",
     "tmp_cleanup_gate",
-    "main_branch_watch",
+    "environment_watch",
   ]) {
     compileHook(name);
   }

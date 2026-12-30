@@ -55,8 +55,10 @@ path under `.local/bin/` for helpers.
 
 
 A hook's build inputs include its source and shared `.codex/hooks/lib/`
-files. `go_quality` also imports `subagent_exec_guard.ts`. These inputs
-decide both the rebuild digest and whether the `flock` FFI is linked.
+files. `go_quality` also imports `subagent_exec_guard.ts`, and
+`environment_watch` imports `resource_watch.ts`. Keep hook-specific inputs
+in the compiler roster, outside the shared library. Otherwise every hook
+inherits their rebuild triggers and any `flock` FFI dependency.
 
 Tests are not helpers or hooks.
 
