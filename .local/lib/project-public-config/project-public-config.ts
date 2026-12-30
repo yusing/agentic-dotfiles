@@ -17,7 +17,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-export const VERSION = "1.4.20";
+export const VERSION = "1.4.21";
 
 type TreeEntry = {
 	mode: string;
@@ -515,22 +515,25 @@ function encodeJson(value: unknown): string {
 	return `${JSON.stringify(value, null, 2)}\n`;
 }
 
+// AGY accepts direct commands as well as the matcher groups used by
+// Codex and Claude. Prune a group or event only if it lost its last hook.
 function removeGeneratedHooks(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(removeGeneratedHooks);
+	if (Array.isArray(value)) {
+		const kept = value.map(removeGeneratedHooks).filter(item => item !== undefined);
+		return value.length && !kept.length ? undefined : kept;
+	}
 	if (!value || typeof value !== "object") return value;
 
 	const input = value as Record<string, unknown>;
+	if (typeof input.command === "string" &&
+		(input.command.includes("herdr-agent-state.sh") || input.command.includes("/.local/bin/central-hook"))) {
+		return undefined;
+	}
 	const output: Record<string, unknown> = {};
 	for (const [key, child] of Object.entries(input)) {
-		if (key === "hooks" && Array.isArray(child)) {
-			const hooks = child.filter(hook => {
-				if (!hook || typeof hook !== "object" || Array.isArray(hook)) return true;
-				return !String((hook as Record<string, unknown>).command ?? "").includes("herdr-agent-state.sh");
-			});
-			if (hooks.length) output[key] = hooks.map(removeGeneratedHooks);
-			continue;
-		}
-		output[key] = removeGeneratedHooks(child);
+		const projected = removeGeneratedHooks(child);
+		if (projected !== undefined) output[key] = projected;
+		else if (key === "hooks") return undefined;
 	}
 	return output;
 }
@@ -862,7 +865,9 @@ function transformText(path: string, content: Buffer, privateHomes: string[]): B
 		}
 		projected = encodeJson(registry);
 	}
-	else if (path === ".codex/hooks.json") projected = encodeJson(removeGeneratedHooks(JSON.parse(projected)));
+	else if (path === ".codex/hooks.json" || path === ".gemini/config/hooks.json") {
+		projected = encodeJson(removeGeneratedHooks(JSON.parse(projected)));
+	}
 	else if (path === ".config/zed/settings.json") projected = projectZedSettings(projected);
 	else if (path === ".gitconfig") projected = projectGitConfig(projected);
 	else if (path.endsWith(".md")) projected = projectMarkdown(path, projected);

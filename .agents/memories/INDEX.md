@@ -6,8 +6,9 @@ PR recaps, session IDs or wiki content.
 
 ## Workflows (in `$HOME/.agents/memories/workflows/`)
 
-- `CENTRAL.md`: main for multi-step/long work, continuation or proof;
-  anyone for delegation, relay, handoff or actionable events.
+- `CENTRAL.md`: with Central configured, main for multi-step/long work,
+  continuation or proof; anyone for delegation, relay, handoff or
+  actionable events.
   Otherwise skip single-step edits, pure lookups and direct answers.
 - `IMPLEMENTATION.md`: design, change or inspect code/ops; Mise releases.
   Skip lookup, diagnosis, settled support tests and mechanical wording.

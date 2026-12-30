@@ -88,7 +88,6 @@ clearing, and compaction. `SubagentStart` wraps `.claude/instructions/SUBAGENT.m
 `additionalContext` envelope with `jq`. Because the hooks deliver both documents,
 `.claude/CLAUDE.md` has no routing line for either.
 
-Claude registers `central-hook --client claude --event stop` on `Stop`.
 `SessionStart` and `Stop` register `.codex/hooks/bin/baseline_gate` to
 compare Kagami and Togi findings against the session baselines. See
 [hook ownership](hooks.md) for build selection and refresh behavior.

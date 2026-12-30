@@ -26,10 +26,9 @@
    Guards are silent when their policies do not apply.
 4. **Turn end.** All matching hooks from active configuration sources run for their lifecycle
    event. Inspect effective enabled plugin manifests alongside `.codex/hooks.json`.
-5. **Context reset.** Root `SessionStart` registers `MAIN.md` and the
-   Central session hook on resume, clear and compact. Shared memories
-   refresh on clear and compact, not resume. Use `INDEX.md` for workflow
-   routes and read only missing guidance.
+5. **Context reset.** Root `SessionStart` delivers `MAIN.md` on resume,
+   clear and compact. Shared memories refresh on clear and compact,
+   not resume. Use `INDEX.md` for workflow routes.
 
 Registration and implementation stay separate throughout this flow: each active configuration
 source decides when its hook runs, the registered command, script, or MCP tool owns its output

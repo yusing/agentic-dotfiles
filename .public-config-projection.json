@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "84501ef7c421a9474f4d4924b0418a193ce338e5",
+  "sourceCommit": "64276a875f67816f5dee59347b938f48dfedf9f7",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -17,13 +17,13 @@
     {
       "path": ".agents/memories/dotfiles/agent-ports.md",
       "kind": "file",
-      "sha256": "5a843e988216ca22b79b023887ebd7ffd31c26255238682257245e2dabafedef",
+      "sha256": "aebe1c4db1c7d6078f1d0acb03784ec5ffad298d1311dc36d48843ee0ec86e7b",
       "executable": false
     },
     {
       "path": ".agents/memories/dotfiles/codex-lifecycle.md",
       "kind": "file",
-      "sha256": "992eac21005cc066a963a7e27d5180c9c142f33aff830ffe6ec169b02f0348b6",
+      "sha256": "acecb99d634bbc3a0dec25ec504bc1574fba2b2f40a537defdc87f71a31497dd",
       "executable": false
     },
     {
@@ -59,7 +59,7 @@
     {
       "path": ".agents/memories/INDEX.md",
       "kind": "file",
-      "sha256": "65aa690c777e148765b30dee69a24280f4335737bc7eaa54fa271ad5adad93a9",
+      "sha256": "d1909f9e2ebc5f72231b2d96c38ca9370786225e975b03d1e0431c2974f78953",
       "executable": false
     },
     {
@@ -3245,13 +3245,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "c9d1cd72327e8bb52b80ca803ec89b2d47059315acb24fd842dc3024eee6860a",
+      "sha256": "efa202367ea766dea81e1d22432fb2fb23b8dd534b7a62660a73ed805a5ea9be",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "02b0fc457010dec9d0bdcd53bde76eee2b0d450f7ea46cb1a504782dfc01c60f",
+      "sha256": "54a4b2d4ab895d3a71618ac8416bdc512da7d555a2711e7c50ee5be22685fa3c",
       "executable": true
     },
     {

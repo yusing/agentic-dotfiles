@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.21
+
+Omit private Central hooks and their empty matcher groups from Codex,
+Claude and Antigravity while keeping adjacent public commands.
+
 ## 1.4.20
 
 Publish the Linux review image and wrapper templates used by setup.
