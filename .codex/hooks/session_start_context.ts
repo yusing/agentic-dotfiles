@@ -10,7 +10,7 @@ import {
   writeJson,
 } from "./lib/hook_runtime.ts";
 
-export const VERSION = "2.6.0";
+export const VERSION = "2.7.0";
 const MAX_TRANSCRIPT_BYTES = 256 * 1024;
 const MAX_MEMORY_BYTES = 16 * 1024;
 
@@ -270,6 +270,12 @@ function parseMemoryPart(args: string[]): MemoryPart {
   return "all";
 }
 
+function previousDirectory(event: unknown): string | undefined {
+  if (!isRecord(event) || event.hook_event_name !== "CwdChanged") return undefined;
+  const previous = asString(event.previous_cwd);
+  return previous && isAbsolute(previous) && fs.existsSync(previous) ? previous : undefined;
+}
+
 function sharedMemoriesHook(event: unknown, args: string[] = []): number {
   if (inheritedStartup(event)) return 0;
   const home = process.env.HOME;
@@ -279,6 +285,12 @@ function sharedMemoriesHook(event: unknown, args: string[] = []): number {
   const part = parseMemoryPart(args);
   const subagentStart = args.includes("--subagent-start");
   const context = sharedMemoriesContext(cwd, home, part);
+  const previous = previousDirectory(event);
+  if (previous && part === "topic") {
+    const before = sharedMemoriesContext(previous, home, part);
+    if (context === before) return 0;
+    if (!context && before) process.stdout.write("No shared memory topic applies in this directory.\n");
+  }
   if (context && !retainedOutput(event, context.trim())) {
     if (subagentStart) {
       writeJson({
@@ -337,7 +349,13 @@ function main(): number {
   }
   const event = readEvent();
   if (inheritedStartup(event)) return 0;
-  const result = runCommand(command);
+  const directory = isRecord(event) ? asString(event.cwd) : undefined;
+  const result = runCommand(command, { cwd: directory && isAbsolute(directory) ? directory : process.cwd() });
+  const previous = previousDirectory(event);
+  if (previous && result.status === 0 && basename(command[0] ?? "") === "check_project") {
+    const before = runCommand(command, { cwd: previous });
+    if (before.status === 0 && before.stdout === result.stdout) return 0;
+  }
   if (result.status !== 0 || !retainedOutput(event, result.stdout.trim())) {
     process.stdout.write(result.stdout);
   }

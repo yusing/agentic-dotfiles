@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "0dba6b08fcb0741c6b89b8c412a8fc507174b623",
+  "sourceCommit": "8fa30ea08877f72569a0fc1f1c6218d388e57415",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -23,7 +23,7 @@
     {
       "path": ".agents/memories/dotfiles/codex-lifecycle.md",
       "kind": "file",
-      "sha256": "acecb99d634bbc3a0dec25ec504bc1574fba2b2f40a537defdc87f71a31497dd",
+      "sha256": "d94493d1b190238cc9546192ee78fbfedacb81ed88f696e095a211092dce79b4",
       "executable": false
     },
     {
@@ -35,7 +35,7 @@
     {
       "path": ".agents/memories/dotfiles/hooks.md",
       "kind": "file",
-      "sha256": "03c5455120650021d4965e173cac37f58246f577b15d95916e0880e7d8b0c9ca",
+      "sha256": "81b714ca582d594e67e27200c704c35ed60a30114292fdab0c9093b018ed618b",
       "executable": false
     },
     {
@@ -251,19 +251,19 @@
     {
       "path": ".codex/hooks.json",
       "kind": "file",
-      "sha256": "a69534ffe26d74faa533f5d9f08b6a03408a5b8efaf4a45ba97658aa08aab9ef",
+      "sha256": "de04839620f8f6b83880f82aba10f4a8d7d2876bf20760e2f7ebd843c67c48cf",
       "executable": false
     },
     {
       "path": ".codex/hooks/baseline_gate.changelog.md",
       "kind": "file",
-      "sha256": "dda6a63857281693687bf3cd258a0fb1e5118cf0af193050f6f1580614060827",
+      "sha256": "5236f980a7afd30aca7ff69ccd7ccaddd6eef5b8a17aa52988909586bc15afb8",
       "executable": false
     },
     {
       "path": ".codex/hooks/baseline_gate.ts",
       "kind": "file",
-      "sha256": "121509e266ef2f8767929921ce3fe4ad67d2631c06b1adc9363cbaa3fd2117ea",
+      "sha256": "4f32e8013a07c822c20aba2c29bd2793ff0296eaae628bba56647f3e5e2a13d7",
       "executable": false
     },
     {
@@ -383,13 +383,13 @@
     {
       "path": ".codex/hooks/session_start_context.changelog.md",
       "kind": "file",
-      "sha256": "0dc4a7eb3461044be8d05f033e745dd7569479413059e355b5290123bd758c2c",
+      "sha256": "348e4a7349248419360c545db54682342c48e66bd2480990a0f17c5cc08aa09d",
       "executable": false
     },
     {
       "path": ".codex/hooks/session_start_context.ts",
       "kind": "file",
-      "sha256": "5294e36b923042c96a38f6ace2ef7b88d2f2d269a3a1055a643a8c7a0d3e2334",
+      "sha256": "f1e58540a4dbbff44ed3b1942cdd312f29a0022b4e101655bccd451decad4fba",
       "executable": false
     },
     {
@@ -431,13 +431,13 @@
     {
       "path": ".codex/hooks/xerj_index.changelog.md",
       "kind": "file",
-      "sha256": "bfce6f10db7d34122af5f9ce2217cc017c0ceb49f32a41882275c97ae2cad8fd",
+      "sha256": "b09744cd08388224b8cbc396e474bbec37d23f964067563fd2fd23b8759ce126",
       "executable": false
     },
     {
       "path": ".codex/hooks/xerj_index.ts",
       "kind": "file",
-      "sha256": "a90dae2b302d473da19ad48ba798421c3a5c56c188f60d0863a89225d1fd11b6",
+      "sha256": "5a06628c3fd2aec3d18f7d702a4af1dc9039f3e08925b0315fd6877a041442cf",
       "executable": false
     },
     {

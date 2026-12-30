@@ -5,7 +5,7 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { tryWithLockedFile } from "./lib/locked_state.ts";
 import { digest } from "./lib/session_scope.ts";
 
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 const LOCAL_NODE = "http://localhost:9200";
 const WATCH_IDLE_TIMEOUT = "30m";
 
@@ -172,6 +172,19 @@ function indexCheckout(stateRoot: string, root: string): number {
   }) ?? 0;
 }
 
+function indexTarget(cwd: string): { root: string; sharedWorktree: boolean } | undefined {
+  const git = runCommand([
+    "git", "rev-parse", "--path-format=absolute", "--show-toplevel", "--absolute-git-dir", "--git-common-dir",
+  ], { cwd });
+  if (git.status !== 0) return undefined;
+  const gitPaths = git.stdout.split("\n");
+  return resolveIndexRoot(
+    gitPaths[0] ?? "",
+    gitPaths[1] ?? "",
+    gitPaths[2] ?? "",
+  );
+}
+
 function main(): number {
   if (handleVersion(VERSION)) return 0;
   const args = programArgs();
@@ -191,16 +204,17 @@ function main(): number {
   const home = process.env.HOME;
   if (!cwd || !path.isAbsolute(cwd) || !home) return 0;
 
-  const git = runCommand([
-    "git", "rev-parse", "--path-format=absolute", "--show-toplevel", "--absolute-git-dir", "--git-common-dir",
-  ], { cwd });
-  if (git.status !== 0) return 0;
-  const gitPaths = git.stdout.split("\n");
-  const { root, sharedWorktree } = resolveIndexRoot(
-    gitPaths[0] ?? "",
-    gitPaths[1] ?? "",
-    gitPaths[2] ?? "",
-  );
+  const current = indexTarget(cwd);
+  const changed = event.hook_event_name === "CwdChanged";
+  const previousCwd = asString(event.previous_cwd);
+  const previous = changed && previousCwd && path.isAbsolute(previousCwd) &&
+    fs.existsSync(previousCwd) ? indexTarget(previousCwd) : undefined;
+  if (!current) {
+    if (previous) writeJson(additionalContext("No Git index applies in this directory.", "CwdChanged"));
+    return 0;
+  }
+  const { root, sharedWorktree } = current;
+  if (root === previous?.root) return 0;
   const prefix = checkoutPrefix(root);
   const stateRoot = path.join(fs.realpathSync(home), ".xerj", "agent-autoindex");
   const log = path.join(stateRoot, prefix, "index.log");
@@ -220,7 +234,8 @@ function main(): number {
   if (staleConfig) {
     context = `Local XERJ index for ${scope} (prefix ${prefix}) failed due to changed autoindex configuration/fingerprint and is being reset and rebuilt; do not rely on it until rebuilding completes. Indexer diagnostics: ${JSON.stringify(log)}.`;
   } else {
-    context = `Local XERJ prefix for ${scope}: ${prefix}. Use xerj_search, xerj_def, or xerj_references with this prefix for fast symbol/code lookup (index may still be building).`;
+    context = `Local XERJ prefix for ${scope}: ${prefix}.`;
+    if (!changed) context += " Use xerj_search, xerj_def, or xerj_references with this prefix for fast symbol/code lookup (index may still be building).";
     if (diagnostics) context += ` Indexer diagnostics: ${JSON.stringify(log)}.`;
   }
   if (antigravity) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.0
+
+Compare destination facts and topic memory on directory changes. Skip
+equal output and mark transitions out of a matching topic.
+
 ## 2.6.0
 
 Retire `--active-ledger` and local `agent-work` task-file injection in favor of

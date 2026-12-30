@@ -5,7 +5,7 @@ import { asString, at, handleVersion, isRecord, programArgs, readEvent, runComma
 import { withLockedFile } from "./lib/locked_state.ts";
 import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "2.1.0";
+export const VERSION = "2.2.0";
 
 const BASELINE_SCHEMA_VERSION = 3;
 const MAX_REPORTED_PER_CATEGORY = 25;
@@ -44,6 +44,7 @@ type Finding = {
   key: string;
   category: string;
   files: string[];
+  spans?: Span[];
   detail: string;
 };
 
@@ -161,7 +162,7 @@ function isCodeFilePath(filePath: string): boolean {
   );
 }
 
-type SessionEdits = { direct: Set<string>; worktree: Set<string> };
+type SessionEdits = { direct: Set<string>; worktree: Set<string>; ranges: Map<string, Span[]> };
 
 function collectTouchedFiles(
   repoRoot: string, previousHead: string, currentHead: string, edits: SessionEdits,
@@ -235,12 +236,7 @@ function fileByteSize(filePath: string | undefined): number | undefined {
   }
 }
 
-function toRepoRelativePath(repoRoot: string, cwd: string, rawPath: string): string | undefined {
-  const trimmed = rawPath.trim();
-  if (trimmed.length === 0) {
-    return undefined;
-  }
-  const resolved = path.isAbsolute(trimmed) ? path.resolve(trimmed) : path.resolve(cwd, trimmed);
+function toRepoRelativePath(repoRoot: string, resolved: string): string | undefined {
   const rel = path.relative(repoRoot, resolved);
   if (rel.length === 0 || rel === ".." || rel.startsWith("../") || path.isAbsolute(rel)) {
     return undefined;
@@ -250,34 +246,37 @@ function toRepoRelativePath(repoRoot: string, cwd: string, rawPath: string): str
 
 // Mekugi appends the change receipt as its own output block, distinct
 // from command stdout. Do not interpret a git status listing as an edit.
-function receiptPaths(text: string, record: (name: string) => void): void {
+function receiptPaths(text: string, record: (name: string, ranges?: Span[]) => void): void {
   const rows = text.replace(/^Shell changed \(mchanges:[^)]+\):[ \n]/, "").trimEnd().split("\n");
-  const paths: string[] = [];
+  const paths: { name: string; ranges: Span[] }[] = [];
   for (const line of rows) {
     if (/^(?:unchanged |\.{3} \+\d+ more files)/.test(line)) continue;
     const entry = line.match(/^([AMDR]) (\S.*)$/);
     if (!entry) return;
     let name = entry[2].replace(/ \((?:\+\d+\/-\d+[^)]*|mode \d+|binary)\)$/, "");
     if (entry[1] === "R") name = name.split(" -> ")[1] ?? "";
-    paths.push(name);
+    const ranges: Span[] = [];
+    const summary = line.match(/ \(\+\d+\/-\d+ (L[\dL,+-]+)\)$/);
+    if (summary) {
+      for (const part of (summary[1] ?? "").split(",")) {
+        const range = part.match(/^L(\d+)(?:-L(\d+))?$/);
+        if (range) ranges.push({ startLine: Number(range[1]), endLine: Number(range[2] ?? range[1]) });
+      }
+    }
+    paths.push({ name, ranges });
   }
-  for (const name of paths) record(name);
+  for (const item of paths) record(item.name, item.ranges);
 }
 
 // Only completed edits establish ownership. In particular, running an
 // unrecognized command, building or rebasing does not claim every Git delta.
-function transcriptEdits(
-  transcript: string, start: number, end: number, repoRoot: string, cwd: string, pendingWorktree: string[],
-): SessionEdits {
-  const files = { direct: new Set<string>(), worktree: new Set<string>(pendingWorktree) };
-  const record = (name: string): void => {
-    const rel = toRepoRelativePath(repoRoot, cwd, name);
-    if (!rel || !isCodeFilePath(rel)) return;
-    // A linked worktree is normally removed after a fast-forward. Its
-    // receipt still names the path relative to the original checkout.
-    if (/^\.worktrees\/[^/]+\//.test(rel)) files.worktree.add(rel);
-    else files.direct.add(rel);
-  };
+type Visit = { offset: number; cwd: string; since?: number };
+type Receipt = { offset: number; file: string; ranges: Span[] };
+
+// Hook boundaries are byte offsets, not rows: a directory change is effective
+// after its cell's output, including any edits made by that same cell.
+function transcriptEdits(transcript: string, start: number, end: number, visits: Visit[]): Receipt[] {
+  const files: Receipt[] = [];
   if (start >= end) return files;
   const fd = fs.openSync(transcript, "r");
   let content: string;
@@ -288,15 +287,24 @@ function transcriptEdits(
   } finally {
     fs.closeSync(fd);
   }
+  let index = 0;
+  let pos = start;
+  let cwd = visits[0]?.cwd ?? "";
+  const record = (name: string, ranges: Span[] = []): void => {
+    if (name && isCodeFilePath(name)) files.push({ offset: pos, file: path.resolve(cwd, name), ranges });
+  };
   const pending = new Map<string, string>();
   for (const line of content.split("\n")) {
+    while (index + 1 < visits.length && (visits[index + 1]?.offset ?? end) <= pos) index++;
+    cwd = visits[index]?.cwd ?? cwd;
+    pos += Buffer.byteLength(line) + 1;
     if (!/"(?:FileChange|patch_apply_end|tool_use|tool_result)"/.test(line)
         && !(line.includes('"custom_tool_call_output"') && /"(?:Shell changed |[AMDR] |unchanged )/.test(line))) continue;
     let row: unknown;
     try { row = JSON.parse(line); } catch { continue; }
     if (!isRecord(row)) continue;
     const p = row.payload;
-    if (row.type === "response_item" && isRecord(p) && p.type === "custom_tool_call_output") {
+    if (row.type === "response_item" && isRecord(p) && p.type === "custom_tool_call_output" && p.success !== false) {
       if (Array.isArray(p.output)) {
         for (const block of p.output) {
           if (isRecord(block) && typeof block.text === "string") receiptPaths(block.text, record);
@@ -315,13 +323,28 @@ function transcriptEdits(
         if (row.type === "assistant" && block.type === "tool_use" && isRecord(block.input)
             && /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(asString(block.name) ?? "")) {
           const name = asString(block.input.file_path) ?? asString(block.input.notebook_path);
-          if (name && typeof block.id === "string") pending.set(block.id, name);
+          if (name && typeof block.id === "string") pending.set(block.id, path.resolve(asString(row.cwd) ?? cwd, name));
         } else if (row.type === "user" && block.type === "tool_result" && !block.is_error) {
           const name = pending.get(asString(block.tool_use_id) ?? "");
           if (name) record(name);
         }
       }
     }
+  }
+  return files;
+}
+
+function checkoutEdits(receipts: Receipt[], from: number, repoRoot: string, pending: string[]): SessionEdits {
+  const files = { direct: new Set<string>(), worktree: new Set<string>(pending), ranges: new Map<string, Span[]>() };
+  for (const receipt of receipts) {
+    if (receipt.offset <= from) continue;
+    const rel = toRepoRelativePath(repoRoot, receipt.file);
+    if (!rel) continue;
+    if (/^\.worktrees\/[^/]+\//.test(rel)) files.worktree.add(rel);
+    else files.direct.add(rel);
+    const file = rel.replace(/^\.worktrees\/[^/]+\//, "");
+    if (!files.ranges.has(file)) files.ranges.set(file, []);
+    files.ranges.get(file)?.push(...receipt.ranges);
   }
   return files;
 }
@@ -499,7 +522,7 @@ function captureKagami(kagamiBin: string, repoRoot: string): Finding[] | undefin
     const loc = formatLocation(item.file, item.span);
     const meta = [item.kind, item.reason, item.confidence].filter((part) => part.length > 0).join(", ");
     findings.push({
-      key: "dead:" + item.key, files: [item.file], category: "dead symbols (Kagami)",
+      key: "dead:" + item.key, files: [item.file], spans: [item.span], category: "dead symbols (Kagami)",
       detail: loc + " `" + item.symbol + "` (" + meta + ")",
     });
   }
@@ -509,7 +532,7 @@ function captureKagami(kagamiBin: string, repoRoot: string): Finding[] | undefin
     const score = item.score.toFixed(2);
     const label = item.matchKind.length > 0 ? score + " (" + item.matchKind + ")" : score;
     findings.push({
-      key: "similar:" + item.key, files: [item.fileA, item.fileB], category: "similar pairs (Kagami)",
+      key: "similar:" + item.key, files: [item.fileA, item.fileB], spans: [item.spanA, item.spanB], category: "similar pairs (Kagami)",
       detail: label + ": " + locA + " `" + item.symbolA + "` <-> " + locB + " `" + item.symbolB + "`",
     });
   }
@@ -579,8 +602,12 @@ function writeBaseline(
 }
 
 function saveBaseline(filePath: string, payload: StoredBaseline): void {
+  saveState(filePath, JSON.stringify(payload));
+}
+
+function saveState(filePath: string, data: string): void {
   const tmpPath = filePath + "." + String(process.pid) + ".tmp";
-  fs.writeFileSync(tmpPath, JSON.stringify(payload) + "\n", { mode: 0o600 });
+  fs.writeFileSync(tmpPath, data + "\n", { mode: 0o600 });
   fs.chmodSync(tmpPath, 0o600);
   fs.renameSync(tmpPath, filePath);
 }
@@ -638,18 +665,58 @@ function captureTogi(bin: string, root: string, build: string): Finding[] | unde
     const source = asString(item.source) ?? "";
     const story = asString(item.story_file) ?? "";
     const location = source ? "src/" + source : story;
-    // A shared style edit can break an otherwise untouched component.
+    // Prefer source attribution when available; otherwise Togi only identifies a build.
     findings.push({
       key: JSON.stringify([rule, element, state]),
-      category: "visual defects (Togi)", files: [],
+      category: "visual defects (Togi)", files: location ? [location] : [],
       detail: (location ? location + " " : "") + state + " [" + rule + "] " + element + ": " + message,
     });
   }
   return findings;
 }
 
+// A receipt may point outside every visited checkout (absolute edits and
+// command-level workdirs). Without a before-scan, only report findings whose
+// own definition overlaps added lines, never the rest of a dirty file.
+function receiptBase(root: string, paths: Set<string>, since?: number): string {
+  if (since === undefined || !paths.size) return "";
+  // No initial HEAD for an unvisited checkout. Bound the comparison to
+  // commits in this receipt window that touched these exact paths.
+  const result = runCommand(["git", "--literal-pathspecs", "log", "--first-parent", "--no-merges",
+    "--since=@" + String(since), "--format=%P", "--", ...paths], { cwd: root });
+  if (result.status !== 0) return "";
+  return result.stdout.trim().split("\n").pop() ?? "";
+}
+
+function addedLines(root: string, file: string, base: string): Span[] {
+  const diff = runCommand(["git", "--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv",
+    "--unified=0", base || "HEAD", "--", file], { cwd: root });
+  const ranges: Span[] = [];
+  for (const line of diff.stdout.split("\n")) {
+    const match = line.match(/^@@ -[0-9,]+ \+(\d+)(?:,(\d+))? @@/);
+    if (!match) continue;
+    const startLine = Number(match[1]);
+    const count = Number(match[2] ?? "1");
+    if (count > 0) ranges.push({ startLine, endLine: startLine + count - 1 });
+  }
+  if (!ranges.length && runCommand(["git", "--literal-pathspecs", "ls-files",
+      "--others", "--exclude-standard", "--", file], { cwd: root }).stdout.trim()) {
+    ranges.push({ startLine: 1, endLine: Number.MAX_SAFE_INTEGER });
+  }
+  return ranges;
+}
+
+type Window = {
+  offset?: number;
+  from: number;
+  receipts: Receipt[];
+  retry: boolean;
+  preserve: boolean;
+  since?: number;
+};
+
 function checkTool(
-  event: Record<string, unknown>, rootDir: string, sessionId: string,
+  window: Window, rootDir: string, sessionId: string,
   repoRoot: string, start: boolean, build: string, added: Finding[],
   refresh: Array<() => void>,
 ): void {
@@ -657,22 +724,15 @@ function checkTool(
   const tool = visual ? "togi" : "kagami";
   const filePath = path.join(rootDir, digest(sessionId, repoRoot, tool, build) + ".json");
   const previous = readBaseline(filePath);
-  const source = asString(event.source);
-  if (start && previous && (source === "resume" || source === "compact")) return;
-
-  const transcriptPath = asString(event.transcript_path);
-  const offset = fileByteSize(transcriptPath);
+  const offset = window.offset;
   let edits: SessionEdits | undefined;
+  if (start && previous && window.preserve) return;
   if (!start && previous) {
-    if (!transcriptPath || offset === undefined) return;
+    if (offset === undefined) return;
     const from = previous.transcript_offset ?? offset;
     const pending = previous.pending_worktree ?? [];
-    if (previous.transcript_offset === offset && !pending.length) return;
-    try {
-      edits = transcriptEdits(transcriptPath, from, offset, repoRoot, asString(event.cwd) ?? repoRoot, pending);
-    } catch {
-      return;
-    }
+    if (from === offset && !pending.length) return;
+    edits = checkoutEdits(window.receipts, from, repoRoot, pending);
     if (edits.direct.size === 0 && edits.worktree.size === 0) {
       // Consume this window even when HEAD moved under a read-only task.
       previous.transcript_offset = offset;
@@ -680,13 +740,17 @@ function checkTool(
       return;
     }
   }
+  if (!start && !previous && !visual) {
+    edits = checkoutEdits(window.receipts, window.from, repoRoot, []);
+  }
   const bin = resolveTool(tool, visual ? process.env.TOGI_BIN : process.env.KAGAMI_BIN);
   const version = runCommand([bin, "--version"]);
-  if (version.status !== 0) return;
+  if (version.status !== 0) { window.retry = true; return; }
   const toolVersion = version.stdout.trim();
   const currentHead = resolveGitHead(repoRoot);
-  const touched = previous && edits
-    ? collectTouchedFiles(repoRoot, previous.head ?? "", currentHead, edits)
+  const base = previous?.head ?? (edits ? receiptBase(repoRoot, edits.direct, window.since) : "");
+  const touched = edits
+    ? collectTouchedFiles(repoRoot, base, currentHead, edits)
     : undefined;
   const changed = touched !== undefined && touched.size > 0;
   const comparable = previous !== undefined && previous.tool_version === toolVersion;
@@ -698,15 +762,30 @@ function checkTool(
     return;
   }
   const current = visual ? captureTogi(bin, repoRoot, build) : captureKagami(bin, repoRoot);
-  if (current === undefined) return;
+  if (current === undefined) { window.retry = true; return; }
   refresh.push(() => writeBaseline(filePath, repoRoot, current, currentHead, changed, toolVersion, offset, pending));
-  if (!previous || !comparable || !changed || touched === undefined) return;
-  const seen = keySet(previous.keys);
+  if ((previous && !comparable) || !changed || touched === undefined) return;
+  const seen = keySet(previous?.keys ?? []);
+  const lines = new Map<string, Span[]>();
   for (const item of current) {
     if (seen[item.key]) continue;
     let relevant = item.files.length === 0;
-    for (const file of item.files) {
-      if (touched.has(normalizeRepoPath(file))) relevant = true;
+    for (let i = 0; i < item.files.length; i++) {
+      const file = normalizeRepoPath(item.files[i] ?? "");
+      if (!touched.has(file)) continue;
+      const receiptLines = edits?.ranges.get(file) ?? [];
+      if (previous && (visual || !receiptLines.length)) {
+        relevant = true;
+        break;
+      }
+      if (!previous && !lines.has(file)) lines.set(file, addedLines(repoRoot, file, base));
+      const span = item.spans?.[i];
+      const start = span?.startLine ?? 0;
+      const end = span?.endLine ?? start;
+      const overlaps = (range: Span): boolean =>
+        start <= (range.endLine ?? 0) && end >= (range.startLine ?? 1);
+      if (receiptLines.length && !receiptLines.some(overlaps)) continue;
+      if (previous || lines.get(file)?.some(overlaps)) relevant = true;
     }
     if (relevant) {
       seen[item.key] = true;
@@ -715,22 +794,78 @@ function checkTool(
   }
 }
 
+type History = { roots: string[]; visits: Visit[] };
+
+function readHistory(file: string): History {
+  if (fs.existsSync(file)) {
+    try { return JSON.parse(fs.readFileSync(file, "utf8")) as History; } catch { /* restart */ }
+  }
+  return { roots: [], visits: [] };
+}
+
 function runChecks(event: Record<string, unknown>, sessionId: string, repoRoot: string, start: boolean): number {
   const rootDir = stateRoot();
-  if (start) pruneOldEntries(rootDir, { directories: false, files: true });
-  const lock = path.join(rootDir, digest(sessionId, repoRoot) + ".lock");
-  withLockedFile(lock, () => {
-    const added: Finding[] = [];
-    const refresh: Array<() => void> = [];
-    checkTool(event, rootDir, sessionId, repoRoot, start, "", added, refresh);
-    const config = runCommand(["git", "config", "--local", "--get", "baseline.togiBuild"], { cwd: repoRoot });
-    const build = config.stdout.trim();
-    if (config.status === 0 && build && fs.existsSync(path.join(repoRoot, build))) {
-      checkTool(event, rootDir, sessionId, repoRoot, start, build, added, refresh);
+  const state = path.join(rootDir, digest(sessionId));
+  const file = state + ".visits";
+  const transcript = asString(event.transcript_path);
+  const offset = typeof event.offset === "number" ? event.offset : fileByteSize(transcript);
+  // A single decision covers all checkouts. Do not advance any scanner until
+  // the entire result is ready: a timeout in another project must be retryable.
+  withLockedFile(state + ".lock", () => {
+    const history = readHistory(file);
+    const since = Math.floor(Date.now() / 1000);
+    // Sessions that started before route tracking may still have an
+    // unconsumed baseline window. Keep its original receipt boundary.
+    if (!start && !history.visits.length && repoRoot) {
+      const prior = readBaseline(path.join(rootDir, digest(sessionId, repoRoot, "kagami", "") + ".json"));
+      if (prior?.transcript_offset !== undefined) {
+        history.visits.push({ offset: prior.transcript_offset, cwd: asString(event.cwd) ?? repoRoot });
+      }
     }
-    // A timeout during either scan must leave unreported findings retryable.
-    if (added.length > 0) writeJson({ decision: "block", reason: formatBlockReason(added) });
+    const from = history.visits[0]?.offset ?? offset ?? 0;
+    const window: Window = {
+      offset, from, receipts: [], retry: false,
+      preserve: event.preserve === true, since: history.visits[0]?.since,
+    };
+    const roots = start ? [repoRoot] : history.roots;
+    if (!start) {
+      if (repoRoot && !roots.includes(repoRoot)) roots.push(repoRoot);
+      if (transcript && offset !== undefined && from < offset) {
+        try { window.receipts = transcriptEdits(transcript, from, offset, history.visits); }
+        catch { return; }
+      }
+      // Discover other checkouts only from completed edits, not command cwd
+      // or unrelated status entries. A pending linked-tree landing is checked
+      // against its primary checkout even after the tree has been removed.
+      const dirs = new Set<string>();
+      for (const receipt of window.receipts) {
+        const dir = path.dirname(receipt.file);
+        if (dirs.has(dir)) continue;
+        dirs.add(dir);
+        if (!fs.existsSync(dir)) continue;
+        const owner = resolveGitRoot(dir);
+        if (owner && !roots.includes(owner)) roots.push(owner);
+      }
+    }
+    const refresh: Array<() => void> = [];
+    const reasons: string[] = [];
+    for (const root of roots) {
+      if (!fs.existsSync(path.join(root, ".git"))) continue;
+      const added: Finding[] = [];
+      checkTool(window, rootDir, sessionId, root, start, "", added, refresh);
+      const config = runCommand(["git", "config", "--local", "--get", "baseline.togiBuild"], { cwd: root });
+      const build = config.stdout.trim();
+      if (config.status === 0 && build && fs.existsSync(path.join(root, build))) {
+        checkTool(window, rootDir, sessionId, root, start, build, added, refresh);
+      }
+      if (added.length) reasons.push(root + ":\n" + formatBlockReason(added));
+    }
+    if (reasons.length) writeJson({ decision: "block", reason: reasons.join("\n\n") });
     for (const save of refresh) save();
+    if (!start && offset !== undefined && !window.retry) {
+      history.visits = [{ offset, since, cwd: asString(event.cwd) ?? repoRoot }];
+      saveState(file, JSON.stringify(history));
+    }
   }, true);
   return 0;
 }
@@ -778,17 +913,29 @@ function main(): number {
   if (sessionId === undefined || cwd === undefined || !path.isAbsolute(cwd)) {
     return 0;
   }
-  const repoRoot = resolveGitRoot(cwd);
-  if (repoRoot === undefined) {
-    return 0;
-  }
+  const repoRoot = resolveGitRoot(cwd) ?? "";
   const eventName = asString(event.hook_event_name) ?? "";
   const effectiveMode = modeOverride.length > 0
     ? modeOverride
-    : (eventName === "SessionStart" ? "start" : (eventName === "Stop" ? "stop" : ""));
+    : (eventName === "SessionStart" || eventName === "CwdChanged" ? "start" : (eventName === "Stop" ? "stop" : ""));
   if (effectiveMode === "start") {
+    const rootDir = stateRoot();
+    const state = path.join(rootDir, digest(sessionId));
+    const file = state + ".visits";
+    const offset = fileByteSize(asString(event.transcript_path)) ?? 0;
+    const reset = event.source === "startup" || event.source === "clear";
+    if (reset) pruneOldEntries(rootDir, { directories: false, files: true });
+    const capture = withLockedFile(state + ".route-lock", () => {
+      const history: History = reset ? { roots: [], visits: [] } : readHistory(file);
+      const first = repoRoot !== "" && !history.roots.includes(repoRoot);
+      if (first) history.roots.push(repoRoot);
+      history.visits.push({ offset, cwd, since: Math.floor(Date.now() / 1000) });
+      saveState(file, JSON.stringify(history));
+      return first;
+    }, true);
+    if (!capture) return 0;
     const payload = JSON.stringify({
-      session_id: sessionId, cwd: repoRoot, source: asString(event.source),
+      session_id: sessionId, cwd: repoRoot, offset, preserve: !reset,
       transcript_path: asString(event.transcript_path),
     });
     runCommand(["sh", "-c", `

@@ -77,12 +77,18 @@ copying the policies they own.
   `.codex/hooks/bin/skills_mgr_inventory` command adds the `--- skills-mgr injected ---` heading
   for Claude, and its `--subagent-start` option emits the `SubagentStart` additional-context
   envelope; it is not the command currently registered by Codex.
+- Directory changes: clients dispatching `CwdChanged` through
+  `.codex/hooks.json` supply `previous_cwd` and `cwd`. The wrapper compares
+  project facts without plain Git (already in environment facts) and topic
+  memory. It skips unchanged output, including worktrees with the same
+  context. It does not replay standing guidance, roles or session startup.
 - Git checkout indexing: `.codex/hooks/bin/xerj_index` starts local XERJ
   indexing in the background and supplies the checkout's prefix without
-  waiting for results. Prefixes and journals are isolated by checkout path,
-  including linked worktrees. XERJ owns live refresh and watcher locking.
-  The hook stops the watcher and retires its index when a linked worktree
-  disappears. Session entry retries interrupted cleanup. Background
+  waiting for results. Linked worktrees share the primary checkout's prefix
+  and journal. Verify worktree-only changes against local source.
+  `CwdChanged` skips matching index roots and otherwise announces the new
+  prefix or departure from Git. XERJ owns live refresh and watcher locking.
+  Session entry retries cleanup of old worktree indexes. Background
   diagnostics go to `~/.xerj/agent-autoindex/<prefix>/index.log`.
   If the journal is inside the checkout, as in the home repository, the hook
   reconciles once per invocation because XERJ refuses to watch that layout.
@@ -90,21 +96,24 @@ copying the policies they own.
   uses the first workspace on SessionStart. KiloCode does not register it.
 - Codex and Claude run `.codex/hooks/bin/baseline_gate` on `SessionStart`
   and `Stop`. Startup launches a detached worker for `kagami dead`,
-  `kagami similar` and optional Togi checks. Resume and compact keep
-  existing baselines. State under `$XDG_STATE_HOME/baseline-gate` is
-  separate per session, Git root and tool. Stop waits for active scans,
-  compares new findings against code paths with both a completed edit
-  receipt and a Git change, and refreshes successful scans. A receipt in
-  `.worktrees/<name>/` can match a path committed on the root checkout.
-  Read-only turns, missing transcripts and shell commands without edit
-  receipts cannot claim other sessions' changes. A missing baseline or
-  tool version change seeds a baseline without blocking.
+  `kagami similar` and optional Togi checks. State under
+  `$XDG_STATE_HOME/baseline-gate` is separate per session, Git root and
+  tool. `CwdChanged` records a transcript boundary and captures a baseline
+  on first entry. Resume, compact and revisits keep existing baselines.
+  Stop checks all edited checkouts, even outside Git. Completed receipts
+  resolve against the cwd at edit time and must match a Git change.
+  Kagami findings use receipt line ranges when available. A checkout
+  first discovered via an external edit uses Git additions for comparison.
+  A receipt in `.worktrees/<name>/` can match a path committed on the root
+  checkout. Missing transcripts, visits and commands alone claim nothing.
+  A tool version change seeds a new baseline without blocking.
   - To opt in from a UI repository, run
     `git config --local baseline.togiBuild storybook-static` (or `dist`).
     Use a build path relative to the Git root. Disable with
     `git config --local --unset baseline.togiBuild`.
   - Build before startup and rebuild after edits. The hook never builds.
-    Togi compares the whole build because styles can affect other files.
+    Togi compares the build. Findings with a source must match edits;
+    findings without a source remain build-level signals.
     Wait for the initial capture before replacing a build to avoid
     including your changes in the baseline. Stop can take several minutes.
 - Tool guards: `.codex/hooks/bin/subagent_exec_guard` implements the container and

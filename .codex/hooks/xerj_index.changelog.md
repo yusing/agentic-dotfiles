@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0
+
+Skip same-index directory changes, including linked worktrees. Announce
+the destination prefix or that the checkout was left.
+
 ## 2.1.0
 
 Detect permanent `autoindex execution configuration changed since the committed

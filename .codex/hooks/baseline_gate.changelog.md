@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0
+
+Capture a baseline on first entry per checkout. Route completed edits
+using transcript positions and report all edited checkouts together,
+including when Stop runs outside Git.
+
 ## 2.1.0
 
 Require a completed edit in the current transcript window before reporting
