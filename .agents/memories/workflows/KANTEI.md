@@ -19,8 +19,13 @@ kantei run --base origin/main --head HEAD --format markdown \
 - Pass `--pr-context <path>` when feature intent or PR scope matters.
   Lead with the user or agent task and its expected result, then any
   non-goals, intentional removals, and stacked-PR boundaries.
-- Pass `--decision-log <path>` across multi-round PR updates to prevent round-to-round
-  contradictions and enable the spiral circuit breaker.
+- Reuse one `--decision-log <path>` and a fixed base for each multi-round
+  change. Keep the log and evidence outside the checkout.
+- On a follow-up, pass `--evidence <path>` for prior findings verified by
+  trusted CI. Pair the same single test and command failing on the prior
+  head (or its direct test-only child) and passing on the new head.
+  Use clean commits and identical test files. A passing suite alone
+  does not count. Keep `--verify-repro never`.
 - For large bulk removals or sweeping ranges, check the file count and split
   the review or propose narrower scope to stay within `MAX_SHARDS`. Report
   uncovered scope as unreviewed; get explicit approval to waive required review.
@@ -45,9 +50,12 @@ kantei run --base origin/main --head HEAD --format markdown \
 
 ## Findings
 
-- **Verdicts & exit codes:** `0` = `clean`, `1` = `blocking` or `circuit_breaker`, `2` =
-  config/preflight error, `3` = `incomplete` or runtime error (fail-closed: treat `incomplete`
-  as unreviewed, not clean).
+- **Verdicts:** `0` = `clean`; `1` = `blocking`, `redesign_required` or
+  `circuit_breaker`; `2` = config/preflight error; `3` = `incomplete` or
+  runtime error. Treat incomplete reviews as unreviewed, not clean.
+- **`redesign_required`:** Review ran, unlike a circuit breaker. Stop
+  automatic fixes. Report new blockers, the growth since the last round
+  and whether a simpler approach would address the root cause.
 - **Failed or incomplete runs:** Immediately report the backend, reason,
   intended revision, and what is blocked. For a transient execution
   failure such as a network timeout or HTTP 503, retry the same review
