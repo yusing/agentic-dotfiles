@@ -93,8 +93,12 @@ copying the policies they own.
   `kagami similar` and optional Togi checks. Resume and compact keep
   existing baselines. State under `$XDG_STATE_HOME/baseline-gate` is
   separate per session, Git root and tool. Stop waits for active scans,
-  reports new findings once and refreshes successful checks. A missing
-  baseline or tool version change seeds a baseline without blocking.
+  compares new findings against code paths with both a completed edit
+  receipt and a Git change, and refreshes successful scans. A receipt in
+  `.worktrees/<name>/` can match a path committed on the root checkout.
+  Read-only turns, missing transcripts and shell commands without edit
+  receipts cannot claim other sessions' changes. A missing baseline or
+  tool version change seeds a baseline without blocking.
   - To opt in from a UI repository, run
     `git config --local baseline.togiBuild storybook-static` (or `dist`).
     Use a build path relative to the Git root. Disable with

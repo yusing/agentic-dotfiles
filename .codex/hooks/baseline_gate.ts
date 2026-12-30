@@ -5,7 +5,7 @@ import { asString, at, handleVersion, isRecord, programArgs, readEvent, runComma
 import { withLockedFile } from "./lib/locked_state.ts";
 import { digest, eventSessionId, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "2.0.0";
+export const VERSION = "2.1.0";
 
 const BASELINE_SCHEMA_VERSION = 3;
 const MAX_REPORTED_PER_CATEGORY = 25;
@@ -55,6 +55,7 @@ type StoredBaseline = {
   tool_version: string;
   dirty_code?: boolean;
   transcript_offset?: number;
+  pending_worktree?: string[];
   keys: string[];
 };
 
@@ -160,10 +161,16 @@ function isCodeFilePath(filePath: string): boolean {
   );
 }
 
-function collectTouchedFiles(repoRoot: string, previousHead: string, currentHead: string): Record<string, boolean> {
-  const touched: Record<string, boolean> = {};
-  const status = runCommand(["git", "status", "--porcelain=v1", "-z"], { cwd: repoRoot });
-  if (status.error === undefined && status.status === 0) {
+type SessionEdits = { direct: Set<string>; worktree: Set<string> };
+
+function collectTouchedFiles(
+  repoRoot: string, previousHead: string, currentHead: string, edits: SessionEdits,
+): Set<string> {
+  const touched = new Set<string>();
+  const status = edits.direct.size > 0 ? runCommand([
+    "git", "--literal-pathspecs", "status", "--porcelain=v1", "-z", "-uall", "--", ...edits.direct,
+  ], { cwd: repoRoot }) : undefined;
+  if (status && status.status === 0) {
     const entries = status.stdout.split("\0");
     for (let index = 0; index < entries.length; index += 1) {
       const entry = at(entries, index) ?? "";
@@ -172,14 +179,13 @@ function collectTouchedFiles(repoRoot: string, previousHead: string, currentHead
       }
       const code = entry.slice(0, 2);
       const filePath = normalizeRepoPath(entry.slice(3));
-      if (filePath.length > 0) {
-        touched[filePath] = true;
-      }
+      if (edits.direct.has(filePath)) touched.add(filePath);
       if (code.indexOf("R") >= 0 || code.indexOf("C") >= 0) {
         index += 1;
       }
     }
   }
+  const committed = new Set<string>();
   if (previousHead.length > 0 && currentHead.length > 0 && previousHead !== currentHead) {
     const diff = runCommand(["git", "log", "--first-parent", "--no-merges", "--name-only", "--pretty=format:", "-z", previousHead + ".." + currentHead], {
       cwd: repoRoot,
@@ -188,12 +194,33 @@ function collectTouchedFiles(repoRoot: string, previousHead: string, currentHead
       for (const rawPath of diff.stdout.split("\0")) {
         const trimmed = rawPath.replace(/^\n+|\n+$/g, "");
         const filePath = normalizeRepoPath(trimmed);
-        if (filePath.length > 0) {
-          touched[filePath] = true;
-        }
+        committed.add(filePath);
+        if (edits.direct.has(filePath)) touched.add(filePath);
       }
     }
   }
+  // Keep only still-live worktree receipts, never a root edit that was
+  // reverted. A change in a different worktree can land in the meantime.
+  const pending = new Set<string>();
+  const differences = new Map<string, Set<string>>();
+  for (const receipt of edits.worktree) {
+    const prefix = receipt.match(/^\.worktrees\/[^/]+\//)?.[0];
+    if (!prefix) continue;
+    const file = receipt.slice(prefix.length);
+    const dir = path.join(repoRoot, prefix);
+    if (fs.existsSync(path.join(dir, ".git"))) {
+      if (committed.has(file) && !differences.has(dir)) {
+        const diff = runCommand(["git", "diff", "--name-only", "--no-renames", "-z", currentHead], { cwd: dir });
+        if (diff.status === 0) differences.set(dir, new Set(diff.stdout.split("\0")));
+      }
+      if (!committed.has(file) || differences.get(dir)?.has(file) !== false) {
+        pending.add(receipt);
+        continue;
+      }
+    }
+    if (committed.has(file)) touched.add(file);
+  }
+  edits.worktree = pending;
   return touched;
 }
 
@@ -208,12 +235,12 @@ function fileByteSize(filePath: string | undefined): number | undefined {
   }
 }
 
-function toRepoRelativePath(repoRoot: string, rawPath: string): string | undefined {
+function toRepoRelativePath(repoRoot: string, cwd: string, rawPath: string): string | undefined {
   const trimmed = rawPath.trim();
   if (trimmed.length === 0) {
     return undefined;
   }
-  const resolved = path.isAbsolute(trimmed) ? path.resolve(trimmed) : path.resolve(repoRoot, trimmed);
+  const resolved = path.isAbsolute(trimmed) ? path.resolve(trimmed) : path.resolve(cwd, trimmed);
   const rel = path.relative(repoRoot, resolved);
   if (rel.length === 0 || rel === ".." || rel.startsWith("../") || path.isAbsolute(rel)) {
     return undefined;
@@ -221,257 +248,82 @@ function toRepoRelativePath(repoRoot: string, rawPath: string): string | undefin
   return normalizeRepoPath(rel);
 }
 
-function extractPatchPaths(text: string, repoRoot: string, files: Record<string, boolean>): number {
-  let count = 0;
-  const regex = /^\*\*\* (?:Update|Add|Delete|Move to) File: (.+)$/gm;
-  let match = regex.exec(text);
-  while (match !== null) {
-    const rel = toRepoRelativePath(repoRoot, match[1] ?? "");
-    if (rel !== undefined) {
-      files[rel] = true;
-      count += 1;
-    }
-    match = regex.exec(text);
+// Mekugi appends the change receipt as its own output block, distinct
+// from command stdout. Do not interpret a git status listing as an edit.
+function receiptPaths(text: string, record: (name: string) => void): void {
+  const rows = text.replace(/^Shell changed \(mchanges:[^)]+\):[ \n]/, "").trimEnd().split("\n");
+  const paths: string[] = [];
+  for (const line of rows) {
+    if (/^(?:unchanged |\.{3} \+\d+ more files)/.test(line)) continue;
+    const entry = line.match(/^([AMDR]) (\S.*)$/);
+    if (!entry) return;
+    let name = entry[2].replace(/ \((?:\+\d+\/-\d+[^)]*|mode \d+|binary)\)$/, "");
+    if (entry[1] === "R") name = name.split(" -> ")[1] ?? "";
+    paths.push(name);
   }
-  return count;
+  for (const name of paths) record(name);
 }
 
-function isReadOnlyShellCommand(cmd: string): boolean {
-  const trimmed = cmd.trim();
-  if (trimmed.length === 0) {
-    return true;
-  }
-  if (/(^|[^0-9&])>>?\s*[^&]|\btee\b|\bsed\s+-i\b|\bperl\s+-i\b/.test(trimmed)) {
-    return false;
-  }
-  const segments = trimmed.split(/\s*(?:&&|\|\||;|\|)\s*/);
-  const readOnlyBins: Record<string, boolean> = {
-    rg: true, grep: true, egrep: true, fgrep: true, mcat: true, cat: true, bat: true,
-    head: true, tail: true, ls: true, eza: true, find: true, fd: true, tree: true,
-    wc: true, file: true, stat: true, which: true, pwd: true, echo: true, printf: true,
-    env: true, ps: true, ss: true, df: true, du: true, free: true, uptime: true,
-    date: true, uname: true, id: true, whoami: true, hostname: true, true: true,
-    kagami: true, kantei: true, plane: true, gh: true, jq: true, yq: true, sort: true,
-    uniq: true, cut: true, tr: true, awk: true, nl: true, diff: true, ssh: true,
-    curl: true, sqlite3: true, readlink: true, realpath: true, dirname: true, basename: true,
+// Only completed edits establish ownership. In particular, running an
+// unrecognized command, building or rebasing does not claim every Git delta.
+function transcriptEdits(
+  transcript: string, start: number, end: number, repoRoot: string, cwd: string, pendingWorktree: string[],
+): SessionEdits {
+  const files = { direct: new Set<string>(), worktree: new Set<string>(pendingWorktree) };
+  const record = (name: string): void => {
+    const rel = toRepoRelativePath(repoRoot, cwd, name);
+    if (!rel || !isCodeFilePath(rel)) return;
+    // A linked worktree is normally removed after a fast-forward. Its
+    // receipt still names the path relative to the original checkout.
+    if (/^\.worktrees\/[^/]+\//.test(rel)) files.worktree.add(rel);
+    else files.direct.add(rel);
   };
-  const readOnlyGitSubs: Record<string, boolean> = {
-    status: true, log: true, diff: true, show: true, branch: true, tag: true,
-    "rev-parse": true, "ls-files": true, "ls-tree": true, remote: true,
-    describe: true, blame: true, "rev-list": true, "merge-base": true, config: true,
-  };
-  for (const rawSeg of segments) {
-    const seg = rawSeg.trim();
-    if (seg.length === 0) {
-      continue;
-    }
-    const tokens = seg.split(/\s+/);
-    let idx = 0;
-    while (idx < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[idx] ?? "")) {
-      idx += 1;
-    }
-    const bin = path.basename(tokens[idx] ?? "");
-    if (bin.length === 0) {
-      continue;
-    }
-    if (bin === "cd") {
-      continue;
-    }
-    if (bin === "sed") {
-      if (seg.indexOf(" -n") >= 0 || seg.indexOf(" --quiet") >= 0) {
-        continue;
-      }
-      return false;
-    }
-    if (bin === "git") {
-      let subIdx = idx + 1;
-      while (subIdx < tokens.length && (tokens[subIdx] ?? "").startsWith("-")) {
-        const flag = tokens[subIdx] ?? "";
-        subIdx += (flag === "-C" || flag === "-c" || flag === "--git-dir" || flag === "--work-tree") ? 2 : 1;
-      }
-      const sub = tokens[subIdx] ?? "";
-      if (readOnlyGitSubs[sub] === true) {
-        continue;
-      }
-      return false;
-    }
-    if (readOnlyBins[bin] !== true) {
-      return false;
-    }
-  }
-  return true;
-}
-
-type TranscriptActivity = {
-  mode: "none" | "files" | "broad";
-  files: Record<string, boolean>;
-};
-
-function analyzeTranscriptActivity(transcriptPath: string, offset: number, repoRoot: string): TranscriptActivity | undefined {
+  if (start >= end) return files;
+  const fd = fs.openSync(transcript, "r");
   let content: string;
   try {
-    const raw = fs.readFileSync(transcriptPath);
-    const start = offset >= 0 && offset <= raw.length ? offset : 0;
-    content = raw.subarray(start).toString("utf8");
-  } catch {
-    return undefined;
+    const buf = Buffer.alloc(end - start);
+    const count = fs.readSync(fd, buf, 0, buf.length, start);
+    content = buf.toString("utf8", 0, count);
+  } finally {
+    fs.closeSync(fd);
   }
-  const files: Record<string, boolean> = {};
-  let sawExplicitFiles = false;
-  let sawBroadMutation = false;
-  let sawFsMutationCall = false;
-  let sawToolOutput = false;
-  let sawExecWithoutCommandEvent = false;
-  let sawCommandEvent = false;
-
-  const extractOutputChangePaths = (output: unknown): number => {
-    const chunks: string[] = [];
-    if (typeof output === "string") {
-      chunks.push(output);
-    } else if (Array.isArray(output)) {
-      for (const item of output) {
-        if (isRecord(item) && typeof item.text === "string") {
-          chunks.push(item.text);
+  const pending = new Map<string, string>();
+  for (const line of content.split("\n")) {
+    if (!/"(?:FileChange|patch_apply_end|tool_use|tool_result)"/.test(line)
+        && !(line.includes('"custom_tool_call_output"') && /"(?:Shell changed |[AMDR] |unchanged )/.test(line))) continue;
+    let row: unknown;
+    try { row = JSON.parse(line); } catch { continue; }
+    if (!isRecord(row)) continue;
+    const p = row.payload;
+    if (row.type === "response_item" && isRecord(p) && p.type === "custom_tool_call_output") {
+      if (Array.isArray(p.output)) {
+        for (const block of p.output) {
+          if (isRecord(block) && typeof block.text === "string") receiptPaths(block.text, record);
         }
       }
-    }
-    let added = 0;
-    for (const chunk of chunks) {
-      for (const rawLine of chunk.split("\n")) {
-        const match = rawLine.match(/^([AMD])\s+(.+)$/);
-        if (!match) {
-          continue;
-        }
-        const rawPath = (match[2] ?? "").trim();
-        if (rawPath.length === 0) {
-          continue;
-        }
-        const rel = toRepoRelativePath(repoRoot, rawPath);
-        if (rel !== undefined) {
-          files[rel] = true;
-          added += 1;
-        }
+    } else if (row.type === "event_msg" && isRecord(p)) {
+      const edit = p.type === "item_completed" && isRecord(p.item) && p.item.type === "FileChange"
+        && p.item.status === "completed" ? p.item
+        : p.type === "patch_apply_end" && p.success === true ? p : undefined;
+      if (edit && isRecord(edit.changes)) {
+        for (const name of Object.keys(edit.changes)) record(name);
       }
-    }
-    return added;
-  };
-
-  const isPathWithinRepo = (rawCwd: string): boolean => {
-    const cleaned = rawCwd.startsWith("file://") ? rawCwd.slice("file://".length) : rawCwd;
-    const resolved = path.resolve(cleaned);
-    const rootResolved = path.resolve(repoRoot);
-    return (
-      resolved === rootResolved ||
-      resolved.startsWith(rootResolved + path.sep) ||
-      rootResolved.startsWith(resolved + path.sep)
-    );
-  };
-  const lines = content.split("\n");
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) {
-      continue;
-    }
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(trimmed) as unknown;
-    } catch {
-      continue;
-    }
-    if (!isRecord(parsed)) {
-      continue;
-    }
-    const topType = asString(parsed.type) ?? "";
-    if (topType === "response_item" && isRecord(parsed.payload)) {
-      const payload = parsed.payload;
-      const pType = asString(payload.type) ?? "";
-      if (pType === "custom_tool_call" || pType === "function_call") {
-        const name = asString(payload.name) ?? "";
-        const inputStr = asString(payload.input) ?? asString(payload.arguments) ?? "";
-        if (name === "apply_patch") {
-          if (extractPatchPaths(inputStr, repoRoot, files) > 0) {
-            sawExplicitFiles = true;
-          }
-        } else if (name === "exec") {
-          if (extractPatchPaths(inputStr, repoRoot, files) > 0) {
-            sawExplicitFiles = true;
-          }
-          if (/\bfs\.(?:writeFile|appendFile|rm|rename|copyFile|mkdir)\b/.test(inputStr)) {
-            sawFsMutationCall = true;
-          }
-          if (/\btools\.(?:exec_command|write_stdin)\b/.test(inputStr)) {
-            sawExecWithoutCommandEvent = true;
-          }
-        } else if (name === "exec_command" || name === "shell" || name === "write_stdin") {
-          sawExecWithoutCommandEvent = true;
-        }
-      } else if (pType === "custom_tool_call_output" || pType === "function_call_output") {
-        sawToolOutput = true;
-        if (extractOutputChangePaths(payload.output) > 0) {
-          sawExplicitFiles = true;
-        }
-      }
-    } else if (topType === "event_msg" && isRecord(parsed.payload)) {
-      const payload = parsed.payload;
-      if (asString(payload.type) === "item_completed" && isRecord(payload.item)) {
-        const item = payload.item;
-        if (asString(item.type) === "CommandExecution" && Array.isArray(item.command)) {
-          sawCommandEvent = true;
-          const cmdParts: string[] = [];
-          for (const part of item.command) {
-            if (typeof part === "string") {
-              cmdParts.push(part);
-            }
-          }
-          const shellCmd = cmdParts.length >= 3 && (cmdParts[1] === "-lc" || cmdParts[1] === "-c")
-            ? (cmdParts[2] ?? "")
-            : cmdParts.join(" ");
-          const cmdCwd = asString(item.cwd);
-          const targetsRepo = cmdCwd === undefined || isPathWithinRepo(cmdCwd) || shellCmd.includes(repoRoot);
-          if (targetsRepo && !isReadOnlyShellCommand(shellCmd)) {
-            sawBroadMutation = true;
-          }
-        }
-      }
-    } else if (topType === "assistant" && isRecord(parsed.message) && Array.isArray(parsed.message.content)) {
-      for (const block of parsed.message.content) {
-        if (!isRecord(block) || asString(block.type) !== "tool_use") {
-          continue;
-        }
-        const name = asString(block.name) ?? "";
-        const input = isRecord(block.input) ? block.input : undefined;
-        if (name === "Write" || name === "Edit" || name === "MultiEdit" || name === "NotebookEdit") {
-          const rawPath = asString(input?.file_path) ?? asString(input?.notebook_path);
-          const rel = rawPath !== undefined ? toRepoRelativePath(repoRoot, rawPath) : undefined;
-          if (rel !== undefined) {
-            files[rel] = true;
-            sawExplicitFiles = true;
-          }
-        } else if (name === "Bash") {
-          const cmd = asString(input?.command) ?? "";
-          if (!isReadOnlyShellCommand(cmd)) {
-            sawBroadMutation = true;
-          }
+    } else if (isRecord(row.message) && Array.isArray(row.message.content)) {
+      for (const block of row.message.content) {
+        if (!isRecord(block)) continue;
+        if (row.type === "assistant" && block.type === "tool_use" && isRecord(block.input)
+            && /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(asString(block.name) ?? "")) {
+          const name = asString(block.input.file_path) ?? asString(block.input.notebook_path);
+          if (name && typeof block.id === "string") pending.set(block.id, name);
+        } else if (row.type === "user" && block.type === "tool_result" && !block.is_error) {
+          const name = pending.get(asString(block.tool_use_id) ?? "");
+          if (name) record(name);
         }
       }
     }
   }
-  if (sawBroadMutation || (sawFsMutationCall && !sawToolOutput) || (sawExecWithoutCommandEvent && !sawCommandEvent)) {
-    return { mode: "broad", files };
-  }
-  if (sawExplicitFiles) {
-    return { mode: "files", files };
-  }
-  return { mode: "none", files: {} };
-}
-
-function hasTouchedCodeFiles(touched: Record<string, boolean>): boolean {
-  for (const filePath of Object.keys(touched)) {
-    if (isCodeFilePath(filePath)) {
-      return true;
-    }
-  }
-  return false;
+  return files;
 }
 
 function resolveTool(name: string, override: string | undefined): string {
@@ -695,6 +547,9 @@ function readBaseline(filePath: string): StoredBaseline | undefined {
     tool_version: parsed.tool_version,
     dirty_code: parsed.dirty_code === true,
     transcript_offset: typeof parsed.transcript_offset === "number" ? parsed.transcript_offset : undefined,
+    pending_worktree: Array.isArray(parsed.pending_worktree)
+      ? parsed.pending_worktree.filter((p): p is string => typeof p === "string")
+      : [],
     keys,
   };
 }
@@ -707,6 +562,7 @@ function writeBaseline(
   dirtyCode: boolean,
   toolVersion: string,
   transcriptOffset?: number,
+  pendingWorktree?: string[],
 ): void {
   const payload: StoredBaseline = {
     version: BASELINE_SCHEMA_VERSION,
@@ -715,9 +571,14 @@ function writeBaseline(
     head,
     tool_version: toolVersion,
     dirty_code: dirtyCode,
-    ...(transcriptOffset !== undefined ? { transcript_offset: transcriptOffset } : {}),
+    transcript_offset: transcriptOffset,
+    pending_worktree: pendingWorktree,
     keys: uniqueKeys(findings.map((item) => item.key)),
   };
+  saveBaseline(filePath, payload);
+}
+
+function saveBaseline(filePath: string, payload: StoredBaseline): void {
   const tmpPath = filePath + "." + String(process.pid) + ".tmp";
   fs.writeFileSync(tmpPath, JSON.stringify(payload) + "\n", { mode: 0o600 });
   fs.chmodSync(tmpPath, 0o600);
@@ -799,46 +660,53 @@ function checkTool(
   const source = asString(event.source);
   if (start && previous && (source === "resume" || source === "compact")) return;
 
+  const transcriptPath = asString(event.transcript_path);
+  const offset = fileByteSize(transcriptPath);
+  let edits: SessionEdits | undefined;
+  if (!start && previous) {
+    if (!transcriptPath || offset === undefined) return;
+    const from = previous.transcript_offset ?? offset;
+    const pending = previous.pending_worktree ?? [];
+    if (previous.transcript_offset === offset && !pending.length) return;
+    try {
+      edits = transcriptEdits(transcriptPath, from, offset, repoRoot, asString(event.cwd) ?? repoRoot, pending);
+    } catch {
+      return;
+    }
+    if (edits.direct.size === 0 && edits.worktree.size === 0) {
+      // Consume this window even when HEAD moved under a read-only task.
+      previous.transcript_offset = offset;
+      refresh.push(() => saveBaseline(filePath, previous));
+      return;
+    }
+  }
   const bin = resolveTool(tool, visual ? process.env.TOGI_BIN : process.env.KAGAMI_BIN);
   const version = runCommand([bin, "--version"]);
   if (version.status !== 0) return;
   const toolVersion = version.stdout.trim();
-  const transcriptPath = asString(event.transcript_path);
-  const offset = fileByteSize(transcriptPath);
   const currentHead = resolveGitHead(repoRoot);
-  let touched = start || previous === undefined
-    ? undefined
-    : collectTouchedFiles(repoRoot, previous.head ?? "", currentHead);
-  if (previous !== undefined && touched !== undefined && transcriptPath !== undefined && previous.transcript_offset !== undefined) {
-    const activity = analyzeTranscriptActivity(transcriptPath, previous.transcript_offset, repoRoot);
-    if (activity !== undefined) {
-      if (activity.mode === "none") {
-        touched = {};
-      } else if (activity.mode === "files") {
-        const filtered: Record<string, boolean> = {};
-        for (const key of Object.keys(touched)) {
-          if (activity.files[key] === true) {
-            filtered[key] = true;
-          }
-        }
-        touched = filtered;
-      }
-    }
-  }
-
-  const changed = touched !== undefined && hasTouchedCodeFiles(touched);
+  const touched = previous && edits
+    ? collectTouchedFiles(repoRoot, previous.head ?? "", currentHead, edits)
+    : undefined;
+  const changed = touched !== undefined && touched.size > 0;
   const comparable = previous !== undefined && previous.tool_version === toolVersion;
-  if (!start && !changed && previous && comparable && !previous.dirty_code && previous.head === currentHead) return;
+  const pending = edits ? Array.from(edits.worktree) : [];
+  if (!start && !changed && previous && comparable && !previous.dirty_code && previous.head === currentHead) {
+    previous.transcript_offset = offset;
+    previous.pending_worktree = pending;
+    refresh.push(() => saveBaseline(filePath, previous));
+    return;
+  }
   const current = visual ? captureTogi(bin, repoRoot, build) : captureKagami(bin, repoRoot);
   if (current === undefined) return;
-  refresh.push(() => writeBaseline(filePath, repoRoot, current, currentHead, changed, toolVersion, offset));
+  refresh.push(() => writeBaseline(filePath, repoRoot, current, currentHead, changed, toolVersion, offset, pending));
   if (!previous || !comparable || !changed || touched === undefined) return;
   const seen = keySet(previous.keys);
   for (const item of current) {
     if (seen[item.key]) continue;
     let relevant = item.files.length === 0;
     for (const file of item.files) {
-      if (touched[normalizeRepoPath(file)]) relevant = true;
+      if (touched.has(normalizeRepoPath(file))) relevant = true;
     }
     if (relevant) {
       seen[item.key] = true;

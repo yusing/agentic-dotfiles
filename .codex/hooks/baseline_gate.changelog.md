@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+Require a completed edit in the current transcript window before reporting
+new findings. Match Mekugi change receipts, successful Codex patches and
+Claude edits to Git paths. Include fast-forwarded worktree edits, but do
+not attribute arbitrary shell activity or concurrent Git changes to the
+session. Skip repeat scans on read-only stops.
+
 ## 2.0.0
 
 Rename the hook to `baseline_gate`. Compare existing UI builds with Togi
