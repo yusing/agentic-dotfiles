@@ -191,12 +191,6 @@ checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kagami/releases/download/v0.14.2/kagami-v0.14.2-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/955943722"
 
-[tools."github:mekugi-harness/kagami"."platforms.macos-arm64"]
-checksum = "sha256:2ee31a16973879ea0c37c6abd5a8542f60de9d3d9daebd0145511539b529a53b"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.14.2/kagami-v0.14.2-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/955943701"
-
 [[tools."github:mekugi-harness/kantei"]]
 version = "0.10.1"
 backend = "github:mekugi-harness/kantei"
@@ -214,34 +208,22 @@ checksum_source = "mise-versions"
 url = "https://github.com/mekugi-harness/kantei/releases/download/v0.10.1/kantei-v0.10.1-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/950945921"
 
-[tools."github:mekugi-harness/kantei"."platforms.macos-arm64"]
-checksum = "sha256:e401b9b18449943e75d78ea1dd5c22e40bfb53006afa2079755fa696d85b61d7"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.10.1/kantei-v0.10.1-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/950945925"
-
 [[tools."github:mekugi-harness/togi"]]
-version = "0.1.3"
+version = "0.2.2"
 backend = "github:mekugi-harness/togi"
 specifiers = ["latest"]
 
 [tools."github:mekugi-harness/togi"."platforms.linux-arm64"]
-checksum = "sha256:1e2ee4192795ce2e02711e68feffea334637c053bc5ad653a47d307f6c0e930e"
+checksum = "sha256:e6e9bca0b0b9bc1bd8179f69d29c3a157c45186969fd332db2670e777589802e"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/togi/releases/download/v0.1.3/togi-v0.1.3-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/togi/releases/assets/954306853"
+url = "https://github.com/mekugi-harness/togi/releases/download/v0.2.2/togi-v0.2.2-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/togi/releases/assets/964009954"
 
 [tools."github:mekugi-harness/togi"."platforms.linux-x64"]
-checksum = "sha256:0fcb3f2ee21fe8add40802d4f02f429920756d9c00ff12e21ff45b60c059fdfe"
+checksum = "sha256:68d240c7fde35831cbd2939c172a0390fcd7ec2a53373302ff5b08a687c00b03"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/togi/releases/download/v0.1.3/togi-v0.1.3-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/togi/releases/assets/954306858"
-
-[tools."github:mekugi-harness/togi"."platforms.macos-arm64"]
-checksum = "sha256:9f4a7b0701da729d778e1ab564c23abc6375c5b8b747cca4a803d3856e3eff1e"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/togi/releases/download/v0.1.3/togi-v0.1.3-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/togi/releases/assets/954306863"
+url = "https://github.com/mekugi-harness/togi/releases/download/v0.2.2/togi-v0.2.2-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/togi/releases/assets/964009952"
 
 [[tools."github:tonistiigi/binfmt"]]
 version = "10.2.3-68"
