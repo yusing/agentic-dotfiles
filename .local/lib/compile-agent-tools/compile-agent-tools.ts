@@ -19,7 +19,7 @@ import {
 import { arch, platform } from "node:os";
 import { basename, delimiter, dirname, extname, join, relative, resolve } from "node:path";
 
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const SOURCE_EXTENSIONS = new Set([".ts", ".json", ".lock", ".toml", ".rs"]);
 
 class BuildFailure {
@@ -344,6 +344,7 @@ function main(): void {
     ["disk-clean", "cargo-worktree"],
     ["scc-prod", "scc-prod"],
     ["scc-prod", "git-diffstat"],
+    ["git-local-history", "git-local-history"],
     ["gh-pr-watch", "gh-pr-watch"],
     ["update-oh-my-posh-theme", "update-oh-my-posh-theme"],
     ["sbx-wt", "sbx-wt"],

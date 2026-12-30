@@ -608,6 +608,9 @@ __pycache__
 !/.local/lib/gh-pr-watch/
 !/.local/lib/gh-pr-watch/CHANGELOG.md
 !/.local/lib/gh-pr-watch/gh-pr-watch.ts
+!/.local/lib/git-local-history/
+!/.local/lib/git-local-history/CHANGELOG.md
+!/.local/lib/git-local-history/git-local-history.ts
 !/.local/lib/herdr-ai-usage/
 !/.local/lib/herdr-ai-usage/CHANGELOG.md
 !/.local/lib/herdr-ai-usage/herdr-ai-usage.ts

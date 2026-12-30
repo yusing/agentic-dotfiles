@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.22
+
+Include the source and changelog for the global Git history guard.
+
 ## 1.4.21
 
 Omit private Central hooks and their empty matcher groups from Codex,

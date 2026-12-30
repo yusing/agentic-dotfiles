@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+
+Build git-local-history for the global Git transaction hook.
+
 ## 1.4.0
 
 Print portable source hashes with `--fingerprints` without building the

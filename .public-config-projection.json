@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "acd6db8d609e6049ab31a6d5a772f2f40f690a88",
+  "sourceCommit": "8cadcd33eb7212a10601518ee73d2c9f1bf89c0f",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -2987,7 +2987,7 @@
     {
       "path": ".gitconfig",
       "kind": "file",
-      "sha256": "129e82707d4bb3e24031352188c1553c81860c0c3b51047555dda2fbcd8e1c60",
+      "sha256": "96217817ad4e9d520569a1600a5e8557e8943ea1f45a5c117f94e19d0ddaaca6",
       "executable": false
     },
     {
@@ -3017,7 +3017,7 @@
     {
       "path": ".gitignore",
       "kind": "file",
-      "sha256": "9edef60b04452115f3ece40512f6e5e24dea982725ac55bcf2cee65a4ffd7d47",
+      "sha256": "d9b78ea7afab4757b58be4ee25191f9be17a7707a7d5e16b0dddf3fdae99dbad",
       "executable": false
     },
     {
@@ -3119,13 +3119,13 @@
     {
       "path": ".local/lib/compile-agent-tools/CHANGELOG.md",
       "kind": "file",
-      "sha256": "b2d3642f9041d287edb9ce874dec0a52e4ea372e24ded14b962f6713cda80c47",
+      "sha256": "b4df012b14d6c177754c6f94d87370f8bb21c3269f0680333904d7eb21e6770e",
       "executable": false
     },
     {
       "path": ".local/lib/compile-agent-tools/compile-agent-tools.ts",
       "kind": "file",
-      "sha256": "01bf802505059081533735bc5dfdaf143dfcfe1557cc47f575e1c18e7262defd",
+      "sha256": "31be68a326a672a557e0ebd6d87356ae284aa98becefa35e5c36f686d6f7986f",
       "executable": false
     },
     {
@@ -3195,6 +3195,18 @@
       "executable": false
     },
     {
+      "path": ".local/lib/git-local-history/CHANGELOG.md",
+      "kind": "file",
+      "sha256": "147e42583402ed27fd1d20e142ead450eca8188c261a54c4a0060272e5a34534",
+      "executable": false
+    },
+    {
+      "path": ".local/lib/git-local-history/git-local-history.ts",
+      "kind": "file",
+      "sha256": "46d62e08de4f2af380832c780fce613e9e9ec09b3aeabdea1ae6814415bd4499",
+      "executable": false
+    },
+    {
       "path": ".local/lib/herdr-ai-usage/CHANGELOG.md",
       "kind": "file",
       "sha256": "c187d575122090ead28512ca358e5f12684a2c267fd5a845a7866aa57d5f92aa",
@@ -3245,13 +3257,13 @@
     {
       "path": ".local/lib/project-public-config/CHANGELOG.md",
       "kind": "file",
-      "sha256": "efa202367ea766dea81e1d22432fb2fb23b8dd534b7a62660a73ed805a5ea9be",
+      "sha256": "b6928780fa15991564cbd85cf40f968c9be4fa28961e5788163c26a6e3dc7422",
       "executable": false
     },
     {
       "path": ".local/lib/project-public-config/project-public-config.ts",
       "kind": "file",
-      "sha256": "54a4b2d4ab895d3a71618ac8416bdc512da7d555a2711e7c50ee5be22685fa3c",
+      "sha256": "ca9b78548d9c4dba40dac90978010d22e47b5f517298608e6a7a3087106f6067",
       "executable": true
     },
     {
