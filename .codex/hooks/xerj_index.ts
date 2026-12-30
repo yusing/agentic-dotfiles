@@ -5,7 +5,7 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { tryWithLockedFile } from "./lib/locked_state.ts";
 import { digest } from "./lib/session_scope.ts";
 
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 const LOCAL_NODE = "http://localhost:9200";
 const WATCH_IDLE_TIMEOUT = "30m";
 
@@ -51,6 +51,8 @@ run_cmd xerj autoindex "$root" "$@"
 const DIAGNOSTIC_ERROR_RE = /(?:\bfailed\b|\berror:|could not remove|flood stage|write block)/i;
 const WEDGED_JOURNAL_RE = /(?:group claimed twice|Function not implemented \(os error 38\))/;
 const STALE_CONFIG_RE = /autoindex execution configuration changed since the committed generation/i;
+const SCHEMA_EVOLUTION_RE = /requires unsupported dataset\/schema evolution/i;
+const MAX_JOURNAL_BYTES = 128 * 1024 * 1024;
 
 function readLogTail(logPath: string, maxBytes = 8192): string {
   if (!fs.existsSync(logPath)) return "";
@@ -146,8 +148,15 @@ function indexCheckout(stateRoot: string, root: string): number {
   return tryWithLockedFile(path.join(state, ".lifecycle.lock"), () => {
     if (!fs.existsSync(path.join(root, ".git"))) return 0;
     const logPath = path.join(state, "index.log");
+    const journalPath = path.join(state, "journal.ndjson");
     const logTail = readLogTail(logPath);
-    if (WEDGED_JOURNAL_RE.test(logTail) || STALE_CONFIG_RE.test(logTail)) {
+    let journalBloated = false;
+    try {
+      journalBloated = fs.statSync(journalPath).size > MAX_JOURNAL_BYTES;
+    } catch {
+      // Missing or unreadable journal.
+    }
+    if (WEDGED_JOURNAL_RE.test(logTail) || STALE_CONFIG_RE.test(logTail) || SCHEMA_EVOLUTION_RE.test(logTail) || journalBloated) {
       runCommand([
         "xerj", "autoindex", "remove", "--prefix", checkoutPrefix(root),
         "--state-dir", state, "--url", LOCAL_NODE,
@@ -160,7 +169,7 @@ function indexCheckout(stateRoot: string, root: string): number {
     const args = ["--prefix", checkoutPrefix(root), "--state-dir", state,
       "--url", LOCAL_NODE, "--no-graph", "--no-semantic",
       "--workers", "1", "--pdf-workers", "1",
-      "--exclude", "*.lock", "--exclude", "**/testdata/**", "--exclude", "**/fixtures/**",
+      "--exclude", "*.lock", "--exclude", "**/testdata/**", "--exclude", "**/fixtures/**", "--exclude", "**/.worktrees/**",
       "--quiet", "--yes", "--disable-feedback"];
     // XERJ refuses to watch a folder that contains its own journal.
     const watch = !state.startsWith(root.endsWith(path.sep) ? root : root + path.sep);

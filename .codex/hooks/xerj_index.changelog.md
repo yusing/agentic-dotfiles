@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+
+Exclude `**/.worktrees/**` from `xerj autoindex` and auto-reset the local
+state directory when `index.log` reports unsupported dataset/schema evolution
+or `journal.ndjson` exceeds 128 MiB.
+
 ## 2.2.0
 
 Skip same-index directory changes, including linked worktrees. Announce

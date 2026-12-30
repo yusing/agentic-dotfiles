@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "7a339bc682647cb3d70e9fe0694d395c32ab7797",
+  "sourceCommit": "a0e6150b0e2d89640fc4999d65785e97162c43f0",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -419,13 +419,13 @@
     {
       "path": ".codex/hooks/xerj_index.changelog.md",
       "kind": "file",
-      "sha256": "b09744cd08388224b8cbc396e474bbec37d23f964067563fd2fd23b8759ce126",
+      "sha256": "9c9dd9266558e966bb48d873c13514a8d363ea9a96652ad8b47d90c674da2a9a",
       "executable": false
     },
     {
       "path": ".codex/hooks/xerj_index.ts",
       "kind": "file",
-      "sha256": "5a06628c3fd2aec3d18f7d702a4af1dc9039f3e08925b0315fd6877a041442cf",
+      "sha256": "92e6d14d214f911b8e5beed3e6f0f54a6afbc52f6453e6f90a5d490e7a072373",
       "executable": false
     },
     {
