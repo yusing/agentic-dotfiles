@@ -145,13 +145,14 @@ copying the policies they own.
 - Main branch watch: `.codex/hooks/bin/main_branch_watch` tracks the repository's
   default branch (`main`, `origin/HEAD`, or `master`) per session and repo common
   dir under `$XDG_STATE_HOME/main-branch-watch`. On `PostToolUse` (and `SessionStart`
-  resume/compact), it injects an `additionalContext` notice when new commits land
-  on `main` while the agent is working (including commit SHA, summary, and
-  Central task ID, original session ID, and harness when available, with no
-  diffs), while suppressing self-authored updates via worktree-branch ancestry
-  and `PreToolUse` git-mutation tracking. Codex and
-  Claude register it on `SessionStart`, `PreToolUse`, and `PostToolUse` (plus
-  `PostToolUseFailure` in Claude).
+  resume/compact), it reports advances, rewrites and rewinds. Advances
+  list commits with Central attribution when available. Rewrites and
+  rewinds compare the two tips, highlight paths overlapping local work
+  and include a Git inspection command for changed trees, not a patch.
+  Only a recorded ref transition identifies the rewriting session.
+  Worktree ancestry and pre-tool snapshots suppress self-notifications.
+  Codex and Claude register it on `SessionStart`, `PreToolUse`, and
+  `PostToolUse` (plus `PostToolUseFailure` in Claude).
 - Go quality is disabled: no registrations remain in `.codex/hooks.json` or
   `.claude/settings.json`. The `.codex/hooks/bin/go_quality` implementation
   remains available for re-enabling.

@@ -1,5 +1,13 @@
 # main_branch_watch changelog
 
+## 1.5.0
+
+- Distinguish advances, rewrites and rewinds. Count commits exclusive to
+  each tip and identify the rewriting session only for a recorded move.
+- Show the net file delta for changed trees, prioritizing paths touched
+  in the receiving worktree. Include a direct inspection command, not a
+  patch. Skip file details and overlap checks for identical trees.
+
 ## 1.4.0
 
 - Deliver Antigravity notices before the next model call via

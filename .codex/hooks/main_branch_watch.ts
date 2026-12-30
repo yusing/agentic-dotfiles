@@ -6,9 +6,10 @@ import { asString, handleVersion, isRecord, programArgs, readEvent, runCommand, 
 import { withLockedDir } from "./lib/locked_state.ts";
 import { digest, eventSessionId, hasLiveCommandSession, pruneOldEntries } from "./lib/session_scope.ts";
 
-export const VERSION = "1.4.0";
+export const VERSION = "1.5.0";
 
 const SHA_RE = /^[0-9a-f]{40,64}$/i;
+const MAX_FILES_SHOWN = 5;
 const MAX_COMMITS_SHOWN = 5;
 const MAX_LANDINGS_STORED = 100;
 const MAX_CENTRAL_SEARCHES = 3;
@@ -56,6 +57,7 @@ type PendingRange = {
 };
 
 type RepoState = {
+  worktreeRoot?: string;
   branch: string;
   lastSeenSha: string;
   preTool?: PreToolSnapshot;
@@ -67,6 +69,7 @@ type SessionState = {
 };
 
 type LandingRecord = {
+  fromSha?: string;
   sha: string;
   sessionId?: string;
   harness?: string;
@@ -633,6 +636,7 @@ function readLandingsFile(filePath: string): LandingRecord[] {
       if (!sha) continue;
       out.push({
         sha,
+        fromSha: asString(item.fromSha),
         sessionId: asString(item.sessionId),
         harness: asString(item.harness),
         centralTaskId: asString(item.centralTaskId),
@@ -689,6 +693,7 @@ function recordSelfLanding(
       for (const sha of shas) {
         filtered.push({
           sha,
+          fromSha: sha === toSha ? fromSha : undefined,
           sessionId: rawSessionId,
           harness,
           centralTaskId,
@@ -806,68 +811,144 @@ function formatAttributionLines(
   return lines;
 }
 
+// A stale branch has not edited every file changed upstream. Count only
+// work since its fork from either tip, plus staged, unstaged and new files.
+function worktreePaths(root: string, oldSha: string, newSha: string): Set<string> | null {
+  const git = ["git", "--no-optional-locks", "-C", root];
+  const base = runCommand([...git, "merge-base", "HEAD", oldSha, newSha]);
+  if (base.status !== 0) return null;
+  const committed = runCommand([...git, "diff", "--name-only", "-z", "--no-renames", base.stdout.trim(), "HEAD", "--"]);
+  const local = runCommand([...git, "status", "--porcelain=v1", "-z", "--no-renames", "-uall"]);
+  if (committed.status !== 0 || local.status !== 0) return null;
+  const files = new Set(committed.stdout.split("\0"));
+  for (const entry of local.stdout.split("\0")) {
+    if (entry.length > 3) files.add(entry.slice(3));
+  }
+  return files;
+}
+
+function displayPath(file: string): string {
+  return /[\x00-\x1f\x7f]/.test(file) ? JSON.stringify(file) : file;
+}
+
+function contentDelta(
+  commonDir: string, root: string, oldSha: string, newSha: string,
+): string[] {
+  const inspect = `Inspect: git diff ${oldSha.slice(0, 8)} ${newSha.slice(0, 8)}`;
+  const trees = runCommand([
+    "git", "--git-dir", commonDir, "rev-parse", `${oldSha}^{tree}`, `${newSha}^{tree}`,
+  ]);
+  const ids = trees.stdout.trim().split(/\s+/);
+  if (trees.status === 0 && ids.length === 2 && ids[0] === ids[1]) {
+    return ["Identical tree. Realign if needed; do not replay landed changes."];
+  }
+  const diff = runCommand([
+    "git", "--git-dir", commonDir, "diff", "--no-relative", "--raw", "--numstat", "-z", "--find-renames",
+    "--no-ext-diff", "--no-textconv", "--ignore-submodules=none", oldSha, newSha, "--",
+  ]);
+  const unavailable = ["Content comparison unavailable.", inspect];
+  if (diff.status !== 0 || !diff.stdout) return unavailable;
+
+  // Git emits raw status records first, then numstat records in the same
+  // order. With -z a rename has two extra fields after its line counts.
+  const fields = diff.stdout.split("\0");
+  const files: { status: string; file: string; dest: string }[] = [];
+  let i = 0;
+  while (i < fields.length && fields[i].startsWith(":")) {
+    const header = fields[i++];
+    const status = header.charAt(header.lastIndexOf(" ") + 1);
+    if (i + 1 >= fields.length) return unavailable;
+    const file = fields[i++];
+    const dest = status === "R" ? fields[i++] : file;
+    files.push({ status, file, dest });
+  }
+  if (!files.length) return unavailable;
+  const local = worktreePaths(root, oldSha, newSha);
+  const overlaps: string[] = [];
+  const others: string[] = [];
+  let overlapCount = 0;
+  let additions = 0;
+  let deletions = 0;
+  for (const change of files) {
+    if (i >= fields.length) return unavailable;
+    const counts = fields[i].split("\t");
+    i += change.status === "R" ? 3 : 1;
+    if (counts.length < 3) return unavailable;
+    const binary = counts[0] === "-";
+    if (!binary) {
+      additions += Number(counts[0]);
+      deletions += Number(counts[1]);
+    }
+    const overlap = local && (local.has(change.file) || local.has(change.dest));
+    if (overlap) overlapCount++;
+    const rows = overlap ? overlaps : others;
+    if (rows.length >= MAX_FILES_SHOWN) continue;
+    const name = change.status === "R"
+      ? `${displayPath(change.file)} → ${displayPath(change.dest)}` : displayPath(change.file);
+    const size = binary ? "binary" : `+${counts[0]} −${counts[1]}`;
+    rows.push(`  ${change.status}  ${name}  ${size}${overlap ? " [overlap]" : ""}`);
+  }
+
+  const count = files.length;
+  const lines = [`${count} file${count === 1 ? "" : "s"} changed (+${additions} −${deletions})`];
+  lines.push(...overlaps.concat(others).slice(0, MAX_FILES_SHOWN));
+  if (count > MAX_FILES_SHOWN) lines.push(`  … and ${count - MAX_FILES_SHOWN} more`);
+  if (!local) lines.push("Worktree overlap unknown.");
+  else if (overlapCount) {
+    lines.push(`${overlapCount} file${overlapCount === 1 ? " overlaps" : "s overlap"} your work.`);
+  }
+  lines.push(inspect);
+  return lines;
+}
+
 function formatNotification(
   commonDir: string,
   repoRoot: string,
   branch: string,
   oldSha: string,
   newSha: string,
+  worktreeRoot: string,
 ): string {
-  const oldShort = oldSha.slice(0, 8);
-  const newShort = newSha.slice(0, 8);
-
-  const ff = isAncestor(commonDir, oldSha, newSha);
-  const countRes = runCommand(
-    ["git", "--git-dir", commonDir, "rev-list", "--count", `${oldSha}..${newSha}`],
-  );
-  const totalCount = countRes.status === 0 ? Number(countRes.stdout.trim()) : NaN;
-  const hasCount = Number.isFinite(totalCount) && totalCount > 0;
-
-  const commits = hasCount ? listCommits(commonDir, oldSha, newSha) : [];
+  const tips = `${oldSha.slice(0, 8)} → ${newSha.slice(0, 8)}`;
+  const countRes = runCommand([
+    "git", "--git-dir", commonDir, "rev-list", "--left-right", "--count", `${oldSha}...${newSha}`,
+  ]);
+  const counts = countRes.stdout.trim().split(/\s+/);
+  if (countRes.status !== 0 || counts.length !== 2) {
+    return `Git: ${branch} moved · ${tips}\nHistory comparison unavailable.`;
+  }
+  const before = Number(counts[0]);
+  const after = Number(counts[1]);
   const landings = loadLandingsMap(commonDir);
-  const searchBudget = { remaining: MAX_CENTRAL_SEARCHES };
-
-  if (hasCount) {
-    const noun = totalCount === 1 ? "commit" : "commits";
-    const header = ff
-      ? `Notice: '${branch}' has landed ${totalCount} new ${noun} while you were working (${oldShort}..${newShort}):`
-      : `Notice: '${branch}' was updated (non-fast-forward: ${oldShort} -> ${newShort}; ${totalCount} new ${noun}):`;
-    const lines: string[] = [header];
-    let primaryTaskId: string | undefined;
-
+  if (!before) {
+    const lines = [`Git: ${branch} advanced · ${after} new commit${after === 1 ? "" : "s"} · ${tips}`];
+    const budget = { remaining: MAX_CENTRAL_SEARCHES };
+    const commits = listCommits(commonDir, oldSha, newSha);
     for (const commit of commits) {
-      const attr = resolveCommitAttribution(commit.sha, repoRoot, landings, searchBudget);
-      if (!primaryTaskId && attr?.centralTaskId) {
-        primaryTaskId = attr.centralTaskId;
-      }
+      const attr = resolveCommitAttribution(commit.sha, repoRoot, landings, budget);
       lines.push(...formatAttributionLines(commit, attr));
     }
-
-    if (totalCount > commits.length && commits.length > 0) {
-      lines.push(`- ... and ${totalCount - commits.length} more`);
-    }
-    const coordHint = primaryTaskId
-      ? ` (coordinate via Central task ${primaryTaskId} if needed)`
-      : "";
-    lines.push(`Consider rebasing onto '${branch}' if your worktree changes overlap${coordHint}.`);
+    if (after > commits.length) lines.push(`… and ${after - commits.length} more`);
     return lines.join("\n");
   }
 
-  const tipAttr = resolveCommitAttribution(newSha, repoRoot, landings, searchBudget);
-  const lines: string[] = [
-    `Notice: '${branch}' moved from ${oldShort} to ${newShort} while you were working.`,
-  ];
-  if (tipAttr) {
-    if (tipAttr.summary) {
-      lines.push(`  Summary: ${tipAttr.summary}`);
-    }
-    const metaParts: string[] = [];
-    if (tipAttr.centralTaskId) metaParts.push(`Central task: ${tipAttr.centralTaskId}`);
-    if (tipAttr.harness) metaParts.push(`harness: ${tipAttr.harness}`);
-    if (tipAttr.sessionId) metaParts.push(`session: ${tipAttr.sessionId}`);
-    if (metaParts.length > 0) {
-      lines.push(`  ${metaParts.join(" | ")}`);
-    }
+  const change = after
+    ? `history rewritten · ${before} → ${after} commits`
+    : `rewound · ${before} commit${before === 1 ? "" : "s"} removed from branch`;
+  const lines = [`Git: ${branch} ${change}`, tips];
+  lines.push(...contentDelta(commonDir, worktreeRoot, oldSha, newSha));
+  if (!after) {
+    lines.push(`Removed from ${branch}:`);
+    const removed = listCommits(commonDir, newSha, oldSha);
+    for (const commit of removed) lines.push(`  ${commit.sha.slice(0, 8)} ${commit.subject}`);
+    if (before > removed.length) lines.push(`  … and ${before - removed.length} more`);
+    lines.push("Check for missing work before integrating.");
+  }
+  // A tip's author need not be the session that moved the ref.
+  const actor = landings.get(newSha);
+  if (actor?.fromSha === oldSha && actor.sessionId) {
+    const who = actor.harness ? `${actor.harness}:${actor.sessionId}` : actor.sessionId;
+    lines.push(`By: ${who}${actor.centralTaskId ? " · Central: " + actor.centralTaskId : ""}`);
   }
   return lines.join("\n");
 }
@@ -989,7 +1070,7 @@ function readState(stateFile: string): SessionState {
             pendingRange = { fromSha, toSha };
           }
         }
-        repos[key] = { branch, lastSeenSha, preTool, pendingRange };
+        repos[key] = { branch, lastSeenSha, preTool, pendingRange, worktreeRoot: asString(value.worktreeRoot) };
       }
       return { repos };
     }
@@ -1071,6 +1152,7 @@ function main(): number {
       const stateFile = path.join(lockedDir, "state.json");
       const state = readState(stateFile);
       const existing = state.repos[repo.commonDir];
+      const worktreeRoot = existing?.worktreeRoot ?? repo.worktreeRoot;
 
       if (eventName === "SessionStart") {
         const source = asString(event.source) ?? "startup";
@@ -1094,6 +1176,7 @@ function main(): number {
             mainRef.branch,
             fromSha,
             toSha,
+            worktreeRoot,
           );
           existing.lastSeenSha = mainRef.sha;
           existing.branch = mainRef.branch;
@@ -1136,6 +1219,7 @@ function main(): number {
         }
 
         repoState.branch = mainRef.branch;
+        repoState.worktreeRoot = effectiveRepo.worktreeRoot;
         repoState.preTool = {
           mainSha: mainRef.sha,
           headSha: headSha ?? undefined,
@@ -1163,12 +1247,12 @@ function main(): number {
         const notices: string[] = [];
         if (pending && pending.fromSha !== pending.toSha) {
           notices.push(
-            formatNotification(repo.commonDir, repoRoot, mainRef.branch, pending.fromSha, pending.toSha),
+            formatNotification(repo.commonDir, repoRoot, mainRef.branch, pending.fromSha, pending.toSha, worktreeRoot),
           );
         }
         if (mainRef.sha !== existing.lastSeenSha) {
           notices.push(
-            formatNotification(repo.commonDir, repoRoot, mainRef.branch, existing.lastSeenSha, mainRef.sha),
+            formatNotification(repo.commonDir, repoRoot, mainRef.branch, existing.lastSeenSha, mainRef.sha, worktreeRoot),
           );
           existing.lastSeenSha = mainRef.sha;
         }
@@ -1225,6 +1309,7 @@ function main(): number {
                   mainRef.branch,
                   existing.lastSeenSha,
                   preTool.mainSha,
+                  worktreeRoot,
                 );
               }
             }
@@ -1253,6 +1338,7 @@ function main(): number {
         mainRef.branch,
         existing.lastSeenSha,
         mainRef.sha,
+        worktreeRoot,
       );
       existing.lastSeenSha = mainRef.sha;
       writeJsonFile(stateFile, state);
