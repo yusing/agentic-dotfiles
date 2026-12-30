@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "81487e779c2c831edd80a51c872d731177464f1a",
+  "sourceCommit": "84501ef7c421a9474f4d4924b0418a193ce338e5",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -35,7 +35,7 @@
     {
       "path": ".agents/memories/dotfiles/hooks.md",
       "kind": "file",
-      "sha256": "0dd5a884bf71da51faab384d3747fb7a5f1649ca53d62ee5d43333a3c9626052",
+      "sha256": "03c5455120650021d4965e173cac37f58246f577b15d95916e0880e7d8b0c9ca",
       "executable": false
     },
     {
@@ -419,13 +419,13 @@
     {
       "path": ".codex/hooks/tmp_storage_warn.changelog.md",
       "kind": "file",
-      "sha256": "b8bb25b54c106534fadc1cab48dd243b4ff1d0eb077c39d63aafb1eb708a22b7",
+      "sha256": "6b71065e5d75213cecf4c37879de50a3b2a72301fa39f305fcb6a05de74dab20",
       "executable": false
     },
     {
       "path": ".codex/hooks/tmp_storage_warn.ts",
       "kind": "file",
-      "sha256": "4c856be211fd84fff1ab8bc394265107f1235f285438b763507b85f76a21524f",
+      "sha256": "38167ce9b188a907459bdf2b915617b4bf7c3abb61d7d4952fc2eb159fe2e6bc",
       "executable": false
     },
     {

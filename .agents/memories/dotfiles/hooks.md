@@ -126,12 +126,13 @@ copying the policies they own.
   are reported with their purpose and passing evidence in the assigned result format.
   `.agents/memories/workflows/TESTING.md` owns validation requirements; `.agents/memories/workflows/IMPLEMENTATION.md` owns
   implementation craft.
-- Tmp storage warning: `.codex/hooks/bin/tmp_storage_warn` injects an `additionalContext`
-  warning on two independent thresholds: the agent's own `$SESSION_TMP` usage crossing
-  250 MiB, 500 MiB, 1 GiB, 2 GiB, 3 GiB, ... and whole `TMPDIR`/`/tmp` free space
-  dropping below 2 GiB, 1 GiB, 500 MiB, or 250 MiB. Per-session watermark state under
-  `$XDG_STATE_HOME/tmp-storage-warn` deduplicates repeated warnings at the same tier and
-  resets when space recovers. Codex and Claude register it on `SessionStart` and `PostToolUse`.
+- Codex and Claude run `.codex/hooks/bin/tmp_storage_warn` on
+  `SessionStart` and `PostToolUse`. It samples `$SESSION_TMP` with `du` at
+  most every 30 seconds, warning above 250 MiB, 500 MiB and each GiB.
+  Every call checks free space in `TMPDIR` or `/tmp`, warning below 2 GiB,
+  1 GiB, 500 MiB and 250 MiB. Sessions share a free-space watermark per
+  filesystem under `$XDG_STATE_HOME/tmp-storage-warn`. Both types of
+  alerts re-arm after a 128 MiB recovery past the threshold.
 - Main branch watch: `.codex/hooks/bin/main_branch_watch` tracks the repository's
   default branch (`main`, `origin/HEAD`, or `master`) per session and repo common
   dir under `$XDG_STATE_HOME/main-branch-watch`. On `PostToolUse` (and `SessionStart`

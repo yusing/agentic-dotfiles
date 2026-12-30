@@ -2,10 +2,11 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { additionalContext } from "./lib/hook_response.ts";
-import { asString, handleVersion, isRecord, readEvent, runMain, writeJson } from "./lib/hook_runtime.ts";
+import { asString, handleVersion, isRecord, readEvent, runCommand, runMain, writeJson } from "./lib/hook_runtime.ts";
+import { tryWithLockedFile, withLockedFile } from "./lib/locked_state.ts";
 import { eventSessionId, pruneOldEntries, sessionStateFile } from "./lib/session_scope.ts";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 
 const MIB = 1024 * 1024;
 const GIB = 1024 * 1024 * 1024;
@@ -23,10 +24,8 @@ export type LowFreeTier = {
   label: string;
 };
 
-type HookState = {
-  lastSessionLevel: number;
-  lastLowFreeTier: number;
-};
+const SCAN_INTERVAL_MS = 30_000;
+const RECOVERY_MARGIN = 128 * MIB;
 
 export function sessionThresholdForBytes(usedBytes: number): Threshold | null {
   if (!Number.isFinite(usedBytes) || usedBytes <= THRESHOLD_250M) {
@@ -85,43 +84,12 @@ function resolveSessionTmpDir(event: Record<string, unknown>, tmpDir: string): s
   return undefined;
 }
 
-function dirSizeBytes(root: string): number | null {
-  let rootStat: fs.Stats;
-  try {
-    rootStat = fs.lstatSync(root);
-  } catch {
-    return null;
-  }
-  if (!rootStat.isDirectory()) {
-    return rootStat.blocks > 0 ? rootStat.blocks * 512 : rootStat.size;
-  }
-  let total = 0;
-  const stack: string[] = [root];
-  while (stack.length > 0) {
-    const current = stack.pop();
-    if (!current) continue;
-    let entries: string[];
-    try {
-      entries = fs.readdirSync(current);
-    } catch {
-      continue;
-    }
-    for (const name of entries) {
-      const child = path.join(current, name);
-      try {
-        const st = fs.lstatSync(child);
-        if (st.isSymbolicLink()) continue;
-        if (st.isDirectory()) {
-          stack.push(child);
-        } else if (st.isFile()) {
-          total += st.blocks > 0 ? st.blocks * 512 : st.size;
-        }
-      } catch {
-        continue;
-      }
-    }
-  }
-  return total;
+function dirSizeBytes(dir: string): number | null {
+  if (!fs.existsSync(dir)) return null;
+  // Count allocated blocks once per inode, without following symlinks.
+  const result = runCommand(["du", "-sk", "--", dir]);
+  const kib = Number.parseInt(result.stdout, 10);
+  return result.status === 0 && Number.isFinite(kib) ? kib * 1024 : null;
 }
 
 function readSessionTmpBytes(event: Record<string, unknown>, tmpDir: string): { bytes: number; pathLabel: string } | null {
@@ -166,31 +134,54 @@ function stateRootDir(): string {
   return path.join(stateHome, "tmp-storage-warn");
 }
 
-function readState(statePath: string): HookState {
+// The locked file is also the watermark. Don't replace its inode.
+function readLevel(file: string): number {
   try {
-    const parsed: unknown = JSON.parse(fs.readFileSync(statePath, "utf8"));
-    if (isRecord(parsed)) {
-      const lastSessionLevel = typeof parsed.lastSessionLevel === "number" && Number.isFinite(parsed.lastSessionLevel)
-        ? parsed.lastSessionLevel
-        : 0;
-      const lastLowFreeTier = typeof parsed.lastLowFreeTier === "number" && Number.isFinite(parsed.lastLowFreeTier)
-        ? parsed.lastLowFreeTier
-        : 0;
-      return { lastSessionLevel, lastLowFreeTier };
-    }
+    const level = Number(fs.readFileSync(file, "utf8"));
+    if (Number.isSafeInteger(level) && level > 0) return level;
   } catch {
-    // Missing or corrupt state starts from zero.
+    // First observation or unavailable state.
   }
-  return { lastSessionLevel: 0, lastLowFreeTier: 0 };
+  return 0;
 }
 
-function writeState(statePath: string, state: HookState): void {
-  try {
-    fs.mkdirSync(path.dirname(statePath), { recursive: true, mode: 0o700 });
-    fs.writeFileSync(statePath, `${JSON.stringify(state)}\n`, { mode: 0o600 });
-  } catch {
-    // Best-effort state persistence.
-  }
+function checkSession(event: Record<string, unknown>, tmpDir: string, file: string): string | undefined {
+  return tryWithLockedFile(file, () => {
+    const stat = fs.statSync(file);
+    const age = Date.now() - stat.mtimeMs;
+    // A supplied measurement needs no directory walk.
+    if (!process.env.TMP_STORAGE_WARN_SESSION_BYTES && stat.size > 0 && age >= 0 && age < SCAN_INTERVAL_MS) return;
+    const usage = readSessionTmpBytes(event, tmpDir);
+    if (!usage) return;
+    const previous = readLevel(file);
+    const crossed = sessionThresholdForBytes(usage.bytes);
+    const retained = sessionThresholdForBytes(usage.bytes + RECOVERY_MARGIN)?.level ?? 0;
+    const next = Math.max(crossed?.level ?? 0, Math.min(previous, retained));
+    fs.writeFileSync(file, String(next));
+    if (crossed && crossed.level > previous) {
+      return `Warning: SESSION_TMP (${usage.pathLabel}) exceeded ${crossed.label} (currently ${formatBytes(usage.bytes)}). Clean up unneeded temporary files in $SESSION_TMP.`;
+    }
+  });
+}
+
+function checkFreeSpace(tmpDir: string, root: string): string | undefined {
+  // Sessions with different TMPDIRs can share the same filesystem.
+  const file = path.join(root, "free-" + fs.statSync(tmpDir).dev + ".level");
+  return withLockedFile(file, () => {
+    const free = readTmpDirFree(tmpDir);
+    if (!free) return;
+    const previous = readLevel(file);
+    const crossed = lowFreeTierForBytes(free.availBytes);
+    // Worsening pressure always alerts immediately. To re-arm a tier,
+    // space must first recover by more than boundary fluctuations.
+    const retained = lowFreeTierForBytes(free.availBytes - RECOVERY_MARGIN)?.tier ?? 0;
+    const next = Math.max(crossed?.tier ?? 0, Math.min(previous, retained));
+    if (next !== previous) fs.writeFileSync(file, String(next));
+    if (crossed && crossed.tier > previous) {
+      const total = free.totalBytes !== undefined ? ` of ${formatBytes(free.totalBytes)}` : "";
+      return `Warning: ${tmpDir} has less than ${crossed.label} free (currently ${formatBytes(free.availBytes)} free${total}). Clean up temporary files or run tmp_clean to avoid exhausting temporary storage.`;
+    }
+  });
 }
 
 function main(): number {
@@ -205,43 +196,22 @@ function main(): number {
   if (eventName === "SessionStart") {
     pruneOldEntries(root, { files: true, directories: false });
   }
-  const statePath = sessionStateFile(event, root, ".json");
-  const prev = statePath ? readState(statePath) : { lastSessionLevel: 0, lastLowFreeTier: 0 };
-
   const warnings: string[] = [];
-
-  let nextSessionLevel = prev.lastSessionLevel;
-  const sessionUsage = readSessionTmpBytes(event, tmpDir);
-  if (sessionUsage) {
-    const crossed = sessionThresholdForBytes(sessionUsage.bytes);
-    nextSessionLevel = crossed ? crossed.level : 0;
-    if (crossed && nextSessionLevel > prev.lastSessionLevel) {
-      warnings.push(
-        `Warning: SESSION_TMP (${sessionUsage.pathLabel}) exceeded ${crossed.label} (currently ${formatBytes(sessionUsage.bytes)}). Clean up unneeded temporary files in $SESSION_TMP.`,
-      );
-    }
+  try {
+    fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+    const pressure = checkFreeSpace(tmpDir, root);
+    if (pressure) warnings.push(pressure);
+  } catch {
+    // Missing mount or unavailable state must not block a tool.
   }
-
-  let nextLowFreeTier = prev.lastLowFreeTier;
-  const tmpFree = readTmpDirFree(tmpDir);
-  if (tmpFree) {
-    const lowFree = lowFreeTierForBytes(tmpFree.availBytes);
-    nextLowFreeTier = lowFree ? lowFree.tier : 0;
-    if (lowFree && nextLowFreeTier > prev.lastLowFreeTier) {
-      const totalPart = tmpFree.totalBytes !== undefined
-        ? ` of ${formatBytes(tmpFree.totalBytes)}`
-        : "";
-      warnings.push(
-        `Warning: ${tmpDir} has less than ${lowFree.label} free (currently ${formatBytes(tmpFree.availBytes)} free${totalPart}). Clean up temporary files or run tmp_clean to avoid exhausting temporary storage.`,
-      );
+  const file = sessionStateFile(event, root, ".level");
+  if (file) {
+    try {
+      const usage = checkSession(event, tmpDir, file);
+      if (usage) warnings.push(usage);
+    } catch {
+      // Session sampling is independent of filesystem pressure.
     }
-  }
-
-  if (statePath && (nextSessionLevel !== prev.lastSessionLevel || nextLowFreeTier !== prev.lastLowFreeTier)) {
-    writeState(statePath, {
-      lastSessionLevel: nextSessionLevel,
-      lastLowFreeTier: nextLowFreeTier,
-    });
   }
 
   if (warnings.length === 0) {

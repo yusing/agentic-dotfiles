@@ -1,5 +1,11 @@
 # tmp_storage_warn changelog
 
+## 1.1.0
+
+- Measure allocated session space with `du` at most every 30 seconds.
+- Check free space every time and share pressure alerts per filesystem.
+  Warn immediately on escalation. Re-arm a tier after 128 MiB recovery.
+
 ## 1.0.0
 
 - Warn agents via hook additionalContext on two independent thresholds:
