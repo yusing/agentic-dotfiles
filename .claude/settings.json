@@ -313,16 +313,6 @@
             "timeout": 5
           }
         ]
-      },
-      {
-        "matcher": "^(startup|resume|clear|compact)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.local/bin/central-hook --client claude --event session_start",
-            "timeout": 10
-          }
-        ]
       }
     ],
     "SubagentStart": [
@@ -370,11 +360,6 @@
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/baseline_gate",
             "timeout": 210
-          },
-          {
-            "type": "command",
-            "command": "$HOME/.local/bin/central-hook --client claude --event stop",
-            "timeout": 15
           }
         ]
       }
@@ -383,11 +368,6 @@
       {
         "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.local/bin/central-hook --client claude --event post_tool_use",
-            "timeout": 5
-          },
           {
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
@@ -400,11 +380,6 @@
       {
         "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.local/bin/central-hook --client claude --event pre_tool_use",
-            "timeout": 5
-          },
           {
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/main_branch_watch --client claude",
@@ -420,11 +395,6 @@
           {
             "type": "command",
             "command": "$HOME/.codex/hooks/bin/tmp_storage_warn",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "$HOME/.local/bin/central-hook --client claude --event post_tool_use",
             "timeout": 5
           }
         ]

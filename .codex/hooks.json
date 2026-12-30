@@ -74,16 +74,6 @@
       {
         "hooks": [
           {
-            "command": "\"$HOME/.local/bin/central-hook\" --client mekugi --event session_start",
-            "timeout": 10,
-            "type": "command"
-          }
-        ],
-        "matcher": "^(startup|resume|clear|compact)$"
-      },
-      {
-        "hooks": [
-          {
             "command": "\"$HOME/.codex/hooks/bin/main_branch_watch\" --client mekugi",
             "timeout": 5,
             "type": "command"
@@ -98,11 +88,6 @@
           {
             "command": "\"$HOME/.codex/hooks/bin/baseline_gate\"",
             "timeout": 210,
-            "type": "command"
-          },
-          {
-            "command": "\"$HOME/.local/bin/central-hook\" --client mekugi --event stop",
-            "timeout": 15,
             "type": "command"
           }
         ]
@@ -157,16 +142,6 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "^(Bash|exec_command)$",
-        "hooks": [
-          {
-            "command": "\"$HOME/.local/bin/central-hook\" --client mekugi --event pre_tool_use",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      },
-      {
         "matcher": "(^|[._])(exec_command|write_stdin|exec|wait)$|^Bash$",
         "hooks": [
           {
@@ -182,11 +157,6 @@
         "hooks": [
           {
             "command": "\"$HOME/.codex/hooks/bin/tmp_storage_warn\"",
-            "timeout": 5,
-            "type": "command"
-          },
-          {
-            "command": "\"$HOME/.local/bin/central-hook\" --client mekugi --event post_tool_use",
             "timeout": 5,
             "type": "command"
           }

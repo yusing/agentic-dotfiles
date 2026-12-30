@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "f48622b9791ecc799ab4eb9514ce0f1a77cc426e",
+  "sourceCommit": "cc0189c19d02456d37950e8240d3ed6e49b380b9",
   "outputs": [
     {
       "path": ".agents/instructions/MAIN.md",
@@ -203,7 +203,7 @@
     {
       "path": ".claude/settings.json",
       "kind": "file",
-      "sha256": "225f4c1d4a154a782574135bba2eef7153816c15c4dca91657bccc2c24020c5c",
+      "sha256": "6e8f123a86e8783f956a908a4be27b28cf670dccae9a826ac4e743a94c520d5c",
       "executable": false
     },
     {
@@ -251,7 +251,7 @@
     {
       "path": ".codex/hooks.json",
       "kind": "file",
-      "sha256": "a6efa55a5e72829c29b288dce3a7b6ac987e4c0cecea4e3e324ef18b7f25592f",
+      "sha256": "a69534ffe26d74faa533f5d9f08b6a03408a5b8efaf4a45ba97658aa08aab9ef",
       "executable": false
     },
     {
@@ -2963,7 +2963,7 @@
     {
       "path": ".gemini/config/hooks.json",
       "kind": "file",
-      "sha256": "8af6358888dbcc6fcc838351423e60fc281f0ba4845ac7a9744aac90e1e5ff7b",
+      "sha256": "bea92e28671ce60584900f86ab9493e93bee2a72c550611fb65adefbeafda94e",
       "executable": false
     },
     {
