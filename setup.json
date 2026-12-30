@@ -102,7 +102,7 @@
         "image": "mekugi-tools",
         "assets": "setup/review-tools",
         "shims": ["docker"],
-        "tools": ["github:mekugi-harness/kantei", "github:mekugi-harness/kagami", "github:mekugi-harness/togi"]
+        "tools": ["github:mekugi-harness/quality"]
       },
       "commands": ["kiri"], "os": ["macos"], "groups": ["docker", "agent-core"]
     },
@@ -267,9 +267,7 @@
       "aqua:trufflesecurity/trufflehog": "latest",
       "aqua:awslabs/git-secrets": "latest",
       "github:dlvhdr/gh-dash": {"version": "latest", "bin": "gh-dash", "matching_regex": "^gh-dash_.*_(linux|darwin)-(amd64|arm64)$"},
-      "github:mekugi-harness/kagami": {"version": "latest", "os": ["linux"]},
-      "github:mekugi-harness/kantei": {"version": "latest", "os": ["linux"]},
-      "github:mekugi-harness/togi": {"version": "latest", "os": ["linux"]},
+      "github:mekugi-harness/quality": {"version": "latest", "os": ["linux"]},
       "github:docker/sbx-releases": {"version": "latest", "os": ["linux", "macos"], "matching_regex": "^DockerSandboxes-(linux-(amd64|arm64)|darwin)\\.tar\\.gz$", "strip_components": 0, "bin_path": "bin", "postinstall": "if [ \"$(uname -s)\" = Linux ]; then PREFIX=\"$MISE_TOOL_INSTALL_PATH\" sh \"$MISE_TOOL_INSTALL_PATH/docker-sbx/install.sh\"; fi"},
       "github:tonistiigi/binfmt": {"version": "latest", "os": ["linux"], "version_prefix": "deploy/v", "matching_regex": "^binfmt_linux-(amd64|arm64)\\.tar\\.gz$", "bin": "binfmt"},
       "go:golang.org/x/tools/cmd/deadcode": "latest",
@@ -282,6 +280,7 @@
     }
   },
   "mise_commands": {
+    "github:mekugi-harness/quality": ["kagami", "kantei", "togi"],
     "github:xerj-org/xerj": "xerj",
     "npm:@playwright/cli": "playwright-cli",
     "npm:patchwright": "patchwright",
@@ -318,9 +317,7 @@
     "aqua:trufflesecurity/trufflehog": ["lint"],
     "aqua:awslabs/git-secrets": ["lint"],
     "github:dlvhdr/gh-dash": ["dev-tui"],
-    "github:mekugi-harness/kagami": ["agent-core"],
-    "github:mekugi-harness/kantei": ["agent-core"],
-    "github:mekugi-harness/togi": ["agent-core"],
+    "github:mekugi-harness/quality": ["agent-core"],
     "github:docker/sbx-releases": ["docker"],
     "github:tonistiigi/binfmt": ["docker"],
     "go:golang.org/x/tools/cmd/deadcode": ["go"],

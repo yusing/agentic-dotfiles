@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.32.0
+
+Allow one Mise package to provide several commands. Upgrade them together
+by any command name or the tool ID. On macOS, download the Linux archive
+once, verify its checksum and test every command before replacing wrappers.
+
 ## 2.31.0
 
 Declare upstream Debian packages, cask setup and Linux wrappers in

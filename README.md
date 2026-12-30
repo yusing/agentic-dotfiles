@@ -58,10 +58,12 @@ For a new machine that should become a checkout of this repository:
 curl -fsSL https://raw.githubusercontent.com/yusing/agentic-dotfiles/main/setup.sh | bash
 ```
 
-Linux runs Kantei, Kagami and Togi natively. On macOS, setup installs
-Kiri and puts wrappers in `~/.local/bin` for the same commands. Run them
-from a project directory. They share the checkout, linked Git metadata
-and each tool's writable cache with a Linux container. External
+Kagami, Kantei and Togi come from one [Quality release](https://github.com/mekugi-harness/quality/releases).
+Run `bash setup.sh --upgrade kagami` to update all three. Linux runs
+them natively. On macOS, setup installs Kiri and puts wrappers in
+`~/.local/bin` for the same commands. Run them from a project directory.
+They share the checkout, linked Git metadata and each tool's writable
+cache with a Linux container. External
 inputs such as `togi check /path/to/build` mount read-only. Use paths
 inside the project for outputs, or absolute `--dump` and `--cache-dir`
 directories for writable external storage. For

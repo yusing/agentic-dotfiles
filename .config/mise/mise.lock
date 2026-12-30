@@ -174,56 +174,22 @@ checksum_source = "mise-versions"
 url = "https://github.com/lightpanda-io/browser/releases/download/1.0.0/lightpanda-aarch64-macos"
 url_api = "https://api.github.com/repos/lightpanda-io/browser/releases/assets/605336160"
 
-[[tools."github:mekugi-harness/kagami"]]
-version = "0.14.3"
-backend = "github:mekugi-harness/kagami"
+[[tools."github:mekugi-harness/quality"]]
+version = "0.15.0"
+backend = "github:mekugi-harness/quality"
 specifiers = ["latest"]
 
-[tools."github:mekugi-harness/kagami"."platforms.linux-arm64"]
-checksum = "sha256:7daaa4078f671929df48a21a0fa2ea7cf1edbb463f0649c82a894a17ad8d94c6"
+[tools."github:mekugi-harness/quality"."platforms.linux-arm64"]
+checksum = "sha256:5f63b3788041d750466ccda022c8ccfff4eb51d2c0d97178c869622fddfc1562"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.14.3/kagami-v0.14.3-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/965402756"
+url = "https://github.com/mekugi-harness/quality/releases/download/v0.15.0/quality-v0.15.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/quality/releases/assets/965786536"
 
-[tools."github:mekugi-harness/kagami"."platforms.linux-x64"]
-checksum = "sha256:439c717c1ce5c5d44f47e9d1ae87b809c278bad3d01a61ef19989d792b5b28e5"
+[tools."github:mekugi-harness/quality"."platforms.linux-x64"]
+checksum = "sha256:d3d783a609ecc12ec83971352f8fd140ce5a10925aa9973e632baa7d1fc8154a"
 checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kagami/releases/download/v0.14.3/kagami-v0.14.3-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kagami/releases/assets/965402752"
-
-[[tools."github:mekugi-harness/kantei"]]
-version = "0.13.0"
-backend = "github:mekugi-harness/kantei"
-specifiers = ["latest"]
-
-[tools."github:mekugi-harness/kantei"."platforms.linux-arm64"]
-checksum = "sha256:fc0be43dc12adb19cb6c4b34f97b35b787bc2239d6bdb436db265f603ec231f2"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.13.0/kantei-v0.13.0-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/965337625"
-
-[tools."github:mekugi-harness/kantei"."platforms.linux-x64"]
-checksum = "sha256:40e105d84887825a21a6fbb0a7cd724efd6887b6b114c04aa652d1395e654df2"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/kantei/releases/download/v0.13.0/kantei-v0.13.0-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/kantei/releases/assets/965337621"
-
-[[tools."github:mekugi-harness/togi"]]
-version = "0.2.3"
-backend = "github:mekugi-harness/togi"
-specifiers = ["latest"]
-
-[tools."github:mekugi-harness/togi"."platforms.linux-arm64"]
-checksum = "sha256:49670c910c725810e7a2a9162cc5744694ad4b6f94d0cfd69141712dd992a28a"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/togi/releases/download/v0.2.3/togi-v0.2.3-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/togi/releases/assets/965455743"
-
-[tools."github:mekugi-harness/togi"."platforms.linux-x64"]
-checksum = "sha256:d49a2526eae7c2be56e325da8fc1fe4123735f7b401c9b8b1bd16aa7d562e479"
-checksum_source = "mise-versions"
-url = "https://github.com/mekugi-harness/togi/releases/download/v0.2.3/togi-v0.2.3-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/mekugi-harness/togi/releases/assets/965455739"
+url = "https://github.com/mekugi-harness/quality/releases/download/v0.15.0/quality-v0.15.0-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/mekugi-harness/quality/releases/assets/965786535"
 
 [[tools."github:tonistiigi/binfmt"]]
 version = "10.2.3-68"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 2.31.0
+# version: 2.32.0
 # Bootstrap this home directory as a checkout of yusing/agentic-dotfiles and
 # install the packages and tools the shell configuration expects.
 #
@@ -634,8 +634,17 @@ try:
             if target in arch_entries:
                 require(arch_entries[target] == arch_mgr,
                         f"Arch duplicates {target} across {arch_mgr} and {arch_entries[target]}")
-    for command in config["mise_commands"].values():
-        string(command)
+    commands_by_tool = {}
+    for tool, value in config["mise_commands"].items():
+        commands = [value] if isinstance(value, str) else value
+        strings(commands)
+        require(commands and len(set(commands)) == len(commands),
+                f"{tool} needs a nonempty list of unique commands")
+        commands_by_tool[tool] = commands
+
+    def tool_commands(tool):
+        return commands_by_tool.get(tool, [tool.rsplit(":", 1)[-1].rsplit("/", 1)[-1]])
+
     obj(config.get("mise"), ("settings", "tools"), "mise")
     require(isinstance(config["mise"].get("settings", {}), dict), "mise.settings must be an object")
     require(isinstance(config["mise"].get("tools"), dict), "mise.tools must be an object")
@@ -683,16 +692,13 @@ try:
             require(len(brew_pkgs) == 1, f"{tool} version alignment needs one Homebrew package")
             require(version_command, f"{tool} version alignment needs version_command")
             require(entry.get("brew_prefix"), f"{tool} version alignment needs brew_prefix")
-        name = entry.get("name") or config["mise_commands"].get(tool, tool.rsplit(":", 1)[-1].rsplit("/", 1)[-1])
+        name = entry.get("name") or tool_commands(tool)[0]
         string(name)
         require(not name.startswith("-"), "names must not start with -")
         require(name not in config["native"] and name not in mise_native, f"native package duplicates mise source: {name}")
         mise_native[name] = entry
         mise_native_groups[name] = tool_groups
         mise_native_records.append((tool, name, "1" if align else "0", version_command, brew_pkgs[0] if brew_pkgs else ""))
-
-    def tool_command(tool):
-        return config["mise_commands"].get(tool, tool.rsplit(":", 1)[-1].rsplit("/", 1)[-1])
 
     wrapper_owners = {}
     for name, entry in config["native"].items():
@@ -714,7 +720,7 @@ try:
                     and tool not in wrapper_owners, f"expected a unique Linux GitHub tool: {tool}")
             require(set(mise_groups.get(tool, ["core"])) <= set(entry.get("groups", ["core"])),
                     f"engine not selected for {tool}")
-            commands.append(tool_command(tool))
+            commands.extend(tool_commands(tool))
             wrapper_owners[tool] = name
         require(len(commands) == len(set(commands)) and all(re.fullmatch(r"[\w][\w.-]*", cmd) for cmd in commands),
                 "invalid or duplicate wrapper command")
@@ -916,10 +922,9 @@ try:
                 for tool in tools:
                     if not entry_selected(mise_groups.get(tool, ["core"])):
                         continue
-                    command = tool_command(tool)
-                    string(tool)
-                    string(command)
-                    output.append(f"{tool}|{command}")
+                    for command in tool_commands(tool):
+                        string(command)
+                        output.append(f"{tool}|{command}")
             elif query_action == "mise-wrapped":
                 status = 0 if name in wrapped else 1
             elif query_action == "mise-wrappers":
@@ -929,7 +934,8 @@ try:
                 bundle = host["linux_wrappers"]
                 output = ["|".join((host["commands"][0], bundle["image"], bundle["assets"],
                                     " ".join(bundle.get("shims", []))))]
-                output.extend(f"{tool}|{tool_command(tool)}" for tool, owner in wrapped.items() if owner == name)
+                output.extend(f"{tool}|{' '.join(tool_commands(tool))}"
+                              for tool, owner in wrapped.items() if owner == name)
             elif query_action == "mise-applies":
                 status = 0 if name in tools and platform in platforms(tools[name]) and entry_selected(mise_groups.get(name, ["core"])) else 1
             elif query_action == "mise-has":
@@ -1104,8 +1110,8 @@ install_cask() {
 # Stage only the declared image inputs and checked Linux artifacts. Setup
 # runs in the home checkout, including during named upgrades.
 install_wrapper_bundle() {
-  local records engine image assets shims dir cmd url digest archive shim
-  local commands=() inputs=()
+  local records engine image assets shims dir cmd url digest archive shim names
+  local commands=() inputs=() members=()
   records=$(setup_config mise-bundle "$1") || return 1
   IFS='|' read -r engine image assets shims <<<"$records"
   dir="$SETUP_RUN_DIR/$image"
@@ -1126,26 +1132,30 @@ with open(sys.argv[1], "rb") as f:
     lock = tomllib.load(f)["tools"]
 platform = "linux-arm64" if sys.argv[2] == "arm64" else "linux-x64"
 for row in sys.argv[3].splitlines()[1:]:
-    tool, cmd = row.split("|")
+    tool, names = row.split("|")
     record, = lock[tool]
     asset = record["platforms." + platform]
-    print(cmd, asset["url"], asset["checksum"].removeprefix("sha256:"))
+    print(asset["url"], asset["checksum"].removeprefix("sha256:"), names)
 PY
   image="$image:$(cat "$dir.lock" "$dir/Dockerfile" ${inputs[@]+"${inputs[@]}"} | shasum -a 256 | cut -c1-16)"
   if ! "$engine" image inspect "$image" >/dev/null 2>&1; then
-    while read -r cmd url digest; do
+    while read -r url digest names; do
       curl -fsSL --retry 3 "$url" -o "$dir.tar.gz" || return 1
       printf '%s  %s\n' "$digest" "$dir.tar.gz" | shasum -a 256 -c - || return 1
       archive="${url##*/}"
-      tar -xzf "$dir.tar.gz" -C "$dir/bin" --strip-components=1 "${archive%.tar.gz}/$cmd" || return 1
+      members=()
+      for cmd in $names; do members+=("${archive%.tar.gz}/$cmd"); done
+      tar -xzf "$dir.tar.gz" -C "$dir/bin" --strip-components=1 "${members[@]}" || return 1
     done <"$dir.lock"
     "$engine" build -t "$image" "$dir" || return 1
   fi
   printf '#!/bin/bash\nengine=%q\nimage=%q\n' "$engine" "$image" >"$dir/wrapper"
   cat "$assets/wrapper.sh" >>"$dir/wrapper" || return 1
-  while read -r cmd url digest; do
-    "$engine" run --rm --pull never "$image" "$cmd" --version </dev/null || return 1
-    commands+=("$cmd")
+  while read -r url digest names; do
+    for cmd in $names; do
+      "$engine" run --rm --pull never "$image" "$cmd" --version </dev/null || return 1
+      commands+=("$cmd")
+    done
   done <"$dir.lock"
   for cmd in "${commands[@]}"; do
     install -m 755 "$dir/wrapper" "$LOCAL_BIN/$cmd" || return 1
@@ -2143,7 +2153,7 @@ resolve_upgrade_tools() {
     matches=()
     while IFS='|' read -r tool cmd; do
       [ "$name" = "$tool" ] || [ "$name" = "$cmd" ] || continue
-      matches+=("$tool")
+      in_list "$tool" ${matches[@]+"${matches[@]}"} || matches+=("$tool")
     done < <(mise_tool_records)
     case "${#matches[@]}" in
       0) die "--upgrade: $name is not a mise tool declared in setup.json" ;;
