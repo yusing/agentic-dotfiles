@@ -16,13 +16,12 @@ PR recaps, session IDs or wiki content.
 - `GITHUB.md`: GitHub CI monitoring, PRs and GitHub text.
 - `FRONTEND.md`: build, restyle or review web UI.
 - `TOGI.md`: after changing web UI, before sharing or committing it.
-- `KANTEI.md`: before any run. Main/coordinator must run Kantei for
-  substantial changes and independent reviews. Use `--verify-repro never`,
-  `--no-static-gates` and `--skip-browser` unless I request execution.
+- `KANTEI.md`: before any run. Main or coordinator runs Kantei for
+  independent review and after validating substantial public changes
+  (before push or PR). Otherwise optional unless requested.
 - `KAGAMI.md`: before Kagami, shared symbol, cross-language or Markdown
   heading changes/removals, nontrivial helpers and cleanup after removals
   or restructuring.
 - `XERJ.md`: Git code/symbol/reference discovery or XERJ.
-  Use `rg` for exact strings, regex, exhaustive or hidden searches.
-- `SANDBOX.md`: `SBX`, `SBX KEEP` or `sbx-wt`. Edit locally. Automatic sync,
-  remote builds and commit hooks, local signing and Kantei.
+  Skip for exact strings, regex, exhaustive or hidden searches.
+- `SANDBOX.md`: `SBX`, `SBX KEEP` or `sbx-wt`.

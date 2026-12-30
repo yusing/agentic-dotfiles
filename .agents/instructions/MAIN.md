@@ -30,8 +30,8 @@ first; distinguish examples from observations. Suggest repeat prevention.
 
 ## Messages during work
 
-Apply corrections and answers in place. Answer questions and resume active
-work. Queue new outcomes as pending in my words, even if agreed in scope.
+Apply corrections and answers in place. Address criticism and questions,
+then resume work. Queue new outcomes in my words, even if agreed in scope.
 Preserve order unless I ask for it now or it blocks active work. Apply
 later guidance at the relevant step. You may delegate independent work
 clear of active files and interfaces.

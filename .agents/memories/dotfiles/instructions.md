@@ -4,26 +4,25 @@ This is the path index for static instruction files. The user manages every file
 under `Paths`. That list does not describe their contents. Configuration selects
 the active surfaces; installed copies and reference dumps are not interchangeable owners.
 
-`.claude/CLAUDE.md` owns Claude's standing guidance directly, and `.claude/instructions/`
-holds Claude-specialized task documents. Both adapt the matching `.codex/` owners: they omit
-Codex specifics, resolve client conflicts in Claude Code's favor, and follow Anthropic's prompting
-guidance. The 80-character Markdown line limit in `.codex/AGENTS.md` is intentionally Mekugi-only
-and is omitted from `.claude/CLAUDE.md` and `.gemini/AGENTS.md`. Assess redundancy from the instructions actually delivered to each consumer, rather than
-assuming the main agent's system prompt also reaches its subagents. A change to a shared rule in a
-`.codex/` owner needs a matching review of its Claude counterpart.
+Review `.claude/CLAUDE.md` and `.claude/instructions/` when their Codex
+counterparts change. Adapt to Claude Code rather than copying Mekugi
+specifics such as the Markdown line limit.
 
 ## Layers and loading
 
 | Layer | Delivery and readers |
 | --- | --- |
-| Codex base instructions | Codex/Mekugi uses the selected model's built-in base instructions; `.codex/config.toml` does not set `model_instructions_file`. Claude does not consume them. |
-| Client standing guidance | The harness loads `.codex/AGENTS.md` or `.claude/CLAUDE.md` for main and custom subagents, independently of conversation-history inheritance. Claude's documented built-in Explore/Plan exception is described in its delegation and instruction-authoring guidance. |
-| Repository guidance | `.agents/memories/dotfiles/README.md` and its sibling maps route home-configuration maintenance on demand (via `INDEX.md` / `dotfiles.md`), keeping `$HOME` free of ancestor `AGENTS.md`/`CLAUDE.md` files so projects below home keep identical loaded context. `claudeMdExcludes` in `.claude/settings.json` still excludes other clients' instruction files and worktree copies of `.claude/CLAUDE.md`. |
-| Task documents | Session-start hooks deliver `MAIN.md` to main and `SUBAGENT.md` to subagents in Codex and Claude; the client standing files carry no routing line for them. Any agent, including a subagent coordinating children, reads `DELEGATION.md` before delegation or coordination; Claude reads its adapted copy. Mekugi agents of either provider read `.codex/MODEL-ROUTING.md`; Claude Code native dispatch reads `.claude/instructions/MODEL-ROUTING.md`. Any applicable role reads `IMPLEMENTATION.md` or `TESTING.md` when its operation triggers them. Main or an assigned coordinator uses `KANTEI.md` to run Kantei after substantial changes, whether pushing directly or via a PR, and for independent change review. Catalog descriptions own skill applicability. `kantei` owns independent code, bloat, performance, test-quality, approach, and UI review. Other document triggers remain in the client standing file. |
-| Native roles and skills | Role configuration supplies the selected role; skill metadata selects an on-demand body. Neither a catalog entry nor a parent's tool read establishes that a child has the body. |
+| Base | Selected model; no `model_instructions_file` override. |
+| Standing | Client adapter and shared `CORE.md`. |
+| Workflow selection | `.agents/memories/INDEX.md` |
+| Codex and Claude roles | SessionStart: main; SubagentStart: child. |
+| Dispatch and model routing | Client adapter and delegation documents |
+| Home config | `dotfiles/README.md` on demand, not ancestor prompts. |
 
-Instruction-authoring guidance owns changes to these layers. The maps describe maintained owners,
-generated consumers, and reference evidence; they are not an additional set of workflow rules.
+Check `claudeMdExcludes` in Claude settings for excluded clients and
+worktree copies, and Claude delegation guidance for Explore/Plan.
+For dynamic delivery see `hooks.md`; for inheritance see
+`codex-lifecycle.md`.
 
 ## Paths
 
@@ -31,20 +30,12 @@ generated consumers, and reference evidence; they are not an additional set of w
 - `.agents/memories/dotfiles/*.md`
 - `.codex/config.toml` (client settings)
 - `.codex/AGENTS.md`
-- `.agents/memories/workflows/CENTRAL.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
-- `.agents/memories/workflows/GITHUB.md` (GitHub only; see `INDEX.md`)
-- `.agents/memories/workflows/FRONTEND.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
+- `.agents/memories/INDEX.md`
+- `.agents/memories/workflows/*.md`
 - `.agents/instructions/MAIN.md` (client-neutral)
 - `.codex/DELEGATION.md`
 - `.codex/MODEL-ROUTING.md`
 - `.codex/SUBAGENT.md`
-- `.agents/memories/workflows/IMPLEMENTATION.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
-- `.agents/memories/workflows/KANTEI.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
-- `.agents/memories/workflows/TESTING.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
-- `.agents/memories/workflows/XERJ.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
-- `.agents/memories/workflows/KAGAMI.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
-- `.agents/memories/workflows/TOGI.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
-- `.agents/memories/workflows/SANDBOX.md` (client-neutral; routed via `.agents/memories/INDEX.md`)
 - `.codex/INSTRUCTION-AUTHORING.md`
 - `.skills-mgr/.skills-mgr.json` (managed skill registry)
 - `.skills-mgr/skills/*/SKILL.md` and their resource files

@@ -1,11 +1,5 @@
 # Kantei review
 
-Main or an explicitly assigned coordinator runs Kantei after focused
-validation of substantial changes, even when no question remains open.
-Review the completed change before pushing it directly or publishing a PR
-update. For smaller changes, run Kantei when the user requests a change
-review or an unresolved question warrants independent review.
-
 ## Review execution
 
 Compare the intended commits: for a direct push, use the upstream tip

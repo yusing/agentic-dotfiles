@@ -1,33 +1,22 @@
 # Implementation
 
-Requirements from the user, project specs, or tracker items govern what to
-build. Resolve code or test conflicts against those outcomes. When a requirement
-refers to prior behavior, check what the user could do through the affected
-consumer at the relevant revision rather than assuming an internal handler
-establishes it.
+For prior behavior, verify the actual consumer at the relevant revision.
+An internal handler alone does not establish what users could do.
 
 ## Workflow and ownership
 
-- Keep one source of truth and one implementation for every feature, contract,
-  and mechanism (schemas, instructions, validation, serialization, persistence,
-  UI components, and projection). Trace callers and check for an existing owner
-  across modules, services, UI placements, and sibling repos before adding
-  another path.
-- When another consumer or boundary needs existing behavior or contracts,
-  extract, export, generate, or delegate to the owning source (keeping only
-  thin consumer-specific adapters or deltas) instead of copying logic,
-  re-implementing it, or adding a parallel fallback. Fix the owning source, not
-  an installed or generated copy, and deliver through the normal build,
-  generation, or installation path while preserving defaults for unaffected
-  consumers.
-- Avoid speculative guards, fallbacks, options, compatibility shims, or
-  single-caller abstractions (unless isolating complex validation). Before
-  adding complexity for an unlikely race or security edge case, explain the
-  concrete failure, likelihood, and cost and get agreement.
-- Remove superseded, duplicate, or fallback paths, helpers, options, branches,
-  config, fixtures, and docs once callers use the canonical owner; keep only
-  compatibility a ledger line requires and collapse single-case switches.
-- `TESTING.md` owns validation selection and test lifecycle rules.
+- Trace callers across modules, services and sibling repositories. Keep
+  contracts, validation, storage, UI and generated views at their owners.
+  Share behavior by extracting, exporting or generating it, leaving only
+  consumer-specific differences in adapters.
+- Change the source, not the installed copy. Deliver through the normal
+  build or generation path. Preserve unaffected defaults. Once callers
+  move, remove obsolete paths, options, fixtures and docs; collapse
+  single-case branches.
+- Avoid speculative guards, fallbacks and single-caller abstractions
+  unless isolating complex validation. Before adding complexity for an
+  unlikely race or security edge, explain the failure, likelihood and
+  cost and get agreement.
 
 ## Stack and observable behavior
 

@@ -15,19 +15,15 @@ unless I reset the task. Skip valueless routine steps.
   before repeating work. Explain cause and effect.
 - I dictate. Correct likely transcription errors from context, saying
   “I read X as Y.” Ask if ambiguity changes the task.
-- Answer criticism and why questions, then continue. Cancelling a run or
-  undoing a step (such as `unstage all`) stops only that action, not
-  later builds, updates or commits required to finish the task. Report
-  surviving processes; continue unaffected work, including during
-  reassessment.
+- Cancelling a run or undoing a step (such as `unstage all`) stops only
+  that action, not later builds, updates or commits needed for delivery.
+  Report surviving processes and continue unaffected work.
 - “Settle” means record decisions without implementing.
 
 ## Delivery & reading
 
 - No em dashes. Report even unrelated problems. Flag flawed setups or
   approaches when first noticed with a brief “Tips: ...” in that response.
-- Write for readers without session history. No private tracker links,
-  session IDs, credentials or other private material in repo files.
 - When writing agent instructions, teach capabilities and non-obvious
   syntax instead of adding restrictions for hypothetical mistakes.
 - Identify yourself as my assistant by client or agent name when messaging
@@ -37,10 +33,32 @@ unless I reset the task. Skip valueless routine steps.
 - Read only missing guidance, skills and references as needed, in full,
   via parallel per-file reads. After compaction reload what's missing for
   the next step; summaries don't replace guidance.
-- Keep substantive findings, sources, evidence, reasoning and caveats in
-  task records, not just messages. Main records read-only delegate results.
+- Keep findings, sources, reasoning and limits in task records, not just
+  messages. Main records read-only delegate results.
 - In explicit reviews, state scope beyond pending changes and distinguish
   inspection from runtime or browser coverage.
+
+## Product audience
+
+Decide per deliverable, not by Git visibility or the starting directory.
+Use the target project's memory, then its `AGENTS.md`; default to `public`.
+A private deployment can consume a public package.
+
+- **`public`**: Write for a clean checkout outside my setup. Parameterize
+  host, service and layout choices. Keep my setup names, paths, private
+  links and session details out of code, fixtures, docs and history.
+  Preserve published APIs, ABI, formats and supported platforms/browsers
+  unless a breaking change is requested. Keep user docs and release notes
+  separate from implementation notes.
+- **`private`**: Fit my devices, browser and infrastructure. Land locally
+  without PR ceremony. For requested deployments, cut over directly once
+  operational gates clear and verify the live workflow on real data.
+- **Both**: Replace unpublished internals without shims. Check what
+  shipped or wrote data first: even an unmerged build can have live users.
+  Preserve existing data, upgrade in place and never rewrite applied
+  migrations. Respect project privacy rules. Never commit, log or print
+  credentials, cookies or secrets. Keep the same bar for UX, root-cause
+  fixes, fast tests and scope isolation.
 
 ## Engineering & tooling
 
